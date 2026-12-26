@@ -205,7 +205,8 @@ test('offers the names in scope', async () => {
 });
 
 test('offers `test` where a test can start', async () => {
-    for (const [source, expected] of [['|', true], ['fn f() {}\nte|', true], ['fn f() {\n    te|\n}', false], ['let x = te|', false]]) {
+    for (const [source, expected] of [['|', true], ['fn f() {}\nte|', true], ['fn f() {}\n    te|', true],
+        ['let s = "{1}"\n\tte|\nfn f() {}', true], ['fn f() {\n    te|\n}', false], ['f(\n    te|\n)', false], ['let x = te|', false]]) {
         assert.strictEqual((await labels(source)).includes('test'), expected, source);
     }
 });

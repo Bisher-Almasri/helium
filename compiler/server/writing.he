@@ -101,14 +101,38 @@ fn complete(c: *Completer) {
         ->
     }
     for (keyword in keywords()) { add_word(c, tok_text(keyword)) }
-    // This is only a keyword at the top level, which is where lines aren't indented.
-    if (c.start == 0 || text[c.start - 1] == '\n') { add_word(c, "test") }
+    if (can_start_test(c)) { add_word(c, "test") }
     for (function in builtins()) {
         let insert = function.name + "($0)"
         if (c.has_call) { insert = function.name }
         add_item(c, function.name, 3, function.signature.label, function.doc, insert)
     }
     for (symbol in visible(c)) { add_symbol(c, symbol) }
+}
+
+// Whether `test` is a keyword here: at the start of a line, and at the top level.
+fn can_start_test(c: *Completer) -> bool {
+    let text = c.source.text
+    let line = c.start
+    while (line > 0 && text[line - 1] != '\n') { line -= 1 }
+    if (string.trim(text[line:c.start]) != "") { -> false }
+    // Without an indent, a `}` that is missing further up doesn't matter.
+    if (line == c.start) { -> true }
+
+    let depth = 0
+    for (token in c.source.tokens) {
+        if (token.start >= c.start) { break }
+        match (token.kind) {
+            OpenBrace { depth += 1 }
+            OpenParen { depth += 1 }
+            OpenSquare { depth += 1 }
+            CloseBrace { if (depth > 0) { depth -= 1 } }
+            CloseParen { if (depth > 0) { depth -= 1 } }
+            CloseSquare { if (depth > 0) { depth -= 1 } }
+            else {}
+        }
+    }
+    -> depth == 0
 }
 
 fn has_start(c: *Completer, gaps: list<Gap>) -> bool {
