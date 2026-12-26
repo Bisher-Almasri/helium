@@ -1,0 +1,5 @@
+spec/**
+.vscode/**
+.gitignore
+.vscodeignore
+*.vsix
