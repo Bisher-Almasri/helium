@@ -116,8 +116,6 @@ fn can_start_test(c: *Completer) -> bool {
     let line = c.start
     while (line > 0 && text[line - 1] != '\n') { line -= 1 }
     if (string.trim(text[line:c.start]) != "") { -> false }
-    // Without an indent, a `}` that is missing further up doesn't matter.
-    if (line == c.start) { -> true }
 
     let depth = 0
     for (token in c.source.tokens) {

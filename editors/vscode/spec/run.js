@@ -209,6 +209,8 @@ test('offers `test` where a test can start', async () => {
         ['let s = "{1}"\n\tte|\nfn f() {}', true], ['fn f() {\n    te|\n}', false], ['f(\n    te|\n)', false], ['let x = te|', false]]) {
         assert.strictEqual((await labels(source)).includes('test'), expected, source);
     }
+    assert.strictEqual((await labels('fn f() {\nte|\n}')).includes('test'), false);
+    assert.strictEqual((await labels('fn f() {} te|')).includes('test'), false);
 });
 
 test('offers members after a dot', async () => {
