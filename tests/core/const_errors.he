@@ -1,4 +1,4 @@
-//! error: 12:7: the value of `A` depends on itself
+//! error: 12:7: the value of `A` depends on itself, through `B` at program.he:13:7
 //! error: 14:11: this isn't constant; it has to be known when the program is compiled
 //! error: 15:11: this isn't constant; it has to be known when the program is compiled
 //! error: 16:16: expected int, found string

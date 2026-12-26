@@ -1,6 +1,7 @@
 // Positions in source files, and errors that point at them.
 
 use <std.io>
+use <std.list>
 use <std.map>
 use <std.string>
 
@@ -18,6 +19,7 @@ fn show_loc(loc: Loc) -> string = "{loc.file}:{loc.line}:{loc.col}"
 struct CompileError {
     loc: Loc
     message: string
+    is_warning: bool
 }
 
 // The errors that were found so far. They are collected, so that one run of the compiler shows all of them.
@@ -36,11 +38,16 @@ fn add_source(errors: Errors, file: string, text: string) {
 
 // Adds an error in the program that is being compiled, unless there already is one at the same place: only
 // the first is likely to be helpful.
-fn report(errors: Errors, loc: Loc, message: string) {
+fn report(errors: Errors, loc: Loc, message: string) = add_error(errors, loc, message, false)
+
+// The same for something that is allowed, but likely a mistake
+fn warn(errors: Errors, loc: Loc, message: string) = add_error(errors, loc, message, true)
+
+fn add_error(errors: Errors, loc: Loc, message: string, is_warning: bool) {
     for (error in errors.items) {
         if (compare_locs(errors, error.loc, loc) == 0) { -> }
     }
-    errors.items.push(CompileError { loc: loc, message: message })
+    errors.items.push(CompileError { loc: loc, message: message, is_warning: is_warning })
 }
 
 // Negative if `a` comes before `b`, and 0 if they are the same place
@@ -50,10 +57,19 @@ fn compare_locs(errors: Errors, a: Loc, b: Loc) -> int {
     -> a.col - b.col
 }
 
-// Shows all errors in the order of the source code and stops, if there are any.
+// Shows all errors and warnings and stops, if there are any errors.
 fn stop_if_errors(errors: Errors) {
+    for (error in errors.items) {
+        if (!error.is_warning) {
+            show_errors(errors)
+            exit(1)
+        }
+    }
+}
+
+// Shows all errors and warnings in the order of the source code, and forgets them.
+fn show_errors(errors: Errors) {
     let items = errors.items
-    if (items.len == 0) { -> }
 
     for (i in 1..items.len) {
         let item = items[i]
@@ -66,10 +82,12 @@ fn stop_if_errors(errors: Errors) {
     }
 
     for (error in items) {
-        eprintln("{show_loc(error.loc)}: error: {error.message}")
+        let kind = "error"
+        if (error.is_warning) { kind = "warning" }
+        eprintln("{show_loc(error.loc)}: {kind}: {error.message}")
         eprint(show_source(errors, error.loc))
     }
-    exit(1)
+    clear_list(items)
 }
 
 // The line that an error is in, with a marker under its position

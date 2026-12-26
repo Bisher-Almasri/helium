@@ -1,0 +1,50 @@
+=== tokens
+pub_errors.he:5:1 `pub` newline
+pub_errors.he:5:5 `let`
+pub_errors.he:5:9 identifier "x"
+pub_errors.he:5:11 `=`
+pub_errors.he:5:13 int literal "1"
+pub_errors.he:6:1 `pub` newline
+pub_errors.he:6:5 `use`
+pub_errors.he:6:9 string literal "lib/area.he"
+pub_errors.he:7:1 `fn` newline
+pub_errors.he:7:4 identifier "f"
+pub_errors.he:7:5 `(`
+pub_errors.he:7:6 `)`
+pub_errors.he:7:8 `{`
+pub_errors.he:8:5 `pub` newline
+pub_errors.he:8:9 `fn`
+pub_errors.he:8:12 identifier "g"
+pub_errors.he:8:13 `(`
+pub_errors.he:8:14 `)`
+pub_errors.he:8:16 `{`
+pub_errors.he:8:17 `}`
+pub_errors.he:9:1 `}` newline
+pub_errors.he:10:1 `pub` newline
+pub_errors.he:11:1 end of file newline
+=== tree
+pub_errors.he:5:5: error: expected a declaration after `pub`, found `let`
+  5 | pub let x = 1
+    |     ^
+pub_errors.he:6:5: error: expected a declaration after `pub`, found `use`
+  6 | pub use "lib/area.he"
+    |     ^
+pub_errors.he:8:5: error: `pub` is only allowed at the top level
+  8 |     pub fn g() {}
+    |     ^
+pub_errors.he:11:1: error: expected a declaration after `pub`, found end of file
+  11 | 
+     | ^
+=== types
+pub_errors.he:5:5: error: expected a declaration after `pub`, found `let`
+  5 | pub let x = 1
+    |     ^
+pub_errors.he:6:5: error: expected a declaration after `pub`, found `use`
+  6 | pub use "lib/area.he"
+    |     ^
+pub_errors.he:8:5: error: `pub` is only allowed at the top level
+  8 |     pub fn g() {}
+    |     ^
+pub_errors.he:11:1: error: expected a declaration after `pub`, found end of file
+  11 | 
+     | ^

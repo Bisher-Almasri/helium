@@ -2,6 +2,7 @@
 
 use <std.fs>
 use <std.io>
+use <std.list>
 use <std.map>
 use <std.os>
 use <std.path>
@@ -16,34 +17,91 @@ extern fn realpath(path: string, buffer: *byte) -> string
 
 struct Loader {
     program: *Program
-    loaded: Set<string>
+    loaded: Map<string, *Module> // by the full path of the file
     errors: Errors
 }
 
-// Parses the main file and every file it uses, directly or not. All of them share one namespace.
-// Stops if there are syntax errors, since parts of the program would be missing.
+// Parses the main file and every file it uses, directly or not. Stops if there are syntax errors, since parts
+// of the program would be missing.
 fn load_program(path: string, errors: Errors) -> *Program {
-    let program = new Program { structs: [], enums: [], consts: [], named_types: [], functions: [], stmts: [] }
-    load_file(Loader { program: program, loaded: string_set(), errors: errors }, path, no_loc(), true)
+    let program = new Program { modules: [], stmts: [] }
+    load_file(Loader { program: program, loaded: string_map(), errors: errors }, path, no_loc(), true)
     stop_if_errors(errors)
+    share_names(program)
     -> program
 }
 
-fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) {
+// Returns null if the file can't be read.
+fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) -> *Module {
     if (!is_file(path)) {
         report(loader.errors, used_at, "can't find `" + path + "`")
-        ->
+        -> null
     }
 
     // Load each file once, even if two files use each other.
-    if (!loader.loaded.add(realpath(path, null))) { -> }
+    let full_path = realpath(path, null)
+    let first = loader.loaded.get_or(full_path, null)
+    if (first) { -> first }
 
-    let uses = parse_file(read_tokens(path, used_at, loader.errors), loader.program, loader.errors, is_main)
-    for (file in uses) {
+    let module = new_module(unique_name(loader.program, stem(path)))
+    loader.loaded.set(full_path, module)
+    loader.program.modules.push(module)
+    parse_file(read_tokens(path, used_at, loader.errors), module, loader.program.stmts, loader.errors, is_main)
+    for (file in module.uses) {
         let base = dir_name(path)
         if (file.is_library) { base = library_dir() }
-        load_file(loader, normalize_path(join_path(base, file.path)), file.loc, false)
+        file.module = load_file(loader, normalize_path(join_path(base, file.path)), file.loc, false)
     }
+    -> module
+}
+
+fn unique_name(program: *Program, name: string) -> string {
+    let result = name
+    let number = 1
+    while (has_module(program, result)) {
+        number += 1
+        result = "{name}.{number}"
+    }
+    -> result
+}
+
+fn has_module(program: *Program, name: string) -> bool {
+    for (module in program.modules) {
+        if (module.name == name) { -> true }
+    }
+    -> false
+}
+
+// Helium 0.3 had no `pub`, and one set of names for all files. Until the library and this compiler are written
+// for modules, treat programs without `pub` that way.
+fn share_names(program: *Program) {
+    let all = program.modules[0]
+    for (module in program.modules) {
+        if (module.is_pub) { -> }
+    }
+    for (i, module in program.modules) {
+        if (i > 0) {
+            for (decl in module.structs) {
+                decl.module = all
+                all.structs.push(decl)
+            }
+            for (decl in module.enums) {
+                decl.module = all
+                all.enums.push(decl)
+            }
+            for (decl in module.consts) {
+                decl.module = all
+                all.consts.push(decl)
+            }
+            for (function in module.functions) {
+                function.module = all
+                all.functions.push(function)
+            }
+            extend_list(all.named_types, module.named_types)
+        }
+    }
+    all.uses = []
+    program.modules = [all]
 }
 
 fn read_tokens(path: string, used_at: Loc, errors: Errors) -> list<Token> {

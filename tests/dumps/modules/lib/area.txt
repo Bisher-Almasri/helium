@@ -1,0 +1,337 @@
+=== tokens
+area.he:2:1 `use` newline
+area.he:2:5 string literal "area_helper.he"
+area.he:4:1 `pub` newline
+area.he:4:5 `const`
+area.he:4:11 identifier "UNIT"
+area.he:4:16 `=`
+area.he:4:18 string literal "cm"
+area.he:6:1 `pub` newline
+area.he:6:5 `struct`
+area.he:6:12 identifier "Square"
+area.he:6:19 `{`
+area.he:6:21 identifier "side"
+area.he:6:25 `:`
+area.he:6:27 `int`
+area.he:6:31 `}`
+area.he:8:1 `pub` newline
+area.he:8:5 `enum`
+area.he:8:10 identifier "Shape"
+area.he:8:16 `{`
+area.he:9:5 identifier "Flat" newline
+area.he:9:9 `(`
+area.he:9:10 identifier "square"
+area.he:9:16 `:`
+area.he:9:18 identifier "Square"
+area.he:9:24 `)`
+area.he:10:5 identifier "Nothing" newline
+area.he:11:1 `}` newline
+area.he:13:1 `pub` newline
+area.he:13:5 `fn`
+area.he:13:8 identifier "of"
+area.he:13:10 `(`
+area.he:13:11 identifier "square"
+area.he:13:17 `:`
+area.he:13:19 identifier "Square"
+area.he:13:25 `)`
+area.he:13:27 `->`
+area.he:13:30 `int`
+area.he:13:34 `=`
+area.he:13:36 identifier "area_helper"
+area.he:13:47 `.`
+area.he:13:48 identifier "product"
+area.he:13:55 `(`
+area.he:13:56 identifier "square"
+area.he:13:62 `.`
+area.he:13:63 identifier "side"
+area.he:13:67 `,`
+area.he:13:69 identifier "square"
+area.he:13:75 `.`
+area.he:13:76 identifier "side"
+area.he:13:80 `)`
+area.he:15:1 `pub` newline
+area.he:15:5 `fn`
+area.he:15:8 identifier "Square"
+area.he:15:14 `.`
+area.he:15:15 identifier "grow"
+area.he:15:19 `(`
+area.he:15:20 identifier "self"
+area.he:15:24 `:`
+area.he:15:26 `*`
+area.he:15:27 identifier "Square"
+area.he:15:33 `,`
+area.he:15:35 identifier "by"
+area.he:15:37 `:`
+area.he:15:39 `int`
+area.he:15:42 `)`
+area.he:15:44 `{`
+area.he:15:46 identifier "self"
+area.he:15:50 `.`
+area.he:15:51 identifier "side"
+area.he:15:56 `=`
+area.he:15:58 identifier "grown"
+area.he:15:63 `(`
+area.he:15:64 identifier "self"
+area.he:15:68 `.`
+area.he:15:69 identifier "side"
+area.he:15:73 `,`
+area.he:15:75 identifier "by"
+area.he:15:77 `)`
+area.he:15:79 `}`
+area.he:16:1 `fn` newline
+area.he:16:4 identifier "Square"
+area.he:16:10 `.`
+area.he:16:11 identifier "secret"
+area.he:16:17 `(`
+area.he:16:18 identifier "self"
+area.he:16:22 `:`
+area.he:16:24 identifier "Square"
+area.he:16:30 `)`
+area.he:16:32 `->`
+area.he:16:35 `int`
+area.he:16:39 `=`
+area.he:16:41 identifier "self"
+area.he:16:45 `.`
+area.he:16:46 identifier "side"
+area.he:18:1 `pub` newline
+area.he:18:5 `fn`
+area.he:18:8 identifier "both"
+area.he:18:12 `<`
+area.he:18:13 identifier "A"
+area.he:18:14 `,`
+area.he:18:16 identifier "B"
+area.he:18:17 `>`
+area.he:18:18 `(`
+area.he:18:19 identifier "a"
+area.he:18:20 `:`
+area.he:18:22 identifier "A"
+area.he:18:23 `,`
+area.he:18:25 identifier "b"
+area.he:18:26 `:`
+area.he:18:28 identifier "B"
+area.he:18:29 `)`
+area.he:18:31 `->`
+area.he:18:34 identifier "Both"
+area.he:18:38 `<`
+area.he:18:39 identifier "A"
+area.he:18:40 `,`
+area.he:18:42 identifier "B"
+area.he:18:43 `>`
+area.he:18:45 `=`
+area.he:18:47 identifier "Both"
+area.he:18:52 `{`
+area.he:18:54 identifier "a"
+area.he:18:55 `:`
+area.he:18:57 identifier "a"
+area.he:18:58 `,`
+area.he:18:60 identifier "b"
+area.he:18:61 `:`
+area.he:18:63 identifier "b"
+area.he:18:65 `}`
+area.he:19:1 `pub` newline
+area.he:19:5 `struct`
+area.he:19:12 identifier "Both"
+area.he:19:16 `<`
+area.he:19:17 identifier "A"
+area.he:19:18 `,`
+area.he:19:20 identifier "B"
+area.he:19:21 `>`
+area.he:19:23 `{`
+area.he:19:25 identifier "a"
+area.he:19:26 `:`
+area.he:19:28 identifier "A"
+area.he:19:29 `,`
+area.he:19:31 identifier "b"
+area.he:19:32 `:`
+area.he:19:34 identifier "B"
+area.he:19:36 `}`
+area.he:21:1 `fn` newline
+area.he:21:4 identifier "grown"
+area.he:21:9 `(`
+area.he:21:10 identifier "side"
+area.he:21:14 `:`
+area.he:21:16 `int`
+area.he:21:19 `,`
+area.he:21:21 identifier "by"
+area.he:21:23 `:`
+area.he:21:25 `int`
+area.he:21:28 `)`
+area.he:21:30 `->`
+area.he:21:33 `int`
+area.he:21:37 `=`
+area.he:21:39 identifier "side"
+area.he:21:44 `+`
+area.he:21:46 identifier "by"
+area.he:22:1 `fn` newline
+area.he:22:4 identifier "hidden"
+area.he:22:10 `(`
+area.he:22:11 `)`
+area.he:22:13 `{`
+area.he:22:14 `}`
+area.he:23:1 `struct` newline
+area.he:23:8 identifier "Hidden"
+area.he:23:15 `{`
+area.he:23:17 identifier "x"
+area.he:23:18 `:`
+area.he:23:20 `int`
+area.he:23:24 `}`
+area.he:24:1 `pub` newline
+area.he:24:5 `fn`
+area.he:24:8 identifier "hide"
+area.he:24:12 `(`
+area.he:24:13 `)`
+area.he:24:15 `->`
+area.he:24:18 identifier "Hidden"
+area.he:24:25 `=`
+area.he:24:27 identifier "Hidden"
+area.he:24:34 `{`
+area.he:24:36 identifier "x"
+area.he:24:37 `:`
+area.he:24:39 int literal "7"
+area.he:24:41 `}`
+area.he:25:1 end of file newline
+=== tree
+area.he:6:12 struct Square
+  area.he:6:21 field side: int
+area.he:19:12 struct Both<A, B>
+  area.he:19:25 field a: A
+  area.he:19:31 field b: B
+area.he:23:8 struct Hidden
+  area.he:23:17 field x: int
+area.he:8:10 enum Shape
+  area.he:9:5 variant Flat
+    area.he:9:10 field square: Square
+  area.he:10:5 variant Nothing
+area.he:4:11 const UNIT: auto
+  area.he:4:18 string "cm"
+area.he:13:8 pub fn of
+  area.he:13:11 param square: Square
+  area.he:13:8 returns int
+  area.he:13:36 call
+    area.he:13:36 field product
+      area.he:13:36 name area_helper
+    area.he:13:56 field side
+      area.he:13:56 name square
+    area.he:13:69 field side
+      area.he:13:69 name square
+area.he:15:15 pub fn Square.grow
+  area.he:15:20 param self: *Square
+  area.he:15:35 param by: int
+  area.he:15:15 returns void
+  area.he:15:46 assign
+    area.he:15:46 field side
+      area.he:15:46 name self
+    area.he:15:58 call
+      area.he:15:58 name grown
+      area.he:15:64 field side
+        area.he:15:64 name self
+      area.he:15:75 name by
+area.he:16:11 fn Square.secret
+  area.he:16:18 param self: Square
+  area.he:16:11 returns int
+  area.he:16:41 field side
+    area.he:16:41 name self
+area.he:18:8 pub fn both<A, B>
+  area.he:18:19 param a: A
+  area.he:18:25 param b: B
+  area.he:18:8 returns Both<A, B>
+  area.he:18:47 struct Both
+    area.he:18:54 set a
+      area.he:18:57 name a
+    area.he:18:60 set b
+      area.he:18:63 name b
+area.he:21:4 fn grown
+  area.he:21:10 param side: int
+  area.he:21:21 param by: int
+  area.he:21:4 returns int
+  area.he:21:39 binary `+` at area.he:21:44
+    area.he:21:39 name side
+    area.he:21:46 name by
+area.he:22:4 fn hidden
+  area.he:22:4 returns void
+area.he:24:8 pub fn hide
+  area.he:24:8 returns Hidden
+  area.he:24:27 struct Hidden
+    area.he:24:36 set x
+      area.he:24:39 int 7
+area_helper.he:2:12 struct Square
+  area_helper.he:2:21 field name: string
+area_helper.he:1:8 pub fn product
+  area_helper.he:1:16 param a: int
+  area_helper.he:1:24 param b: int
+  area_helper.he:1:8 returns int
+  area_helper.he:1:41 binary `*` at area_helper.he:1:43
+    area_helper.he:1:41 name a
+    area_helper.he:1:45 name b
+=== types
+area.he:6:12 struct Square
+  area.he:6:21 field side: int
+area.he:19:12 struct Both<A, B>
+  area.he:19:25 field a: A
+  area.he:19:31 field b: B
+area.he:23:8 struct Hidden
+  area.he:23:17 field x: int
+area.he:8:10 enum Shape
+  area.he:9:5 variant Flat
+    area.he:9:10 field square: Square
+  area.he:10:5 variant Nothing
+area.he:4:11 const UNIT: string
+  area.he:4:18 string "cm" : string
+area.he:13:8 pub fn of
+  area.he:13:11 param square: Square
+  area.he:13:8 returns int
+  area.he:13:36 call (function) : int
+    area.he:13:36 name product (function) : func(int, int) -> int
+    area.he:13:56 field side (field 0) : int
+      area.he:13:56 name square (variable) : Square
+    area.he:13:69 field side (field 0) : int
+      area.he:13:69 name square (variable) : Square
+area.he:15:15 pub fn Square.grow
+  area.he:15:20 param self: *Square
+  area.he:15:35 param by: int
+  area.he:15:15 returns void
+  area.he:15:46 assign
+    area.he:15:46 field side (field 0) : int
+      area.he:15:46 name self (variable) : *Square
+    area.he:15:58 call (function) : int
+      area.he:15:58 name grown (function) : func(int, int) -> int
+      area.he:15:64 field side (field 0) : int
+        area.he:15:64 name self (variable) : *Square
+      area.he:15:75 name by (variable) : int
+area.he:16:11 fn Square.secret
+  area.he:16:18 param self: Square
+  area.he:16:11 returns int
+  area.he:16:41 field side (field 0) : int
+    area.he:16:41 name self (variable) : Square
+area.he:18:8 pub fn both<A, B>
+  area.he:18:19 param a: A
+  area.he:18:25 param b: B
+  area.he:18:8 returns Both<A, B>
+  area.he:18:47 struct Both : Both<A, B>
+    area.he:18:54 set a (0)
+      area.he:18:57 name a (variable) : A
+    area.he:18:60 set b (1)
+      area.he:18:63 name b (variable) : B
+area.he:21:4 fn grown
+  area.he:21:10 param side: int
+  area.he:21:21 param by: int
+  area.he:21:4 returns int
+  area.he:21:39 binary `+` at area.he:21:44 : int
+    area.he:21:39 name side (variable) : int
+    area.he:21:46 name by (variable) : int
+area.he:22:4 fn hidden
+  area.he:22:4 returns void
+area.he:24:8 pub fn hide
+  area.he:24:8 returns Hidden
+  area.he:24:27 struct Hidden : Hidden
+    area.he:24:36 set x (0)
+      area.he:24:39 int 7 : int
+area_helper.he:2:12 struct Square
+  area_helper.he:2:21 field name: string
+area_helper.he:1:8 pub fn product
+  area_helper.he:1:16 param a: int
+  area_helper.he:1:24 param b: int
+  area_helper.he:1:8 returns int
+  area_helper.he:1:41 binary `*` at area_helper.he:1:43 : int
+    area_helper.he:1:41 name a (variable) : int
+    area_helper.he:1:45 name b (variable) : int

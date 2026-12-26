@@ -77,6 +77,7 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
             store(g, type, result, pointer)
             -> pointer
         }
+        Try(value, _) { -> gen_try(g, value) }
         Unary(op, operand) {
             if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
             if (op == Tok.Star) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
@@ -174,7 +175,7 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     match (node.kind) {
         Function {
             let callee = gen_expr(g, node.callee)
-            -> gen_function_call(g, callee, node.callee.type, gen_args(g, node.args))
+            -> gen_function_call(g, expr.loc, callee, node.callee.type, gen_args(g, node.args))
         }
         else {}
     }
@@ -191,7 +192,7 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
                     let values = [gen_self(g, field, function)]
                     for (arg in node.args) { values.push(gen_expr(g, arg)) }
                     let callee = use_function(g, function, node.type_args)
-                    -> gen_function_call(g, callee, node.callee.type, values)
+                    -> gen_function_call(g, field.name.loc, callee, node.callee.type, values)
                 }
                 else {}
             }
@@ -229,11 +230,52 @@ fn gen_self(g: *Generator, field: *FieldExpr, method: *Function) -> string {
     -> load(g, llvm_type(g, base.type.elem), value)
 }
 
+// value?, which is the value of an `Ok`. A `Failed` makes the function return.
+fn gen_try(g: *Generator, expr: *Expr) -> string {
+    let type = concrete(g, expr.type)
+    let ok = type.enum_decl.variants[0]
+    let failed = type.enum_decl.variants[1]
+    let memory = allocate(g, llvm_type(g, type))
+    let value = gen_expr(g, expr)
+    store(g, llvm_type(g, type), value, memory)
+    let is_ok = emit_value(g, "icmp eq i64 " + extract(g, llvm_type(g, type), value, 0) + ", 0")
+    let ok_label = new_label(g, "try.ok")
+    let failed_label = new_label(g, "try.failed")
+    branch(g, is_ok, ok_label, failed_label)
+
+    start_block(g, failed_label)
+    let error = load_variant_value(g, type, failed, memory)
+    if (g.function) {
+        let ret = concrete(g, g.function.type.ret)
+        gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, ret.enum_decl.variants[1], [error]))
+    } else {
+        // The checker made sure that it is a string.
+        declare_c(g, "dprintf", "i32", "i32, ptr, ...")
+        let length = emit_value(g, "trunc i64 " + extract(g, string_type(), error, 1) + " to i32")
+        let text = ", i32 " + length + ", ptr " + extract(g, string_type(), error, 0)
+        emit(g, "call i32 (i32, ptr, ...) @dprintf(i32 2, ptr " + gen_constant(g, "error: %.*s\n") + text + ")")
+        gen_exit(g, "1")
+    }
+
+    start_block(g, ok_label)
+    -> load_variant_value(g, type, ok, memory)
+}
+
+// The first value of a variant
+fn load_variant_value(g: *Generator, type: *Type, variant: *Variant, address: string) -> string {
+    let types = field_types(variant.fields, bindings_of(type))
+    let values = field_address(g, llvm_type(g, type), address, 1)
+    -> load(g, llvm_type(g, types[0]), field_address(g, fields_type(g, types), values, 0))
+}
+
 // `type` is that of the function.
-fn gen_function_call(g: *Generator, callee: string, type: *Type, values: list<string>) -> string {
+fn gen_function_call(g: *Generator, loc: Loc, callee: string, type: *Type, values: list<string>) -> string {
     let args: list<string> = []
     for (i, value in values) {
         args.push(llvm_type(g, type.params[i]) + " " + value)
+    }
+    if (g.has_traces) {
+        store(g, "ptr", gen_constant(g, show_loc(loc)), field_address(g, "%helium.frame", g.frame, 2))
     }
     let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + join(args, ", ") + ")"
     if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }

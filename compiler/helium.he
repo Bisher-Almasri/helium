@@ -18,7 +18,7 @@ fn usage() -> string = "Usage:
   helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
 
 `helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
-longer to build."
+longer to build, and errors don't show how it got there."
 
 struct Options {
     command: string // run, build, check or dump
@@ -90,14 +90,16 @@ fn parse_options(words: list<string>) -> Options {
 }
 
 // Reads and checks a program, and returns its IR. Stops if it has errors.
-fn compile(path: string) -> string {
+fn compile(options: Options) -> string {
     let errors = new_errors()
-    -> generate(read_program(path, errors), errors)
+    // Traces make every call a bit slower.
+    -> generate(read_program(options.path, errors), errors, !options.release)
 }
 
 fn read_program(path: string, errors: Errors) -> *Program {
     let program = load_program(path, errors)
     check_program(program, errors)
+    show_errors(errors)
     -> program
 }
 
@@ -124,7 +126,7 @@ fn build(options: Options, ir: string, output: string) -> bool {
 
 // Builds a program in a temporary directory and runs it. Returns its exit code.
 fn build_and_run(options: Options) -> int {
-    let ir = compile(options.path)
+    let ir = compile(options)
     let made = capture("mktemp -d")
     let dir = trim_end(made.output)
     if (made.code != 0 || dir == "") {
@@ -169,7 +171,7 @@ if (options.command == "run") {
     exit(build_and_run(options))
 } elif (options.command == "check") {
     // Some errors in generic code only show up when making the copies of it.
-    compile(options.path)
+    compile(options)
 } elif (options.command == "dump") {
     dump(options.path, options.stage)
 } else {
@@ -179,5 +181,5 @@ if (options.command == "run") {
         eprintln("Error: the program would replace " + options.path + "; name it with `-o`")
         exit(1)
     }
-    if (!build(options, compile(options.path), output)) { exit(1) }
+    if (!build(options, compile(options), output)) { exit(1) }
 }

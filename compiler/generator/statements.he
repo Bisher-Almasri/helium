@@ -4,6 +4,7 @@ use "../tokens/token.he"
 use "../tree/tree.he"
 use "checks.he"
 use "expressions.he"
+use "functions.he"
 use "generator.he"
 use "instructions.he"
 use "operators.he"
@@ -19,7 +20,10 @@ fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
 
 fn gen_stmt(g: *Generator, stmt: *Stmt) {
     match (stmt.kind) {
-        Let(node) { create_variable(g, node.variable, gen_expr(g, node.value)) }
+        Let(node) {
+            let value = gen_expr(g, node.value)
+            if (node.variable) { create_variable(g, node.variable, value) }
+        }
         Assign(target, value) {
             // The value comes first: it may push to the list that the target is in, which can move its items.
             let result = gen_expr(g, value)
@@ -63,9 +67,9 @@ fn gen_return(g: *Generator, expr: *Expr) {
 
     if (g.is_ended) { -> } // the expression was a call to exit
     if (is_void) {
-        end_block(g, "ret void")
+        gen_leave(g, "ret void")
     } else {
-        end_block(g, "ret " + llvm_type(g, expr.type) + " " + value)
+        gen_leave(g, "ret " + llvm_type(g, expr.type) + " " + value)
     }
 }
 

@@ -1,0 +1,53 @@
+//! out: 16 cm
+//! out: 4 m
+//! out: 5
+//! out: 6
+//! out: 4
+//! out: 9
+//! out: text
+//! out: 4
+//! out: true
+//! out: 4
+//! out: 7
+//! out: 16
+//! out: 3
+
+// Each file has its own names, and says which ones it takes from others.
+use "lib/area.he"
+use "lib/area_helper.he" as helper
+use "lib/other/area.he" as other
+use "lib/area.he" { Shape, both }
+
+// The same names as in the other files
+struct Square { x: int }
+fn of(square: Square) -> int = square.x
+fn hidden() -> int = 1
+
+let square = area.Square { side: 3 }
+square.grow(1)
+println("{area.of(square)} {area.UNIT}")
+println("{other.of(other.Square { side: "four" })} {other.UNIT}")
+println(of(Square { x: 5 }))
+println(helper.product(6, hidden()))
+
+// Generic code makes separate copies for types with the same name.
+fn first<T>(xs: list<T>) -> T = xs[0]
+println(first([square]).side)
+println(first([Square { x: 9 }]).x)
+println(first([other.Square { side: "text" }]).side)
+
+let shape: Shape = Shape.Flat(square)
+match (shape) {
+    Flat(s) { println(s.side) }
+    Nothing {}
+}
+println(area.Shape.Nothing == Shape.Nothing)
+let pair: area.Both<int, list<area.Square>> = both(1, [square])
+println(pair.b[0].side)
+println((area.hide()).x) // the type is private, but a value of it can still be used
+let f: func(area.Square) -> int = area.of
+println(f(square))
+
+// A variable hides a file.
+fn hide(area: string) -> int = area.len
+println(hide("abc"))

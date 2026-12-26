@@ -1,0 +1,772 @@
+=== tokens
+names.he:16:1 `use` newline
+names.he:16:5 string literal "lib/area.he"
+names.he:17:1 `use` newline
+names.he:17:5 string literal "lib/area_helper.he"
+names.he:17:26 identifier "as"
+names.he:17:29 identifier "helper"
+names.he:18:1 `use` newline
+names.he:18:5 string literal "lib/other/area.he"
+names.he:18:25 identifier "as"
+names.he:18:28 identifier "other"
+names.he:19:1 `use` newline
+names.he:19:5 string literal "lib/area.he"
+names.he:19:19 `{`
+names.he:19:21 identifier "Shape"
+names.he:19:26 `,`
+names.he:19:28 identifier "both"
+names.he:19:33 `}`
+names.he:22:1 `struct` newline
+names.he:22:8 identifier "Square"
+names.he:22:15 `{`
+names.he:22:17 identifier "x"
+names.he:22:18 `:`
+names.he:22:20 `int`
+names.he:22:24 `}`
+names.he:23:1 `fn` newline
+names.he:23:4 identifier "of"
+names.he:23:6 `(`
+names.he:23:7 identifier "square"
+names.he:23:13 `:`
+names.he:23:15 identifier "Square"
+names.he:23:21 `)`
+names.he:23:23 `->`
+names.he:23:26 `int`
+names.he:23:30 `=`
+names.he:23:32 identifier "square"
+names.he:23:38 `.`
+names.he:23:39 identifier "x"
+names.he:24:1 `fn` newline
+names.he:24:4 identifier "hidden"
+names.he:24:10 `(`
+names.he:24:11 `)`
+names.he:24:13 `->`
+names.he:24:16 `int`
+names.he:24:20 `=`
+names.he:24:22 int literal "1"
+names.he:26:1 `let` newline
+names.he:26:5 identifier "square"
+names.he:26:12 `=`
+names.he:26:14 identifier "area"
+names.he:26:18 `.`
+names.he:26:19 identifier "Square"
+names.he:26:26 `{`
+names.he:26:28 identifier "side"
+names.he:26:32 `:`
+names.he:26:34 int literal "3"
+names.he:26:36 `}`
+names.he:27:1 identifier "square" newline
+names.he:27:7 `.`
+names.he:27:8 identifier "grow"
+names.he:27:12 `(`
+names.he:27:13 int literal "1"
+names.he:27:14 `)`
+names.he:28:1 `println` newline
+names.he:28:8 `(`
+names.he:28:9 string literal
+names.he:28:11 identifier "area"
+names.he:28:15 `.`
+names.he:28:16 identifier "of"
+names.he:28:18 `(`
+names.he:28:19 identifier "square"
+names.he:28:25 `)`
+names.he:28:26 `}` in a string " "
+names.he:28:29 identifier "area"
+names.he:28:33 `.`
+names.he:28:34 identifier "UNIT"
+names.he:28:38 `}` in a string
+names.he:28:40 `)`
+names.he:29:1 `println` newline
+names.he:29:8 `(`
+names.he:29:9 string literal
+names.he:29:11 identifier "other"
+names.he:29:16 `.`
+names.he:29:17 identifier "of"
+names.he:29:19 `(`
+names.he:29:20 identifier "other"
+names.he:29:25 `.`
+names.he:29:26 identifier "Square"
+names.he:29:33 `{`
+names.he:29:35 identifier "side"
+names.he:29:39 `:`
+names.he:29:41 string literal "four"
+names.he:29:48 `}`
+names.he:29:49 `)`
+names.he:29:50 `}` in a string " "
+names.he:29:53 identifier "other"
+names.he:29:58 `.`
+names.he:29:59 identifier "UNIT"
+names.he:29:63 `}` in a string
+names.he:29:65 `)`
+names.he:30:1 `println` newline
+names.he:30:8 `(`
+names.he:30:9 identifier "of"
+names.he:30:11 `(`
+names.he:30:12 identifier "Square"
+names.he:30:19 `{`
+names.he:30:21 identifier "x"
+names.he:30:22 `:`
+names.he:30:24 int literal "5"
+names.he:30:26 `}`
+names.he:30:27 `)`
+names.he:30:28 `)`
+names.he:31:1 `println` newline
+names.he:31:8 `(`
+names.he:31:9 identifier "helper"
+names.he:31:15 `.`
+names.he:31:16 identifier "product"
+names.he:31:23 `(`
+names.he:31:24 int literal "6"
+names.he:31:25 `,`
+names.he:31:27 identifier "hidden"
+names.he:31:33 `(`
+names.he:31:34 `)`
+names.he:31:35 `)`
+names.he:31:36 `)`
+names.he:34:1 `fn` newline
+names.he:34:4 identifier "first"
+names.he:34:9 `<`
+names.he:34:10 identifier "T"
+names.he:34:11 `>`
+names.he:34:12 `(`
+names.he:34:13 identifier "xs"
+names.he:34:15 `:`
+names.he:34:17 identifier "list"
+names.he:34:21 `<`
+names.he:34:22 identifier "T"
+names.he:34:23 `>`
+names.he:34:24 `)`
+names.he:34:26 `->`
+names.he:34:29 identifier "T"
+names.he:34:31 `=`
+names.he:34:33 identifier "xs"
+names.he:34:35 `[`
+names.he:34:36 int literal "0"
+names.he:34:37 `]`
+names.he:35:1 `println` newline
+names.he:35:8 `(`
+names.he:35:9 identifier "first"
+names.he:35:14 `(`
+names.he:35:15 `[`
+names.he:35:16 identifier "square"
+names.he:35:22 `]`
+names.he:35:23 `)`
+names.he:35:24 `.`
+names.he:35:25 identifier "side"
+names.he:35:29 `)`
+names.he:36:1 `println` newline
+names.he:36:8 `(`
+names.he:36:9 identifier "first"
+names.he:36:14 `(`
+names.he:36:15 `[`
+names.he:36:16 identifier "Square"
+names.he:36:23 `{`
+names.he:36:25 identifier "x"
+names.he:36:26 `:`
+names.he:36:28 int literal "9"
+names.he:36:30 `}`
+names.he:36:31 `]`
+names.he:36:32 `)`
+names.he:36:33 `.`
+names.he:36:34 identifier "x"
+names.he:36:35 `)`
+names.he:37:1 `println` newline
+names.he:37:8 `(`
+names.he:37:9 identifier "first"
+names.he:37:14 `(`
+names.he:37:15 `[`
+names.he:37:16 identifier "other"
+names.he:37:21 `.`
+names.he:37:22 identifier "Square"
+names.he:37:29 `{`
+names.he:37:31 identifier "side"
+names.he:37:35 `:`
+names.he:37:37 string literal "text"
+names.he:37:44 `}`
+names.he:37:45 `]`
+names.he:37:46 `)`
+names.he:37:47 `.`
+names.he:37:48 identifier "side"
+names.he:37:52 `)`
+names.he:39:1 `let` newline
+names.he:39:5 identifier "shape"
+names.he:39:10 `:`
+names.he:39:12 identifier "Shape"
+names.he:39:18 `=`
+names.he:39:20 identifier "Shape"
+names.he:39:25 `.`
+names.he:39:26 identifier "Flat"
+names.he:39:30 `(`
+names.he:39:31 identifier "square"
+names.he:39:37 `)`
+names.he:40:1 `match` newline
+names.he:40:7 `(`
+names.he:40:8 identifier "shape"
+names.he:40:13 `)`
+names.he:40:15 `{`
+names.he:41:5 identifier "Flat" newline
+names.he:41:9 `(`
+names.he:41:10 identifier "s"
+names.he:41:11 `)`
+names.he:41:13 `{`
+names.he:41:15 `println`
+names.he:41:22 `(`
+names.he:41:23 identifier "s"
+names.he:41:24 `.`
+names.he:41:25 identifier "side"
+names.he:41:29 `)`
+names.he:41:31 `}`
+names.he:42:5 identifier "Nothing" newline
+names.he:42:13 `{`
+names.he:42:14 `}`
+names.he:43:1 `}` newline
+names.he:44:1 `println` newline
+names.he:44:8 `(`
+names.he:44:9 identifier "area"
+names.he:44:13 `.`
+names.he:44:14 identifier "Shape"
+names.he:44:19 `.`
+names.he:44:20 identifier "Nothing"
+names.he:44:28 `==`
+names.he:44:31 identifier "Shape"
+names.he:44:36 `.`
+names.he:44:37 identifier "Nothing"
+names.he:44:44 `)`
+names.he:45:1 `let` newline
+names.he:45:5 identifier "pair"
+names.he:45:9 `:`
+names.he:45:11 identifier "area"
+names.he:45:15 `.`
+names.he:45:16 identifier "Both"
+names.he:45:20 `<`
+names.he:45:21 `int`
+names.he:45:24 `,`
+names.he:45:26 identifier "list"
+names.he:45:30 `<`
+names.he:45:31 identifier "area"
+names.he:45:35 `.`
+names.he:45:36 identifier "Square"
+names.he:45:42 `>`
+names.he:45:43 `>`
+names.he:45:45 `=`
+names.he:45:47 identifier "both"
+names.he:45:51 `(`
+names.he:45:52 int literal "1"
+names.he:45:53 `,`
+names.he:45:55 `[`
+names.he:45:56 identifier "square"
+names.he:45:62 `]`
+names.he:45:63 `)`
+names.he:46:1 `println` newline
+names.he:46:8 `(`
+names.he:46:9 identifier "pair"
+names.he:46:13 `.`
+names.he:46:14 identifier "b"
+names.he:46:15 `[`
+names.he:46:16 int literal "0"
+names.he:46:17 `]`
+names.he:46:18 `.`
+names.he:46:19 identifier "side"
+names.he:46:23 `)`
+names.he:47:1 `println` newline
+names.he:47:8 `(`
+names.he:47:9 `(`
+names.he:47:10 identifier "area"
+names.he:47:14 `.`
+names.he:47:15 identifier "hide"
+names.he:47:19 `(`
+names.he:47:20 `)`
+names.he:47:21 `)`
+names.he:47:22 `.`
+names.he:47:23 identifier "x"
+names.he:47:24 `)`
+names.he:48:1 `let` newline
+names.he:48:5 identifier "f"
+names.he:48:6 `:`
+names.he:48:8 `func`
+names.he:48:12 `(`
+names.he:48:13 identifier "area"
+names.he:48:17 `.`
+names.he:48:18 identifier "Square"
+names.he:48:24 `)`
+names.he:48:26 `->`
+names.he:48:29 `int`
+names.he:48:33 `=`
+names.he:48:35 identifier "area"
+names.he:48:39 `.`
+names.he:48:40 identifier "of"
+names.he:49:1 `println` newline
+names.he:49:8 `(`
+names.he:49:9 identifier "f"
+names.he:49:10 `(`
+names.he:49:11 identifier "square"
+names.he:49:17 `)`
+names.he:49:18 `)`
+names.he:52:1 `fn` newline
+names.he:52:4 identifier "hide"
+names.he:52:8 `(`
+names.he:52:9 identifier "area"
+names.he:52:13 `:`
+names.he:52:15 `string`
+names.he:52:21 `)`
+names.he:52:23 `->`
+names.he:52:26 `int`
+names.he:52:30 `=`
+names.he:52:32 identifier "area"
+names.he:52:36 `.`
+names.he:52:37 identifier "len"
+names.he:53:1 `println` newline
+names.he:53:8 `(`
+names.he:53:9 identifier "hide"
+names.he:53:13 `(`
+names.he:53:14 string literal "abc"
+names.he:53:19 `)`
+names.he:53:20 `)`
+names.he:54:1 end of file newline
+=== tree
+names.he:22:8 struct Square
+  names.he:22:17 field x: int
+names.he:23:4 fn of
+  names.he:23:7 param square: Square
+  names.he:23:4 returns int
+  names.he:23:32 field x
+    names.he:23:32 name square
+names.he:24:4 fn hidden
+  names.he:24:4 returns int
+  names.he:24:22 int 1
+names.he:34:4 fn first<T>
+  names.he:34:13 param xs: list<T>
+  names.he:34:4 returns T
+  names.he:34:33 index
+    names.he:34:33 name xs
+    names.he:34:36 int 0
+names.he:52:4 fn hide
+  names.he:52:9 param area: string
+  names.he:52:4 returns int
+  names.he:52:32 field len
+    names.he:52:32 name area
+lib/area.he:6:12 struct Square
+  lib/area.he:6:21 field side: int
+lib/area.he:19:12 struct Both<A, B>
+  lib/area.he:19:25 field a: A
+  lib/area.he:19:31 field b: B
+lib/area.he:23:8 struct Hidden
+  lib/area.he:23:17 field x: int
+lib/area.he:8:10 enum Shape
+  lib/area.he:9:5 variant Flat
+    lib/area.he:9:10 field square: Square
+  lib/area.he:10:5 variant Nothing
+lib/area.he:4:11 const UNIT: auto
+  lib/area.he:4:18 string "cm"
+lib/area.he:13:8 pub fn of
+  lib/area.he:13:11 param square: Square
+  lib/area.he:13:8 returns int
+  lib/area.he:13:36 call
+    lib/area.he:13:36 field product
+      lib/area.he:13:36 name area_helper
+    lib/area.he:13:56 field side
+      lib/area.he:13:56 name square
+    lib/area.he:13:69 field side
+      lib/area.he:13:69 name square
+lib/area.he:15:15 pub fn Square.grow
+  lib/area.he:15:20 param self: *Square
+  lib/area.he:15:35 param by: int
+  lib/area.he:15:15 returns void
+  lib/area.he:15:46 assign
+    lib/area.he:15:46 field side
+      lib/area.he:15:46 name self
+    lib/area.he:15:58 call
+      lib/area.he:15:58 name grown
+      lib/area.he:15:64 field side
+        lib/area.he:15:64 name self
+      lib/area.he:15:75 name by
+lib/area.he:16:11 fn Square.secret
+  lib/area.he:16:18 param self: Square
+  lib/area.he:16:11 returns int
+  lib/area.he:16:41 field side
+    lib/area.he:16:41 name self
+lib/area.he:18:8 pub fn both<A, B>
+  lib/area.he:18:19 param a: A
+  lib/area.he:18:25 param b: B
+  lib/area.he:18:8 returns Both<A, B>
+  lib/area.he:18:47 struct Both
+    lib/area.he:18:54 set a
+      lib/area.he:18:57 name a
+    lib/area.he:18:60 set b
+      lib/area.he:18:63 name b
+lib/area.he:21:4 fn grown
+  lib/area.he:21:10 param side: int
+  lib/area.he:21:21 param by: int
+  lib/area.he:21:4 returns int
+  lib/area.he:21:39 binary `+` at lib/area.he:21:44
+    lib/area.he:21:39 name side
+    lib/area.he:21:46 name by
+lib/area.he:22:4 fn hidden
+  lib/area.he:22:4 returns void
+lib/area.he:24:8 pub fn hide
+  lib/area.he:24:8 returns Hidden
+  lib/area.he:24:27 struct Hidden
+    lib/area.he:24:36 set x
+      lib/area.he:24:39 int 7
+lib/area_helper.he:2:12 struct Square
+  lib/area_helper.he:2:21 field name: string
+lib/area_helper.he:1:8 pub fn product
+  lib/area_helper.he:1:16 param a: int
+  lib/area_helper.he:1:24 param b: int
+  lib/area_helper.he:1:8 returns int
+  lib/area_helper.he:1:41 binary `*` at lib/area_helper.he:1:43
+    lib/area_helper.he:1:41 name a
+    lib/area_helper.he:1:45 name b
+lib/other/area.he:3:12 struct Square
+  lib/other/area.he:3:21 field side: string
+lib/other/area.he:2:11 const UNIT: auto
+  lib/other/area.he:2:18 string "m"
+lib/other/area.he:4:8 pub fn of
+  lib/other/area.he:4:11 param square: Square
+  lib/other/area.he:4:8 returns int
+  lib/other/area.he:4:36 field len
+    lib/other/area.he:4:36 field side
+      lib/other/area.he:4:36 name square
+names.he:26:5 let square: auto
+  names.he:26:19 struct Square
+    names.he:26:28 set side
+      names.he:26:34 int 3
+names.he:27:1 expression
+  names.he:27:1 call
+    names.he:27:1 field grow
+      names.he:27:1 name square
+    names.he:27:13 int 1
+names.he:28:1 expression
+  names.he:28:1 builtin `println`
+    names.he:28:9 text
+      names.he:28:11 call
+        names.he:28:11 field of
+          names.he:28:11 name area
+        names.he:28:19 name square
+      names.he:28:26 string " "
+      names.he:28:29 field UNIT
+        names.he:28:29 name area
+names.he:29:1 expression
+  names.he:29:1 builtin `println`
+    names.he:29:9 text
+      names.he:29:11 call
+        names.he:29:11 field of
+          names.he:29:11 name other
+        names.he:29:26 struct Square
+          names.he:29:35 set side
+            names.he:29:41 string "four"
+      names.he:29:50 string " "
+      names.he:29:53 field UNIT
+        names.he:29:53 name other
+names.he:30:1 expression
+  names.he:30:1 builtin `println`
+    names.he:30:9 call
+      names.he:30:9 name of
+      names.he:30:12 struct Square
+        names.he:30:21 set x
+          names.he:30:24 int 5
+names.he:31:1 expression
+  names.he:31:1 builtin `println`
+    names.he:31:9 call
+      names.he:31:9 field product
+        names.he:31:9 name helper
+      names.he:31:24 int 6
+      names.he:31:27 call
+        names.he:31:27 name hidden
+names.he:35:1 expression
+  names.he:35:1 builtin `println`
+    names.he:35:9 field side
+      names.he:35:9 call
+        names.he:35:9 name first
+        names.he:35:15 list
+          names.he:35:16 name square
+names.he:36:1 expression
+  names.he:36:1 builtin `println`
+    names.he:36:9 field x
+      names.he:36:9 call
+        names.he:36:9 name first
+        names.he:36:15 list
+          names.he:36:16 struct Square
+            names.he:36:25 set x
+              names.he:36:28 int 9
+names.he:37:1 expression
+  names.he:37:1 builtin `println`
+    names.he:37:9 field side
+      names.he:37:9 call
+        names.he:37:9 name first
+        names.he:37:15 list
+          names.he:37:22 struct Square
+            names.he:37:31 set side
+              names.he:37:37 string "text"
+names.he:39:5 let shape: Shape
+  names.he:39:20 call
+    names.he:39:20 field Flat
+      names.he:39:20 name Shape
+    names.he:39:31 name square
+names.he:40:1 match
+  names.he:40:8 name shape
+names.he:41:5 arm Flat s
+  names.he:41:15 expression
+    names.he:41:15 builtin `println`
+      names.he:41:23 field side
+        names.he:41:23 name s
+names.he:42:5 arm Nothing
+names.he:44:1 expression
+  names.he:44:1 builtin `println`
+    names.he:44:9 binary `==` at names.he:44:28
+      names.he:44:9 field Nothing
+        names.he:44:9 field Shape
+          names.he:44:9 name area
+      names.he:44:31 field Nothing
+        names.he:44:31 name Shape
+names.he:45:5 let pair: Both<int, list<Square>>
+  names.he:45:47 call
+    names.he:45:47 name both
+    names.he:45:52 int 1
+    names.he:45:55 list
+      names.he:45:56 name square
+names.he:46:1 expression
+  names.he:46:1 builtin `println`
+    names.he:46:9 field side
+      names.he:46:9 index
+        names.he:46:9 field b
+          names.he:46:9 name pair
+        names.he:46:16 int 0
+names.he:47:1 expression
+  names.he:47:1 builtin `println`
+    names.he:47:10 field x
+      names.he:47:10 call
+        names.he:47:10 field hide
+          names.he:47:10 name area
+names.he:48:5 let f: func(Square) -> int
+  names.he:48:35 field of
+    names.he:48:35 name area
+names.he:49:1 expression
+  names.he:49:1 builtin `println`
+    names.he:49:9 call
+      names.he:49:9 name f
+      names.he:49:11 name square
+names.he:53:1 expression
+  names.he:53:1 builtin `println`
+    names.he:53:9 call
+      names.he:53:9 name hide
+      names.he:53:14 string "abc"
+=== types
+names.he:22:8 struct Square
+  names.he:22:17 field x: int
+names.he:23:4 fn of
+  names.he:23:7 param square: Square
+  names.he:23:4 returns int
+  names.he:23:32 field x (field 0) : int
+    names.he:23:32 name square (variable) : Square
+names.he:24:4 fn hidden
+  names.he:24:4 returns int
+  names.he:24:22 int 1 : int
+names.he:34:4 fn first<T>
+  names.he:34:13 param xs: list<T>
+  names.he:34:4 returns T
+  names.he:34:33 index : T
+    names.he:34:33 name xs (variable) : list<T>
+    names.he:34:36 int 0 : int
+names.he:52:4 fn hide
+  names.he:52:9 param area: string
+  names.he:52:4 returns int
+  names.he:52:32 field len (length) : int
+    names.he:52:32 name area (variable) : string
+lib/area.he:6:12 struct Square
+  lib/area.he:6:21 field side: int
+lib/area.he:19:12 struct Both<A, B>
+  lib/area.he:19:25 field a: A
+  lib/area.he:19:31 field b: B
+lib/area.he:23:8 struct Hidden
+  lib/area.he:23:17 field x: int
+lib/area.he:8:10 enum Shape
+  lib/area.he:9:5 variant Flat
+    lib/area.he:9:10 field square: Square
+  lib/area.he:10:5 variant Nothing
+lib/area.he:4:11 const UNIT: string
+  lib/area.he:4:18 string "cm" : string
+lib/area.he:13:8 pub fn of
+  lib/area.he:13:11 param square: Square
+  lib/area.he:13:8 returns int
+  lib/area.he:13:36 call (function) : int
+    lib/area.he:13:36 name product (function) : func(int, int) -> int
+    lib/area.he:13:56 field side (field 0) : int
+      lib/area.he:13:56 name square (variable) : Square
+    lib/area.he:13:69 field side (field 0) : int
+      lib/area.he:13:69 name square (variable) : Square
+lib/area.he:15:15 pub fn Square.grow
+  lib/area.he:15:20 param self: *Square
+  lib/area.he:15:35 param by: int
+  lib/area.he:15:15 returns void
+  lib/area.he:15:46 assign
+    lib/area.he:15:46 field side (field 0) : int
+      lib/area.he:15:46 name self (variable) : *Square
+    lib/area.he:15:58 call (function) : int
+      lib/area.he:15:58 name grown (function) : func(int, int) -> int
+      lib/area.he:15:64 field side (field 0) : int
+        lib/area.he:15:64 name self (variable) : *Square
+      lib/area.he:15:75 name by (variable) : int
+lib/area.he:16:11 fn Square.secret
+  lib/area.he:16:18 param self: Square
+  lib/area.he:16:11 returns int
+  lib/area.he:16:41 field side (field 0) : int
+    lib/area.he:16:41 name self (variable) : Square
+lib/area.he:18:8 pub fn both<A, B>
+  lib/area.he:18:19 param a: A
+  lib/area.he:18:25 param b: B
+  lib/area.he:18:8 returns Both<A, B>
+  lib/area.he:18:47 struct Both : Both<A, B>
+    lib/area.he:18:54 set a (0)
+      lib/area.he:18:57 name a (variable) : A
+    lib/area.he:18:60 set b (1)
+      lib/area.he:18:63 name b (variable) : B
+lib/area.he:21:4 fn grown
+  lib/area.he:21:10 param side: int
+  lib/area.he:21:21 param by: int
+  lib/area.he:21:4 returns int
+  lib/area.he:21:39 binary `+` at lib/area.he:21:44 : int
+    lib/area.he:21:39 name side (variable) : int
+    lib/area.he:21:46 name by (variable) : int
+lib/area.he:22:4 fn hidden
+  lib/area.he:22:4 returns void
+lib/area.he:24:8 pub fn hide
+  lib/area.he:24:8 returns Hidden
+  lib/area.he:24:27 struct Hidden : Hidden
+    lib/area.he:24:36 set x (0)
+      lib/area.he:24:39 int 7 : int
+lib/area_helper.he:2:12 struct Square
+  lib/area_helper.he:2:21 field name: string
+lib/area_helper.he:1:8 pub fn product
+  lib/area_helper.he:1:16 param a: int
+  lib/area_helper.he:1:24 param b: int
+  lib/area_helper.he:1:8 returns int
+  lib/area_helper.he:1:41 binary `*` at lib/area_helper.he:1:43 : int
+    lib/area_helper.he:1:41 name a (variable) : int
+    lib/area_helper.he:1:45 name b (variable) : int
+lib/other/area.he:3:12 struct Square
+  lib/other/area.he:3:21 field side: string
+lib/other/area.he:2:11 const UNIT: string
+  lib/other/area.he:2:18 string "m" : string
+lib/other/area.he:4:8 pub fn of
+  lib/other/area.he:4:11 param square: Square
+  lib/other/area.he:4:8 returns int
+  lib/other/area.he:4:36 field len (length) : int
+    lib/other/area.he:4:36 field side (field 0) : string
+      lib/other/area.he:4:36 name square (variable) : Square
+names.he:26:5 let square: auto
+  names.he:26:19 struct Square : Square
+    names.he:26:28 set side (0)
+      names.he:26:34 int 3 : int
+names.he:27:1 expression
+  names.he:27:1 call (method) : void
+    names.he:27:1 field grow (method) : func(*Square, int) -> void
+      names.he:27:1 name square (variable) : Square
+    names.he:27:13 int 1 : int
+names.he:28:1 expression
+  names.he:28:1 builtin `println` : void
+    names.he:28:9 text : string
+      names.he:28:11 call (function) : int
+        names.he:28:11 name of (function) : func(Square) -> int
+        names.he:28:19 name square (variable) : Square
+      names.he:28:26 string " " : string
+      names.he:28:29 name UNIT (constant) : string
+names.he:29:1 expression
+  names.he:29:1 builtin `println` : void
+    names.he:29:9 text : string
+      names.he:29:11 call (function) : int
+        names.he:29:11 name of (function) : func(Square) -> int
+        names.he:29:26 struct Square : Square
+          names.he:29:35 set side (0)
+            names.he:29:41 string "four" : string
+      names.he:29:50 string " " : string
+      names.he:29:53 name UNIT (constant) : string
+names.he:30:1 expression
+  names.he:30:1 builtin `println` : void
+    names.he:30:9 call (function) : int
+      names.he:30:9 name of (function) : func(Square) -> int
+      names.he:30:12 struct Square : Square
+        names.he:30:21 set x (0)
+          names.he:30:24 int 5 : int
+names.he:31:1 expression
+  names.he:31:1 builtin `println` : void
+    names.he:31:9 call (function) : int
+      names.he:31:9 name product (function) : func(int, int) -> int
+      names.he:31:24 int 6 : int
+      names.he:31:27 call (function) : int
+        names.he:31:27 name hidden (function) : func() -> int
+names.he:35:1 expression
+  names.he:35:1 builtin `println` : void
+    names.he:35:9 field side (field 0) : int
+      names.he:35:9 call (function) : Square
+        names.he:35:9 name first (function<Square>) : func(list<Square>) -> Square
+        names.he:35:15 list : list<Square>
+          names.he:35:16 name square (variable) : Square
+names.he:36:1 expression
+  names.he:36:1 builtin `println` : void
+    names.he:36:9 field x (field 0) : int
+      names.he:36:9 call (function) : Square
+        names.he:36:9 name first (function<Square>) : func(list<Square>) -> Square
+        names.he:36:15 list : list<Square>
+          names.he:36:16 struct Square : Square
+            names.he:36:25 set x (0)
+              names.he:36:28 int 9 : int
+names.he:37:1 expression
+  names.he:37:1 builtin `println` : void
+    names.he:37:9 field side (field 0) : string
+      names.he:37:9 call (function) : Square
+        names.he:37:9 name first (function<Square>) : func(list<Square>) -> Square
+        names.he:37:15 list : list<Square>
+          names.he:37:22 struct Square : Square
+            names.he:37:31 set side (0)
+              names.he:37:37 string "text" : string
+names.he:39:5 let shape: Shape
+  names.he:39:20 call (variant) : Shape
+    names.he:39:20 field Flat (variant 0) : Shape
+      names.he:39:20 name Shape (type) : none
+    names.he:39:31 name square (variable) : Square
+names.he:40:1 match
+  names.he:40:8 name shape (variable) : Shape
+names.he:41:5 arm Flat s (variant 0)
+  names.he:41:15 expression
+    names.he:41:15 builtin `println` : void
+      names.he:41:23 field side (field 0) : int
+        names.he:41:23 name s (variable) : Square
+names.he:42:5 arm Nothing (variant 1)
+names.he:44:1 expression
+  names.he:44:1 builtin `println` : void
+    names.he:44:9 binary `==` at names.he:44:28 : bool
+      names.he:44:9 field Nothing (variant 1) : Shape
+        names.he:44:9 name Shape (type) : none
+      names.he:44:31 field Nothing (variant 1) : Shape
+        names.he:44:31 name Shape (type) : none
+names.he:45:5 let pair: Both<int, list<Square>>
+  names.he:45:47 call (function) : Both<int, list<Square>>
+    names.he:45:47 name both (function<int, list<Square>>) : func(int, list<Square>) -> Both<int, list<Square>>
+    names.he:45:52 int 1 : int
+    names.he:45:55 list : list<Square>
+      names.he:45:56 name square (variable) : Square
+names.he:46:1 expression
+  names.he:46:1 builtin `println` : void
+    names.he:46:9 field side (field 0) : int
+      names.he:46:9 index : Square
+        names.he:46:9 field b (field 1) : list<Square>
+          names.he:46:9 name pair (variable) : Both<int, list<Square>>
+        names.he:46:16 int 0 : int
+names.he:47:1 expression
+  names.he:47:1 builtin `println` : void
+    names.he:47:10 field x (field 0) : int
+      names.he:47:10 call (function) : Hidden
+        names.he:47:10 name hide (function) : func() -> Hidden
+names.he:48:5 let f: func(Square) -> int
+  names.he:48:35 name of (function) : func(Square) -> int
+names.he:49:1 expression
+  names.he:49:1 builtin `println` : void
+    names.he:49:9 call (function) : int
+      names.he:49:9 name f (variable) : func(Square) -> int
+      names.he:49:11 name square (variable) : Square
+names.he:53:1 expression
+  names.he:53:1 builtin `println` : void
+    names.he:53:9 call (function) : int
+      names.he:53:9 name hide (function) : func(string) -> int
+      names.he:53:14 string "abc" : string

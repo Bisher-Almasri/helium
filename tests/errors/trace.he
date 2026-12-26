@@ -1,0 +1,18 @@
+//! err: program.he:8:51: runtime error: index 2 is out of range (the length is 2)
+//! err:   called from program.he:11:20, in `middle`
+//! err:   called from program.he:13:37, in `last`
+//! err:   called from program.he:17:13
+//! exit: 1
+struct Box { items: list<int> }
+
+fn Box.get(self: Box, i: int) -> int = self.items[i]
+fn middle(box: Box, i: int) -> int {
+    let first = box.get(0) // returns, so it isn't in the trace
+    -> first + box.get(i)
+}
+fn last<T>(box: Box, x: T) -> int = middle(box, box.items.len)
+
+let box = Box { items: [1, 2] }
+if (box.items.len > 0) {
+    println(last(box, "x"))
+}

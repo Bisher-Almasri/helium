@@ -1,0 +1,24 @@
+// Everything in here that is `pub` can be used by other files.
+use "area_helper.he"
+
+pub const UNIT = "cm"
+
+pub struct Square { side: int }
+
+pub enum Shape {
+    Flat(square: Square)
+    Nothing
+}
+
+pub fn of(square: Square) -> int = area_helper.product(square.side, square.side)
+
+pub fn Square.grow(self: *Square, by: int) { self.side = grown(self.side, by) }
+fn Square.secret(self: Square) -> int = self.side
+
+pub fn both<A, B>(a: A, b: B) -> Both<A, B> = Both { a: a, b: b }
+pub struct Both<A, B> { a: A, b: B }
+
+fn grown(side: int, by: int) -> int = side + by
+fn hidden() {}
+struct Hidden { x: int }
+pub fn hide() -> Hidden = Hidden { x: 7 }

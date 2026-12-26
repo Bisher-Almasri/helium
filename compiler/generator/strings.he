@@ -87,6 +87,7 @@ fn gen_constant(g: *Generator, value: string) -> string {
 fn gen_constants(g: *Generator) {
     // The runtime calls these too. Declare them last, in case the program declares them itself.
     declare_c(g, "malloc", "ptr", "i64")
+    declare_c(g, "dprintf", "i32", "i32, ptr, ...")
     declare_c(g, "exit", "void", "i32")
     declare_c(g, "perror", "void", "ptr")
     declare_c(g, "printf", "i32", "ptr, ...")

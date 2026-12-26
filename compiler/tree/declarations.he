@@ -1,5 +1,7 @@
-// Functions, structs and enums, and the program that they make up.
+// Functions, structs and enums, and the files and program that they make up.
 
+use <std.map>
+use "../errors.he"
 use "../tokens/token.he"
 use "expressions.he"
 use "statements.he"
@@ -12,6 +14,8 @@ struct Param {
 }
 
 struct Function {
+    module: *Module
+    is_pub: bool // whether other files can use it
     receiver: Token // the type that a method is for, as in `fn Point.length`; its value is empty for others
     name: Token
     type_params: list<*TypeParam>
@@ -37,6 +41,8 @@ fn full_name(function: *Function) -> string {
 
 // const name = value
 struct ConstDecl {
+    module: *Module
+    is_pub: bool
     name: Token
     type: *Type // null if it should be inferred
     // The checker works this out, and replaces it with a literal. It is null if there was an error in it.
@@ -50,6 +56,8 @@ struct FieldDecl {
 }
 
 struct StructDecl {
+    module: *Module
+    is_pub: bool
     name: Token
     type_params: list<*TypeParam>
     fields: list<FieldDecl>
@@ -57,6 +65,8 @@ struct StructDecl {
 }
 
 struct EnumDecl {
+    module: *Module
+    is_pub: bool
     name: Token
     type_params: list<*TypeParam>
     variants: list<*Variant>
@@ -79,12 +89,49 @@ struct Variant {
     index: int
 }
 
-// The whole program: the declarations of every file, and the statements of the main one
-struct Program {
+// A file, with everything that is declared in it
+struct Module {
+    name: string // that of the file, with a number if another one has the same name
+    is_pub: bool // whether anything in it is `pub`
+    uses: list<*Use>
     structs: list<*StructDecl>
     enums: list<*EnumDecl>
     consts: list<*ConstDecl>
-    named_types: list<*Type> // every Named type, for the checker to resolve
     functions: list<*Function>
+    named_types: list<*Type> // every Named type, for the checker to resolve
+    // The checker fills this in.
+    names: Names
+}
+
+// What names mean in a file: its own declarations, and those that it gets from other files. Types can have the
+// same name as a function or constant.
+struct Names {
+    structs: Map<string, *StructDecl>
+    enums: Map<string, *EnumDecl>
+    consts: Map<string, *ConstDecl>
+    functions: Map<string, *Function> // by full_name, so this has methods too
+    modules: Map<string, *Module>
+}
+
+fn new_module(name: string) -> *Module = new Module {
+    name: name, is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: [], named_types: []
+    names: Names {
+        structs: string_map(), enums: string_map(), consts: string_map(), functions: string_map(), modules: string_map()
+    }
+}
+
+// use <std.math>, use "file.he" as name, or use <std.math> \{ max, min \}
+struct Use {
+    loc: Loc
+    path: string // `std/math.he` or `file.he`
+    is_library: bool
+    name: Token        // what this file calls it; the value is empty if it only gets some names from it
+    names: list<Token> // those names
+    module: *Module    // null if it can't be loaded
+}
+
+// The whole program: the main file is the first module, and the only one with statements.
+struct Program {
+    modules: list<*Module>
     stmts: list<*Stmt>
 }

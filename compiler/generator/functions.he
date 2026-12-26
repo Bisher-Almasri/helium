@@ -12,6 +12,8 @@ use "types.he"
 
 fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
+    g.function = function
+    gen_frame(g)
     for (i, param in function.params) {
         create_variable(g, param.variable, "%arg." + string(i))
     }
@@ -24,12 +26,32 @@ fn gen_function(g: *Generator, function: *Function) {
 
     if (!g.is_ended) {
         if (function.ret.kind == TypeKind.Void) {
-            end_block(g, "ret void")
+            gen_leave(g, "ret void")
         } else {
             end_block(g, "unreachable") // the checker made sure we can't get here
         }
     }
     finish_function(g, helium_signature(g, function))
+}
+
+// Adds the current function to the list of the ones that are running, which is what a trace shows. Each has a
+// %helium.frame, which links to the one of its caller.
+fn gen_frame(g: *Generator) {
+    if (!g.has_traces) { -> }
+    let name = ""
+    if (g.function) { name = ", in `{full_name(g.function)}`" }
+    g.caller = load(g, "ptr", "@helium.top_frame")
+    g.frame = allocate(g, "%helium.frame")
+    store(g, "%helium.frame", "zeroinitializer", g.frame)
+    store(g, "ptr", g.caller, g.frame)
+    store(g, "ptr", gen_constant(g, name), field_address(g, "%helium.frame", g.frame, 1))
+    store(g, "ptr", g.frame, "@helium.top_frame")
+}
+
+// Returns from the current function.
+fn gen_leave(g: *Generator, ret: string) {
+    if (g.has_traces) { store(g, "ptr", g.caller, "@helium.top_frame") }
+    end_block(g, ret)
 }
 
 // The prefix keeps Helium functions from clashing with C ones, such as `main`.
@@ -43,7 +65,7 @@ fn helium_signature(g: *Generator, function: *Function) -> string {
 }
 
 fn function_name(function: *Function, type_args: list<*Type>) -> string =
-    global_name("he." + full_name(function), type_args)
+    global_name("he." + function.module.name + "." + full_name(function), type_args)
 
 // The name of a function, to call it or use it as a value. For a generic one, `type_args` are the types that
 // it is used with, and this makes sure that there will be a copy for them.

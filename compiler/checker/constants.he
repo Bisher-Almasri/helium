@@ -1,7 +1,6 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
-use <std.map>
 use "../errors.he"
 use "../tokens/token.he"
 use "../tree/tree.he"
@@ -10,36 +9,30 @@ use "declarations.he"
 use "expressions.he"
 use "names.he"
 
-fn check_consts(c: *Checker) {
-    let decls = c.program.consts
-    for (decl in decls) {
-        let name = decl.name
-        let first = find_const(c, name.value)
-        let function = find_function(c, name.value)
-        if (first) {
-            fail_declared_twice(c, "constant", name, first.name)
-        } elif (function) {
-            fail_declared_twice(c, "function", name, function.name)
-        } else {
-            c.consts.set(name.value, decl)
-        }
-    }
-    for (decl in decls) { check_const(c, decl) }
-}
-
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
 // another one.
 fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
     if (decl.progress == Progress.Done) { -> decl.type }
     if (decl.progress == Progress.Busy) {
-        -> fail(c, decl.name.loc, "the value of `" + decl.name.value + "` depends on itself")
+        let path: list<Token> = [] // from this one back to itself
+        let is_between = false
+        for (busy in c.busy_consts) {
+            if (is_between) { path.push(busy.name) }
+            is_between = is_between || busy == decl
+        }
+        -> fail(c, decl.name.loc, "the value of `{decl.name.value}` depends on itself{show_path(path)}")
     }
     decl.progress = Progress.Busy
+    c.busy_consts.push(decl)
+    let outer = c.module
+    c.module = decl.module
 
     let type = check_expr(c, decl.value, decl.type)
     if (decl.type) { expect_type(c, decl.value, decl.type) } else { decl.type = type }
     if (is_unknown(type)) { decl.value = null } else { decl.value = evaluate(c, decl.value) }
     decl.progress = Progress.Done
+    c.busy_consts.pop()
+    c.module = outer
     -> decl.type
 }
 

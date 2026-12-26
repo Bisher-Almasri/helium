@@ -19,6 +19,42 @@ define internal ptr @helium_arg(i64 %index) \{
   ret ptr %arg
 \}
 
+; A function that is running: the frame of its caller, how to show its name, and where it is calling another one
+%helium.frame = type \{ ptr, ptr, ptr \}
+@helium.top_frame = internal global ptr null
+@helium.trace_line = private constant [20 x i8] c\"  called from %s%s\\0A\\00\"
+@helium.trace_more = private constant [7 x i8] c\"  ...\\0A\\00\"
+
+; Shows where the current function was called from, and where that one was, and so on. <std.assert> declares it.
+define internal void @helium_trace() \{
+entry:
+  %top = load ptr, ptr @helium.top_frame
+  %has_frames = icmp ne ptr %top, null
+  br i1 %has_frames, label %next, label %end
+next:
+  %frame = phi ptr [ %top, %entry ], [ %caller, %show ]
+  %count = phi i64 [ 0, %entry ], [ %more, %show ]
+  %caller = load ptr, ptr %frame
+  %is_last = icmp eq ptr %caller, null
+  br i1 %is_last, label %end, label %check
+check:
+  %is_long = icmp eq i64 %count, 20
+  br i1 %is_long, label %stop, label %show
+show:
+  %more = add i64 %count, 1
+  %name_address = getelementptr %helium.frame, ptr %caller, i32 0, i32 1
+  %name = load ptr, ptr %name_address
+  %loc_address = getelementptr %helium.frame, ptr %caller, i32 0, i32 2
+  %loc = load ptr, ptr %loc_address
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.trace_line, ptr %loc, ptr %name)
+  br label %next
+stop:
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.trace_more)
+  br label %end
+end:
+  ret void
+\}
+
 @helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
 ; Nothing is ever freed: compilers don't run for long, and it keeps the language simple.

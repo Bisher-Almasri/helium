@@ -38,7 +38,7 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             } elif (type.kind == TypeKind.Void) {
                 type = fail(c, node.value.loc, "this has no value to store")
             }
-            node.variable = declare(c, node.name, type)
+            node.variable = declare_unless_ignored(c, node.name, type)
             -> true
         }
         Assign(target, value) {
@@ -57,10 +57,15 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             -> true
         }
         Expression(expr) {
-            if (is_unknown(check_expr(c, expr, null))) { -> true }
+            let type = check_expr(c, expr, null)
+            if (is_unknown(type)) { -> true }
+            if (result_types(type).len > 0) {
+                warn(c.errors, stmt.loc, "this ignores an error; pass it on with `?`, look at it with `match`, or write `let _ = ...`")
+            }
             match (expr.kind) {
                 Builtin(function, _) { -> function != Tok.Exit }
                 Call(_) { -> true }
+                Try(_, _) { -> true }
                 else { fail(c, stmt.loc, "the value of this expression is not used") }
             }
             -> true
@@ -253,11 +258,14 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
 
 // The left side of an assignment
 fn check_target(c: *Checker, target: *Expr) {
+    resolve_module(c, target)
     match (target.kind) {
         Name(node) {
             let what = ""
-            if (find_const(c, node.name)) { what = "constant" } elif (find_function(c, node.name)) { what = "function" }
-            if (!find_variable(c, node.name) && what != "") {
+            if (find_const(c, node.module, node.name)) { what = "constant" } elif (find_function(c, node.module, node.name)) { what = "function" }
+            let variable: *Variable = null
+            if (!node.module) { variable = find_variable(c, node.name) }
+            if (!variable && what != "") {
                 target.type = fail(c, target.loc, "can't assign to the " + what + " `" + node.name + "`")
                 ->
             }

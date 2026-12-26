@@ -1,0 +1,28 @@
+=== tokens
+circular_const.he:1:1 `use`
+circular_const.he:1:5 string literal "circular_const_back.he"
+circular_const.he:3:1 `pub` newline
+circular_const.he:3:5 `const`
+circular_const.he:3:11 identifier "A"
+circular_const.he:3:13 `=`
+circular_const.he:3:15 int literal "1"
+circular_const.he:3:17 `+`
+circular_const.he:3:19 identifier "circular_const_back"
+circular_const.he:3:38 `.`
+circular_const.he:3:39 identifier "B"
+circular_const.he:4:1 end of file newline
+=== tree
+circular_const.he:3:11 const A: auto
+  circular_const.he:3:15 binary `+` at circular_const.he:3:17
+    circular_const.he:3:15 int 1
+    circular_const.he:3:19 field B
+      circular_const.he:3:19 name circular_const_back
+circular_const_back.he:3:11 const B: auto
+  circular_const_back.he:3:15 binary `*` at circular_const_back.he:3:32
+    circular_const_back.he:3:15 field A
+      circular_const_back.he:3:15 name circular_const
+    circular_const_back.he:3:34 int 2
+=== types
+circular_const.he:3:11: error: the value of `A` depends on itself, through `B` at circular_const_back.he:3:11
+  3 | pub const A = 1 + circular_const_back.B
+    |           ^

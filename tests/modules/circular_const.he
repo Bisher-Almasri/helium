@@ -1,0 +1,4 @@
+//! error: lib/circular_const.he:3:11: the value of `A` depends on itself, through `B` at lib/circular_const_back.he:3:11
+use "lib/circular_const.he"
+
+println(circular_const.A)

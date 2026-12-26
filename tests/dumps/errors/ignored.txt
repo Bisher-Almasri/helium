@@ -1,0 +1,96 @@
+=== tokens
+ignored.he:6:1 `use` newline
+ignored.he:6:5 string literal "lib/result.he"
+ignored.he:6:21 `{`
+ignored.he:6:23 identifier "Result"
+ignored.he:6:30 `}`
+ignored.he:8:1 `fn` newline
+ignored.he:8:4 identifier "save"
+ignored.he:8:8 `(`
+ignored.he:8:9 `)`
+ignored.he:8:11 `->`
+ignored.he:8:14 identifier "Result"
+ignored.he:8:20 `<`
+ignored.he:8:21 `bool`
+ignored.he:8:25 `,`
+ignored.he:8:27 `string`
+ignored.he:8:33 `>`
+ignored.he:8:35 `{`
+ignored.he:9:5 `println` newline
+ignored.he:9:12 `(`
+ignored.he:9:13 string literal "saved"
+ignored.he:9:20 `)`
+ignored.he:10:5 `->` newline
+ignored.he:10:8 identifier "Result"
+ignored.he:10:14 `.`
+ignored.he:10:15 identifier "Ok"
+ignored.he:10:17 `(`
+ignored.he:10:18 `true`
+ignored.he:10:22 `)`
+ignored.he:11:1 `}` newline
+ignored.he:13:1 identifier "save" newline
+ignored.he:13:5 `(`
+ignored.he:13:6 `)`
+ignored.he:14:1 `let` newline
+ignored.he:14:5 identifier "_"
+ignored.he:14:7 `=`
+ignored.he:14:9 identifier "save"
+ignored.he:14:13 `(`
+ignored.he:14:14 `)`
+ignored.he:15:1 identifier "save" newline
+ignored.he:15:5 `(`
+ignored.he:15:6 `)`
+ignored.he:15:7 `?`
+ignored.he:16:1 end of file newline
+=== tree
+ignored.he:8:4 fn save
+  ignored.he:8:4 returns Result<bool, string>
+  ignored.he:9:5 expression
+    ignored.he:9:5 builtin `println`
+      ignored.he:9:13 string "saved"
+  ignored.he:10:5 return
+    ignored.he:10:8 call
+      ignored.he:10:8 field Ok
+        ignored.he:10:8 name Result
+      ignored.he:10:18 bool true
+lib/result.he:1:10 enum Result<T, E>
+  lib/result.he:2:5 variant Ok
+    lib/result.he:2:8 field value: T
+  lib/result.he:3:5 variant Failed
+    lib/result.he:3:12 field error: E
+ignored.he:13:1 expression
+  ignored.he:13:1 call
+    ignored.he:13:1 name save
+ignored.he:14:5 let _: auto
+  ignored.he:14:9 call
+    ignored.he:14:9 name save
+ignored.he:15:1 expression
+  ignored.he:15:1 try at ignored.he:15:7
+    ignored.he:15:1 call
+      ignored.he:15:1 name save
+=== types
+ignored.he:8:4 fn save
+  ignored.he:8:4 returns Result<bool, string>
+  ignored.he:9:5 expression
+    ignored.he:9:5 builtin `println` : void
+      ignored.he:9:13 string "saved" : string
+  ignored.he:10:5 return
+    ignored.he:10:8 call (variant) : Result<bool, string>
+      ignored.he:10:8 field Ok (variant 0) : Result<bool, string>
+        ignored.he:10:8 name Result (type) : none
+      ignored.he:10:18 bool true : bool
+lib/result.he:1:10 enum Result<T, E>
+  lib/result.he:2:5 variant Ok
+    lib/result.he:2:8 field value: T
+  lib/result.he:3:5 variant Failed
+    lib/result.he:3:12 field error: E
+ignored.he:13:1 expression
+  ignored.he:13:1 call (function) : Result<bool, string>
+    ignored.he:13:1 name save (function) : func() -> Result<bool, string>
+ignored.he:14:5 let _: auto
+  ignored.he:14:9 call (function) : Result<bool, string>
+    ignored.he:14:9 name save (function) : func() -> Result<bool, string>
+ignored.he:15:1 expression
+  ignored.he:15:1 try at ignored.he:15:7 : bool
+    ignored.he:15:1 call (function) : Result<bool, string>
+      ignored.he:15:1 name save (function) : func() -> Result<bool, string>

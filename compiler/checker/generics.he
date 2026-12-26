@@ -71,12 +71,13 @@ fn are_bound(types: list<*Type>, bindings: Bindings) -> bool {
 
 // Whether an expression only has a type if the context says which one it should be
 fn needs_type(c: *Checker, expr: *Expr) -> bool {
+    resolve_module(c, expr)
     match (expr.kind) {
         Null { -> true }
         List(items) { -> items.len == 0 }
         New(value) { -> needs_type(c, value) }
         Name(node) {
-            let function = generic_function(c, node.name)
+            let function = generic_function(c, node)
             -> function != null
         }
         Field(node) {
@@ -89,9 +90,10 @@ fn needs_type(c: *Checker, expr: *Expr) -> bool {
 }
 
 // The generic function that a name refers to, or null if it is anything else.
-fn generic_function(c: *Checker, name: string) -> *Function {
-    if (find_variable(c, name) || find_const(c, name)) { -> null }
-    let function = find_function(c, name)
+fn generic_function(c: *Checker, node: *NameExpr) -> *Function {
+    if (!node.module && find_variable(c, node.name)) { -> null }
+    if (find_const(c, node.module, node.name)) { -> null }
+    let function = find_function(c, node.module, node.name)
     if (!function) { -> null }
     if (function.type_params.len == 0) { -> null }
     -> function
@@ -160,7 +162,7 @@ fn infer_from(c: *Checker, arg: *Expr, type: *Type, found: Bindings, hints: Bind
     let actual = check_expr(c, arg, hint)
     if (is_unknown(actual)) { -> false }
     if (unify(type, actual, found)) { -> true }
-    fail(c, arg.loc, "expected {show_type(substitute(type, found))}, found {show_type(actual)}")
+    fail_type(c, arg.loc, substitute(type, found), actual)
     -> false
 }
 

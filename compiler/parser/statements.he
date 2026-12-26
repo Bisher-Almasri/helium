@@ -60,6 +60,7 @@ fn parse_stmt(p: *Parser) -> *Stmt {
         Struct { -> misplaced(p, "types can only be declared at the top level") }
         Enum { -> misplaced(p, "types can only be declared at the top level") }
         Const { -> misplaced(p, "constants can only be declared at the top level; use `let` here") }
+        Pub { -> misplaced(p, "`pub` is only allowed at the top level") }
         Use { -> misplaced(p, "`use` is only allowed at the top level") }
         else {}
     }
@@ -80,12 +81,15 @@ fn parse_stmt(p: *Parser) -> *Stmt {
 fn misplaced(p: *Parser, message: string) -> *Stmt {
     let loc = peek(p, 0).loc
     report(p.errors, loc, message)
+    accept(p, Tok.Pub)
     match (peek(p, 0).kind) {
         Struct { parse_struct(p) }
         Enum { parse_enum(p) }
         Const { parse_const(p) }
         Use { parse_use(p) }
-        else { parse_function(p) }
+        Fn { parse_function(p) }
+        Extern { parse_function(p) }
+        else { fail_expected(p, "a declaration after `pub`") }
     }
     -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [] }))
 }

@@ -1,0 +1,4 @@
+// The same file name, and the same names in it, as the other area.he
+pub const UNIT = "m"
+pub struct Square { side: string }
+pub fn of(square: Square) -> int = square.side.len

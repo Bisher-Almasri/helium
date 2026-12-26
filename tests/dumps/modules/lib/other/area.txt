@@ -1,0 +1,53 @@
+=== tokens
+area.he:2:1 `pub` newline
+area.he:2:5 `const`
+area.he:2:11 identifier "UNIT"
+area.he:2:16 `=`
+area.he:2:18 string literal "m"
+area.he:3:1 `pub` newline
+area.he:3:5 `struct`
+area.he:3:12 identifier "Square"
+area.he:3:19 `{`
+area.he:3:21 identifier "side"
+area.he:3:25 `:`
+area.he:3:27 `string`
+area.he:3:34 `}`
+area.he:4:1 `pub` newline
+area.he:4:5 `fn`
+area.he:4:8 identifier "of"
+area.he:4:10 `(`
+area.he:4:11 identifier "square"
+area.he:4:17 `:`
+area.he:4:19 identifier "Square"
+area.he:4:25 `)`
+area.he:4:27 `->`
+area.he:4:30 `int`
+area.he:4:34 `=`
+area.he:4:36 identifier "square"
+area.he:4:42 `.`
+area.he:4:43 identifier "side"
+area.he:4:47 `.`
+area.he:4:48 identifier "len"
+area.he:5:1 end of file newline
+=== tree
+area.he:3:12 struct Square
+  area.he:3:21 field side: string
+area.he:2:11 const UNIT: auto
+  area.he:2:18 string "m"
+area.he:4:8 pub fn of
+  area.he:4:11 param square: Square
+  area.he:4:8 returns int
+  area.he:4:36 field len
+    area.he:4:36 field side
+      area.he:4:36 name square
+=== types
+area.he:3:12 struct Square
+  area.he:3:21 field side: string
+area.he:2:11 const UNIT: string
+  area.he:2:18 string "m" : string
+area.he:4:8 pub fn of
+  area.he:4:11 param square: Square
+  area.he:4:8 returns int
+  area.he:4:36 field len (length) : int
+    area.he:4:36 field side (field 0) : string
+      area.he:4:36 name square (variable) : Square

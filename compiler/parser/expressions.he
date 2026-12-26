@@ -67,6 +67,8 @@ fn parse_unary(p: *Parser) -> *Expr {
         } elif (accept(p, Tok.Dot)) {
             let node = new FieldExpr { base: expr, name: expect(p, Tok.Ident), kind: FieldKind.StructField(0) }
             expr = new_expr(expr.loc, ExprKind.Field(node))
+        } elif (at(p, Tok.Question)) {
+            expr = new_expr(expr.loc, ExprKind.Try(expr, advance(p).loc))
         } else {
             break
         }
@@ -134,7 +136,12 @@ fn parse_term(p: *Parser) -> *Expr {
         }
         Ident {
             advance(p)
-            if (at_struct_body(p)) { -> parse_struct_expr(p, token) }
+            if (at_struct_body(p, 0)) { -> parse_struct_expr(p, "", token) }
+            // module.Name \{ ... \}
+            if (at(p, Tok.Dot) && peek(p, 1).kind == Tok.Ident && !at_expr_end(p) && at_struct_body(p, 2)) {
+                advance(p)
+                -> parse_struct_expr(p, token.value, advance(p))
+            }
             -> new_name(token)
         }
         OpenSquare {
@@ -143,7 +150,11 @@ fn parse_term(p: *Parser) -> *Expr {
         }
         IntType { -> parse_cast(p) }
         ByteType { -> parse_cast(p) }
-        StringType { -> parse_cast(p) }
+        StringType {
+            if (peek(p, 1).kind != Tok.Dot) { -> parse_cast(p) }
+            // <std.string> has the name of a type.
+            -> new_name(named(advance(p)))
+        }
         OpenParen { -> parse_parenthesized(p) }
         Exit { -> parse_builtin(p) }
         Print { -> parse_builtin(p) }
@@ -182,14 +193,16 @@ fn parse_builtin(p: *Parser) -> *Expr {
 }
 
 // Whether a `{` after a name starts a struct expression, rather than a new scope
-fn at_struct_body(p: *Parser) -> bool {
-    if (!at(p, Tok.OpenBrace) || at_expr_end(p)) { -> false }
-    let next = peek(p, 1).kind
-    -> next == Tok.CloseBrace || (next == Tok.Ident && peek(p, 2).kind == Tok.Colon)
+// `offset` is where the `\{` should be, counted from the next token.
+fn at_struct_body(p: *Parser, offset: int) -> bool {
+    let open = peek(p, offset)
+    if (open.kind != Tok.OpenBrace || (open.newline_before && p.bracket_depth == 0)) { -> false }
+    let next = peek(p, offset + 1).kind
+    -> next == Tok.CloseBrace || (next == Tok.Ident && peek(p, offset + 2).kind == Tok.Colon)
 }
 
-// The name was already read.
-fn parse_struct_expr(p: *Parser, name: Token) -> *Expr {
+// The name was already read. `qualifier` is the name of its module, or empty.
+fn parse_struct_expr(p: *Parser, qualifier: string, name: Token) -> *Expr {
     let fields: list<StructExprField> = []
     expect(p, Tok.OpenBrace)
     // Newlines count again in here, even if the expression itself is inside parentheses.
@@ -203,7 +216,7 @@ fn parse_struct_expr(p: *Parser, name: Token) -> *Expr {
     }
     expect(p, Tok.CloseBrace)
     p.bracket_depth = outer_depth
-    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(name), fields: fields }))
+    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(qualifier, name), fields: fields }))
 }
 
 fn int_value(p: *Parser, token: Token, negative: bool) -> int {

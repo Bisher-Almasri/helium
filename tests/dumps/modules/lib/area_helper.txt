@@ -1,0 +1,48 @@
+=== tokens
+area_helper.he:1:1 `pub`
+area_helper.he:1:5 `fn`
+area_helper.he:1:8 identifier "product"
+area_helper.he:1:15 `(`
+area_helper.he:1:16 identifier "a"
+area_helper.he:1:17 `:`
+area_helper.he:1:19 `int`
+area_helper.he:1:22 `,`
+area_helper.he:1:24 identifier "b"
+area_helper.he:1:25 `:`
+area_helper.he:1:27 `int`
+area_helper.he:1:30 `)`
+area_helper.he:1:32 `->`
+area_helper.he:1:35 `int`
+area_helper.he:1:39 `=`
+area_helper.he:1:41 identifier "a"
+area_helper.he:1:43 `*`
+area_helper.he:1:45 identifier "b"
+area_helper.he:2:1 `pub` newline
+area_helper.he:2:5 `struct`
+area_helper.he:2:12 identifier "Square"
+area_helper.he:2:19 `{`
+area_helper.he:2:21 identifier "name"
+area_helper.he:2:25 `:`
+area_helper.he:2:27 `string`
+area_helper.he:2:34 `}`
+area_helper.he:3:1 end of file newline
+=== tree
+area_helper.he:2:12 struct Square
+  area_helper.he:2:21 field name: string
+area_helper.he:1:8 pub fn product
+  area_helper.he:1:16 param a: int
+  area_helper.he:1:24 param b: int
+  area_helper.he:1:8 returns int
+  area_helper.he:1:41 binary `*` at area_helper.he:1:43
+    area_helper.he:1:41 name a
+    area_helper.he:1:45 name b
+=== types
+area_helper.he:2:12 struct Square
+  area_helper.he:2:21 field name: string
+area_helper.he:1:8 pub fn product
+  area_helper.he:1:16 param a: int
+  area_helper.he:1:24 param b: int
+  area_helper.he:1:8 returns int
+  area_helper.he:1:41 binary `*` at area_helper.he:1:43 : int
+    area_helper.he:1:41 name a (variable) : int
+    area_helper.he:1:45 name b (variable) : int

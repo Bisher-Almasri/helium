@@ -21,6 +21,7 @@ fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string
         call += ", i64 " + arg
     }
     emit(g, call + ")")
+    if (g.has_traces) { emit(g, "call void () @helium_trace()") }
     gen_exit(g, "1")
 
     start_block(g, ok_label)

@@ -44,6 +44,7 @@ struct Type {
     elem: *Type
     // Only used by Named, Struct, Enum and Param
     name: string
+    qualifier: string // the `map` in `map.Map`, or empty; only used by Named
     loc: Loc
     args: list<*Type> // what the type parameters of the declaration stand for
     struct_decl: *StructDecl
@@ -58,6 +59,7 @@ fn new_type(kind: TypeKind) -> *Type = new Type {
     ret: null
     elem: null
     name: ""
+    qualifier: ""
     loc: no_loc()
     args: []
     struct_decl: null
@@ -185,7 +187,12 @@ fn substitute_args(type: *Type, bindings: Bindings) -> *Type {
     -> result
 }
 
-fn show_type(type: *Type) -> string {
+fn show_type(type: *Type) -> string = describe_type(type, false)
+
+// Like show_type, but different for each type: two files can have a type with the same name.
+fn type_key(type: *Type) -> string = describe_type(type, true)
+
+fn describe_type(type: *Type, with_modules: bool) -> string {
     match (type.kind) {
         Void { -> "void" }
         Int { -> "int" }
@@ -194,19 +201,24 @@ fn show_type(type: *Type) -> string {
         String { -> "string" }
         CInt { -> "c_int" }
         Unknown { -> "?" }
-        Pointer { -> "*" + show_type(type.elem) }
-        List { -> "list<" + show_type(type.elem) + ">" }
-        Func { -> "func(" + show_types(type.params) + ") -> " + show_type(type.ret) }
+        Pointer { -> "*" + describe_type(type.elem, with_modules) }
+        List { -> "list<" + describe_type(type.elem, with_modules) + ">" }
+        Func { -> "func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(type.ret, with_modules) }
         else {
-            if (type.args.len == 0) { -> type.name }
-            -> type.name + "<" + show_types(type.args) + ">"
+            let name = type.name
+            if (with_modules && type.struct_decl) { name = type.struct_decl.module.name + "." + name }
+            if (with_modules && type.enum_decl) { name = type.enum_decl.module.name + "." + name }
+            if (type.args.len == 0) { -> name }
+            -> name + "<" + describe_types(type.args, with_modules) + ">"
         }
     }
 }
 
-fn show_types(types: list<*Type>) -> string {
+fn show_types(types: list<*Type>) -> string = describe_types(types, false)
+
+fn describe_types(types: list<*Type>, with_modules: bool) -> string {
     let shown: list<string> = []
-    for (type in types) { shown.push(show_type(type)) }
+    for (type in types) { shown.push(describe_type(type, with_modules)) }
     -> join(shown, ", ")
 }
 

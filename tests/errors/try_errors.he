@@ -1,0 +1,21 @@
+//! error: 14:25: `?` returns the error, so `a` has to return a Result, not int
+//! error: 15:48: the error here is string, but `b` returns int
+//! error: 16:18: `?` returns the error, so `c` has to return a Result, not void
+//! error: 17:44: `?` only works on a Result, and this is int
+//! error: 18:36: expected Result<string, string>, found Result<int, string>
+//! error: 19:33: expected Result<int, string>, found int
+//! error: 20:8: at the top level, `?` can only show an error that is a string, and this one is int
+//! error: 21:1: `oops` is not declared
+use "lib/result.he" { Result }
+
+fn number() -> Result<int, string> = Result.Ok(1)
+fn coded() -> Result<int, int> = Result.Failed(1)
+
+fn a() -> int = number()?
+fn b() -> Result<int, int> = Result.Ok(number()?)
+fn c() { number()? }
+fn d() -> Result<int, string> = Result.Ok(5?)
+fn e() -> Result<string, string> = Result.Ok(number()?)
+fn f() -> Result<int, string> = number()? // not a Result anymore
+coded()?
+oops()?

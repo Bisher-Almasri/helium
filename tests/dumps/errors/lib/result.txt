@@ -1,0 +1,36 @@
+=== tokens
+result.he:1:1 `pub`
+result.he:1:5 `enum`
+result.he:1:10 identifier "Result"
+result.he:1:16 `<`
+result.he:1:17 identifier "T"
+result.he:1:18 `,`
+result.he:1:20 identifier "E"
+result.he:1:21 `>`
+result.he:1:23 `{`
+result.he:2:5 identifier "Ok" newline
+result.he:2:7 `(`
+result.he:2:8 identifier "value"
+result.he:2:13 `:`
+result.he:2:15 identifier "T"
+result.he:2:16 `)`
+result.he:3:5 identifier "Failed" newline
+result.he:3:11 `(`
+result.he:3:12 identifier "error"
+result.he:3:17 `:`
+result.he:3:19 identifier "E"
+result.he:3:20 `)`
+result.he:4:1 `}` newline
+result.he:5:1 end of file newline
+=== tree
+result.he:1:10 enum Result<T, E>
+  result.he:2:5 variant Ok
+    result.he:2:8 field value: T
+  result.he:3:5 variant Failed
+    result.he:3:12 field error: E
+=== types
+result.he:1:10 enum Result<T, E>
+  result.he:2:5 variant Ok
+    result.he:2:8 field value: T
+  result.he:3:5 variant Failed
+    result.he:3:12 field error: E

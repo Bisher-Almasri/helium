@@ -12,7 +12,8 @@ struct Parser {
     tokens: list<Token>
     index: int
     bracket_depth: int // of parentheses and square brackets
-    program: *Program
+    module: *Module // that this is reading
+    is_pub: bool    // whether the current declaration starts with `pub`
     errors: Errors
     // Set after a syntax error. Until `recover` finds a place to continue from, the rest of the parser only
     // sees the end of the file, so that everything it is in the middle of ends.
@@ -20,35 +21,39 @@ struct Parser {
     type_params: list<*TypeParam> // of the declaration that we are in
 }
 
-// Adds everything in a file to `program`, and returns the files that it uses.
-fn parse_file(tokens: list<Token>, program: *Program, errors: Errors, is_main: bool) -> list<FileUse> {
+// Adds everything in a file to `module`, and its statements to `stmts`.
+fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, errors: Errors, is_main: bool) {
     let p = new Parser {
-        tokens: tokens, index: 0, bracket_depth: 0, program: program, errors: errors, is_lost: false, type_params: []
+        tokens: tokens, index: 0, bracket_depth: 0, module: module, is_pub: false, errors: errors, is_lost: false
+        type_params: []
     }
-    let uses: list<FileUse> = []
     let has_stmts = false
     while (!at(p, Tok.EndOfFile)) {
         let start = p.index
+        p.is_pub = accept(p, Tok.Pub)
+        if (p.is_pub) {
+            module.is_pub = true
+            if (!is_declaration(peek(p, 0).kind) || at(p, Tok.Use)) { fail_expected(p, "a declaration after `pub`") }
+        }
         if (at(p, Tok.Fn) || at(p, Tok.Extern)) {
-            program.functions.push(parse_function(p))
+            module.functions.push(parse_function(p))
         } elif (at(p, Tok.Struct)) {
-            program.structs.push(parse_struct(p))
+            module.structs.push(parse_struct(p))
         } elif (at(p, Tok.Enum)) {
-            program.enums.push(parse_enum(p))
+            module.enums.push(parse_enum(p))
         } elif (at(p, Tok.Const)) {
-            program.consts.push(parse_const(p))
+            module.consts.push(parse_const(p))
         } elif (at(p, Tok.Use)) {
-            uses.push(parse_use(p))
+            module.uses.push(parse_use(p))
         } else {
             if (!is_main && !has_stmts) {
                 report(errors, peek(p, 0).loc, "a file that is loaded with `use` can only contain declarations, not statements")
                 has_stmts = true
             }
-            program.stmts.push(parse_stmt(p))
+            stmts.push(parse_stmt(p))
         }
         if (p.is_lost) { recover(p, start, 0) }
     }
-    -> uses
 }
 
 // Finds a place to continue after a syntax error in the statement or declaration that started at the token
@@ -76,7 +81,8 @@ fn recover(p: *Parser, start: int, bracket_depth: int) {
 fn starts_top_level(token: Token) -> bool = token.loc.col == 1 && is_declaration(token.kind)
 
 fn is_declaration(kind: Tok) -> bool =
-    kind == Tok.Fn || kind == Tok.Extern || kind == Tok.Struct || kind == Tok.Enum || kind == Tok.Use || kind == Tok.Const
+    kind == Tok.Fn || kind == Tok.Extern || kind == Tok.Struct || kind == Tok.Enum || kind == Tok.Use || kind == Tok.Const ||
+    kind == Tok.Pub
 
 fn peek(p: *Parser, offset: int) -> Token {
     // The last token is always EndOfFile.

@@ -9,7 +9,11 @@ fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     let token = peek(p, 0)
     if (accept(p, Tok.IntType)) { -> new_type(TypeKind.Int) }
     if (accept(p, Tok.ByteType)) { -> new_type(TypeKind.Byte) }
-    if (accept(p, Tok.StringType)) { -> new_type(TypeKind.String) }
+    if (accept(p, Tok.StringType)) {
+        // <std.string> has the name of a type.
+        if (at(p, Tok.Dot)) { -> parse_named_type(p, named(token)) }
+        -> new_type(TypeKind.String)
+    }
     if (accept(p, Tok.BoolType)) { -> new_type(TypeKind.Bool) }
     if (accept(p, Tok.Star)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
 
@@ -76,12 +80,17 @@ fn parse_type_params(p: *Parser) -> list<*TypeParam> {
     -> params
 }
 
-// The name was already read. Its arguments may follow.
+// The name was already read. If it is that of a module, a dot and another name follow. Then there may be
+// arguments.
 fn parse_named_type(p: *Parser, name: Token) -> *Type {
+    if (accept(p, Tok.Dot)) { -> parse_type_args(p, new_named_type(name.value, expect(p, Tok.Ident))) }
     for (param in p.type_params) {
         if (param.name.value == name.value) { -> type_of_param(param) }
     }
-    let type = new_named_type(name)
+    -> parse_type_args(p, new_named_type("", name))
+}
+
+fn parse_type_args(p: *Parser, type: *Type) -> *Type {
     if (accept(p, Tok.Less)) {
         while (true) {
             type.args.push(parse_type(p, false))
@@ -89,12 +98,13 @@ fn parse_named_type(p: *Parser, name: Token) -> *Type {
         }
         parse_type_end(p)
     }
-    p.program.named_types.push(type)
+    p.module.named_types.push(type)
     -> type
 }
 
-fn new_named_type(name: Token) -> *Type {
+fn new_named_type(qualifier: string, name: Token) -> *Type {
     let type = new_type(TypeKind.Named)
+    type.qualifier = qualifier
     type.name = name.value
     type.loc = name.loc
     -> type
