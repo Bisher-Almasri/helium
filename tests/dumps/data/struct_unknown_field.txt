@@ -1,0 +1,33 @@
+=== tokens
+struct_unknown_field.he:2:1 `struct` newline
+struct_unknown_field.he:2:8 identifier "P"
+struct_unknown_field.he:2:10 `{`
+struct_unknown_field.he:2:12 identifier "x"
+struct_unknown_field.he:2:13 `:`
+struct_unknown_field.he:2:15 `int`
+struct_unknown_field.he:2:19 `}`
+struct_unknown_field.he:3:1 `let` newline
+struct_unknown_field.he:3:5 identifier "p"
+struct_unknown_field.he:3:7 `=`
+struct_unknown_field.he:3:9 identifier "P"
+struct_unknown_field.he:3:11 `{`
+struct_unknown_field.he:3:13 identifier "x"
+struct_unknown_field.he:3:14 `:`
+struct_unknown_field.he:3:16 int literal "1"
+struct_unknown_field.he:3:17 `,`
+struct_unknown_field.he:3:19 identifier "z"
+struct_unknown_field.he:3:20 `:`
+struct_unknown_field.he:3:22 int literal "2"
+struct_unknown_field.he:3:24 `}`
+struct_unknown_field.he:4:1 end of file newline
+=== tree
+struct_unknown_field.he:2:8 struct P
+  struct_unknown_field.he:2:12 field x: int
+struct_unknown_field.he:3:5 let p: auto
+  struct_unknown_field.he:3:9 struct P
+    struct_unknown_field.he:3:13 set x
+      struct_unknown_field.he:3:16 int 1
+    struct_unknown_field.he:3:19 set z
+      struct_unknown_field.he:3:22 int 2
+=== types
+struct_unknown_field.he:3:19: error: P has no field `z`

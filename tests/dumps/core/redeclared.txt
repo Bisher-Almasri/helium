@@ -1,0 +1,17 @@
+=== tokens
+redeclared.he:2:1 `let` newline
+redeclared.he:2:5 identifier "x"
+redeclared.he:2:7 `=`
+redeclared.he:2:9 int literal "1"
+redeclared.he:3:1 `let` newline
+redeclared.he:3:5 identifier "x"
+redeclared.he:3:7 `=`
+redeclared.he:3:9 int literal "2"
+redeclared.he:4:1 end of file newline
+=== tree
+redeclared.he:2:5 let x: auto
+  redeclared.he:2:9 int 1
+redeclared.he:3:5 let x: auto
+  redeclared.he:3:9 int 2
+=== types
+redeclared.he:3:5: error: `x` is already declared in this scope

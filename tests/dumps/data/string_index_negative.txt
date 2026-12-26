@@ -1,0 +1,30 @@
+=== tokens
+string_index_negative.he:3:1 `let` newline
+string_index_negative.he:3:5 identifier "s"
+string_index_negative.he:3:7 `=`
+string_index_negative.he:3:9 string literal "abc"
+string_index_negative.he:4:1 `print` newline
+string_index_negative.he:4:6 `(`
+string_index_negative.he:4:7 identifier "s"
+string_index_negative.he:4:8 `[`
+string_index_negative.he:4:9 `-`
+string_index_negative.he:4:10 int literal "1"
+string_index_negative.he:4:11 `]`
+string_index_negative.he:4:12 `)`
+string_index_negative.he:5:1 end of file newline
+=== tree
+string_index_negative.he:3:5 let s: auto
+  string_index_negative.he:3:9 string "abc"
+string_index_negative.he:4:1 expression
+  string_index_negative.he:4:1 builtin `print`
+    string_index_negative.he:4:7 index
+      string_index_negative.he:4:7 name s
+      string_index_negative.he:4:9 int -1
+=== types
+string_index_negative.he:3:5 let s: auto
+  string_index_negative.he:3:9 string "abc" : string
+string_index_negative.he:4:1 expression
+  string_index_negative.he:4:1 builtin `print` : void
+    string_index_negative.he:4:7 index : byte
+      string_index_negative.he:4:7 name s (variable) : string
+      string_index_negative.he:4:9 int -1 : int

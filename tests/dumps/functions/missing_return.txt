@@ -1,0 +1,50 @@
+=== tokens
+missing_return.he:2:1 `fn` newline
+missing_return.he:2:4 identifier "f"
+missing_return.he:2:5 `(`
+missing_return.he:2:6 identifier "x"
+missing_return.he:2:7 `:`
+missing_return.he:2:9 `int`
+missing_return.he:2:12 `)`
+missing_return.he:2:14 `->`
+missing_return.he:2:17 `int`
+missing_return.he:2:21 `{`
+missing_return.he:3:5 `if` newline
+missing_return.he:3:8 `(`
+missing_return.he:3:9 identifier "x"
+missing_return.he:3:10 `)`
+missing_return.he:3:12 `{`
+missing_return.he:3:14 `->`
+missing_return.he:3:17 int literal "1"
+missing_return.he:3:19 `}`
+missing_return.he:3:21 `elif`
+missing_return.he:3:26 `(`
+missing_return.he:3:27 identifier "x"
+missing_return.he:3:29 `==`
+missing_return.he:3:32 int literal "0"
+missing_return.he:3:33 `)`
+missing_return.he:3:35 `{`
+missing_return.he:3:37 `->`
+missing_return.he:3:40 int literal "2"
+missing_return.he:3:42 `}`
+missing_return.he:4:1 `}` newline
+missing_return.he:5:1 end of file newline
+=== tree
+missing_return.he:2:4 fn f
+  missing_return.he:2:6 param x: int
+  missing_return.he:2:4 returns int
+  missing_return.he:3:5 if
+    missing_return.he:3:9 name x
+  missing_return.he:3:5 then
+    missing_return.he:3:14 return
+      missing_return.he:3:17 int 1
+  missing_return.he:3:5 else
+    missing_return.he:3:21 if
+      missing_return.he:3:27 binary `==` at missing_return.he:3:29
+        missing_return.he:3:27 name x
+        missing_return.he:3:32 int 0
+    missing_return.he:3:21 then
+      missing_return.he:3:37 return
+        missing_return.he:3:40 int 2
+=== types
+missing_return.he:2:4: error: not every path through `f` returns a value

@@ -1,7 +1,5 @@
-hlc
-/helium
+helium
 main
-cmake-*/
 build/
 .idea/
 

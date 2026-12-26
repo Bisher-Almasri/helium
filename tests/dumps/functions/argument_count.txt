@@ -1,0 +1,28 @@
+=== tokens
+argument_count.he:2:1 `fn` newline
+argument_count.he:2:4 identifier "f"
+argument_count.he:2:5 `(`
+argument_count.he:2:6 identifier "x"
+argument_count.he:2:7 `:`
+argument_count.he:2:9 `int`
+argument_count.he:2:12 `)`
+argument_count.he:2:14 `{`
+argument_count.he:2:15 `}`
+argument_count.he:3:1 identifier "f" newline
+argument_count.he:3:2 `(`
+argument_count.he:3:3 int literal "1"
+argument_count.he:3:4 `,`
+argument_count.he:3:6 int literal "2"
+argument_count.he:3:7 `)`
+argument_count.he:4:1 end of file newline
+=== tree
+argument_count.he:2:4 fn f
+  argument_count.he:2:6 param x: int
+  argument_count.he:2:4 returns void
+argument_count.he:3:1 expression
+  argument_count.he:3:1 call
+    argument_count.he:3:1 name f
+    argument_count.he:3:3 int 1
+    argument_count.he:3:6 int 2
+=== types
+argument_count.he:3:1: error: expected 1 argument, found 2

@@ -1,7 +1,7 @@
-// node spec/run.js [repository root] [hlc]
+// node spec/run.js [repository root] [compiler]
 //
 // Checks the parts that don't need VS Code. The .he files in the repository are used as examples;
-// with hlc, its errors are checked too.
+// with a compiler, its errors are checked too.
 
 'use strict';
 
@@ -14,7 +14,7 @@ const { Project } = require('../src/project');
 const compiler = require('../src/compiler');
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, '../../..'));
-const hlc = process.argv[3] ? path.resolve(process.argv[3]) : compiler.findCompiler('', [root]);
+const helium = process.argv[3] ? path.resolve(process.argv[3]) : compiler.findCompiler('', [root]);
 
 const tests = [];
 const test = (name, run) => tests.push({ name, run });
@@ -225,9 +225,9 @@ test('columns are converted from bytes', () => {
 });
 
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
-if (hlc) {
-    test(`agrees with ${hlc} on ${files.length} files`, async () => {
-        const home = compiler.findHome(hlc, [root]);
+if (helium) {
+    test(`agrees with ${helium} on ${files.length} files`, async () => {
+        const home = compiler.findHome(helium, [root]);
         const project = new Project(read, home);
         for (const file of files) {
             const scratch = compiler.makeScratch();
@@ -235,7 +235,7 @@ if (hlc) {
             const program = project.files(file).map((f) => [f, read(f)]);
             const input = compiler.mirror(scratch, file, program, project.home);
             try {
-                const result = await compiler.compile(hlc, input, { link: false });
+                const result = await compiler.compile(helium, input, { link: false });
                 // tests/run.py checks the messages.
                 const expected = /^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /m.exec(text);
                 if (expected) {
@@ -263,7 +263,7 @@ if (hlc) {
         }
     });
 } else {
-    console.log('skipped: hlc was not found, so its errors were not checked');
+    console.log('skipped: the compiler was not found, so its errors were not checked');
 }
 
 (async () => {

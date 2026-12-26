@@ -1,0 +1,193 @@
+=== tokens
+loop_values.he:3:1 `struct` newline
+loop_values.he:3:8 identifier "Big"
+loop_values.he:3:12 `{`
+loop_values.he:3:14 identifier "a"
+loop_values.he:3:15 `:`
+loop_values.he:3:17 `string`
+loop_values.he:3:23 `,`
+loop_values.he:3:25 identifier "b"
+loop_values.he:3:26 `:`
+loop_values.he:3:28 `string`
+loop_values.he:3:34 `,`
+loop_values.he:3:36 identifier "c"
+loop_values.he:3:37 `:`
+loop_values.he:3:39 `string`
+loop_values.he:3:45 `,`
+loop_values.he:3:47 identifier "d"
+loop_values.he:3:48 `:`
+loop_values.he:3:50 `string`
+loop_values.he:3:57 `}`
+loop_values.he:4:1 `enum` newline
+loop_values.he:4:6 identifier "E"
+loop_values.he:4:8 `{`
+loop_values.he:4:10 identifier "A"
+loop_values.he:4:11 `(`
+loop_values.he:4:12 identifier "big"
+loop_values.he:4:15 `:`
+loop_values.he:4:17 identifier "Big"
+loop_values.he:4:20 `)`
+loop_values.he:4:21 `,`
+loop_values.he:4:23 identifier "B"
+loop_values.he:4:25 `}`
+loop_values.he:5:1 `let` newline
+loop_values.he:5:5 identifier "i"
+loop_values.he:5:7 `=`
+loop_values.he:5:9 int literal "0"
+loop_values.he:6:1 `let` newline
+loop_values.he:6:5 identifier "big"
+loop_values.he:6:9 `=`
+loop_values.he:6:11 identifier "Big"
+loop_values.he:6:15 `{`
+loop_values.he:6:17 identifier "a"
+loop_values.he:6:18 `:`
+loop_values.he:6:20 string literal ""
+loop_values.he:6:22 `,`
+loop_values.he:6:24 identifier "b"
+loop_values.he:6:25 `:`
+loop_values.he:6:27 string literal ""
+loop_values.he:6:29 `,`
+loop_values.he:6:31 identifier "c"
+loop_values.he:6:32 `:`
+loop_values.he:6:34 string literal ""
+loop_values.he:6:36 `,`
+loop_values.he:6:38 identifier "d"
+loop_values.he:6:39 `:`
+loop_values.he:6:41 string literal ""
+loop_values.he:6:44 `}`
+loop_values.he:7:1 `while` newline
+loop_values.he:7:7 `(`
+loop_values.he:7:8 identifier "i"
+loop_values.he:7:10 `<`
+loop_values.he:7:12 int literal "1000000"
+loop_values.he:7:19 `)`
+loop_values.he:7:21 `{`
+loop_values.he:8:5 `match` newline
+loop_values.he:8:11 `(`
+loop_values.he:8:12 identifier "E"
+loop_values.he:8:13 `.`
+loop_values.he:8:14 identifier "A"
+loop_values.he:8:15 `(`
+loop_values.he:8:16 identifier "big"
+loop_values.he:8:19 `)`
+loop_values.he:8:20 `)`
+loop_values.he:8:22 `{`
+loop_values.he:9:9 identifier "A" newline
+loop_values.he:9:10 `(`
+loop_values.he:9:11 identifier "b"
+loop_values.he:9:12 `)`
+loop_values.he:9:14 `{`
+loop_values.he:9:16 identifier "i"
+loop_values.he:9:18 `=`
+loop_values.he:9:20 identifier "i"
+loop_values.he:9:22 `+`
+loop_values.he:9:24 int literal "1"
+loop_values.he:9:26 `+`
+loop_values.he:9:28 identifier "b"
+loop_values.he:9:29 `.`
+loop_values.he:9:30 identifier "a"
+loop_values.he:9:31 `.`
+loop_values.he:9:32 identifier "len"
+loop_values.he:9:36 `}`
+loop_values.he:10:9 identifier "B" newline
+loop_values.he:10:11 `{`
+loop_values.he:10:12 `}`
+loop_values.he:11:5 `}` newline
+loop_values.he:12:1 `}` newline
+loop_values.he:13:1 `println` newline
+loop_values.he:13:8 `(`
+loop_values.he:13:9 identifier "i"
+loop_values.he:13:10 `)`
+loop_values.he:14:1 end of file newline
+=== tree
+loop_values.he:3:8 struct Big
+  loop_values.he:3:14 field a: string
+  loop_values.he:3:25 field b: string
+  loop_values.he:3:36 field c: string
+  loop_values.he:3:47 field d: string
+loop_values.he:4:6 enum E
+  loop_values.he:4:10 variant A
+    loop_values.he:4:12 field big: Big
+  loop_values.he:4:23 variant B
+loop_values.he:5:5 let i: auto
+  loop_values.he:5:9 int 0
+loop_values.he:6:5 let big: auto
+  loop_values.he:6:11 struct Big
+    loop_values.he:6:17 set a
+      loop_values.he:6:20 string ""
+    loop_values.he:6:24 set b
+      loop_values.he:6:27 string ""
+    loop_values.he:6:31 set c
+      loop_values.he:6:34 string ""
+    loop_values.he:6:38 set d
+      loop_values.he:6:41 string ""
+loop_values.he:7:1 while
+  loop_values.he:7:8 binary `<` at loop_values.he:7:10
+    loop_values.he:7:8 name i
+    loop_values.he:7:12 int 1000000
+loop_values.he:7:1 do
+  loop_values.he:8:5 match
+    loop_values.he:8:12 call
+      loop_values.he:8:12 field A
+        loop_values.he:8:12 name E
+      loop_values.he:8:16 name big
+  loop_values.he:9:9 arm A b
+    loop_values.he:9:16 assign
+      loop_values.he:9:16 name i
+      loop_values.he:9:20 binary `+` at loop_values.he:9:26
+        loop_values.he:9:20 binary `+` at loop_values.he:9:22
+          loop_values.he:9:20 name i
+          loop_values.he:9:24 int 1
+        loop_values.he:9:28 field len
+          loop_values.he:9:28 field a
+            loop_values.he:9:28 name b
+  loop_values.he:10:9 arm B
+loop_values.he:13:1 expression
+  loop_values.he:13:1 builtin `println`
+    loop_values.he:13:9 name i
+=== types
+loop_values.he:3:8 struct Big
+  loop_values.he:3:14 field a: string
+  loop_values.he:3:25 field b: string
+  loop_values.he:3:36 field c: string
+  loop_values.he:3:47 field d: string
+loop_values.he:4:6 enum E
+  loop_values.he:4:10 variant A
+    loop_values.he:4:12 field big: Big
+  loop_values.he:4:23 variant B
+loop_values.he:5:5 let i: auto
+  loop_values.he:5:9 int 0 : int
+loop_values.he:6:5 let big: auto
+  loop_values.he:6:11 struct Big : Big
+    loop_values.he:6:17 set a (0)
+      loop_values.he:6:20 string "" : string
+    loop_values.he:6:24 set b (1)
+      loop_values.he:6:27 string "" : string
+    loop_values.he:6:31 set c (2)
+      loop_values.he:6:34 string "" : string
+    loop_values.he:6:38 set d (3)
+      loop_values.he:6:41 string "" : string
+loop_values.he:7:1 while
+  loop_values.he:7:8 binary `<` at loop_values.he:7:10 : bool
+    loop_values.he:7:8 name i (variable) : int
+    loop_values.he:7:12 int 1000000 : int
+loop_values.he:7:1 do
+  loop_values.he:8:5 match
+    loop_values.he:8:12 call (variant) : E
+      loop_values.he:8:12 field A (variant 0) : E
+        loop_values.he:8:12 name E (type) : none
+      loop_values.he:8:16 name big (variable) : Big
+  loop_values.he:9:9 arm A b (variant 0)
+    loop_values.he:9:16 assign
+      loop_values.he:9:16 name i (variable) : int
+      loop_values.he:9:20 binary `+` at loop_values.he:9:26 : int
+        loop_values.he:9:20 binary `+` at loop_values.he:9:22 : int
+          loop_values.he:9:20 name i (variable) : int
+          loop_values.he:9:24 int 1 : int
+        loop_values.he:9:28 field len (length) : int
+          loop_values.he:9:28 field a (field 0) : string
+            loop_values.he:9:28 name b (variable) : Big
+  loop_values.he:10:9 arm B (variant 1)
+loop_values.he:13:1 expression
+  loop_values.he:13:1 builtin `println` : void
+    loop_values.he:13:9 name i (variable) : int

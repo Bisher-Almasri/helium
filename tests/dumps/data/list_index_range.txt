@@ -1,0 +1,32 @@
+=== tokens
+list_index_range.he:3:1 `let` newline
+list_index_range.he:3:5 identifier "xs"
+list_index_range.he:3:8 `=`
+list_index_range.he:3:10 `[`
+list_index_range.he:3:11 int literal "1"
+list_index_range.he:3:12 `]`
+list_index_range.he:4:1 identifier "xs" newline
+list_index_range.he:4:3 `[`
+list_index_range.he:4:4 int literal "1"
+list_index_range.he:4:5 `]`
+list_index_range.he:4:7 `=`
+list_index_range.he:4:9 int literal "2"
+list_index_range.he:5:1 end of file newline
+=== tree
+list_index_range.he:3:5 let xs: auto
+  list_index_range.he:3:10 list
+    list_index_range.he:3:11 int 1
+list_index_range.he:4:1 assign
+  list_index_range.he:4:1 index
+    list_index_range.he:4:1 name xs
+    list_index_range.he:4:4 int 1
+  list_index_range.he:4:9 int 2
+=== types
+list_index_range.he:3:5 let xs: auto
+  list_index_range.he:3:10 list : list<int>
+    list_index_range.he:3:11 int 1 : int
+list_index_range.he:4:1 assign
+  list_index_range.he:4:1 index : int
+    list_index_range.he:4:1 name xs (variable) : list<int>
+    list_index_range.he:4:4 int 1 : int
+  list_index_range.he:4:9 int 2 : int

@@ -1,0 +1,17 @@
+=== tokens
+newline_ends_statement.he:2:1 `let` newline
+newline_ends_statement.he:2:5 identifier "y"
+newline_ends_statement.he:2:6 `:`
+newline_ends_statement.he:2:8 `int`
+newline_ends_statement.he:2:12 `=`
+newline_ends_statement.he:2:14 int literal "5"
+newline_ends_statement.he:3:1 `-` newline
+newline_ends_statement.he:3:2 int literal "1"
+newline_ends_statement.he:4:1 end of file newline
+=== tree
+newline_ends_statement.he:2:5 let y: int
+  newline_ends_statement.he:2:14 int 5
+newline_ends_statement.he:3:1 expression
+  newline_ends_statement.he:3:1 int -1
+=== types
+newline_ends_statement.he:3:1: error: the value of this expression is not used

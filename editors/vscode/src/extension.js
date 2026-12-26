@@ -6,7 +6,7 @@ const path = require('path');
 const he = require('./analyzer');
 const { format } = require('./formatter');
 const { Project, isSame } = require('./project');
-const hlc = require('./compiler');
+const toolchain = require('./compiler');
 
 const SELECTOR = { language: 'helium' };
 const IR_SCHEME = 'helium-ir';
@@ -43,10 +43,10 @@ const folderPaths = (uri) => {
     const folders = (vscode.workspace.workspaceFolders || []).filter((f) => f.uri.scheme === 'file');
     return folders.sort((a, b) => (b === own) - (a === own)).map((f) => f.uri.fsPath);
 };
-const findCompiler = (uri) => hlc.findCompiler(config(uri).get('compilerPath').trim(), folderPaths(uri));
+const findCompiler = (uri) => toolchain.findCompiler(config(uri).get('compilerPath').trim(), folderPaths(uri));
 
 function currentProject() {
-    if (!project) project = new Project(readFile, hlc.findHome(findCompiler(), folderPaths()));
+    if (!project) project = new Project(readFile, toolchain.findHome(findCompiler(), folderPaths()));
     return project;
 }
 
@@ -334,7 +334,7 @@ async function rename(document, position, name, token) {
     return edit;
 }
 
-// Fixes for errors that hlc reports
+// Fixes for errors that the compiler reports
 function codeActions(document, range, context) {
     const actions = [];
     const analysis = analysisOf(document);
@@ -346,7 +346,7 @@ function codeActions(document, range, context) {
         action.edit.insert(document.uri, document.positionAt(offset), text);
         actions.push(action);
     };
-    for (const diagnostic of context.diagnostics.filter((d) => d.source === 'hlc')) {
+    for (const diagnostic of context.diagnostics.filter((d) => d.source === 'helium')) {
         const offset = document.offsetAt(diagnostic.range.start);
 
         const match = analysis.matches.find((m) => m.start === offset);
@@ -396,7 +396,7 @@ function formatDocument(document, options) {
     return [vscode.TextEdit.replace(rangeOf(document, 0, text.length), formatted)];
 }
 
-// --- hlc ---
+// --- The compiler ---
 
 class Compiler {
     constructor(context) {
@@ -430,32 +430,32 @@ class Compiler {
         if (!vscode.workspace.isTrusted || document.isClosed) return;
         const compiler = findCompiler(document.uri);
         if (!compiler) {
-            if (this.reported !== 'missing') this.output.appendLine('hlc was not found, so files are not checked for errors. Build it, or set helium.compilerPath.');
+            if (this.reported !== 'missing') this.output.appendLine('The Helium compiler was not found, so files are not checked for errors. Build it, or set helium.compilerPath.');
             this.reported = 'missing';
             return;
         }
         this.reported = null;
 
-        const scratch = hlc.makeScratch();
+        const scratch = toolchain.makeScratch();
         try {
             const { version } = document;
             const input = this.mirror(document, scratch);
-            const result = await hlc.compile(compiler, input, { link: false, signal, timeout: 10000 });
+            const result = await toolchain.compile(compiler, input, { link: false, signal, timeout: 10000 });
             if (!result || document.isClosed || document.version !== version) return;
             this.report(document, result);
             if (!result.ok && !result.errors.length) this.output.appendLine(`${document.uri.fsPath}:\n${result.output}`);
         } catch (error) {
             this.output.appendLine(`Checking failed: ${error.message}`);
         } finally {
-            hlc.removeScratch(scratch);
+            toolchain.removeScratch(scratch);
         }
     }
 
-    // Copies the file and everything it uses, so that hlc sees unsaved changes.
+    // Copies the file and everything it uses, so that the compiler sees unsaved changes.
     mirror(document, scratch) {
         const main = fileOf(document);
         const files = currentProject().files(main);
-        return hlc.mirror(scratch, main, files.map((file) => [file, readFile(file)]), currentProject().home);
+        return toolchain.mirror(scratch, main, files.map((file) => [file, readFile(file)]), currentProject().home);
     }
 
     // An error in a file that this one uses is shown at the `use`.
@@ -483,14 +483,14 @@ class Compiler {
 
     diagnostic(range, message) {
         const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Error);
-        diagnostic.source = 'hlc';
+        diagnostic.source = 'helium';
         return diagnostic;
     }
 
-    // hlc says where an error starts. Underline the token there.
+    // The compiler says where an error starts. Underline the token there.
     errorRange(document, { line, col }) {
         const { text } = document.lineAt(Math.min(line, document.lineCount) - 1);
-        const start = document.offsetAt(new vscode.Position(Math.min(line, document.lineCount) - 1, hlc.columnToIndex(text, col)));
+        const start = document.offsetAt(new vscode.Position(Math.min(line, document.lineCount) - 1, toolchain.columnToIndex(text, col)));
         const { tokens } = analysisOf(document);
         const token = tokens.find((t) => t.start <= start && start < t.end);
         if (token) return rangeOf(document, start, token.end);
@@ -518,7 +518,7 @@ class Compiler {
         const compiler = findCompiler(document.uri);
         if (!compiler) {
             const choice = await vscode.window.showErrorMessage(
-                'hlc was not found. Build it with CMake, or set the path to it.', 'Open Settings');
+                'The Helium compiler was not found. Build it with ./bootstrap.sh, or set the path to it.', 'Open Settings');
             if (choice) vscode.commands.executeCommand('workbench.action.openSettings', 'helium.compilerPath');
             return null;
         }
@@ -526,19 +526,19 @@ class Compiler {
         const { input, link } = where(document);
         const result = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Window, title: `Compiling ${path.basename(document.uri.fsPath)}` },
-            () => hlc.compile(compiler, input, { link }));
+            () => toolchain.compile(compiler, input, { link }));
         this.report(document, result);
         if (result.ok) return { document, result };
 
         this.output.appendLine(result.output);
         const [error] = result.errors;
-        const message = error ? `${path.basename(error.file || '')}:${error.line}:${error.col}: ${error.message}` : 'hlc failed. See the output for details.';
+        const message = error ? `${path.basename(error.file || '')}:${error.line}:${error.col}: ${error.message}` : 'The Helium compiler failed. See the output for details.';
         vscode.window.showErrorMessage(message, 'Show Output').then((choice) => choice && this.output.show());
         return null;
     }
 
     async run() {
-        const built = await this.compileActive('run', (document) => ({ input: this.mirror(document, hlc.makeScratch()), link: true }));
+        const built = await this.compileActive('run', (document) => ({ input: this.mirror(document, toolchain.makeScratch()), link: true }));
         if (!built) return undefined;
         const file = built.document.uri.fsPath;
         const task = new vscode.Task({ type: 'process' },
@@ -550,8 +550,8 @@ class Compiler {
 
     async build() {
         const { activeTextEditor: editor } = vscode.window;
-        if (editor && !hlc.isSafeName(editor.document.uri.fsPath)) {
-            vscode.window.showErrorMessage('hlc can only build files whose names use letters, digits, `_`, `-` and `.`.');
+        if (editor && !toolchain.isSafeName(editor.document.uri.fsPath)) {
+            vscode.window.showErrorMessage('Helium can only build files whose names use letters, digits, `_`, `-` and `.`.');
             return;
         }
         const built = await this.compileActive('build', ({ uri }) => ({ input: { file: uri.fsPath, cwd: path.dirname(uri.fsPath) }, link: true }));
@@ -559,7 +559,7 @@ class Compiler {
     }
 
     async showIR() {
-        const scratch = hlc.makeScratch();
+        const scratch = toolchain.makeScratch();
         try {
             const built = await this.compileActive('compile', (document) => ({ input: this.mirror(document, scratch), link: false }));
             if (!built) return;
@@ -570,7 +570,7 @@ class Compiler {
             if ((await vscode.languages.getLanguages()).includes('llvm')) await vscode.languages.setTextDocumentLanguage(document, 'llvm');
             await vscode.window.showTextDocument(document, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true });
         } finally {
-            hlc.removeScratch(scratch);
+            toolchain.removeScratch(scratch);
         }
     }
 }
@@ -657,7 +657,7 @@ function activate(context) {
 }
 
 function deactivate() {
-    hlc.removeAllScratch();
+    toolchain.removeAllScratch();
 }
 
 module.exports = { activate, deactivate };

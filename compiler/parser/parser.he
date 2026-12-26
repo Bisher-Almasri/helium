@@ -1,4 +1,4 @@
-// Turns tokens into a tree. A port of the Parser class in src/parser.hpp.
+// Turns tokens into a tree.
 //
 // This file has the start, and what the rest of the parser reads tokens with.
 

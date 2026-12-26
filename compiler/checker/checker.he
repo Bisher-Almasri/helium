@@ -1,6 +1,5 @@
 // Runs between the parser and the generator. It links every name to its declaration, labels every
 // expression with its type, and rejects invalid programs, so the generator can assume its input is correct.
-// A port of src/checker.hpp. Both do their checks in the same order, so that they find the same error first.
 
 use <std.map>
 use "../errors.he"

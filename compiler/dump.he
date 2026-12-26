@@ -1,5 +1,4 @@
-// Text versions of what each stage produces, for `--dump`. A port of src/dump.hpp, which has to write
-// exactly the same.
+// Text versions of what each stage produces, for `--dump`. tests/dumps.py checks them.
 
 use <std.string>
 use "errors.he"

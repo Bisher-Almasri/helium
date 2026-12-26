@@ -1,0 +1,16 @@
+=== tokens
+print_void.he:2:1 `println` newline
+print_void.he:2:8 `(`
+print_void.he:2:9 `print`
+print_void.he:2:14 `(`
+print_void.he:2:15 int literal "1"
+print_void.he:2:16 `)`
+print_void.he:2:17 `)`
+print_void.he:3:1 end of file newline
+=== tree
+print_void.he:2:1 expression
+  print_void.he:2:1 builtin `println`
+    print_void.he:2:9 builtin `print`
+      print_void.he:2:15 int 1
+=== types
+print_void.he:2:9: error: can't print void

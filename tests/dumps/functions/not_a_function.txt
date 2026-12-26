@@ -1,0 +1,19 @@
+=== tokens
+not_a_function.he:2:1 `let` newline
+not_a_function.he:2:5 identifier "x"
+not_a_function.he:2:7 `=`
+not_a_function.he:2:9 int literal "1"
+not_a_function.he:3:1 identifier "x" newline
+not_a_function.he:3:2 `(`
+not_a_function.he:3:3 int literal "2"
+not_a_function.he:3:4 `)`
+not_a_function.he:4:1 end of file newline
+=== tree
+not_a_function.he:2:5 let x: auto
+  not_a_function.he:2:9 int 1
+not_a_function.he:3:1 expression
+  not_a_function.he:3:1 call
+    not_a_function.he:3:1 name x
+    not_a_function.he:3:3 int 2
+=== types
+not_a_function.he:3:1: error: can't call a value of type int

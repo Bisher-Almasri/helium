@@ -1,0 +1,9 @@
+=== tokens
+return_top_level.he:2:1 `->` newline
+return_top_level.he:2:4 int literal "1"
+return_top_level.he:3:1 end of file newline
+=== tree
+return_top_level.he:2:1 return
+  return_top_level.he:2:4 int 1
+=== types
+return_top_level.he:2:1: error: `->` can only be used in a function

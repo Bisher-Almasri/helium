@@ -1,0 +1,201 @@
+=== tokens
+function_values.he:4:1 `fn` newline
+function_values.he:4:4 identifier "double"
+function_values.he:4:10 `(`
+function_values.he:4:11 identifier "x"
+function_values.he:4:12 `:`
+function_values.he:4:14 `int`
+function_values.he:4:17 `)`
+function_values.he:4:19 `->`
+function_values.he:4:22 `int`
+function_values.he:4:26 `=`
+function_values.he:4:28 identifier "x"
+function_values.he:4:30 `*`
+function_values.he:4:32 int literal "2"
+function_values.he:5:1 `fn` newline
+function_values.he:5:4 identifier "inc"
+function_values.he:5:7 `(`
+function_values.he:5:8 identifier "x"
+function_values.he:5:9 `:`
+function_values.he:5:11 `int`
+function_values.he:5:14 `)`
+function_values.he:5:16 `->`
+function_values.he:5:19 `int`
+function_values.he:5:23 `=`
+function_values.he:5:25 identifier "x"
+function_values.he:5:27 `+`
+function_values.he:5:29 int literal "1"
+function_values.he:6:1 `fn` newline
+function_values.he:6:4 identifier "pick"
+function_values.he:6:8 `(`
+function_values.he:6:9 identifier "d"
+function_values.he:6:10 `:`
+function_values.he:6:12 `bool`
+function_values.he:6:16 `)`
+function_values.he:6:18 `->`
+function_values.he:6:21 `func`
+function_values.he:6:25 `(`
+function_values.he:6:26 `int`
+function_values.he:6:29 `)`
+function_values.he:6:31 `->`
+function_values.he:6:34 `int`
+function_values.he:6:38 `{`
+function_values.he:7:5 `if` newline
+function_values.he:7:8 `(`
+function_values.he:7:9 identifier "d"
+function_values.he:7:10 `)`
+function_values.he:7:12 `{`
+function_values.he:7:14 `->`
+function_values.he:7:17 identifier "double"
+function_values.he:7:24 `}`
+function_values.he:8:5 `->` newline
+function_values.he:8:8 identifier "inc"
+function_values.he:9:1 `}` newline
+function_values.he:11:1 `let` newline
+function_values.he:11:5 identifier "f"
+function_values.he:11:7 `=`
+function_values.he:11:9 identifier "double"
+function_values.he:12:1 `println` newline
+function_values.he:12:8 `(`
+function_values.he:12:9 identifier "f"
+function_values.he:12:10 `(`
+function_values.he:12:11 int literal "5"
+function_values.he:12:12 `)`
+function_values.he:12:13 `)`
+function_values.he:13:1 identifier "f" newline
+function_values.he:13:3 `=`
+function_values.he:13:5 identifier "inc"
+function_values.he:14:1 `println` newline
+function_values.he:14:8 `(`
+function_values.he:14:9 identifier "f"
+function_values.he:14:10 `(`
+function_values.he:14:11 int literal "5"
+function_values.he:14:12 `)`
+function_values.he:14:13 `)`
+function_values.he:15:1 `println` newline
+function_values.he:15:8 `(`
+function_values.he:15:9 identifier "pick"
+function_values.he:15:13 `(`
+function_values.he:15:14 `false`
+function_values.he:15:19 `)`
+function_values.he:15:20 `(`
+function_values.he:15:21 int literal "4"
+function_values.he:15:22 `)`
+function_values.he:15:24 `*`
+function_values.he:15:26 identifier "pick"
+function_values.he:15:30 `(`
+function_values.he:15:31 `true`
+function_values.he:15:35 `)`
+function_values.he:15:36 `(`
+function_values.he:15:37 int literal "2"
+function_values.he:15:38 `)`
+function_values.he:15:40 `+`
+function_values.he:15:42 int literal "5"
+function_values.he:15:43 `)`
+function_values.he:16:1 end of file newline
+=== tree
+function_values.he:4:4 fn double
+  function_values.he:4:11 param x: int
+  function_values.he:4:4 returns int
+  function_values.he:4:28 binary `*` at function_values.he:4:30
+    function_values.he:4:28 name x
+    function_values.he:4:32 int 2
+function_values.he:5:4 fn inc
+  function_values.he:5:8 param x: int
+  function_values.he:5:4 returns int
+  function_values.he:5:25 binary `+` at function_values.he:5:27
+    function_values.he:5:25 name x
+    function_values.he:5:29 int 1
+function_values.he:6:4 fn pick
+  function_values.he:6:9 param d: bool
+  function_values.he:6:4 returns func(int) -> int
+  function_values.he:7:5 if
+    function_values.he:7:9 name d
+  function_values.he:7:5 then
+    function_values.he:7:14 return
+      function_values.he:7:17 name double
+  function_values.he:8:5 return
+    function_values.he:8:8 name inc
+function_values.he:11:5 let f: auto
+  function_values.he:11:9 name double
+function_values.he:12:1 expression
+  function_values.he:12:1 builtin `println`
+    function_values.he:12:9 call
+      function_values.he:12:9 name f
+      function_values.he:12:11 int 5
+function_values.he:13:1 assign
+  function_values.he:13:1 name f
+  function_values.he:13:5 name inc
+function_values.he:14:1 expression
+  function_values.he:14:1 builtin `println`
+    function_values.he:14:9 call
+      function_values.he:14:9 name f
+      function_values.he:14:11 int 5
+function_values.he:15:1 expression
+  function_values.he:15:1 builtin `println`
+    function_values.he:15:9 binary `+` at function_values.he:15:40
+      function_values.he:15:9 binary `*` at function_values.he:15:24
+        function_values.he:15:9 call
+          function_values.he:15:9 call
+            function_values.he:15:9 name pick
+            function_values.he:15:14 bool false
+          function_values.he:15:21 int 4
+        function_values.he:15:26 call
+          function_values.he:15:26 call
+            function_values.he:15:26 name pick
+            function_values.he:15:31 bool true
+          function_values.he:15:37 int 2
+      function_values.he:15:42 int 5
+=== types
+function_values.he:4:4 fn double
+  function_values.he:4:11 param x: int
+  function_values.he:4:4 returns int
+  function_values.he:4:28 binary `*` at function_values.he:4:30 : int
+    function_values.he:4:28 name x (variable) : int
+    function_values.he:4:32 int 2 : int
+function_values.he:5:4 fn inc
+  function_values.he:5:8 param x: int
+  function_values.he:5:4 returns int
+  function_values.he:5:25 binary `+` at function_values.he:5:27 : int
+    function_values.he:5:25 name x (variable) : int
+    function_values.he:5:29 int 1 : int
+function_values.he:6:4 fn pick
+  function_values.he:6:9 param d: bool
+  function_values.he:6:4 returns func(int) -> int
+  function_values.he:7:5 if
+    function_values.he:7:9 name d (variable) : bool
+  function_values.he:7:5 then
+    function_values.he:7:14 return
+      function_values.he:7:17 name double (function) : func(int) -> int
+  function_values.he:8:5 return
+    function_values.he:8:8 name inc (function) : func(int) -> int
+function_values.he:11:5 let f: auto
+  function_values.he:11:9 name double (function) : func(int) -> int
+function_values.he:12:1 expression
+  function_values.he:12:1 builtin `println` : void
+    function_values.he:12:9 call (function) : int
+      function_values.he:12:9 name f (variable) : func(int) -> int
+      function_values.he:12:11 int 5 : int
+function_values.he:13:1 assign
+  function_values.he:13:1 name f (variable) : func(int) -> int
+  function_values.he:13:5 name inc (function) : func(int) -> int
+function_values.he:14:1 expression
+  function_values.he:14:1 builtin `println` : void
+    function_values.he:14:9 call (function) : int
+      function_values.he:14:9 name f (variable) : func(int) -> int
+      function_values.he:14:11 int 5 : int
+function_values.he:15:1 expression
+  function_values.he:15:1 builtin `println` : void
+    function_values.he:15:9 binary `+` at function_values.he:15:40 : int
+      function_values.he:15:9 binary `*` at function_values.he:15:24 : int
+        function_values.he:15:9 call (function) : int
+          function_values.he:15:9 call (function) : func(int) -> int
+            function_values.he:15:9 name pick (function) : func(bool) -> func(int) -> int
+            function_values.he:15:14 bool false : bool
+          function_values.he:15:21 int 4 : int
+        function_values.he:15:26 call (function) : int
+          function_values.he:15:26 call (function) : func(int) -> int
+            function_values.he:15:26 name pick (function) : func(bool) -> func(int) -> int
+            function_values.he:15:31 bool true : bool
+          function_values.he:15:37 int 2 : int
+      function_values.he:15:42 int 5 : int

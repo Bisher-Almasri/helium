@@ -1,0 +1,94 @@
+=== tokens
+precedence.he:5:1 `println` newline
+precedence.he:5:8 `(`
+precedence.he:5:9 int literal "10"
+precedence.he:5:12 `-`
+precedence.he:5:14 int literal "3"
+precedence.he:5:16 `-`
+precedence.he:5:18 int literal "2"
+precedence.he:5:19 `)`
+precedence.he:6:1 `println` newline
+precedence.he:6:8 `(`
+precedence.he:6:9 int literal "2"
+precedence.he:6:11 `+`
+precedence.he:6:13 int literal "3"
+precedence.he:6:15 `*`
+precedence.he:6:17 int literal "4"
+precedence.he:6:18 `)`
+precedence.he:7:1 `println` newline
+precedence.he:7:8 `(`
+precedence.he:7:9 `(`
+precedence.he:7:10 int literal "2"
+precedence.he:7:12 `+`
+precedence.he:7:14 int literal "3"
+precedence.he:7:15 `)`
+precedence.he:7:17 `*`
+precedence.he:7:19 int literal "4"
+precedence.he:7:20 `)`
+precedence.he:8:1 `println` newline
+precedence.he:8:8 `(`
+precedence.he:8:9 int literal "16"
+precedence.he:8:12 `/`
+precedence.he:8:14 int literal "4"
+precedence.he:8:16 `/`
+precedence.he:8:18 int literal "2"
+precedence.he:8:19 `)`
+precedence.he:9:1 end of file newline
+=== tree
+precedence.he:5:1 expression
+  precedence.he:5:1 builtin `println`
+    precedence.he:5:9 binary `-` at precedence.he:5:16
+      precedence.he:5:9 binary `-` at precedence.he:5:12
+        precedence.he:5:9 int 10
+        precedence.he:5:14 int 3
+      precedence.he:5:18 int 2
+precedence.he:6:1 expression
+  precedence.he:6:1 builtin `println`
+    precedence.he:6:9 binary `+` at precedence.he:6:11
+      precedence.he:6:9 int 2
+      precedence.he:6:13 binary `*` at precedence.he:6:15
+        precedence.he:6:13 int 3
+        precedence.he:6:17 int 4
+precedence.he:7:1 expression
+  precedence.he:7:1 builtin `println`
+    precedence.he:7:10 binary `*` at precedence.he:7:17
+      precedence.he:7:10 binary `+` at precedence.he:7:12
+        precedence.he:7:10 int 2
+        precedence.he:7:14 int 3
+      precedence.he:7:19 int 4
+precedence.he:8:1 expression
+  precedence.he:8:1 builtin `println`
+    precedence.he:8:9 binary `/` at precedence.he:8:16
+      precedence.he:8:9 binary `/` at precedence.he:8:12
+        precedence.he:8:9 int 16
+        precedence.he:8:14 int 4
+      precedence.he:8:18 int 2
+=== types
+precedence.he:5:1 expression
+  precedence.he:5:1 builtin `println` : void
+    precedence.he:5:9 binary `-` at precedence.he:5:16 : int
+      precedence.he:5:9 binary `-` at precedence.he:5:12 : int
+        precedence.he:5:9 int 10 : int
+        precedence.he:5:14 int 3 : int
+      precedence.he:5:18 int 2 : int
+precedence.he:6:1 expression
+  precedence.he:6:1 builtin `println` : void
+    precedence.he:6:9 binary `+` at precedence.he:6:11 : int
+      precedence.he:6:9 int 2 : int
+      precedence.he:6:13 binary `*` at precedence.he:6:15 : int
+        precedence.he:6:13 int 3 : int
+        precedence.he:6:17 int 4 : int
+precedence.he:7:1 expression
+  precedence.he:7:1 builtin `println` : void
+    precedence.he:7:10 binary `*` at precedence.he:7:17 : int
+      precedence.he:7:10 binary `+` at precedence.he:7:12 : int
+        precedence.he:7:10 int 2 : int
+        precedence.he:7:14 int 3 : int
+      precedence.he:7:19 int 4 : int
+precedence.he:8:1 expression
+  precedence.he:8:1 builtin `println` : void
+    precedence.he:8:9 binary `/` at precedence.he:8:16 : int
+      precedence.he:8:9 binary `/` at precedence.he:8:12 : int
+        precedence.he:8:9 int 16 : int
+        precedence.he:8:14 int 4 : int
+      precedence.he:8:18 int 2 : int

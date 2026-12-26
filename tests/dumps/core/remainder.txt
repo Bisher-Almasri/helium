@@ -1,0 +1,59 @@
+=== tokens
+remainder.he:4:1 `println` newline
+remainder.he:4:8 `(`
+remainder.he:4:9 int literal "7"
+remainder.he:4:11 `%`
+remainder.he:4:13 int literal "3"
+remainder.he:4:14 `)`
+remainder.he:5:1 `println` newline
+remainder.he:5:8 `(`
+remainder.he:5:9 `-`
+remainder.he:5:10 int literal "7"
+remainder.he:5:12 `%`
+remainder.he:5:14 int literal "3"
+remainder.he:5:15 `)`
+remainder.he:6:1 `println` newline
+remainder.he:6:8 `(`
+remainder.he:6:9 int literal "3"
+remainder.he:6:11 `+`
+remainder.he:6:13 int literal "10"
+remainder.he:6:16 `%`
+remainder.he:6:18 int literal "4"
+remainder.he:6:19 `)`
+remainder.he:7:1 end of file newline
+=== tree
+remainder.he:4:1 expression
+  remainder.he:4:1 builtin `println`
+    remainder.he:4:9 binary `%` at remainder.he:4:11
+      remainder.he:4:9 int 7
+      remainder.he:4:13 int 3
+remainder.he:5:1 expression
+  remainder.he:5:1 builtin `println`
+    remainder.he:5:9 binary `%` at remainder.he:5:12
+      remainder.he:5:9 int -7
+      remainder.he:5:14 int 3
+remainder.he:6:1 expression
+  remainder.he:6:1 builtin `println`
+    remainder.he:6:9 binary `+` at remainder.he:6:11
+      remainder.he:6:9 int 3
+      remainder.he:6:13 binary `%` at remainder.he:6:16
+        remainder.he:6:13 int 10
+        remainder.he:6:18 int 4
+=== types
+remainder.he:4:1 expression
+  remainder.he:4:1 builtin `println` : void
+    remainder.he:4:9 binary `%` at remainder.he:4:11 : int
+      remainder.he:4:9 int 7 : int
+      remainder.he:4:13 int 3 : int
+remainder.he:5:1 expression
+  remainder.he:5:1 builtin `println` : void
+    remainder.he:5:9 binary `%` at remainder.he:5:12 : int
+      remainder.he:5:9 int -7 : int
+      remainder.he:5:14 int 3 : int
+remainder.he:6:1 expression
+  remainder.he:6:1 builtin `println` : void
+    remainder.he:6:9 binary `+` at remainder.he:6:11 : int
+      remainder.he:6:9 int 3 : int
+      remainder.he:6:13 binary `%` at remainder.he:6:16 : int
+        remainder.he:6:13 int 10 : int
+        remainder.he:6:18 int 4 : int

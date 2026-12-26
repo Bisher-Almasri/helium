@@ -1,0 +1,30 @@
+=== tokens
+match_unknown.he:2:1 `enum` newline
+match_unknown.he:2:6 identifier "E"
+match_unknown.he:2:8 `{`
+match_unknown.he:2:10 identifier "A"
+match_unknown.he:2:11 `,`
+match_unknown.he:2:13 identifier "B"
+match_unknown.he:2:15 `}`
+match_unknown.he:3:1 `match` newline
+match_unknown.he:3:7 `(`
+match_unknown.he:3:8 identifier "E"
+match_unknown.he:3:9 `.`
+match_unknown.he:3:10 identifier "A"
+match_unknown.he:3:11 `)`
+match_unknown.he:3:13 `{`
+match_unknown.he:3:15 identifier "X"
+match_unknown.he:3:17 `{`
+match_unknown.he:3:18 `}`
+match_unknown.he:3:20 `}`
+match_unknown.he:4:1 end of file newline
+=== tree
+match_unknown.he:2:6 enum E
+  match_unknown.he:2:10 variant A
+  match_unknown.he:2:13 variant B
+match_unknown.he:3:1 match
+  match_unknown.he:3:8 field A
+    match_unknown.he:3:8 name E
+match_unknown.he:3:15 arm X
+=== types
+match_unknown.he:3:15: error: `E` has no variant `X`

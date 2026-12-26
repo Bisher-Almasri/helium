@@ -36,6 +36,40 @@ ok:
   ret ptr %memory
 }
 
+@helium.text_format = private constant [5 x i8] c\"%.*s\\00\"
+
+; Prints a string. This can't use fwrite: C's stdout is a macro, whose real name is different on each system.
+; printf stops at a NUL, so print those on their own.
+define internal void @helium.print(ptr %data, i64 %length) {
+entry:
+  br label %next
+next:
+  %done = phi i64 [ 0, %entry ], [ %printed, %text ], [ %after_nul, %nul ]
+  %left = sub i64 %length, %done
+  %is_done = icmp eq i64 %left, 0
+  br i1 %is_done, label %end, label %start
+start:
+  %address = getelementptr i8, ptr %data, i64 %done
+  %first = load i8, ptr %address
+  %is_nul = icmp eq i8 %first, 0
+  br i1 %is_nul, label %nul, label %text
+nul:
+  call i32 (i32) @putchar(i32 0)
+  %after_nul = add i64 %done, 1
+  br label %next
+text:
+  ; The precision is a C int, so print long strings in parts.
+  %is_long = icmp ugt i64 %left, 1073741824
+  %most = select i1 %is_long, i64 1073741824, i64 %left
+  %size = call i64 (ptr, i64) @strnlen(ptr %address, i64 %most)
+  %precision = trunc i64 %size to i32
+  call i32 (ptr, ...) @printf(ptr @helium.text_format, i32 %precision, ptr %address)
+  %printed = add i64 %done, %size
+  br label %next
+end:
+  ret void
+}
+
 ; A list is a pointer to its items, its length, and how many items there is space for.
 %helium.list = type { ptr, i64, i64 }
 

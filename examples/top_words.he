@@ -1,5 +1,5 @@
 // Lists the most common words in files, or in its input:
-//     hlc examples/top_words.he && ./top_words --count 5 README.MD
+//     build/helium examples/top_words.he && ./top_words --count 5 README.MD
 
 use <std.flags>
 use <std.format>

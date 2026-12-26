@@ -1,0 +1,53 @@
+=== tokens
+shapes.he:1:1 `struct`
+shapes.he:1:8 identifier "Rect"
+shapes.he:1:13 `{`
+shapes.he:2:5 identifier "width" newline
+shapes.he:2:10 `:`
+shapes.he:2:12 `int`
+shapes.he:3:5 identifier "height" newline
+shapes.he:3:11 `:`
+shapes.he:3:13 `int`
+shapes.he:4:1 `}` newline
+shapes.he:6:1 `fn` newline
+shapes.he:6:4 identifier "area"
+shapes.he:6:8 `(`
+shapes.he:6:9 identifier "rect"
+shapes.he:6:13 `:`
+shapes.he:6:15 identifier "Rect"
+shapes.he:6:19 `)`
+shapes.he:6:21 `->`
+shapes.he:6:24 `int`
+shapes.he:6:28 `=`
+shapes.he:6:30 identifier "rect"
+shapes.he:6:34 `.`
+shapes.he:6:35 identifier "width"
+shapes.he:6:41 `*`
+shapes.he:6:43 identifier "rect"
+shapes.he:6:47 `.`
+shapes.he:6:48 identifier "height"
+shapes.he:7:1 end of file newline
+=== tree
+shapes.he:1:8 struct Rect
+  shapes.he:2:5 field width: int
+  shapes.he:3:5 field height: int
+shapes.he:6:4 fn area
+  shapes.he:6:9 param rect: Rect
+  shapes.he:6:4 returns int
+  shapes.he:6:30 binary `*` at shapes.he:6:41
+    shapes.he:6:30 field width
+      shapes.he:6:30 name rect
+    shapes.he:6:43 field height
+      shapes.he:6:43 name rect
+=== types
+shapes.he:1:8 struct Rect
+  shapes.he:2:5 field width: int
+  shapes.he:3:5 field height: int
+shapes.he:6:4 fn area
+  shapes.he:6:9 param rect: Rect
+  shapes.he:6:4 returns int
+  shapes.he:6:30 binary `*` at shapes.he:6:41 : int
+    shapes.he:6:30 field width (field 0) : int
+      shapes.he:6:30 name rect (variable) : Rect
+    shapes.he:6:43 field height (field 1) : int
+      shapes.he:6:43 name rect (variable) : Rect

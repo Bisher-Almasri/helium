@@ -1,4 +1,4 @@
-// Finds and parses the files that a program is made of. A port of src/loader.hpp.
+// Finds and parses the files that a program is made of.
 
 use <std.fs>
 use <std.io>

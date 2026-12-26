@@ -1,0 +1,139 @@
+=== tokens
+list_grows_in_assignment.he:3:1 `fn` newline
+list_grows_in_assignment.he:3:4 identifier "grow"
+list_grows_in_assignment.he:3:8 `(`
+list_grows_in_assignment.he:3:9 identifier "xs"
+list_grows_in_assignment.he:3:11 `:`
+list_grows_in_assignment.he:3:13 identifier "list"
+list_grows_in_assignment.he:3:17 `<`
+list_grows_in_assignment.he:3:18 `int`
+list_grows_in_assignment.he:3:21 `>`
+list_grows_in_assignment.he:3:22 `)`
+list_grows_in_assignment.he:3:24 `->`
+list_grows_in_assignment.he:3:27 `int`
+list_grows_in_assignment.he:3:31 `{`
+list_grows_in_assignment.he:4:5 `let` newline
+list_grows_in_assignment.he:4:9 identifier "i"
+list_grows_in_assignment.he:4:11 `=`
+list_grows_in_assignment.he:4:13 int literal "0"
+list_grows_in_assignment.he:5:5 `while` newline
+list_grows_in_assignment.he:5:11 `(`
+list_grows_in_assignment.he:5:12 identifier "i"
+list_grows_in_assignment.he:5:14 `<`
+list_grows_in_assignment.he:5:16 int literal "100"
+list_grows_in_assignment.he:5:19 `)`
+list_grows_in_assignment.he:5:21 `{`
+list_grows_in_assignment.he:5:23 identifier "xs"
+list_grows_in_assignment.he:5:25 `.`
+list_grows_in_assignment.he:5:26 identifier "push"
+list_grows_in_assignment.he:5:30 `(`
+list_grows_in_assignment.he:5:31 identifier "i"
+list_grows_in_assignment.he:5:32 `)`
+list_grows_in_assignment.he:5:34 identifier "i"
+list_grows_in_assignment.he:5:36 `=`
+list_grows_in_assignment.he:5:38 identifier "i"
+list_grows_in_assignment.he:5:40 `+`
+list_grows_in_assignment.he:5:42 int literal "1"
+list_grows_in_assignment.he:5:44 `}`
+list_grows_in_assignment.he:6:5 `->` newline
+list_grows_in_assignment.he:6:8 int literal "7"
+list_grows_in_assignment.he:7:1 `}` newline
+list_grows_in_assignment.he:8:1 `let` newline
+list_grows_in_assignment.he:8:5 identifier "xs"
+list_grows_in_assignment.he:8:8 `=`
+list_grows_in_assignment.he:8:10 `[`
+list_grows_in_assignment.he:8:11 int literal "1"
+list_grows_in_assignment.he:8:12 `]`
+list_grows_in_assignment.he:9:1 identifier "xs" newline
+list_grows_in_assignment.he:9:3 `[`
+list_grows_in_assignment.he:9:4 int literal "0"
+list_grows_in_assignment.he:9:5 `]`
+list_grows_in_assignment.he:9:7 `=`
+list_grows_in_assignment.he:9:9 identifier "grow"
+list_grows_in_assignment.he:9:13 `(`
+list_grows_in_assignment.he:9:14 identifier "xs"
+list_grows_in_assignment.he:9:16 `)`
+list_grows_in_assignment.he:10:1 `println` newline
+list_grows_in_assignment.he:10:8 `(`
+list_grows_in_assignment.he:10:9 identifier "xs"
+list_grows_in_assignment.he:10:11 `[`
+list_grows_in_assignment.he:10:12 int literal "0"
+list_grows_in_assignment.he:10:13 `]`
+list_grows_in_assignment.he:10:14 `)`
+list_grows_in_assignment.he:11:1 end of file newline
+=== tree
+list_grows_in_assignment.he:3:4 fn grow
+  list_grows_in_assignment.he:3:9 param xs: list<int>
+  list_grows_in_assignment.he:3:4 returns int
+  list_grows_in_assignment.he:4:9 let i: auto
+    list_grows_in_assignment.he:4:13 int 0
+  list_grows_in_assignment.he:5:5 while
+    list_grows_in_assignment.he:5:12 binary `<` at list_grows_in_assignment.he:5:14
+      list_grows_in_assignment.he:5:12 name i
+      list_grows_in_assignment.he:5:16 int 100
+  list_grows_in_assignment.he:5:5 do
+    list_grows_in_assignment.he:5:23 expression
+      list_grows_in_assignment.he:5:23 call
+        list_grows_in_assignment.he:5:23 field push
+          list_grows_in_assignment.he:5:23 name xs
+        list_grows_in_assignment.he:5:31 name i
+    list_grows_in_assignment.he:5:34 assign
+      list_grows_in_assignment.he:5:34 name i
+      list_grows_in_assignment.he:5:38 binary `+` at list_grows_in_assignment.he:5:40
+        list_grows_in_assignment.he:5:38 name i
+        list_grows_in_assignment.he:5:42 int 1
+  list_grows_in_assignment.he:6:5 return
+    list_grows_in_assignment.he:6:8 int 7
+list_grows_in_assignment.he:8:5 let xs: auto
+  list_grows_in_assignment.he:8:10 list
+    list_grows_in_assignment.he:8:11 int 1
+list_grows_in_assignment.he:9:1 assign
+  list_grows_in_assignment.he:9:1 index
+    list_grows_in_assignment.he:9:1 name xs
+    list_grows_in_assignment.he:9:4 int 0
+  list_grows_in_assignment.he:9:9 call
+    list_grows_in_assignment.he:9:9 name grow
+    list_grows_in_assignment.he:9:14 name xs
+list_grows_in_assignment.he:10:1 expression
+  list_grows_in_assignment.he:10:1 builtin `println`
+    list_grows_in_assignment.he:10:9 index
+      list_grows_in_assignment.he:10:9 name xs
+      list_grows_in_assignment.he:10:12 int 0
+=== types
+list_grows_in_assignment.he:3:4 fn grow
+  list_grows_in_assignment.he:3:9 param xs: list<int>
+  list_grows_in_assignment.he:3:4 returns int
+  list_grows_in_assignment.he:4:9 let i: auto
+    list_grows_in_assignment.he:4:13 int 0 : int
+  list_grows_in_assignment.he:5:5 while
+    list_grows_in_assignment.he:5:12 binary `<` at list_grows_in_assignment.he:5:14 : bool
+      list_grows_in_assignment.he:5:12 name i (variable) : int
+      list_grows_in_assignment.he:5:16 int 100 : int
+  list_grows_in_assignment.he:5:5 do
+    list_grows_in_assignment.he:5:23 expression
+      list_grows_in_assignment.he:5:23 call (push) : void
+        list_grows_in_assignment.he:5:23 field push (field 0) : none
+          list_grows_in_assignment.he:5:23 name xs (variable) : list<int>
+        list_grows_in_assignment.he:5:31 name i (variable) : int
+    list_grows_in_assignment.he:5:34 assign
+      list_grows_in_assignment.he:5:34 name i (variable) : int
+      list_grows_in_assignment.he:5:38 binary `+` at list_grows_in_assignment.he:5:40 : int
+        list_grows_in_assignment.he:5:38 name i (variable) : int
+        list_grows_in_assignment.he:5:42 int 1 : int
+  list_grows_in_assignment.he:6:5 return
+    list_grows_in_assignment.he:6:8 int 7 : int
+list_grows_in_assignment.he:8:5 let xs: auto
+  list_grows_in_assignment.he:8:10 list : list<int>
+    list_grows_in_assignment.he:8:11 int 1 : int
+list_grows_in_assignment.he:9:1 assign
+  list_grows_in_assignment.he:9:1 index : int
+    list_grows_in_assignment.he:9:1 name xs (variable) : list<int>
+    list_grows_in_assignment.he:9:4 int 0 : int
+  list_grows_in_assignment.he:9:9 call (function) : int
+    list_grows_in_assignment.he:9:9 name grow (function) : func(list<int>) -> int
+    list_grows_in_assignment.he:9:14 name xs (variable) : list<int>
+list_grows_in_assignment.he:10:1 expression
+  list_grows_in_assignment.he:10:1 builtin `println` : void
+    list_grows_in_assignment.he:10:9 index : int
+      list_grows_in_assignment.he:10:9 name xs (variable) : list<int>
+      list_grows_in_assignment.he:10:12 int 0 : int

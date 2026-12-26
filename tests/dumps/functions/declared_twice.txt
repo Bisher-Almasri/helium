@@ -1,0 +1,21 @@
+=== tokens
+declared_twice.he:2:1 `fn` newline
+declared_twice.he:2:4 identifier "f"
+declared_twice.he:2:5 `(`
+declared_twice.he:2:6 `)`
+declared_twice.he:2:8 `{`
+declared_twice.he:2:9 `}`
+declared_twice.he:3:1 `fn` newline
+declared_twice.he:3:4 identifier "f"
+declared_twice.he:3:5 `(`
+declared_twice.he:3:6 `)`
+declared_twice.he:3:8 `{`
+declared_twice.he:3:9 `}`
+declared_twice.he:4:1 end of file newline
+=== tree
+declared_twice.he:2:4 fn f
+  declared_twice.he:2:4 returns void
+declared_twice.he:3:4 fn f
+  declared_twice.he:3:4 returns void
+=== types
+declared_twice.he:3:4: error: function `f` is already declared at declared_twice.he:2:4

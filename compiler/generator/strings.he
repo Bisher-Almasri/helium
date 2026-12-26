@@ -73,6 +73,9 @@ fn gen_constants(g: *Generator) {
     declare_c(g, "malloc", "ptr", "i64")
     declare_c(g, "exit", "void", "i32")
     declare_c(g, "perror", "void", "ptr")
+    declare_c(g, "printf", "i32", "ptr, ...")
+    declare_c(g, "putchar", "i32", "i32")
+    declare_c(g, "strnlen", "i64", "ptr, i64")
 
     let i = 0
     while (i < g.constants.keys.len) {

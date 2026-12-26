@@ -1,0 +1,28 @@
+=== tokens
+divide_by_zero.he:3:1 `let` newline
+divide_by_zero.he:3:5 identifier "z"
+divide_by_zero.he:3:7 `=`
+divide_by_zero.he:3:9 int literal "0"
+divide_by_zero.he:4:1 `print` newline
+divide_by_zero.he:4:6 `(`
+divide_by_zero.he:4:7 int literal "1"
+divide_by_zero.he:4:9 `/`
+divide_by_zero.he:4:11 identifier "z"
+divide_by_zero.he:4:12 `)`
+divide_by_zero.he:5:1 end of file newline
+=== tree
+divide_by_zero.he:3:5 let z: auto
+  divide_by_zero.he:3:9 int 0
+divide_by_zero.he:4:1 expression
+  divide_by_zero.he:4:1 builtin `print`
+    divide_by_zero.he:4:7 binary `/` at divide_by_zero.he:4:9
+      divide_by_zero.he:4:7 int 1
+      divide_by_zero.he:4:11 name z
+=== types
+divide_by_zero.he:3:5 let z: auto
+  divide_by_zero.he:3:9 int 0 : int
+divide_by_zero.he:4:1 expression
+  divide_by_zero.he:4:1 builtin `print` : void
+    divide_by_zero.he:4:7 binary `/` at divide_by_zero.he:4:9 : int
+      divide_by_zero.he:4:7 int 1 : int
+      divide_by_zero.he:4:11 name z (variable) : int

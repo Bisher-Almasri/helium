@@ -1,0 +1,100 @@
+=== tokens
+fib.he:2:1 `fn` newline
+fib.he:2:4 identifier "fib"
+fib.he:2:7 `(`
+fib.he:2:8 identifier "n"
+fib.he:2:9 `:`
+fib.he:2:11 `int`
+fib.he:2:14 `)`
+fib.he:2:16 `->`
+fib.he:2:19 `int`
+fib.he:2:23 `{`
+fib.he:3:5 `if` newline
+fib.he:3:8 `(`
+fib.he:3:9 identifier "n"
+fib.he:3:11 `<`
+fib.he:3:13 int literal "2"
+fib.he:3:14 `)`
+fib.he:3:16 `{`
+fib.he:3:18 `->`
+fib.he:3:21 identifier "n"
+fib.he:3:23 `}`
+fib.he:4:5 `->` newline
+fib.he:4:8 identifier "fib"
+fib.he:4:11 `(`
+fib.he:4:12 identifier "n"
+fib.he:4:14 `-`
+fib.he:4:16 int literal "1"
+fib.he:4:17 `)`
+fib.he:4:19 `+`
+fib.he:4:21 identifier "fib"
+fib.he:4:24 `(`
+fib.he:4:25 identifier "n"
+fib.he:4:27 `-`
+fib.he:4:29 int literal "2"
+fib.he:4:30 `)`
+fib.he:5:1 `}` newline
+fib.he:7:1 `println` newline
+fib.he:7:8 `(`
+fib.he:7:9 identifier "fib"
+fib.he:7:12 `(`
+fib.he:7:13 int literal "20"
+fib.he:7:15 `)`
+fib.he:7:16 `)`
+fib.he:8:1 end of file newline
+=== tree
+fib.he:2:4 fn fib
+  fib.he:2:8 param n: int
+  fib.he:2:4 returns int
+  fib.he:3:5 if
+    fib.he:3:9 binary `<` at fib.he:3:11
+      fib.he:3:9 name n
+      fib.he:3:13 int 2
+  fib.he:3:5 then
+    fib.he:3:18 return
+      fib.he:3:21 name n
+  fib.he:4:5 return
+    fib.he:4:8 binary `+` at fib.he:4:19
+      fib.he:4:8 call
+        fib.he:4:8 name fib
+        fib.he:4:12 binary `-` at fib.he:4:14
+          fib.he:4:12 name n
+          fib.he:4:16 int 1
+      fib.he:4:21 call
+        fib.he:4:21 name fib
+        fib.he:4:25 binary `-` at fib.he:4:27
+          fib.he:4:25 name n
+          fib.he:4:29 int 2
+fib.he:7:1 expression
+  fib.he:7:1 builtin `println`
+    fib.he:7:9 call
+      fib.he:7:9 name fib
+      fib.he:7:13 int 20
+=== types
+fib.he:2:4 fn fib
+  fib.he:2:8 param n: int
+  fib.he:2:4 returns int
+  fib.he:3:5 if
+    fib.he:3:9 binary `<` at fib.he:3:11 : bool
+      fib.he:3:9 name n (variable) : int
+      fib.he:3:13 int 2 : int
+  fib.he:3:5 then
+    fib.he:3:18 return
+      fib.he:3:21 name n (variable) : int
+  fib.he:4:5 return
+    fib.he:4:8 binary `+` at fib.he:4:19 : int
+      fib.he:4:8 call (function) : int
+        fib.he:4:8 name fib (function) : func(int) -> int
+        fib.he:4:12 binary `-` at fib.he:4:14 : int
+          fib.he:4:12 name n (variable) : int
+          fib.he:4:16 int 1 : int
+      fib.he:4:21 call (function) : int
+        fib.he:4:21 name fib (function) : func(int) -> int
+        fib.he:4:25 binary `-` at fib.he:4:27 : int
+          fib.he:4:25 name n (variable) : int
+          fib.he:4:29 int 2 : int
+fib.he:7:1 expression
+  fib.he:7:1 builtin `println` : void
+    fib.he:7:9 call (function) : int
+      fib.he:7:9 name fib (function) : func(int) -> int
+      fib.he:7:13 int 20 : int

@@ -1,0 +1,21 @@
+=== tokens
+type_declared_twice.he:2:1 `struct` newline
+type_declared_twice.he:2:8 identifier "A"
+type_declared_twice.he:2:10 `{`
+type_declared_twice.he:2:12 identifier "x"
+type_declared_twice.he:2:13 `:`
+type_declared_twice.he:2:15 `int`
+type_declared_twice.he:2:19 `}`
+type_declared_twice.he:3:1 `enum` newline
+type_declared_twice.he:3:6 identifier "A"
+type_declared_twice.he:3:8 `{`
+type_declared_twice.he:3:10 identifier "B"
+type_declared_twice.he:3:12 `}`
+type_declared_twice.he:4:1 end of file newline
+=== tree
+type_declared_twice.he:2:8 struct A
+  type_declared_twice.he:2:12 field x: int
+type_declared_twice.he:3:6 enum A
+  type_declared_twice.he:3:10 variant B
+=== types
+type_declared_twice.he:3:6: error: type `A` is already declared at type_declared_twice.he:2:8

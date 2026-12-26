@@ -1,0 +1,38 @@
+=== tokens
+escapes.he:5:1 `println` newline
+escapes.he:5:8 `(`
+escapes.he:5:9 string literal "a\0ab\22c\5cd"
+escapes.he:5:21 `)`
+escapes.he:6:1 `println` newline
+escapes.he:6:8 `(`
+escapes.he:6:9 string literal "'\09|"
+escapes.he:6:16 `)`
+escapes.he:7:1 `println` newline
+escapes.he:7:8 `(`
+escapes.he:7:9 string literal "end\00hidden"
+escapes.he:7:22 `.`
+escapes.he:7:23 identifier "len"
+escapes.he:7:26 `)`
+escapes.he:8:1 end of file newline
+=== tree
+escapes.he:5:1 expression
+  escapes.he:5:1 builtin `println`
+    escapes.he:5:9 string "a\0ab\22c\5cd"
+escapes.he:6:1 expression
+  escapes.he:6:1 builtin `println`
+    escapes.he:6:9 string "'\09|"
+escapes.he:7:1 expression
+  escapes.he:7:1 builtin `println`
+    escapes.he:7:9 field len
+      escapes.he:7:9 string "end\00hidden"
+=== types
+escapes.he:5:1 expression
+  escapes.he:5:1 builtin `println` : void
+    escapes.he:5:9 string "a\0ab\22c\5cd" : string
+escapes.he:6:1 expression
+  escapes.he:6:1 builtin `println` : void
+    escapes.he:6:9 string "'\09|" : string
+escapes.he:7:1 expression
+  escapes.he:7:1 builtin `println` : void
+    escapes.he:7:9 field len (length) : int
+      escapes.he:7:9 string "end\00hidden" : string

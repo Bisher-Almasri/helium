@@ -1,0 +1,33 @@
+=== tokens
+string_slice_range.he:3:1 `let` newline
+string_slice_range.he:3:5 identifier "s"
+string_slice_range.he:3:7 `=`
+string_slice_range.he:3:9 string literal "abc"
+string_slice_range.he:4:1 `print` newline
+string_slice_range.he:4:6 `(`
+string_slice_range.he:4:7 identifier "s"
+string_slice_range.he:4:8 `[`
+string_slice_range.he:4:9 int literal "2"
+string_slice_range.he:4:10 `:`
+string_slice_range.he:4:11 int literal "1"
+string_slice_range.he:4:12 `]`
+string_slice_range.he:4:13 `)`
+string_slice_range.he:5:1 end of file newline
+=== tree
+string_slice_range.he:3:5 let s: auto
+  string_slice_range.he:3:9 string "abc"
+string_slice_range.he:4:1 expression
+  string_slice_range.he:4:1 builtin `print`
+    string_slice_range.he:4:7 slice from to
+      string_slice_range.he:4:7 name s
+      string_slice_range.he:4:9 int 2
+      string_slice_range.he:4:11 int 1
+=== types
+string_slice_range.he:3:5 let s: auto
+  string_slice_range.he:3:9 string "abc" : string
+string_slice_range.he:4:1 expression
+  string_slice_range.he:4:1 builtin `print` : void
+    string_slice_range.he:4:7 slice from to : string
+      string_slice_range.he:4:7 name s (variable) : string
+      string_slice_range.he:4:9 int 2 : int
+      string_slice_range.he:4:11 int 1 : int

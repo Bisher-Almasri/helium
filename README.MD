@@ -26,25 +26,24 @@ while (i < 10) {
 
 ## Building
 
-You need CMake 3.20 or later, a C++20 compiler, LLVM (tested with 22.1), and `clang`, which `hlc`
-runs to produce the final program. On macOS, `hlc` uses the `clang` from Xcode or its command line
-tools.
+You need `clang`. On macOS, it comes with Xcode's command line tools: `xcode-select --install`.
 
 ```bash
-cmake -S . -B build
-cmake --build build
+./bootstrap.sh
 ```
+
+This makes `build/helium`. The compiler is [written in Helium](compiler), so the script downloads a released
+one to compile it with. Then the result compiles itself twice more, to check that it comes out the same.
 
 ## Usage
 
 ```bash
-./build/hlc example.he   # writes example.ll (LLVM IR) and the program itself, example
+./build/helium example.he   # writes example.ll (LLVM IR) and the program itself, example
 ./example
 ```
 
-This also builds `build/helium`, the same compiler [written in Helium](compiler). You can use it in place
-of `hlc`. With `--dump tokens`, `--dump tree` or `--dump types` before the file name, both show what a
-stage makes of a program instead of compiling it.
+With `--dump tokens`, `--dump tree` or `--dump types` before the file name, it shows what a stage makes of a
+program instead of compiling it.
 
 There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
 `top_words.he` finds the most common ones.
@@ -190,7 +189,8 @@ one namespace.
 Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
 program uses `<std.math>`, or another library that does, it can't declare its own `max`.
 
-`hlc` finds the library in the directory it was built from. Set `HELIUM_HOME` to use another one.
+`helium` finds the library in the closest directory above itself that has `std` in it. Set `HELIUM_HOME` to
+use another one.
 
 **C functions** can be declared with `extern fn`. Write C's `int` as `c_int`; it converts to and from
 `int` automatically. A `string` is passed as a NUL-terminated copy.
@@ -202,46 +202,36 @@ system("date")
 
 **Built-in functions** are `print(x)`, `println(x)` and `exit(code)`.
 
-**Escapes** in strings and characters are `\n`, `\t`, `\r`, `\0`, `\"`, `\'` and `\\`.
+**Escapes** in strings and characters are `\n`, `\t`, `\r`, `\0`, `\"`, `\'`, `\\`, `\{` and `\}`.
 
 **Newlines** end a statement, unless they are inside parentheses or square brackets, or follow an operator.
 
 ## Tests
 
 ```bash
-python3 tests/run.py build/hlc         # everything
-python3 tests/run.py build/hlc core    # only tests with "core" in their name
-python3 tests/run.py build/helium      # the compiler written in Helium
-python3 tests/compare.py build/hlc build/helium   # whether the two agree on every stage
+python3 tests/run.py                       # compiles and runs every program in tests/
+python3 tests/run.py build/helium core     # only tests with "core" in their name
+python3 tests/dumps.py                     # compares the tokens, tree and types with the expected ones
+node editors/vscode/spec/run.js            # the VS Code extension
 ```
 
-Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments.
+Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments. If you change
+what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check the difference.
 
-`ctest --test-dir build -j3` runs all of these.
+## Changing the compiler
 
-### Bootstrapping
+`bootstrap.sh` starts from the *seed*: the LLVM IR of the release that `seed.txt` names. So `compiler/` and `std/`
+can only use what that release supports. To use a new feature in the compiler itself, add it, release it, and then
+use it.
 
-```bash
-./bootstrap.sh
-```
+To make a release, attach `build/helium.ll` to it, and put its tag and checksum in `seed.txt`. The file is the
+same on macOS and Linux. To try a seed before releasing it, set `HELIUM_SEED` to its path.
 
-This builds the Helium compiler with the C++ one, and then twice more with itself. It checks that the last
-two come out identical, and runs the tests on the result: `build/bootstrap/stage2/helium`. The git tag
-`bootstrap` marks the first version where this works, to start from if all you have is a C++ compiler.
+The git tag `bootstrap` marks the last version that had a compiler written in C++, which can start from nothing.
 
 ## Project structure
 
-The compiler in `src/` is written in C++:
-
-- `src/main.cpp` runs the stages below, then `clang`
-- `src/tokenization.hpp` turns source text into tokens
-- `src/loader.hpp` finds the files that a program uses
-- `src/parser.hpp` turns tokens into a tree
-- `src/checker.hpp` resolves names and checks types
-- `src/generation.hpp` turns the tree into LLVM IR
-- `src/dump.hpp` shows the tokens or the tree as text, for `--dump`
-
-The one in `compiler/` is written in Helium. A change to the language has to be made in both.
+The compiler is in `compiler/`:
 
 - `compiler/helium.he` runs the stages below, then `clang`
 - `compiler/errors.he` reports errors, with their place in the source

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compiles and runs every .he file under tests/, and checks what happens.
 
-    python3 tests/run.py build/hlc [filter]
+    python3 tests/run.py [compiler] [filter]     the compiler is build/helium if left out
 
 Each test says what it expects in comments:
 
@@ -66,14 +66,14 @@ def run(command, cwd, stdin=""):
     return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT)
 
 
-def check(hlc, test):
+def check(compiler, test):
     """Returns what went wrong, or None if the test passed."""
     with tempfile.TemporaryDirectory() as directory:
         Path(directory, "program.he").write_text(test.source)
         if test.directory and Path(test.directory, "lib").is_dir():
             shutil.copytree(Path(test.directory, "lib"), Path(directory, "lib"))
         try:
-            compiled = run([hlc, "program.he"], directory)
+            compiled = run([compiler, "program.he"], directory)
             if test.error is not None:
                 # The location is checked too. A crash has no message, so it can't pass.
                 file, line, col, message = test.error.split(":", 3)
@@ -98,9 +98,9 @@ def check(hlc, test):
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) > 3:
         sys.exit(__doc__)
-    hlc = str(Path(sys.argv[1]).resolve())
+    compiler = str(Path(sys.argv[1] if len(sys.argv) > 1 else TESTS.parent / "build/helium").resolve())
     name_filter = sys.argv[2] if len(sys.argv) == 3 else ""
 
     tests = {
@@ -109,13 +109,6 @@ def main():
         if path.parent.name != "lib"
     }
     tests |= {name: Test(source) for name, source in GENERATED.items()}
-
-    # main.he lists its expected output in a comment at the end instead.
-    test = Test((TESTS.parent / "src/helium/main.he").read_text())
-    listed = test.source.rpartition("// expected output")[2]
-    test.out = "".join(line.strip()[3:] + "\n" for line in listed.splitlines() if line.strip().startswith(">> "))
-    test.code = 3
-    tests["src/helium/main"] = test
 
     # The example reads real files, so check it against one with known contents.
     test = Test((TESTS.parent / "examples/wc.he").read_text(), TESTS / "modules")
@@ -130,7 +123,7 @@ def main():
 
     names = sorted(name for name in tests if name_filter in name)
     with ThreadPoolExecutor() as pool:
-        problems = list(pool.map(lambda name: check(hlc, tests[name]), names))
+        problems = list(pool.map(lambda name: check(compiler, tests[name]), names))
 
     failed = 0
     for name, problem in zip(names, problems):

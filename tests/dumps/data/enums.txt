@@ -1,0 +1,499 @@
+=== tokens
+enums.he:8:1 `struct` newline
+enums.he:8:8 identifier "Point"
+enums.he:8:14 `{`
+enums.he:8:16 identifier "x"
+enums.he:8:17 `:`
+enums.he:8:19 `int`
+enums.he:8:22 `,`
+enums.he:8:24 identifier "y"
+enums.he:8:25 `:`
+enums.he:8:27 `int`
+enums.he:8:31 `}`
+enums.he:9:1 `enum` newline
+enums.he:9:6 identifier "Value"
+enums.he:9:12 `{`
+enums.he:10:5 identifier "Nothing" newline
+enums.he:11:5 identifier "Small" newline
+enums.he:11:10 `(`
+enums.he:11:11 identifier "b"
+enums.he:11:12 `:`
+enums.he:11:14 `byte`
+enums.he:11:18 `,`
+enums.he:11:20 identifier "flag"
+enums.he:11:24 `:`
+enums.he:11:26 `bool`
+enums.he:11:30 `)`
+enums.he:12:5 identifier "Pair" newline
+enums.he:12:9 `(`
+enums.he:12:10 identifier "name"
+enums.he:12:14 `:`
+enums.he:12:16 `string`
+enums.he:12:22 `,`
+enums.he:12:24 identifier "count"
+enums.he:12:29 `:`
+enums.he:12:31 `int`
+enums.he:12:34 `)`
+enums.he:13:5 identifier "Where" newline
+enums.he:13:10 `(`
+enums.he:13:11 identifier "at"
+enums.he:13:13 `:`
+enums.he:13:15 identifier "Point"
+enums.he:13:20 `)`
+enums.he:14:5 identifier "Items" newline
+enums.he:14:10 `(`
+enums.he:14:11 identifier "items"
+enums.he:14:16 `:`
+enums.he:14:18 identifier "list"
+enums.he:14:22 `<`
+enums.he:14:23 identifier "Value"
+enums.he:14:28 `>`
+enums.he:14:29 `)`
+enums.he:15:1 `}` newline
+enums.he:16:1 `fn` newline
+enums.he:16:4 identifier "show"
+enums.he:16:8 `(`
+enums.he:16:9 identifier "v"
+enums.he:16:10 `:`
+enums.he:16:12 identifier "Value"
+enums.he:16:17 `)`
+enums.he:16:19 `{`
+enums.he:17:5 `match` newline
+enums.he:17:11 `(`
+enums.he:17:12 identifier "v"
+enums.he:17:13 `)`
+enums.he:17:15 `{`
+enums.he:18:9 identifier "Nothing" newline
+enums.he:18:17 `{`
+enums.he:18:19 `println`
+enums.he:18:26 `(`
+enums.he:18:27 int literal "1"
+enums.he:18:28 `)`
+enums.he:18:30 `}`
+enums.he:19:9 identifier "Pair" newline
+enums.he:19:13 `(`
+enums.he:19:14 identifier "name"
+enums.he:19:18 `,`
+enums.he:19:20 identifier "count"
+enums.he:19:25 `)`
+enums.he:19:27 `{`
+enums.he:19:29 `println`
+enums.he:19:36 `(`
+enums.he:19:37 identifier "name"
+enums.he:19:42 `+`
+enums.he:19:44 string literal " "
+enums.he:19:48 `+`
+enums.he:19:50 `string`
+enums.he:19:56 `(`
+enums.he:19:57 identifier "count"
+enums.he:19:62 `)`
+enums.he:19:63 `)`
+enums.he:19:65 `}`
+enums.he:20:9 identifier "Where" newline
+enums.he:20:14 `(`
+enums.he:20:15 identifier "at"
+enums.he:20:17 `)`
+enums.he:20:19 `{`
+enums.he:20:21 `println`
+enums.he:20:28 `(`
+enums.he:20:29 string literal "point "
+enums.he:20:38 `+`
+enums.he:20:40 `string`
+enums.he:20:46 `(`
+enums.he:20:47 identifier "at"
+enums.he:20:49 `.`
+enums.he:20:50 identifier "x"
+enums.he:20:51 `)`
+enums.he:20:52 `)`
+enums.he:20:54 `}`
+enums.he:21:9 `else` newline
+enums.he:21:14 `{`
+enums.he:21:16 `println`
+enums.he:21:23 `(`
+enums.he:21:24 string literal "other"
+enums.he:21:31 `)`
+enums.he:21:33 `}`
+enums.he:22:5 `}` newline
+enums.he:23:1 `}` newline
+enums.he:24:1 identifier "show" newline
+enums.he:24:5 `(`
+enums.he:24:6 identifier "Value"
+enums.he:24:11 `.`
+enums.he:24:12 identifier "Nothing"
+enums.he:24:19 `)`
+enums.he:25:1 identifier "show" newline
+enums.he:25:5 `(`
+enums.he:25:6 identifier "Value"
+enums.he:25:11 `.`
+enums.he:25:12 identifier "Pair"
+enums.he:25:16 `(`
+enums.he:25:17 string literal "two"
+enums.he:25:22 `,`
+enums.he:25:24 int literal "2"
+enums.he:25:25 `)`
+enums.he:25:26 `)`
+enums.he:26:1 identifier "show" newline
+enums.he:26:5 `(`
+enums.he:26:6 identifier "Value"
+enums.he:26:11 `.`
+enums.he:26:12 identifier "Where"
+enums.he:26:17 `(`
+enums.he:26:18 identifier "Point"
+enums.he:26:24 `{`
+enums.he:26:26 identifier "x"
+enums.he:26:27 `:`
+enums.he:26:29 int literal "3"
+enums.he:26:30 `,`
+enums.he:26:32 identifier "y"
+enums.he:26:33 `:`
+enums.he:26:35 int literal "4"
+enums.he:26:37 `}`
+enums.he:26:38 `)`
+enums.he:26:39 `)`
+enums.he:27:1 identifier "show" newline
+enums.he:27:5 `(`
+enums.he:27:6 identifier "Value"
+enums.he:27:11 `.`
+enums.he:27:12 identifier "Items"
+enums.he:27:17 `(`
+enums.he:27:18 `[`
+enums.he:27:19 identifier "Value"
+enums.he:27:24 `.`
+enums.he:27:25 identifier "Nothing"
+enums.he:27:32 `]`
+enums.he:27:33 `)`
+enums.he:27:34 `)`
+enums.he:28:1 `let` newline
+enums.he:28:5 identifier "small"
+enums.he:28:11 `=`
+enums.he:28:13 identifier "Value"
+enums.he:28:18 `.`
+enums.he:28:19 identifier "Small"
+enums.he:28:24 `(`
+enums.he:28:25 character literal "z"
+enums.he:28:28 `,`
+enums.he:28:30 `true`
+enums.he:28:34 `)`
+enums.he:29:1 `match` newline
+enums.he:29:7 `(`
+enums.he:29:8 identifier "small"
+enums.he:29:13 `)`
+enums.he:29:15 `{`
+enums.he:30:5 identifier "Small" newline
+enums.he:30:10 `(`
+enums.he:30:11 identifier "_"
+enums.he:30:12 `,`
+enums.he:30:14 identifier "flag"
+enums.he:30:18 `)`
+enums.he:30:20 `{`
+enums.he:30:22 `println`
+enums.he:30:29 `(`
+enums.he:30:30 identifier "flag"
+enums.he:30:34 `)`
+enums.he:30:36 `}`
+enums.he:31:5 `else` newline
+enums.he:31:10 `{`
+enums.he:31:11 `}`
+enums.he:32:1 `}` newline
+enums.he:34:1 `let` newline
+enums.he:34:5 identifier "v"
+enums.he:34:7 `=`
+enums.he:34:9 identifier "Value"
+enums.he:34:14 `.`
+enums.he:34:15 identifier "Pair"
+enums.he:34:19 `(`
+enums.he:34:20 string literal "first"
+enums.he:34:27 `,`
+enums.he:34:29 int literal "1"
+enums.he:34:30 `)`
+enums.he:35:1 `match` newline
+enums.he:35:7 `(`
+enums.he:35:8 identifier "v"
+enums.he:35:9 `)`
+enums.he:35:11 `{`
+enums.he:36:5 identifier "Pair" newline
+enums.he:36:9 `(`
+enums.he:36:10 identifier "name"
+enums.he:36:14 `,`
+enums.he:36:16 identifier "_"
+enums.he:36:17 `)`
+enums.he:36:19 `{`
+enums.he:37:9 identifier "v" newline
+enums.he:37:11 `=`
+enums.he:37:13 identifier "Value"
+enums.he:37:18 `.`
+enums.he:37:19 identifier "Pair"
+enums.he:37:23 `(`
+enums.he:37:24 string literal "changed"
+enums.he:37:33 `,`
+enums.he:37:35 int literal "2"
+enums.he:37:36 `)`
+enums.he:38:9 `println` newline
+enums.he:38:16 `(`
+enums.he:38:17 identifier "name"
+enums.he:38:21 `)`
+enums.he:39:5 `}` newline
+enums.he:40:5 `else` newline
+enums.he:40:10 `{`
+enums.he:40:11 `}`
+enums.he:41:1 `}` newline
+enums.he:42:1 `match` newline
+enums.he:42:7 `(`
+enums.he:42:8 identifier "v"
+enums.he:42:9 `)`
+enums.he:42:11 `{`
+enums.he:42:13 identifier "Pair"
+enums.he:42:17 `(`
+enums.he:42:18 identifier "name"
+enums.he:42:22 `,`
+enums.he:42:24 identifier "_"
+enums.he:42:25 `)`
+enums.he:42:27 `{`
+enums.he:42:29 `println`
+enums.he:42:36 `(`
+enums.he:42:37 identifier "name"
+enums.he:42:41 `)`
+enums.he:42:43 `}`
+enums.he:42:45 `else`
+enums.he:42:50 `{`
+enums.he:42:51 `}`
+enums.he:42:53 `}`
+enums.he:43:1 end of file newline
+=== tree
+enums.he:8:8 struct Point
+  enums.he:8:16 field x: int
+  enums.he:8:24 field y: int
+enums.he:9:6 enum Value
+  enums.he:10:5 variant Nothing
+  enums.he:11:5 variant Small
+    enums.he:11:11 field b: byte
+    enums.he:11:20 field flag: bool
+  enums.he:12:5 variant Pair
+    enums.he:12:10 field name: string
+    enums.he:12:24 field count: int
+  enums.he:13:5 variant Where
+    enums.he:13:11 field at: Point
+  enums.he:14:5 variant Items
+    enums.he:14:11 field items: list<Value>
+enums.he:16:4 fn show
+  enums.he:16:9 param v: Value
+  enums.he:16:4 returns void
+  enums.he:17:5 match
+    enums.he:17:12 name v
+  enums.he:18:9 arm Nothing
+    enums.he:18:19 expression
+      enums.he:18:19 builtin `println`
+        enums.he:18:27 int 1
+  enums.he:19:9 arm Pair name count
+    enums.he:19:29 expression
+      enums.he:19:29 builtin `println`
+        enums.he:19:37 binary `+` at enums.he:19:48
+          enums.he:19:37 binary `+` at enums.he:19:42
+            enums.he:19:37 name name
+            enums.he:19:44 string " "
+          enums.he:19:50 cast string
+            enums.he:19:57 name count
+  enums.he:20:9 arm Where at
+    enums.he:20:21 expression
+      enums.he:20:21 builtin `println`
+        enums.he:20:29 binary `+` at enums.he:20:38
+          enums.he:20:29 string "point "
+          enums.he:20:40 cast string
+            enums.he:20:47 field x
+              enums.he:20:47 name at
+  enums.he:17:5 else
+    enums.he:21:16 expression
+      enums.he:21:16 builtin `println`
+        enums.he:21:24 string "other"
+enums.he:24:1 expression
+  enums.he:24:1 call
+    enums.he:24:1 name show
+    enums.he:24:6 field Nothing
+      enums.he:24:6 name Value
+enums.he:25:1 expression
+  enums.he:25:1 call
+    enums.he:25:1 name show
+    enums.he:25:6 call
+      enums.he:25:6 field Pair
+        enums.he:25:6 name Value
+      enums.he:25:17 string "two"
+      enums.he:25:24 int 2
+enums.he:26:1 expression
+  enums.he:26:1 call
+    enums.he:26:1 name show
+    enums.he:26:6 call
+      enums.he:26:6 field Where
+        enums.he:26:6 name Value
+      enums.he:26:18 struct Point
+        enums.he:26:26 set x
+          enums.he:26:29 int 3
+        enums.he:26:32 set y
+          enums.he:26:35 int 4
+enums.he:27:1 expression
+  enums.he:27:1 call
+    enums.he:27:1 name show
+    enums.he:27:6 call
+      enums.he:27:6 field Items
+        enums.he:27:6 name Value
+      enums.he:27:18 list
+        enums.he:27:19 field Nothing
+          enums.he:27:19 name Value
+enums.he:28:5 let small: auto
+  enums.he:28:13 call
+    enums.he:28:13 field Small
+      enums.he:28:13 name Value
+    enums.he:28:25 byte 122
+    enums.he:28:30 bool true
+enums.he:29:1 match
+  enums.he:29:8 name small
+enums.he:30:5 arm Small _ flag
+  enums.he:30:22 expression
+    enums.he:30:22 builtin `println`
+      enums.he:30:30 name flag
+enums.he:29:1 else
+enums.he:34:5 let v: auto
+  enums.he:34:9 call
+    enums.he:34:9 field Pair
+      enums.he:34:9 name Value
+    enums.he:34:20 string "first"
+    enums.he:34:29 int 1
+enums.he:35:1 match
+  enums.he:35:8 name v
+enums.he:36:5 arm Pair name _
+  enums.he:37:9 assign
+    enums.he:37:9 name v
+    enums.he:37:13 call
+      enums.he:37:13 field Pair
+        enums.he:37:13 name Value
+      enums.he:37:24 string "changed"
+      enums.he:37:35 int 2
+  enums.he:38:9 expression
+    enums.he:38:9 builtin `println`
+      enums.he:38:17 name name
+enums.he:35:1 else
+enums.he:42:1 match
+  enums.he:42:8 name v
+enums.he:42:13 arm Pair name _
+  enums.he:42:29 expression
+    enums.he:42:29 builtin `println`
+      enums.he:42:37 name name
+enums.he:42:1 else
+=== types
+enums.he:8:8 struct Point
+  enums.he:8:16 field x: int
+  enums.he:8:24 field y: int
+enums.he:9:6 enum Value
+  enums.he:10:5 variant Nothing
+  enums.he:11:5 variant Small
+    enums.he:11:11 field b: byte
+    enums.he:11:20 field flag: bool
+  enums.he:12:5 variant Pair
+    enums.he:12:10 field name: string
+    enums.he:12:24 field count: int
+  enums.he:13:5 variant Where
+    enums.he:13:11 field at: Point
+  enums.he:14:5 variant Items
+    enums.he:14:11 field items: list<Value>
+enums.he:16:4 fn show
+  enums.he:16:9 param v: Value
+  enums.he:16:4 returns void
+  enums.he:17:5 match
+    enums.he:17:12 name v (variable) : Value
+  enums.he:18:9 arm Nothing (variant 0)
+    enums.he:18:19 expression
+      enums.he:18:19 builtin `println` : void
+        enums.he:18:27 int 1 : int
+  enums.he:19:9 arm Pair name count (variant 2)
+    enums.he:19:29 expression
+      enums.he:19:29 builtin `println` : void
+        enums.he:19:37 binary `+` at enums.he:19:48 : string
+          enums.he:19:37 binary `+` at enums.he:19:42 : string
+            enums.he:19:37 name name (variable) : string
+            enums.he:19:44 string " " : string
+          enums.he:19:50 cast string : string
+            enums.he:19:57 name count (variable) : int
+  enums.he:20:9 arm Where at (variant 3)
+    enums.he:20:21 expression
+      enums.he:20:21 builtin `println` : void
+        enums.he:20:29 binary `+` at enums.he:20:38 : string
+          enums.he:20:29 string "point " : string
+          enums.he:20:40 cast string : string
+            enums.he:20:47 field x (field 0) : int
+              enums.he:20:47 name at (variable) : Point
+  enums.he:17:5 else
+    enums.he:21:16 expression
+      enums.he:21:16 builtin `println` : void
+        enums.he:21:24 string "other" : string
+enums.he:24:1 expression
+  enums.he:24:1 call (function) : void
+    enums.he:24:1 name show (function) : func(Value) -> void
+    enums.he:24:6 field Nothing (variant 0) : Value
+      enums.he:24:6 name Value (type) : none
+enums.he:25:1 expression
+  enums.he:25:1 call (function) : void
+    enums.he:25:1 name show (function) : func(Value) -> void
+    enums.he:25:6 call (variant) : Value
+      enums.he:25:6 field Pair (variant 2) : Value
+        enums.he:25:6 name Value (type) : none
+      enums.he:25:17 string "two" : string
+      enums.he:25:24 int 2 : int
+enums.he:26:1 expression
+  enums.he:26:1 call (function) : void
+    enums.he:26:1 name show (function) : func(Value) -> void
+    enums.he:26:6 call (variant) : Value
+      enums.he:26:6 field Where (variant 3) : Value
+        enums.he:26:6 name Value (type) : none
+      enums.he:26:18 struct Point : Point
+        enums.he:26:26 set x (0)
+          enums.he:26:29 int 3 : int
+        enums.he:26:32 set y (1)
+          enums.he:26:35 int 4 : int
+enums.he:27:1 expression
+  enums.he:27:1 call (function) : void
+    enums.he:27:1 name show (function) : func(Value) -> void
+    enums.he:27:6 call (variant) : Value
+      enums.he:27:6 field Items (variant 4) : Value
+        enums.he:27:6 name Value (type) : none
+      enums.he:27:18 list : list<Value>
+        enums.he:27:19 field Nothing (variant 0) : Value
+          enums.he:27:19 name Value (type) : none
+enums.he:28:5 let small: auto
+  enums.he:28:13 call (variant) : Value
+    enums.he:28:13 field Small (variant 1) : Value
+      enums.he:28:13 name Value (type) : none
+    enums.he:28:25 byte 122 : byte
+    enums.he:28:30 bool true : bool
+enums.he:29:1 match
+  enums.he:29:8 name small (variable) : Value
+enums.he:30:5 arm Small _ flag (variant 1)
+  enums.he:30:22 expression
+    enums.he:30:22 builtin `println` : void
+      enums.he:30:30 name flag (variable) : bool
+enums.he:29:1 else
+enums.he:34:5 let v: auto
+  enums.he:34:9 call (variant) : Value
+    enums.he:34:9 field Pair (variant 2) : Value
+      enums.he:34:9 name Value (type) : none
+    enums.he:34:20 string "first" : string
+    enums.he:34:29 int 1 : int
+enums.he:35:1 match
+  enums.he:35:8 name v (variable) : Value
+enums.he:36:5 arm Pair name _ (variant 2)
+  enums.he:37:9 assign
+    enums.he:37:9 name v (variable) : Value
+    enums.he:37:13 call (variant) : Value
+      enums.he:37:13 field Pair (variant 2) : Value
+        enums.he:37:13 name Value (type) : none
+      enums.he:37:24 string "changed" : string
+      enums.he:37:35 int 2 : int
+  enums.he:38:9 expression
+    enums.he:38:9 builtin `println` : void
+      enums.he:38:17 name name (variable) : string
+enums.he:35:1 else
+enums.he:42:1 match
+  enums.he:42:8 name v (variable) : Value
+enums.he:42:13 arm Pair name _ (variant 2)
+  enums.he:42:29 expression
+    enums.he:42:29 builtin `println` : void
+      enums.he:42:37 name name (variable) : string
+enums.he:42:1 else

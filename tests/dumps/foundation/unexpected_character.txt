@@ -1,0 +1,6 @@
+=== tokens
+unexpected_character.he:2:9: error: unexpected character `$`
+=== tree
+unexpected_character.he:2:9: error: unexpected character `$`
+=== types
+unexpected_character.he:2:9: error: unexpected character `$`

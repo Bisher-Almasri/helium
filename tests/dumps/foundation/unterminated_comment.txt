@@ -1,0 +1,6 @@
+=== tokens
+unterminated_comment.he:3:3: error: unterminated comment
+=== tree
+unterminated_comment.he:3:3: error: unterminated comment
+=== types
+unterminated_comment.he:3:3: error: unterminated comment

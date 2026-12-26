@@ -1,0 +1,16 @@
+=== tokens
+continue_outside.he:2:1 `if` newline
+continue_outside.he:2:4 `(`
+continue_outside.he:2:5 `true`
+continue_outside.he:2:9 `)`
+continue_outside.he:2:11 `{`
+continue_outside.he:2:13 `continue`
+continue_outside.he:2:22 `}`
+continue_outside.he:3:1 end of file newline
+=== tree
+continue_outside.he:2:1 if
+  continue_outside.he:2:5 bool true
+continue_outside.he:2:1 then
+  continue_outside.he:2:13 continue
+=== types
+continue_outside.he:2:13: error: `continue` can only be used in a loop

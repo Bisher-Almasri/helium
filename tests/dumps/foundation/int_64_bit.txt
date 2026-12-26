@@ -1,0 +1,35 @@
+=== tokens
+int_64_bit.he:4:1 `println` newline
+int_64_bit.he:4:8 `(`
+int_64_bit.he:4:9 int literal "3000000000"
+int_64_bit.he:4:19 `)`
+int_64_bit.he:5:1 `println` newline
+int_64_bit.he:5:8 `(`
+int_64_bit.he:5:9 int literal "9223372036854775807"
+int_64_bit.he:5:28 `)`
+int_64_bit.he:6:1 `println` newline
+int_64_bit.he:6:8 `(`
+int_64_bit.he:6:9 `-`
+int_64_bit.he:6:10 int literal "9223372036854775808"
+int_64_bit.he:6:29 `)`
+int_64_bit.he:7:1 end of file newline
+=== tree
+int_64_bit.he:4:1 expression
+  int_64_bit.he:4:1 builtin `println`
+    int_64_bit.he:4:9 int 3000000000
+int_64_bit.he:5:1 expression
+  int_64_bit.he:5:1 builtin `println`
+    int_64_bit.he:5:9 int 9223372036854775807
+int_64_bit.he:6:1 expression
+  int_64_bit.he:6:1 builtin `println`
+    int_64_bit.he:6:9 int -9223372036854775808
+=== types
+int_64_bit.he:4:1 expression
+  int_64_bit.he:4:1 builtin `println` : void
+    int_64_bit.he:4:9 int 3000000000 : int
+int_64_bit.he:5:1 expression
+  int_64_bit.he:5:1 builtin `println` : void
+    int_64_bit.he:5:9 int 9223372036854775807 : int
+int_64_bit.he:6:1 expression
+  int_64_bit.he:6:1 builtin `println` : void
+    int_64_bit.he:6:9 int -9223372036854775808 : int

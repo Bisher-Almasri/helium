@@ -1,0 +1,42 @@
+=== tokens
+list_pop_empty.he:3:1 `let` newline
+list_pop_empty.he:3:5 identifier "xs"
+list_pop_empty.he:3:8 `=`
+list_pop_empty.he:3:10 `[`
+list_pop_empty.he:3:11 int literal "1"
+list_pop_empty.he:3:12 `]`
+list_pop_empty.he:4:1 identifier "xs" newline
+list_pop_empty.he:4:3 `.`
+list_pop_empty.he:4:4 identifier "pop"
+list_pop_empty.he:4:7 `(`
+list_pop_empty.he:4:8 `)`
+list_pop_empty.he:5:1 identifier "xs" newline
+list_pop_empty.he:5:3 `.`
+list_pop_empty.he:5:4 identifier "pop"
+list_pop_empty.he:5:7 `(`
+list_pop_empty.he:5:8 `)`
+list_pop_empty.he:6:1 end of file newline
+=== tree
+list_pop_empty.he:3:5 let xs: auto
+  list_pop_empty.he:3:10 list
+    list_pop_empty.he:3:11 int 1
+list_pop_empty.he:4:1 expression
+  list_pop_empty.he:4:1 call
+    list_pop_empty.he:4:1 field pop
+      list_pop_empty.he:4:1 name xs
+list_pop_empty.he:5:1 expression
+  list_pop_empty.he:5:1 call
+    list_pop_empty.he:5:1 field pop
+      list_pop_empty.he:5:1 name xs
+=== types
+list_pop_empty.he:3:5 let xs: auto
+  list_pop_empty.he:3:10 list : list<int>
+    list_pop_empty.he:3:11 int 1 : int
+list_pop_empty.he:4:1 expression
+  list_pop_empty.he:4:1 call (pop) : int
+    list_pop_empty.he:4:1 field pop (field 0) : none
+      list_pop_empty.he:4:1 name xs (variable) : list<int>
+list_pop_empty.he:5:1 expression
+  list_pop_empty.he:5:1 call (pop) : int
+    list_pop_empty.he:5:1 field pop (field 0) : none
+      list_pop_empty.he:5:1 name xs (variable) : list<int>

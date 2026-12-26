@@ -1,5 +1,5 @@
 // Counts the lines, words and bytes in files, like `wc`:
-//     hlc examples/wc.he && ./wc README.MD
+//     build/helium examples/wc.he && ./wc README.MD
 
 use <std.io>
 use <std.os>

@@ -1,0 +1,145 @@
+=== tokens
+comparisons.he:9:1 `println` newline
+comparisons.he:9:8 `(`
+comparisons.he:9:9 int literal "1"
+comparisons.he:9:11 `==`
+comparisons.he:9:14 int literal "1"
+comparisons.he:9:15 `)`
+comparisons.he:10:1 `println` newline
+comparisons.he:10:8 `(`
+comparisons.he:10:9 int literal "1"
+comparisons.he:10:11 `!=`
+comparisons.he:10:14 int literal "1"
+comparisons.he:10:15 `)`
+comparisons.he:11:1 `println` newline
+comparisons.he:11:8 `(`
+comparisons.he:11:9 `-`
+comparisons.he:11:10 int literal "1"
+comparisons.he:11:12 `<`
+comparisons.he:11:14 int literal "1"
+comparisons.he:11:15 `)`
+comparisons.he:12:1 `println` newline
+comparisons.he:12:8 `(`
+comparisons.he:12:9 int literal "1"
+comparisons.he:12:11 `>`
+comparisons.he:12:13 int literal "1"
+comparisons.he:12:14 `)`
+comparisons.he:13:1 `println` newline
+comparisons.he:13:8 `(`
+comparisons.he:13:9 int literal "1"
+comparisons.he:13:11 `<=`
+comparisons.he:13:14 int literal "1"
+comparisons.he:13:15 `)`
+comparisons.he:14:1 `println` newline
+comparisons.he:14:8 `(`
+comparisons.he:14:9 int literal "1"
+comparisons.he:14:11 `>=`
+comparisons.he:14:14 int literal "1"
+comparisons.he:14:15 `)`
+comparisons.he:15:1 `println` newline
+comparisons.he:15:8 `(`
+comparisons.he:15:9 `true`
+comparisons.he:15:14 `!=`
+comparisons.he:15:17 `false`
+comparisons.he:15:22 `)`
+comparisons.he:16:1 `println` newline
+comparisons.he:16:8 `(`
+comparisons.he:16:9 int literal "1"
+comparisons.he:16:11 `+`
+comparisons.he:16:13 int literal "1"
+comparisons.he:16:15 `<`
+comparisons.he:16:17 int literal "2"
+comparisons.he:16:19 `==`
+comparisons.he:16:22 `true`
+comparisons.he:16:26 `)`
+comparisons.he:17:1 end of file newline
+=== tree
+comparisons.he:9:1 expression
+  comparisons.he:9:1 builtin `println`
+    comparisons.he:9:9 binary `==` at comparisons.he:9:11
+      comparisons.he:9:9 int 1
+      comparisons.he:9:14 int 1
+comparisons.he:10:1 expression
+  comparisons.he:10:1 builtin `println`
+    comparisons.he:10:9 binary `!=` at comparisons.he:10:11
+      comparisons.he:10:9 int 1
+      comparisons.he:10:14 int 1
+comparisons.he:11:1 expression
+  comparisons.he:11:1 builtin `println`
+    comparisons.he:11:9 binary `<` at comparisons.he:11:12
+      comparisons.he:11:9 int -1
+      comparisons.he:11:14 int 1
+comparisons.he:12:1 expression
+  comparisons.he:12:1 builtin `println`
+    comparisons.he:12:9 binary `>` at comparisons.he:12:11
+      comparisons.he:12:9 int 1
+      comparisons.he:12:13 int 1
+comparisons.he:13:1 expression
+  comparisons.he:13:1 builtin `println`
+    comparisons.he:13:9 binary `<=` at comparisons.he:13:11
+      comparisons.he:13:9 int 1
+      comparisons.he:13:14 int 1
+comparisons.he:14:1 expression
+  comparisons.he:14:1 builtin `println`
+    comparisons.he:14:9 binary `>=` at comparisons.he:14:11
+      comparisons.he:14:9 int 1
+      comparisons.he:14:14 int 1
+comparisons.he:15:1 expression
+  comparisons.he:15:1 builtin `println`
+    comparisons.he:15:9 binary `!=` at comparisons.he:15:14
+      comparisons.he:15:9 bool true
+      comparisons.he:15:17 bool false
+comparisons.he:16:1 expression
+  comparisons.he:16:1 builtin `println`
+    comparisons.he:16:9 binary `==` at comparisons.he:16:19
+      comparisons.he:16:9 binary `<` at comparisons.he:16:15
+        comparisons.he:16:9 binary `+` at comparisons.he:16:11
+          comparisons.he:16:9 int 1
+          comparisons.he:16:13 int 1
+        comparisons.he:16:17 int 2
+      comparisons.he:16:22 bool true
+=== types
+comparisons.he:9:1 expression
+  comparisons.he:9:1 builtin `println` : void
+    comparisons.he:9:9 binary `==` at comparisons.he:9:11 : bool
+      comparisons.he:9:9 int 1 : int
+      comparisons.he:9:14 int 1 : int
+comparisons.he:10:1 expression
+  comparisons.he:10:1 builtin `println` : void
+    comparisons.he:10:9 binary `!=` at comparisons.he:10:11 : bool
+      comparisons.he:10:9 int 1 : int
+      comparisons.he:10:14 int 1 : int
+comparisons.he:11:1 expression
+  comparisons.he:11:1 builtin `println` : void
+    comparisons.he:11:9 binary `<` at comparisons.he:11:12 : bool
+      comparisons.he:11:9 int -1 : int
+      comparisons.he:11:14 int 1 : int
+comparisons.he:12:1 expression
+  comparisons.he:12:1 builtin `println` : void
+    comparisons.he:12:9 binary `>` at comparisons.he:12:11 : bool
+      comparisons.he:12:9 int 1 : int
+      comparisons.he:12:13 int 1 : int
+comparisons.he:13:1 expression
+  comparisons.he:13:1 builtin `println` : void
+    comparisons.he:13:9 binary `<=` at comparisons.he:13:11 : bool
+      comparisons.he:13:9 int 1 : int
+      comparisons.he:13:14 int 1 : int
+comparisons.he:14:1 expression
+  comparisons.he:14:1 builtin `println` : void
+    comparisons.he:14:9 binary `>=` at comparisons.he:14:11 : bool
+      comparisons.he:14:9 int 1 : int
+      comparisons.he:14:14 int 1 : int
+comparisons.he:15:1 expression
+  comparisons.he:15:1 builtin `println` : void
+    comparisons.he:15:9 binary `!=` at comparisons.he:15:14 : bool
+      comparisons.he:15:9 bool true : bool
+      comparisons.he:15:17 bool false : bool
+comparisons.he:16:1 expression
+  comparisons.he:16:1 builtin `println` : void
+    comparisons.he:16:9 binary `==` at comparisons.he:16:19 : bool
+      comparisons.he:16:9 binary `<` at comparisons.he:16:15 : bool
+        comparisons.he:16:9 binary `+` at comparisons.he:16:11 : int
+          comparisons.he:16:9 int 1 : int
+          comparisons.he:16:13 int 1 : int
+        comparisons.he:16:17 int 2 : int
+      comparisons.he:16:22 bool true : bool

@@ -50,17 +50,17 @@ nobody needs CMake or LLVM's libraries. The `bootstrap` tag stays as the way to 
 **The rule.** `compiler/` and `std/` may only use features that the *previous release* supports. To use a new
 feature in the compiler: add it, release, then use it.
 
-- [ ] CI on macOS and Linux that runs `bootstrap.sh`, `tests/run.py` and the VS Code extension's tests.
+- [x] CI on macOS and Linux that runs `bootstrap.sh`, `tests/run.py` and the VS Code extension's tests.
       Do this before removing anything
-- [ ] Check that one seed works on both systems. The IR names no target, so it should; if not,
+- [x] Check that one seed works on both systems. The IR names no target, so it should; if not,
       release one for each
-- [ ] Make `bootstrap.sh` start from the seed, and still require stages 2 and 3 to be identical
-- [ ] Turn what `compare.py` checks into expected dumps in `tests/`, so that they outlive the C++ compiler
-- [ ] Delete `src/` and `CMakeLists.txt`, and make `helium` the only name (the extension looks for `hlc`)
-- [ ] Find `std/` relative to the compiler, not from the directory it was built in
+- [x] Make `bootstrap.sh` start from the seed, and still require stages 2 and 3 to be identical
+- [x] Turn what `compare.py` checks into expected dumps in `tests/`, so that they outlive the C++ compiler
+- [x] Delete `src/` and `CMakeLists.txt`, and make `helium` the only name (the extension looks for `hlc`)
+- [x] Find `std/` relative to the compiler, not from the directory it was built in
 - [ ] Add a license. Without one, nobody else may use the code
-- [ ] Delete `test.asm`, which is left over from the assembly version
-- [ ] Release 0.1
+- [x] Delete `test.asm`, which is left over from the assembly version
+- [x] Release 0.1
 
 ## Milestone 8: Everyday comfort
 

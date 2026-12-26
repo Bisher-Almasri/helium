@@ -1,0 +1,39 @@
+=== tokens
+missing_return_break.he:2:1 `fn` newline
+missing_return_break.he:2:4 identifier "f"
+missing_return_break.he:2:5 `(`
+missing_return_break.he:2:6 identifier "x"
+missing_return_break.he:2:7 `:`
+missing_return_break.he:2:9 `int`
+missing_return_break.he:2:12 `)`
+missing_return_break.he:2:14 `->`
+missing_return_break.he:2:17 `int`
+missing_return_break.he:2:21 `{`
+missing_return_break.he:3:5 `while` newline
+missing_return_break.he:3:11 `(`
+missing_return_break.he:3:12 `true`
+missing_return_break.he:3:16 `)`
+missing_return_break.he:3:18 `{`
+missing_return_break.he:3:20 `if`
+missing_return_break.he:3:23 `(`
+missing_return_break.he:3:24 identifier "x"
+missing_return_break.he:3:25 `)`
+missing_return_break.he:3:27 `{`
+missing_return_break.he:3:29 `break`
+missing_return_break.he:3:35 `}`
+missing_return_break.he:3:37 `}`
+missing_return_break.he:4:1 `}` newline
+missing_return_break.he:5:1 end of file newline
+=== tree
+missing_return_break.he:2:4 fn f
+  missing_return_break.he:2:6 param x: int
+  missing_return_break.he:2:4 returns int
+  missing_return_break.he:3:5 while
+    missing_return_break.he:3:12 bool true
+  missing_return_break.he:3:5 do
+    missing_return_break.he:3:20 if
+      missing_return_break.he:3:24 name x
+    missing_return_break.he:3:20 then
+      missing_return_break.he:3:29 break
+=== types
+missing_return_break.he:2:4: error: not every path through `f` returns a value

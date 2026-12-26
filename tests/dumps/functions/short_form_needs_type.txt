@@ -1,0 +1,14 @@
+=== tokens
+short_form_needs_type.he:2:1 `fn` newline
+short_form_needs_type.he:2:4 identifier "f"
+short_form_needs_type.he:2:5 `(`
+short_form_needs_type.he:2:6 `)`
+short_form_needs_type.he:2:11 `=`
+short_form_needs_type.he:2:13 int literal "3"
+short_form_needs_type.he:3:1 end of file newline
+=== tree
+short_form_needs_type.he:2:4 fn f
+  short_form_needs_type.he:2:4 returns void
+  short_form_needs_type.he:2:13 int 3
+=== types
+short_form_needs_type.he:2:13: error: `f` has no return type, but this is int; add `-> int` to its signature

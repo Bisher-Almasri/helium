@@ -1,10 +1,9 @@
-// Turns a checked tree into LLVM IR, as text. A port of src/generation.hpp. The IR isn't the same, since that
-// one uses LLVM's own library to write it, but the programs behave the same.
+// Turns a checked tree into LLVM IR, as text. It is the same on every system: clang fills in what
+// it needs to know about the one it runs on.
 //
 // See https://llvm.org/docs/LangRef.html for what the instructions mean.
 
 use <std.map>
-use <std.os>
 use <std.string>
 use "../tree/tree.he"
 use "functions.he"
@@ -19,7 +18,6 @@ struct Generator {
     out: list<byte>       // the finished part of the output
     declared: StringSet   // the C functions that are already declared
     constants: KeyIndex   // the text of every string constant; @str.0 is the first
-    is_mac: bool
 
     // The function that is being generated. Its variables have to be allocated at its start: in a loop, they
     // would take up more of the stack each time.
@@ -44,7 +42,6 @@ fn generate(program: *Program) -> string {
         out: []
         declared: string_set()
         constants: key_index()
-        is_mac: platform() == "macos"
         allocations: []
         body: []
         next_value: 0

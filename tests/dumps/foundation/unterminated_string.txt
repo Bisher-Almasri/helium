@@ -1,0 +1,6 @@
+=== tokens
+unterminated_string.he:2:7: error: unterminated string
+=== tree
+unterminated_string.he:2:7: error: unterminated string
+=== types
+unterminated_string.he:2:7: error: unterminated string

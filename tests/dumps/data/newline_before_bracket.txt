@@ -1,0 +1,17 @@
+=== tokens
+newline_before_bracket.he:2:1 `let` newline
+newline_before_bracket.he:2:5 identifier "x"
+newline_before_bracket.he:2:7 `=`
+newline_before_bracket.he:2:9 int literal "5"
+newline_before_bracket.he:3:1 `[` newline
+newline_before_bracket.he:3:2 int literal "1"
+newline_before_bracket.he:3:3 `]`
+newline_before_bracket.he:4:1 end of file newline
+=== tree
+newline_before_bracket.he:2:5 let x: auto
+  newline_before_bracket.he:2:9 int 5
+newline_before_bracket.he:3:1 expression
+  newline_before_bracket.he:3:1 list
+    newline_before_bracket.he:3:2 int 1
+=== types
+newline_before_bracket.he:3:1: error: the value of this expression is not used

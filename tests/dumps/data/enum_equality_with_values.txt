@@ -1,0 +1,38 @@
+=== tokens
+enum_equality_with_values.he:2:1 `enum` newline
+enum_equality_with_values.he:2:6 identifier "E"
+enum_equality_with_values.he:2:8 `{`
+enum_equality_with_values.he:2:10 identifier "A"
+enum_equality_with_values.he:2:11 `(`
+enum_equality_with_values.he:2:12 identifier "x"
+enum_equality_with_values.he:2:13 `:`
+enum_equality_with_values.he:2:15 `int`
+enum_equality_with_values.he:2:18 `)`
+enum_equality_with_values.he:2:19 `,`
+enum_equality_with_values.he:2:21 identifier "B"
+enum_equality_with_values.he:2:23 `}`
+enum_equality_with_values.he:3:1 `print` newline
+enum_equality_with_values.he:3:6 `(`
+enum_equality_with_values.he:3:7 identifier "E"
+enum_equality_with_values.he:3:8 `.`
+enum_equality_with_values.he:3:9 identifier "B"
+enum_equality_with_values.he:3:11 `==`
+enum_equality_with_values.he:3:14 identifier "E"
+enum_equality_with_values.he:3:15 `.`
+enum_equality_with_values.he:3:16 identifier "B"
+enum_equality_with_values.he:3:17 `)`
+enum_equality_with_values.he:4:1 end of file newline
+=== tree
+enum_equality_with_values.he:2:6 enum E
+  enum_equality_with_values.he:2:10 variant A
+    enum_equality_with_values.he:2:12 field x: int
+  enum_equality_with_values.he:2:21 variant B
+enum_equality_with_values.he:3:1 expression
+  enum_equality_with_values.he:3:1 builtin `print`
+    enum_equality_with_values.he:3:7 binary `==` at enum_equality_with_values.he:3:11
+      enum_equality_with_values.he:3:7 field B
+        enum_equality_with_values.he:3:7 name E
+      enum_equality_with_values.he:3:14 field B
+        enum_equality_with_values.he:3:14 name E
+=== types
+enum_equality_with_values.he:3:11: error: `==` doesn't work on E and E

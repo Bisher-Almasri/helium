@@ -1,5 +1,5 @@
 // The program as a tree. The parser builds it, the checker fills in the fields that say so, and the generator
-// reads them. A port of src/types.hpp and the first part of src/parser.hpp.
+// reads them.
 //
 // Use this file to get all of it.
 

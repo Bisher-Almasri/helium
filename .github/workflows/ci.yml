@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      # Nothing but clang is needed to build Helium, and both systems come with it.
+      - name: Bootstrap
+        run: ./bootstrap.sh
+      - name: Tests
+        run: python3 tests/run.py
+      - name: Dumps
+        run: python3 tests/dumps.py
+      - name: VS Code extension
+        run: node editors/vscode/spec/run.js . build/helium
+      # The seed of the next release. It has to be the same on both systems.
+      - name: Checksum of the compiler's IR
+        run: shasum -a 256 build/helium.ll

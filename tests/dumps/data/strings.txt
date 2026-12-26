@@ -1,0 +1,365 @@
+=== tokens
+strings.he:15:1 `let` newline
+strings.he:15:5 identifier "s"
+strings.he:15:7 `=`
+strings.he:15:9 string literal "hello"
+strings.he:16:1 `println` newline
+strings.he:16:8 `(`
+strings.he:16:9 identifier "s"
+strings.he:16:10 `.`
+strings.he:16:11 identifier "len"
+strings.he:16:14 `)`
+strings.he:17:1 `println` newline
+strings.he:17:8 `(`
+strings.he:17:9 identifier "s"
+strings.he:17:10 `[`
+strings.he:17:11 int literal "0"
+strings.he:17:12 `]`
+strings.he:17:13 `)`
+strings.he:18:1 `println` newline
+strings.he:18:8 `(`
+strings.he:18:9 identifier "s"
+strings.he:18:10 `[`
+strings.he:18:11 int literal "1"
+strings.he:18:12 `:`
+strings.he:18:13 int literal "4"
+strings.he:18:14 `]`
+strings.he:18:15 `)`
+strings.he:19:1 `println` newline
+strings.he:19:8 `(`
+strings.he:19:9 identifier "s"
+strings.he:19:10 `[`
+strings.he:19:11 `:`
+strings.he:19:12 int literal "2"
+strings.he:19:13 `]`
+strings.he:19:14 `)`
+strings.he:20:1 `println` newline
+strings.he:20:8 `(`
+strings.he:20:9 identifier "s"
+strings.he:20:10 `[`
+strings.he:20:11 int literal "2"
+strings.he:20:12 `:`
+strings.he:20:13 `]`
+strings.he:20:14 `)`
+strings.he:21:1 `println` newline
+strings.he:21:8 `(`
+strings.he:21:9 identifier "s"
+strings.he:21:10 `[`
+strings.he:21:11 `:`
+strings.he:21:12 `]`
+strings.he:21:13 `)`
+strings.he:22:1 `let` newline
+strings.he:22:5 identifier "t"
+strings.he:22:7 `=`
+strings.he:22:9 identifier "s"
+strings.he:22:11 `+`
+strings.he:22:13 string literal " "
+strings.he:22:17 `+`
+strings.he:22:19 string literal "world"
+strings.he:23:1 `println` newline
+strings.he:23:8 `(`
+strings.he:23:9 identifier "t"
+strings.he:23:10 `)`
+strings.he:24:1 `println` newline
+strings.he:24:8 `(`
+strings.he:24:9 identifier "t"
+strings.he:24:10 `[`
+strings.he:24:11 `:`
+strings.he:24:12 int literal "5"
+strings.he:24:13 `]`
+strings.he:24:15 `==`
+strings.he:24:18 identifier "s"
+strings.he:24:19 `)`
+strings.he:25:1 `println` newline
+strings.he:25:8 `(`
+strings.he:25:9 identifier "t"
+strings.he:25:11 `==`
+strings.he:25:14 identifier "s"
+strings.he:25:15 `)`
+strings.he:26:1 `println` newline
+strings.he:26:8 `(`
+strings.he:26:9 identifier "s"
+strings.he:26:11 `!=`
+strings.he:26:14 string literal "hellp"
+strings.he:26:21 `)`
+strings.he:27:1 `println` newline
+strings.he:27:8 `(`
+strings.he:27:9 string literal ""
+strings.he:27:12 `==`
+strings.he:27:15 identifier "s"
+strings.he:27:16 `[`
+strings.he:27:17 int literal "5"
+strings.he:27:18 `:`
+strings.he:27:19 `]`
+strings.he:27:20 `)`
+strings.he:28:1 `println` newline
+strings.he:28:8 `(`
+strings.he:28:9 identifier "s"
+strings.he:28:10 `[`
+strings.he:28:11 int literal "3"
+strings.he:28:12 `:`
+strings.he:28:13 int literal "3"
+strings.he:28:14 `]`
+strings.he:28:15 `.`
+strings.he:28:16 identifier "len"
+strings.he:28:19 `)`
+strings.he:29:1 `println` newline
+strings.he:29:8 `(`
+strings.he:29:9 `string`
+strings.he:29:15 `(`
+strings.he:29:16 int literal "42"
+strings.he:29:18 `)`
+strings.he:29:20 `+`
+strings.he:29:22 string literal "|"
+strings.he:29:26 `+`
+strings.he:29:28 `string`
+strings.he:29:34 `(`
+strings.he:29:35 `-`
+strings.he:29:36 int literal "9223372036854775808"
+strings.he:29:55 `)`
+strings.he:29:57 `+`
+strings.he:29:59 string literal "|"
+strings.he:29:63 `+`
+strings.he:29:65 `string`
+strings.he:29:71 `(`
+strings.he:29:72 int literal "1"
+strings.he:29:74 `==`
+strings.he:29:77 int literal "1"
+strings.he:29:78 `)`
+strings.he:29:80 `+`
+strings.he:29:82 string literal "|"
+strings.he:29:86 `+`
+strings.he:29:88 `string`
+strings.he:29:94 `(`
+strings.he:29:95 character literal "x"
+strings.he:29:98 `)`
+strings.he:29:99 `)`
+strings.he:30:1 `println` newline
+strings.he:30:8 `(`
+strings.he:30:9 `(`
+strings.he:30:10 string literal "a\00b"
+strings.he:30:17 `+`
+strings.he:30:19 identifier "t"
+strings.he:30:20 `[`
+strings.he:30:21 int literal "2"
+strings.he:30:22 `:`
+strings.he:30:23 `]`
+strings.he:30:24 `)`
+strings.he:30:25 `.`
+strings.he:30:26 identifier "len"
+strings.he:30:30 `+`
+strings.he:30:32 int literal "0"
+strings.he:30:34 `-`
+strings.he:30:36 int literal "1"
+strings.he:30:37 `)`
+strings.he:31:1 end of file newline
+=== tree
+strings.he:15:5 let s: auto
+  strings.he:15:9 string "hello"
+strings.he:16:1 expression
+  strings.he:16:1 builtin `println`
+    strings.he:16:9 field len
+      strings.he:16:9 name s
+strings.he:17:1 expression
+  strings.he:17:1 builtin `println`
+    strings.he:17:9 index
+      strings.he:17:9 name s
+      strings.he:17:11 int 0
+strings.he:18:1 expression
+  strings.he:18:1 builtin `println`
+    strings.he:18:9 slice from to
+      strings.he:18:9 name s
+      strings.he:18:11 int 1
+      strings.he:18:13 int 4
+strings.he:19:1 expression
+  strings.he:19:1 builtin `println`
+    strings.he:19:9 slice to
+      strings.he:19:9 name s
+      strings.he:19:12 int 2
+strings.he:20:1 expression
+  strings.he:20:1 builtin `println`
+    strings.he:20:9 slice from
+      strings.he:20:9 name s
+      strings.he:20:11 int 2
+strings.he:21:1 expression
+  strings.he:21:1 builtin `println`
+    strings.he:21:9 slice
+      strings.he:21:9 name s
+strings.he:22:5 let t: auto
+  strings.he:22:9 binary `+` at strings.he:22:17
+    strings.he:22:9 binary `+` at strings.he:22:11
+      strings.he:22:9 name s
+      strings.he:22:13 string " "
+    strings.he:22:19 string "world"
+strings.he:23:1 expression
+  strings.he:23:1 builtin `println`
+    strings.he:23:9 name t
+strings.he:24:1 expression
+  strings.he:24:1 builtin `println`
+    strings.he:24:9 binary `==` at strings.he:24:15
+      strings.he:24:9 slice to
+        strings.he:24:9 name t
+        strings.he:24:12 int 5
+      strings.he:24:18 name s
+strings.he:25:1 expression
+  strings.he:25:1 builtin `println`
+    strings.he:25:9 binary `==` at strings.he:25:11
+      strings.he:25:9 name t
+      strings.he:25:14 name s
+strings.he:26:1 expression
+  strings.he:26:1 builtin `println`
+    strings.he:26:9 binary `!=` at strings.he:26:11
+      strings.he:26:9 name s
+      strings.he:26:14 string "hellp"
+strings.he:27:1 expression
+  strings.he:27:1 builtin `println`
+    strings.he:27:9 binary `==` at strings.he:27:12
+      strings.he:27:9 string ""
+      strings.he:27:15 slice from
+        strings.he:27:15 name s
+        strings.he:27:17 int 5
+strings.he:28:1 expression
+  strings.he:28:1 builtin `println`
+    strings.he:28:9 field len
+      strings.he:28:9 slice from to
+        strings.he:28:9 name s
+        strings.he:28:11 int 3
+        strings.he:28:13 int 3
+strings.he:29:1 expression
+  strings.he:29:1 builtin `println`
+    strings.he:29:9 binary `+` at strings.he:29:86
+      strings.he:29:9 binary `+` at strings.he:29:80
+        strings.he:29:9 binary `+` at strings.he:29:63
+          strings.he:29:9 binary `+` at strings.he:29:57
+            strings.he:29:9 binary `+` at strings.he:29:26
+              strings.he:29:9 binary `+` at strings.he:29:20
+                strings.he:29:9 cast string
+                  strings.he:29:16 int 42
+                strings.he:29:22 string "|"
+              strings.he:29:28 cast string
+                strings.he:29:35 int -9223372036854775808
+            strings.he:29:59 string "|"
+          strings.he:29:65 cast string
+            strings.he:29:72 binary `==` at strings.he:29:74
+              strings.he:29:72 int 1
+              strings.he:29:77 int 1
+        strings.he:29:82 string "|"
+      strings.he:29:88 cast string
+        strings.he:29:95 byte 120
+strings.he:30:1 expression
+  strings.he:30:1 builtin `println`
+    strings.he:30:10 binary `-` at strings.he:30:34
+      strings.he:30:10 binary `+` at strings.he:30:30
+        strings.he:30:10 field len
+          strings.he:30:10 binary `+` at strings.he:30:17
+            strings.he:30:10 string "a\00b"
+            strings.he:30:19 slice from
+              strings.he:30:19 name t
+              strings.he:30:21 int 2
+        strings.he:30:32 int 0
+      strings.he:30:36 int 1
+=== types
+strings.he:15:5 let s: auto
+  strings.he:15:9 string "hello" : string
+strings.he:16:1 expression
+  strings.he:16:1 builtin `println` : void
+    strings.he:16:9 field len (length) : int
+      strings.he:16:9 name s (variable) : string
+strings.he:17:1 expression
+  strings.he:17:1 builtin `println` : void
+    strings.he:17:9 index : byte
+      strings.he:17:9 name s (variable) : string
+      strings.he:17:11 int 0 : int
+strings.he:18:1 expression
+  strings.he:18:1 builtin `println` : void
+    strings.he:18:9 slice from to : string
+      strings.he:18:9 name s (variable) : string
+      strings.he:18:11 int 1 : int
+      strings.he:18:13 int 4 : int
+strings.he:19:1 expression
+  strings.he:19:1 builtin `println` : void
+    strings.he:19:9 slice to : string
+      strings.he:19:9 name s (variable) : string
+      strings.he:19:12 int 2 : int
+strings.he:20:1 expression
+  strings.he:20:1 builtin `println` : void
+    strings.he:20:9 slice from : string
+      strings.he:20:9 name s (variable) : string
+      strings.he:20:11 int 2 : int
+strings.he:21:1 expression
+  strings.he:21:1 builtin `println` : void
+    strings.he:21:9 slice : string
+      strings.he:21:9 name s (variable) : string
+strings.he:22:5 let t: auto
+  strings.he:22:9 binary `+` at strings.he:22:17 : string
+    strings.he:22:9 binary `+` at strings.he:22:11 : string
+      strings.he:22:9 name s (variable) : string
+      strings.he:22:13 string " " : string
+    strings.he:22:19 string "world" : string
+strings.he:23:1 expression
+  strings.he:23:1 builtin `println` : void
+    strings.he:23:9 name t (variable) : string
+strings.he:24:1 expression
+  strings.he:24:1 builtin `println` : void
+    strings.he:24:9 binary `==` at strings.he:24:15 : bool
+      strings.he:24:9 slice to : string
+        strings.he:24:9 name t (variable) : string
+        strings.he:24:12 int 5 : int
+      strings.he:24:18 name s (variable) : string
+strings.he:25:1 expression
+  strings.he:25:1 builtin `println` : void
+    strings.he:25:9 binary `==` at strings.he:25:11 : bool
+      strings.he:25:9 name t (variable) : string
+      strings.he:25:14 name s (variable) : string
+strings.he:26:1 expression
+  strings.he:26:1 builtin `println` : void
+    strings.he:26:9 binary `!=` at strings.he:26:11 : bool
+      strings.he:26:9 name s (variable) : string
+      strings.he:26:14 string "hellp" : string
+strings.he:27:1 expression
+  strings.he:27:1 builtin `println` : void
+    strings.he:27:9 binary `==` at strings.he:27:12 : bool
+      strings.he:27:9 string "" : string
+      strings.he:27:15 slice from : string
+        strings.he:27:15 name s (variable) : string
+        strings.he:27:17 int 5 : int
+strings.he:28:1 expression
+  strings.he:28:1 builtin `println` : void
+    strings.he:28:9 field len (length) : int
+      strings.he:28:9 slice from to : string
+        strings.he:28:9 name s (variable) : string
+        strings.he:28:11 int 3 : int
+        strings.he:28:13 int 3 : int
+strings.he:29:1 expression
+  strings.he:29:1 builtin `println` : void
+    strings.he:29:9 binary `+` at strings.he:29:86 : string
+      strings.he:29:9 binary `+` at strings.he:29:80 : string
+        strings.he:29:9 binary `+` at strings.he:29:63 : string
+          strings.he:29:9 binary `+` at strings.he:29:57 : string
+            strings.he:29:9 binary `+` at strings.he:29:26 : string
+              strings.he:29:9 binary `+` at strings.he:29:20 : string
+                strings.he:29:9 cast string : string
+                  strings.he:29:16 int 42 : int
+                strings.he:29:22 string "|" : string
+              strings.he:29:28 cast string : string
+                strings.he:29:35 int -9223372036854775808 : int
+            strings.he:29:59 string "|" : string
+          strings.he:29:65 cast string : string
+            strings.he:29:72 binary `==` at strings.he:29:74 : bool
+              strings.he:29:72 int 1 : int
+              strings.he:29:77 int 1 : int
+        strings.he:29:82 string "|" : string
+      strings.he:29:88 cast string : string
+        strings.he:29:95 byte 120 : byte
+strings.he:30:1 expression
+  strings.he:30:1 builtin `println` : void
+    strings.he:30:10 binary `-` at strings.he:30:34 : int
+      strings.he:30:10 binary `+` at strings.he:30:30 : int
+        strings.he:30:10 field len (length) : int
+          strings.he:30:10 binary `+` at strings.he:30:17 : string
+            strings.he:30:10 string "a\00b" : string
+            strings.he:30:19 slice from : string
+              strings.he:30:19 name t (variable) : string
+              strings.he:30:21 int 2 : int
+        strings.he:30:32 int 0 : int
+      strings.he:30:36 int 1 : int

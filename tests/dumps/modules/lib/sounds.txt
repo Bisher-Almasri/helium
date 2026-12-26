@@ -1,0 +1,136 @@
+=== tokens
+sounds.he:1:1 `use`
+sounds.he:1:5 string literal "animals.he"
+sounds.he:3:1 `fn` newline
+sounds.he:3:4 identifier "name"
+sounds.he:3:8 `(`
+sounds.he:3:9 identifier "animal"
+sounds.he:3:15 `:`
+sounds.he:3:17 identifier "Animal"
+sounds.he:3:23 `)`
+sounds.he:3:25 `->`
+sounds.he:3:28 `string`
+sounds.he:3:35 `{`
+sounds.he:4:5 `match` newline
+sounds.he:4:11 `(`
+sounds.he:4:12 identifier "animal"
+sounds.he:4:18 `)`
+sounds.he:4:20 `{`
+sounds.he:5:9 identifier "Cat" newline
+sounds.he:5:13 `{`
+sounds.he:5:15 `->`
+sounds.he:5:18 string literal "cat"
+sounds.he:5:24 `}`
+sounds.he:6:9 identifier "Dog" newline
+sounds.he:6:13 `{`
+sounds.he:6:15 `->`
+sounds.he:6:18 string literal "dog"
+sounds.he:6:24 `}`
+sounds.he:7:5 `}` newline
+sounds.he:8:1 `}` newline
+sounds.he:10:1 `fn` newline
+sounds.he:10:4 identifier "sound"
+sounds.he:10:9 `(`
+sounds.he:10:10 identifier "animal"
+sounds.he:10:16 `:`
+sounds.he:10:18 identifier "Animal"
+sounds.he:10:24 `)`
+sounds.he:10:26 `->`
+sounds.he:10:29 `string`
+sounds.he:10:36 `{`
+sounds.he:11:5 `if` newline
+sounds.he:11:8 `(`
+sounds.he:11:9 identifier "animal"
+sounds.he:11:16 `==`
+sounds.he:11:19 identifier "Animal"
+sounds.he:11:25 `.`
+sounds.he:11:26 identifier "Cat"
+sounds.he:11:29 `)`
+sounds.he:11:31 `{`
+sounds.he:11:33 `->`
+sounds.he:11:36 string literal "meow"
+sounds.he:11:43 `}`
+sounds.he:12:5 `->` newline
+sounds.he:12:8 string literal "woof"
+sounds.he:13:1 `}` newline
+sounds.he:14:1 end of file newline
+=== tree
+animals.he:4:6 enum Animal
+  animals.he:4:15 variant Cat
+  animals.he:4:20 variant Dog
+sounds.he:3:4 fn name
+  sounds.he:3:9 param animal: Animal
+  sounds.he:3:4 returns string
+  sounds.he:4:5 match
+    sounds.he:4:12 name animal
+  sounds.he:5:9 arm Cat
+    sounds.he:5:15 return
+      sounds.he:5:18 string "cat"
+  sounds.he:6:9 arm Dog
+    sounds.he:6:15 return
+      sounds.he:6:18 string "dog"
+sounds.he:10:4 fn sound
+  sounds.he:10:10 param animal: Animal
+  sounds.he:10:4 returns string
+  sounds.he:11:5 if
+    sounds.he:11:9 binary `==` at sounds.he:11:16
+      sounds.he:11:9 name animal
+      sounds.he:11:19 field Cat
+        sounds.he:11:19 name Animal
+  sounds.he:11:5 then
+    sounds.he:11:33 return
+      sounds.he:11:36 string "meow"
+  sounds.he:12:5 return
+    sounds.he:12:8 string "woof"
+animals.he:6:4 fn describe
+  animals.he:6:13 param animal: Animal
+  animals.he:6:4 returns string
+  animals.he:6:41 binary `+` at animals.he:6:65
+    animals.he:6:41 binary `+` at animals.he:6:54
+      animals.he:6:41 call
+        animals.he:6:41 name name
+        animals.he:6:46 name animal
+      animals.he:6:56 string " says "
+    animals.he:6:67 call
+      animals.he:6:67 name sound
+      animals.he:6:73 name animal
+=== types
+animals.he:4:6 enum Animal
+  animals.he:4:15 variant Cat
+  animals.he:4:20 variant Dog
+sounds.he:3:4 fn name
+  sounds.he:3:9 param animal: Animal
+  sounds.he:3:4 returns string
+  sounds.he:4:5 match
+    sounds.he:4:12 name animal (variable) : Animal
+  sounds.he:5:9 arm Cat (variant 0)
+    sounds.he:5:15 return
+      sounds.he:5:18 string "cat" : string
+  sounds.he:6:9 arm Dog (variant 1)
+    sounds.he:6:15 return
+      sounds.he:6:18 string "dog" : string
+sounds.he:10:4 fn sound
+  sounds.he:10:10 param animal: Animal
+  sounds.he:10:4 returns string
+  sounds.he:11:5 if
+    sounds.he:11:9 binary `==` at sounds.he:11:16 : bool
+      sounds.he:11:9 name animal (variable) : Animal
+      sounds.he:11:19 field Cat (variant 0) : Animal
+        sounds.he:11:19 name Animal (type) : none
+  sounds.he:11:5 then
+    sounds.he:11:33 return
+      sounds.he:11:36 string "meow" : string
+  sounds.he:12:5 return
+    sounds.he:12:8 string "woof" : string
+animals.he:6:4 fn describe
+  animals.he:6:13 param animal: Animal
+  animals.he:6:4 returns string
+  animals.he:6:41 binary `+` at animals.he:6:65 : string
+    animals.he:6:41 binary `+` at animals.he:6:54 : string
+      animals.he:6:41 call (function) : string
+        animals.he:6:41 name name (function) : func(Animal) -> string
+        animals.he:6:46 name animal (variable) : Animal
+      animals.he:6:56 string " says " : string
+    animals.he:6:67 call (function) : string
+      animals.he:6:67 name sound (function) : func(Animal) -> string
+      animals.he:6:73 name animal (variable) : Animal

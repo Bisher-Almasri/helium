@@ -1,0 +1,6 @@
+=== tokens
+char_too_long.he:2:9: error: a character literal must be one byte, followed by `'`; use a string for anything longer
+=== tree
+char_too_long.he:2:9: error: a character literal must be one byte, followed by `'`; use a string for anything longer
+=== types
+char_too_long.he:2:9: error: a character literal must be one byte, followed by `'`; use a string for anything longer

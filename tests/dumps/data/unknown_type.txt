@@ -1,0 +1,13 @@
+=== tokens
+unknown_type.he:2:1 `let` newline
+unknown_type.he:2:5 identifier "x"
+unknown_type.he:2:6 `:`
+unknown_type.he:2:8 identifier "Nope"
+unknown_type.he:2:13 `=`
+unknown_type.he:2:15 int literal "1"
+unknown_type.he:3:1 end of file newline
+=== tree
+unknown_type.he:2:5 let x: Nope
+  unknown_type.he:2:15 int 1
+=== types
+unknown_type.he:2:8: error: there is no type named `Nope`

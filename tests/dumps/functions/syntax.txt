@@ -1,0 +1,309 @@
+=== tokens
+syntax.he:7:1 `fn` newline
+syntax.he:7:4 identifier "greet"
+syntax.he:7:9 `(`
+syntax.he:7:10 `)`
+syntax.he:7:12 `=`
+syntax.he:7:14 `print`
+syntax.he:7:19 `(`
+syntax.he:7:20 string literal "Hello, "
+syntax.he:7:29 `)`
+syntax.he:9:1 `fn` newline
+syntax.he:9:4 identifier "square"
+syntax.he:9:10 `(`
+syntax.he:9:11 identifier "x"
+syntax.he:9:12 `:`
+syntax.he:9:14 `int`
+syntax.he:9:17 `)`
+syntax.he:9:19 `->`
+syntax.he:9:22 `int`
+syntax.he:9:26 `=`
+syntax.he:9:28 identifier "x"
+syntax.he:9:30 `*`
+syntax.he:9:32 identifier "x"
+syntax.he:11:1 `fn` newline
+syntax.he:11:4 identifier "compare"
+syntax.he:11:11 `(`
+syntax.he:11:12 identifier "a"
+syntax.he:11:13 `:`
+syntax.he:11:15 `int`
+syntax.he:11:18 `,`
+syntax.he:11:20 identifier "b"
+syntax.he:11:21 `:`
+syntax.he:11:23 `int`
+syntax.he:11:26 `)`
+syntax.he:11:28 `->`
+syntax.he:11:31 `int`
+syntax.he:11:35 `{`
+syntax.he:12:5 `if` newline
+syntax.he:12:8 `(`
+syntax.he:12:9 identifier "a"
+syntax.he:12:11 `==`
+syntax.he:12:14 int literal "0"
+syntax.he:12:16 `||`
+syntax.he:12:19 identifier "b"
+syntax.he:12:21 `==`
+syntax.he:12:24 int literal "0"
+syntax.he:12:26 `||`
+syntax.he:12:29 `(`
+syntax.he:12:30 identifier "a"
+syntax.he:12:32 `<`
+syntax.he:12:34 identifier "b"
+syntax.he:12:36 `&&`
+syntax.he:12:39 identifier "a"
+syntax.he:12:41 `!=`
+syntax.he:12:44 int literal "0"
+syntax.he:12:45 `)`
+syntax.he:12:46 `)`
+syntax.he:12:48 `{`
+syntax.he:13:9 `->` newline
+syntax.he:13:12 int literal "0"
+syntax.he:14:5 `}` newline
+syntax.he:15:5 `->` newline
+syntax.he:15:8 identifier "a"
+syntax.he:15:10 `+`
+syntax.he:15:12 identifier "b"
+syntax.he:16:1 `}` newline
+syntax.he:18:1 `fn` newline
+syntax.he:18:4 identifier "show_square"
+syntax.he:18:15 `(`
+syntax.he:18:16 identifier "x"
+syntax.he:18:17 `:`
+syntax.he:18:19 `int`
+syntax.he:18:22 `)`
+syntax.he:18:24 `->`
+syntax.he:18:27 `void`
+syntax.he:18:32 `=`
+syntax.he:18:34 `println`
+syntax.he:18:41 `(`
+syntax.he:18:42 identifier "square"
+syntax.he:18:48 `(`
+syntax.he:18:49 identifier "x"
+syntax.he:18:50 `)`
+syntax.he:18:51 `)`
+syntax.he:20:1 `fn` newline
+syntax.he:20:4 identifier "idk"
+syntax.he:20:7 `(`
+syntax.he:20:8 identifier "f"
+syntax.he:20:9 `:`
+syntax.he:20:11 `func`
+syntax.he:20:15 `(`
+syntax.he:20:16 `int`
+syntax.he:20:19 `)`
+syntax.he:20:21 `->`
+syntax.he:20:24 `void`
+syntax.he:20:28 `,`
+syntax.he:20:30 identifier "v"
+syntax.he:20:31 `:`
+syntax.he:20:33 `int`
+syntax.he:20:36 `)`
+syntax.he:20:38 `->`
+syntax.he:20:41 `void`
+syntax.he:20:46 `{`
+syntax.he:21:5 `->` newline
+syntax.he:21:8 identifier "f"
+syntax.he:21:9 `(`
+syntax.he:21:10 identifier "v"
+syntax.he:21:11 `)`
+syntax.he:22:1 `}` newline
+syntax.he:24:1 identifier "greet" newline
+syntax.he:24:6 `(`
+syntax.he:24:7 `)`
+syntax.he:25:1 `println` newline
+syntax.he:25:8 `(`
+syntax.he:25:9 string literal ""
+syntax.he:25:11 `)`
+syntax.he:26:1 `println` newline
+syntax.he:26:8 `(`
+syntax.he:26:9 identifier "square"
+syntax.he:26:15 `(`
+syntax.he:26:16 int literal "7"
+syntax.he:26:17 `)`
+syntax.he:26:18 `)`
+syntax.he:27:1 `println` newline
+syntax.he:27:8 `(`
+syntax.he:27:9 identifier "compare"
+syntax.he:27:16 `(`
+syntax.he:27:17 int literal "3"
+syntax.he:27:18 `,`
+syntax.he:27:20 int literal "5"
+syntax.he:27:21 `)`
+syntax.he:27:22 `)`
+syntax.he:28:1 `println` newline
+syntax.he:28:8 `(`
+syntax.he:28:9 identifier "compare"
+syntax.he:28:16 `(`
+syntax.he:28:17 int literal "5"
+syntax.he:28:18 `,`
+syntax.he:28:20 int literal "3"
+syntax.he:28:21 `)`
+syntax.he:28:22 `)`
+syntax.he:29:1 identifier "idk" newline
+syntax.he:29:4 `(`
+syntax.he:29:5 identifier "show_square"
+syntax.he:29:16 `,`
+syntax.he:29:18 int literal "3"
+syntax.he:29:19 `)`
+syntax.he:30:1 end of file newline
+=== tree
+syntax.he:7:4 fn greet
+  syntax.he:7:4 returns void
+  syntax.he:7:14 builtin `print`
+    syntax.he:7:20 string "Hello, "
+syntax.he:9:4 fn square
+  syntax.he:9:11 param x: int
+  syntax.he:9:4 returns int
+  syntax.he:9:28 binary `*` at syntax.he:9:30
+    syntax.he:9:28 name x
+    syntax.he:9:32 name x
+syntax.he:11:4 fn compare
+  syntax.he:11:12 param a: int
+  syntax.he:11:20 param b: int
+  syntax.he:11:4 returns int
+  syntax.he:12:5 if
+    syntax.he:12:9 binary `||` at syntax.he:12:26
+      syntax.he:12:9 binary `||` at syntax.he:12:16
+        syntax.he:12:9 binary `==` at syntax.he:12:11
+          syntax.he:12:9 name a
+          syntax.he:12:14 int 0
+        syntax.he:12:19 binary `==` at syntax.he:12:21
+          syntax.he:12:19 name b
+          syntax.he:12:24 int 0
+      syntax.he:12:30 binary `&&` at syntax.he:12:36
+        syntax.he:12:30 binary `<` at syntax.he:12:32
+          syntax.he:12:30 name a
+          syntax.he:12:34 name b
+        syntax.he:12:39 binary `!=` at syntax.he:12:41
+          syntax.he:12:39 name a
+          syntax.he:12:44 int 0
+  syntax.he:12:5 then
+    syntax.he:13:9 return
+      syntax.he:13:12 int 0
+  syntax.he:15:5 return
+    syntax.he:15:8 binary `+` at syntax.he:15:10
+      syntax.he:15:8 name a
+      syntax.he:15:12 name b
+syntax.he:18:4 fn show_square
+  syntax.he:18:16 param x: int
+  syntax.he:18:4 returns void
+  syntax.he:18:34 builtin `println`
+    syntax.he:18:42 call
+      syntax.he:18:42 name square
+      syntax.he:18:49 name x
+syntax.he:20:4 fn idk
+  syntax.he:20:8 param f: func(int) -> void
+  syntax.he:20:30 param v: int
+  syntax.he:20:4 returns void
+  syntax.he:21:5 return
+    syntax.he:21:8 call
+      syntax.he:21:8 name f
+      syntax.he:21:10 name v
+syntax.he:24:1 expression
+  syntax.he:24:1 call
+    syntax.he:24:1 name greet
+syntax.he:25:1 expression
+  syntax.he:25:1 builtin `println`
+    syntax.he:25:9 string ""
+syntax.he:26:1 expression
+  syntax.he:26:1 builtin `println`
+    syntax.he:26:9 call
+      syntax.he:26:9 name square
+      syntax.he:26:16 int 7
+syntax.he:27:1 expression
+  syntax.he:27:1 builtin `println`
+    syntax.he:27:9 call
+      syntax.he:27:9 name compare
+      syntax.he:27:17 int 3
+      syntax.he:27:20 int 5
+syntax.he:28:1 expression
+  syntax.he:28:1 builtin `println`
+    syntax.he:28:9 call
+      syntax.he:28:9 name compare
+      syntax.he:28:17 int 5
+      syntax.he:28:20 int 3
+syntax.he:29:1 expression
+  syntax.he:29:1 call
+    syntax.he:29:1 name idk
+    syntax.he:29:5 name show_square
+    syntax.he:29:18 int 3
+=== types
+syntax.he:7:4 fn greet
+  syntax.he:7:4 returns void
+  syntax.he:7:14 builtin `print` : void
+    syntax.he:7:20 string "Hello, " : string
+syntax.he:9:4 fn square
+  syntax.he:9:11 param x: int
+  syntax.he:9:4 returns int
+  syntax.he:9:28 binary `*` at syntax.he:9:30 : int
+    syntax.he:9:28 name x (variable) : int
+    syntax.he:9:32 name x (variable) : int
+syntax.he:11:4 fn compare
+  syntax.he:11:12 param a: int
+  syntax.he:11:20 param b: int
+  syntax.he:11:4 returns int
+  syntax.he:12:5 if
+    syntax.he:12:9 binary `||` at syntax.he:12:26 : bool
+      syntax.he:12:9 binary `||` at syntax.he:12:16 : bool
+        syntax.he:12:9 binary `==` at syntax.he:12:11 : bool
+          syntax.he:12:9 name a (variable) : int
+          syntax.he:12:14 int 0 : int
+        syntax.he:12:19 binary `==` at syntax.he:12:21 : bool
+          syntax.he:12:19 name b (variable) : int
+          syntax.he:12:24 int 0 : int
+      syntax.he:12:30 binary `&&` at syntax.he:12:36 : bool
+        syntax.he:12:30 binary `<` at syntax.he:12:32 : bool
+          syntax.he:12:30 name a (variable) : int
+          syntax.he:12:34 name b (variable) : int
+        syntax.he:12:39 binary `!=` at syntax.he:12:41 : bool
+          syntax.he:12:39 name a (variable) : int
+          syntax.he:12:44 int 0 : int
+  syntax.he:12:5 then
+    syntax.he:13:9 return
+      syntax.he:13:12 int 0 : int
+  syntax.he:15:5 return
+    syntax.he:15:8 binary `+` at syntax.he:15:10 : int
+      syntax.he:15:8 name a (variable) : int
+      syntax.he:15:12 name b (variable) : int
+syntax.he:18:4 fn show_square
+  syntax.he:18:16 param x: int
+  syntax.he:18:4 returns void
+  syntax.he:18:34 builtin `println` : void
+    syntax.he:18:42 call (function) : int
+      syntax.he:18:42 name square (function) : func(int) -> int
+      syntax.he:18:49 name x (variable) : int
+syntax.he:20:4 fn idk
+  syntax.he:20:8 param f: func(int) -> void
+  syntax.he:20:30 param v: int
+  syntax.he:20:4 returns void
+  syntax.he:21:5 return
+    syntax.he:21:8 call (function) : void
+      syntax.he:21:8 name f (variable) : func(int) -> void
+      syntax.he:21:10 name v (variable) : int
+syntax.he:24:1 expression
+  syntax.he:24:1 call (function) : void
+    syntax.he:24:1 name greet (function) : func() -> void
+syntax.he:25:1 expression
+  syntax.he:25:1 builtin `println` : void
+    syntax.he:25:9 string "" : string
+syntax.he:26:1 expression
+  syntax.he:26:1 builtin `println` : void
+    syntax.he:26:9 call (function) : int
+      syntax.he:26:9 name square (function) : func(int) -> int
+      syntax.he:26:16 int 7 : int
+syntax.he:27:1 expression
+  syntax.he:27:1 builtin `println` : void
+    syntax.he:27:9 call (function) : int
+      syntax.he:27:9 name compare (function) : func(int, int) -> int
+      syntax.he:27:17 int 3 : int
+      syntax.he:27:20 int 5 : int
+syntax.he:28:1 expression
+  syntax.he:28:1 builtin `println` : void
+    syntax.he:28:9 call (function) : int
+      syntax.he:28:9 name compare (function) : func(int, int) -> int
+      syntax.he:28:17 int 5 : int
+      syntax.he:28:20 int 3 : int
+syntax.he:29:1 expression
+  syntax.he:29:1 call (function) : void
+    syntax.he:29:1 name idk (function) : func(func(int) -> void, int) -> void
+    syntax.he:29:5 name show_square (function) : func(int) -> void
+    syntax.he:29:18 int 3 : int

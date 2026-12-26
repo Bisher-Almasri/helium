@@ -1,6 +1,6 @@
 // Follows `use` between files. It has no dependency on VS Code.
 //
-// As in src/loader.hpp, a file and everything it uses, directly or not, share one namespace.
+// As in compiler/loader.he, a file and everything it uses, directly or not, share one namespace.
 
 'use strict';
 

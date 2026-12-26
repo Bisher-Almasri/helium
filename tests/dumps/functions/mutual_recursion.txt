@@ -1,0 +1,158 @@
+=== tokens
+mutual_recursion.he:3:1 `println` newline
+mutual_recursion.he:3:8 `(`
+mutual_recursion.he:3:9 identifier "is_even"
+mutual_recursion.he:3:16 `(`
+mutual_recursion.he:3:17 int literal "10"
+mutual_recursion.he:3:19 `)`
+mutual_recursion.he:3:20 `)`
+mutual_recursion.he:4:1 `println` newline
+mutual_recursion.he:4:8 `(`
+mutual_recursion.he:4:9 identifier "is_even"
+mutual_recursion.he:4:16 `(`
+mutual_recursion.he:4:17 int literal "7"
+mutual_recursion.he:4:18 `)`
+mutual_recursion.he:4:19 `)`
+mutual_recursion.he:6:1 `fn` newline
+mutual_recursion.he:6:4 identifier "is_even"
+mutual_recursion.he:6:11 `(`
+mutual_recursion.he:6:12 identifier "n"
+mutual_recursion.he:6:13 `:`
+mutual_recursion.he:6:15 `int`
+mutual_recursion.he:6:18 `)`
+mutual_recursion.he:6:20 `->`
+mutual_recursion.he:6:23 `bool`
+mutual_recursion.he:6:28 `{`
+mutual_recursion.he:7:5 `if` newline
+mutual_recursion.he:7:8 `(`
+mutual_recursion.he:7:9 identifier "n"
+mutual_recursion.he:7:11 `==`
+mutual_recursion.he:7:14 int literal "0"
+mutual_recursion.he:7:15 `)`
+mutual_recursion.he:7:17 `{`
+mutual_recursion.he:7:19 `->`
+mutual_recursion.he:7:22 `true`
+mutual_recursion.he:7:27 `}`
+mutual_recursion.he:8:5 `->` newline
+mutual_recursion.he:8:8 identifier "is_odd"
+mutual_recursion.he:8:14 `(`
+mutual_recursion.he:8:15 identifier "n"
+mutual_recursion.he:8:17 `-`
+mutual_recursion.he:8:19 int literal "1"
+mutual_recursion.he:8:20 `)`
+mutual_recursion.he:9:1 `}` newline
+mutual_recursion.he:11:1 `fn` newline
+mutual_recursion.he:11:4 identifier "is_odd"
+mutual_recursion.he:11:10 `(`
+mutual_recursion.he:11:11 identifier "n"
+mutual_recursion.he:11:12 `:`
+mutual_recursion.he:11:14 `int`
+mutual_recursion.he:11:17 `)`
+mutual_recursion.he:11:19 `->`
+mutual_recursion.he:11:22 `bool`
+mutual_recursion.he:11:27 `{`
+mutual_recursion.he:12:5 `if` newline
+mutual_recursion.he:12:8 `(`
+mutual_recursion.he:12:9 identifier "n"
+mutual_recursion.he:12:11 `==`
+mutual_recursion.he:12:14 int literal "0"
+mutual_recursion.he:12:15 `)`
+mutual_recursion.he:12:17 `{`
+mutual_recursion.he:12:19 `->`
+mutual_recursion.he:12:22 `false`
+mutual_recursion.he:12:28 `}`
+mutual_recursion.he:13:5 `->` newline
+mutual_recursion.he:13:8 identifier "is_even"
+mutual_recursion.he:13:15 `(`
+mutual_recursion.he:13:16 identifier "n"
+mutual_recursion.he:13:18 `-`
+mutual_recursion.he:13:20 int literal "1"
+mutual_recursion.he:13:21 `)`
+mutual_recursion.he:14:1 `}` newline
+mutual_recursion.he:15:1 end of file newline
+=== tree
+mutual_recursion.he:6:4 fn is_even
+  mutual_recursion.he:6:12 param n: int
+  mutual_recursion.he:6:4 returns bool
+  mutual_recursion.he:7:5 if
+    mutual_recursion.he:7:9 binary `==` at mutual_recursion.he:7:11
+      mutual_recursion.he:7:9 name n
+      mutual_recursion.he:7:14 int 0
+  mutual_recursion.he:7:5 then
+    mutual_recursion.he:7:19 return
+      mutual_recursion.he:7:22 bool true
+  mutual_recursion.he:8:5 return
+    mutual_recursion.he:8:8 call
+      mutual_recursion.he:8:8 name is_odd
+      mutual_recursion.he:8:15 binary `-` at mutual_recursion.he:8:17
+        mutual_recursion.he:8:15 name n
+        mutual_recursion.he:8:19 int 1
+mutual_recursion.he:11:4 fn is_odd
+  mutual_recursion.he:11:11 param n: int
+  mutual_recursion.he:11:4 returns bool
+  mutual_recursion.he:12:5 if
+    mutual_recursion.he:12:9 binary `==` at mutual_recursion.he:12:11
+      mutual_recursion.he:12:9 name n
+      mutual_recursion.he:12:14 int 0
+  mutual_recursion.he:12:5 then
+    mutual_recursion.he:12:19 return
+      mutual_recursion.he:12:22 bool false
+  mutual_recursion.he:13:5 return
+    mutual_recursion.he:13:8 call
+      mutual_recursion.he:13:8 name is_even
+      mutual_recursion.he:13:16 binary `-` at mutual_recursion.he:13:18
+        mutual_recursion.he:13:16 name n
+        mutual_recursion.he:13:20 int 1
+mutual_recursion.he:3:1 expression
+  mutual_recursion.he:3:1 builtin `println`
+    mutual_recursion.he:3:9 call
+      mutual_recursion.he:3:9 name is_even
+      mutual_recursion.he:3:17 int 10
+mutual_recursion.he:4:1 expression
+  mutual_recursion.he:4:1 builtin `println`
+    mutual_recursion.he:4:9 call
+      mutual_recursion.he:4:9 name is_even
+      mutual_recursion.he:4:17 int 7
+=== types
+mutual_recursion.he:6:4 fn is_even
+  mutual_recursion.he:6:12 param n: int
+  mutual_recursion.he:6:4 returns bool
+  mutual_recursion.he:7:5 if
+    mutual_recursion.he:7:9 binary `==` at mutual_recursion.he:7:11 : bool
+      mutual_recursion.he:7:9 name n (variable) : int
+      mutual_recursion.he:7:14 int 0 : int
+  mutual_recursion.he:7:5 then
+    mutual_recursion.he:7:19 return
+      mutual_recursion.he:7:22 bool true : bool
+  mutual_recursion.he:8:5 return
+    mutual_recursion.he:8:8 call (function) : bool
+      mutual_recursion.he:8:8 name is_odd (function) : func(int) -> bool
+      mutual_recursion.he:8:15 binary `-` at mutual_recursion.he:8:17 : int
+        mutual_recursion.he:8:15 name n (variable) : int
+        mutual_recursion.he:8:19 int 1 : int
+mutual_recursion.he:11:4 fn is_odd
+  mutual_recursion.he:11:11 param n: int
+  mutual_recursion.he:11:4 returns bool
+  mutual_recursion.he:12:5 if
+    mutual_recursion.he:12:9 binary `==` at mutual_recursion.he:12:11 : bool
+      mutual_recursion.he:12:9 name n (variable) : int
+      mutual_recursion.he:12:14 int 0 : int
+  mutual_recursion.he:12:5 then
+    mutual_recursion.he:12:19 return
+      mutual_recursion.he:12:22 bool false : bool
+  mutual_recursion.he:13:5 return
+    mutual_recursion.he:13:8 call (function) : bool
+      mutual_recursion.he:13:8 name is_even (function) : func(int) -> bool
+      mutual_recursion.he:13:16 binary `-` at mutual_recursion.he:13:18 : int
+        mutual_recursion.he:13:16 name n (variable) : int
+        mutual_recursion.he:13:20 int 1 : int
+mutual_recursion.he:3:1 expression
+  mutual_recursion.he:3:1 builtin `println` : void
+    mutual_recursion.he:3:9 call (function) : bool
+      mutual_recursion.he:3:9 name is_even (function) : func(int) -> bool
+      mutual_recursion.he:3:17 int 10 : int
+mutual_recursion.he:4:1 expression
+  mutual_recursion.he:4:1 builtin `println` : void
+    mutual_recursion.he:4:9 call (function) : bool
+      mutual_recursion.he:4:9 name is_even (function) : func(int) -> bool
+      mutual_recursion.he:4:17 int 7 : int

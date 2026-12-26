@@ -1,0 +1,93 @@
+=== tokens
+unary.he:6:1 `let` newline
+unary.he:6:5 identifier "x"
+unary.he:6:7 `=`
+unary.he:6:9 int literal "5"
+unary.he:7:1 `println` newline
+unary.he:7:8 `(`
+unary.he:7:9 `-`
+unary.he:7:10 identifier "x"
+unary.he:7:11 `)`
+unary.he:8:1 `println` newline
+unary.he:8:8 `(`
+unary.he:8:9 `-`
+unary.he:8:10 `-`
+unary.he:8:11 identifier "x"
+unary.he:8:12 `)`
+unary.he:9:1 `println` newline
+unary.he:9:8 `(`
+unary.he:9:9 int literal "3"
+unary.he:9:11 `-`
+unary.he:9:13 `-`
+unary.he:9:14 identifier "x"
+unary.he:9:15 `)`
+unary.he:10:1 `println` newline
+unary.he:10:8 `(`
+unary.he:10:9 `-`
+unary.he:10:10 int literal "2"
+unary.he:10:12 `*`
+unary.he:10:14 int literal "3"
+unary.he:10:15 `)`
+unary.he:11:1 `println` newline
+unary.he:11:8 `(`
+unary.he:11:9 `!`
+unary.he:11:10 `!`
+unary.he:11:11 identifier "x"
+unary.he:11:12 `)`
+unary.he:12:1 end of file newline
+=== tree
+unary.he:6:5 let x: auto
+  unary.he:6:9 int 5
+unary.he:7:1 expression
+  unary.he:7:1 builtin `println`
+    unary.he:7:9 unary `-`
+      unary.he:7:10 name x
+unary.he:8:1 expression
+  unary.he:8:1 builtin `println`
+    unary.he:8:9 unary `-`
+      unary.he:8:10 unary `-`
+        unary.he:8:11 name x
+unary.he:9:1 expression
+  unary.he:9:1 builtin `println`
+    unary.he:9:9 binary `-` at unary.he:9:11
+      unary.he:9:9 int 3
+      unary.he:9:13 unary `-`
+        unary.he:9:14 name x
+unary.he:10:1 expression
+  unary.he:10:1 builtin `println`
+    unary.he:10:9 binary `*` at unary.he:10:12
+      unary.he:10:9 int -2
+      unary.he:10:14 int 3
+unary.he:11:1 expression
+  unary.he:11:1 builtin `println`
+    unary.he:11:9 unary `!`
+      unary.he:11:10 unary `!`
+        unary.he:11:11 name x
+=== types
+unary.he:6:5 let x: auto
+  unary.he:6:9 int 5 : int
+unary.he:7:1 expression
+  unary.he:7:1 builtin `println` : void
+    unary.he:7:9 unary `-` : int
+      unary.he:7:10 name x (variable) : int
+unary.he:8:1 expression
+  unary.he:8:1 builtin `println` : void
+    unary.he:8:9 unary `-` : int
+      unary.he:8:10 unary `-` : int
+        unary.he:8:11 name x (variable) : int
+unary.he:9:1 expression
+  unary.he:9:1 builtin `println` : void
+    unary.he:9:9 binary `-` at unary.he:9:11 : int
+      unary.he:9:9 int 3 : int
+      unary.he:9:13 unary `-` : int
+        unary.he:9:14 name x (variable) : int
+unary.he:10:1 expression
+  unary.he:10:1 builtin `println` : void
+    unary.he:10:9 binary `*` at unary.he:10:12 : int
+      unary.he:10:9 int -2 : int
+      unary.he:10:14 int 3 : int
+unary.he:11:1 expression
+  unary.he:11:1 builtin `println` : void
+    unary.he:11:9 unary `!` : bool
+      unary.he:11:10 unary `!` : bool
+        unary.he:11:11 name x (variable) : int

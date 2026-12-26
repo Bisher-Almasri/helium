@@ -1,0 +1,25 @@
+=== tokens
+argument_type.he:2:1 `fn` newline
+argument_type.he:2:4 identifier "f"
+argument_type.he:2:5 `(`
+argument_type.he:2:6 identifier "x"
+argument_type.he:2:7 `:`
+argument_type.he:2:9 `int`
+argument_type.he:2:12 `)`
+argument_type.he:2:14 `{`
+argument_type.he:2:15 `}`
+argument_type.he:3:1 identifier "f" newline
+argument_type.he:3:2 `(`
+argument_type.he:3:3 string literal "a"
+argument_type.he:3:6 `)`
+argument_type.he:4:1 end of file newline
+=== tree
+argument_type.he:2:4 fn f
+  argument_type.he:2:6 param x: int
+  argument_type.he:2:4 returns void
+argument_type.he:3:1 expression
+  argument_type.he:3:1 call
+    argument_type.he:3:1 name f
+    argument_type.he:3:3 string "a"
+=== types
+argument_type.he:3:3: error: expected int, found string

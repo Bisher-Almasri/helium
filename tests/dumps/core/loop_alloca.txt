@@ -1,0 +1,94 @@
+=== tokens
+loop_alloca.he:3:1 `let` newline
+loop_alloca.he:3:5 identifier "i"
+loop_alloca.he:3:7 `=`
+loop_alloca.he:3:9 int literal "0"
+loop_alloca.he:4:1 `let` newline
+loop_alloca.he:4:5 identifier "last"
+loop_alloca.he:4:10 `=`
+loop_alloca.he:4:12 int literal "0"
+loop_alloca.he:5:1 `while` newline
+loop_alloca.he:5:7 `(`
+loop_alloca.he:5:8 identifier "i"
+loop_alloca.he:5:10 `<`
+loop_alloca.he:5:12 int literal "10000000"
+loop_alloca.he:5:20 `)`
+loop_alloca.he:5:22 `{`
+loop_alloca.he:6:5 `let` newline
+loop_alloca.he:6:9 identifier "a"
+loop_alloca.he:6:11 `=`
+loop_alloca.he:6:13 identifier "i"
+loop_alloca.he:7:5 `let` newline
+loop_alloca.he:7:9 identifier "b"
+loop_alloca.he:7:11 `=`
+loop_alloca.he:7:13 identifier "a"
+loop_alloca.he:7:15 `%`
+loop_alloca.he:7:17 int literal "10"
+loop_alloca.he:8:5 identifier "last" newline
+loop_alloca.he:8:10 `=`
+loop_alloca.he:8:12 identifier "b"
+loop_alloca.he:9:5 identifier "i" newline
+loop_alloca.he:9:7 `=`
+loop_alloca.he:9:9 identifier "i"
+loop_alloca.he:9:11 `+`
+loop_alloca.he:9:13 int literal "1"
+loop_alloca.he:10:1 `}` newline
+loop_alloca.he:11:1 `exit` newline
+loop_alloca.he:11:5 `(`
+loop_alloca.he:11:6 identifier "last"
+loop_alloca.he:11:10 `)`
+loop_alloca.he:12:1 end of file newline
+=== tree
+loop_alloca.he:3:5 let i: auto
+  loop_alloca.he:3:9 int 0
+loop_alloca.he:4:5 let last: auto
+  loop_alloca.he:4:12 int 0
+loop_alloca.he:5:1 while
+  loop_alloca.he:5:8 binary `<` at loop_alloca.he:5:10
+    loop_alloca.he:5:8 name i
+    loop_alloca.he:5:12 int 10000000
+loop_alloca.he:5:1 do
+  loop_alloca.he:6:9 let a: auto
+    loop_alloca.he:6:13 name i
+  loop_alloca.he:7:9 let b: auto
+    loop_alloca.he:7:13 binary `%` at loop_alloca.he:7:15
+      loop_alloca.he:7:13 name a
+      loop_alloca.he:7:17 int 10
+  loop_alloca.he:8:5 assign
+    loop_alloca.he:8:5 name last
+    loop_alloca.he:8:12 name b
+  loop_alloca.he:9:5 assign
+    loop_alloca.he:9:5 name i
+    loop_alloca.he:9:9 binary `+` at loop_alloca.he:9:11
+      loop_alloca.he:9:9 name i
+      loop_alloca.he:9:13 int 1
+loop_alloca.he:11:1 expression
+  loop_alloca.he:11:1 builtin `exit`
+    loop_alloca.he:11:6 name last
+=== types
+loop_alloca.he:3:5 let i: auto
+  loop_alloca.he:3:9 int 0 : int
+loop_alloca.he:4:5 let last: auto
+  loop_alloca.he:4:12 int 0 : int
+loop_alloca.he:5:1 while
+  loop_alloca.he:5:8 binary `<` at loop_alloca.he:5:10 : bool
+    loop_alloca.he:5:8 name i (variable) : int
+    loop_alloca.he:5:12 int 10000000 : int
+loop_alloca.he:5:1 do
+  loop_alloca.he:6:9 let a: auto
+    loop_alloca.he:6:13 name i (variable) : int
+  loop_alloca.he:7:9 let b: auto
+    loop_alloca.he:7:13 binary `%` at loop_alloca.he:7:15 : int
+      loop_alloca.he:7:13 name a (variable) : int
+      loop_alloca.he:7:17 int 10 : int
+  loop_alloca.he:8:5 assign
+    loop_alloca.he:8:5 name last (variable) : int
+    loop_alloca.he:8:12 name b (variable) : int
+  loop_alloca.he:9:5 assign
+    loop_alloca.he:9:5 name i (variable) : int
+    loop_alloca.he:9:9 binary `+` at loop_alloca.he:9:11 : int
+      loop_alloca.he:9:9 name i (variable) : int
+      loop_alloca.he:9:13 int 1 : int
+loop_alloca.he:11:1 expression
+  loop_alloca.he:11:1 builtin `exit` : void
+    loop_alloca.he:11:6 name last (variable) : int

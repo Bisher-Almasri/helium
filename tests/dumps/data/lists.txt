@@ -1,0 +1,667 @@
+=== tokens
+lists.he:11:1 `let` newline
+lists.he:11:5 identifier "xs"
+lists.he:11:7 `:`
+lists.he:11:9 identifier "list"
+lists.he:11:13 `<`
+lists.he:11:14 `int`
+lists.he:11:17 `>`
+lists.he:11:19 `=`
+lists.he:11:21 `[`
+lists.he:11:22 `]`
+lists.he:12:1 `let` newline
+lists.he:12:5 identifier "i"
+lists.he:12:7 `=`
+lists.he:12:9 int literal "0"
+lists.he:13:1 `while` newline
+lists.he:13:7 `(`
+lists.he:13:8 identifier "i"
+lists.he:13:10 `<`
+lists.he:13:12 int literal "1000"
+lists.he:13:16 `)`
+lists.he:13:18 `{`
+lists.he:14:5 identifier "xs" newline
+lists.he:14:7 `.`
+lists.he:14:8 identifier "push"
+lists.he:14:12 `(`
+lists.he:14:13 identifier "i"
+lists.he:14:15 `*`
+lists.he:14:17 int literal "2"
+lists.he:14:18 `)`
+lists.he:15:5 identifier "i" newline
+lists.he:15:7 `=`
+lists.he:15:9 identifier "i"
+lists.he:15:11 `+`
+lists.he:15:13 int literal "1"
+lists.he:16:1 `}` newline
+lists.he:17:1 `println` newline
+lists.he:17:8 `(`
+lists.he:17:9 identifier "xs"
+lists.he:17:11 `.`
+lists.he:17:12 identifier "len"
+lists.he:17:15 `)`
+lists.he:18:1 `let` newline
+lists.he:18:5 identifier "sum"
+lists.he:18:9 `=`
+lists.he:18:11 int literal "0"
+lists.he:19:1 identifier "i" newline
+lists.he:19:3 `=`
+lists.he:19:5 int literal "0"
+lists.he:20:1 `while` newline
+lists.he:20:7 `(`
+lists.he:20:8 identifier "i"
+lists.he:20:10 `<`
+lists.he:20:12 identifier "xs"
+lists.he:20:14 `.`
+lists.he:20:15 identifier "len"
+lists.he:20:18 `)`
+lists.he:20:20 `{`
+lists.he:21:5 identifier "sum" newline
+lists.he:21:9 `=`
+lists.he:21:11 identifier "sum"
+lists.he:21:15 `+`
+lists.he:21:17 identifier "xs"
+lists.he:21:19 `[`
+lists.he:21:20 identifier "i"
+lists.he:21:21 `]`
+lists.he:22:5 identifier "i" newline
+lists.he:22:7 `=`
+lists.he:22:9 identifier "i"
+lists.he:22:11 `+`
+lists.he:22:13 int literal "1"
+lists.he:23:1 `}` newline
+lists.he:24:1 `println` newline
+lists.he:24:8 `(`
+lists.he:24:9 identifier "sum"
+lists.he:24:12 `)`
+lists.he:25:1 `let` newline
+lists.he:25:5 identifier "same"
+lists.he:25:10 `=`
+lists.he:25:12 identifier "xs"
+lists.he:26:1 `println` newline
+lists.he:26:8 `(`
+lists.he:26:9 identifier "same"
+lists.he:26:13 `.`
+lists.he:26:14 identifier "pop"
+lists.he:26:17 `(`
+lists.he:26:18 `)`
+lists.he:26:20 `/`
+lists.he:26:22 int literal "2"
+lists.he:26:23 `)`
+lists.he:27:1 `println` newline
+lists.he:27:8 `(`
+lists.he:27:9 identifier "xs"
+lists.he:27:11 `.`
+lists.he:27:12 identifier "len"
+lists.he:27:15 `)`
+lists.he:28:1 identifier "xs" newline
+lists.he:28:3 `[`
+lists.he:28:4 int literal "0"
+lists.he:28:5 `]`
+lists.he:28:7 `=`
+lists.he:28:9 `-`
+lists.he:28:10 int literal "5"
+lists.he:29:1 `println` newline
+lists.he:29:8 `(`
+lists.he:29:9 identifier "same"
+lists.he:29:13 `[`
+lists.he:29:14 int literal "0"
+lists.he:29:15 `]`
+lists.he:29:16 `)`
+lists.he:31:1 `let` newline
+lists.he:31:5 identifier "names"
+lists.he:31:11 `=`
+lists.he:31:13 `[`
+lists.he:31:14 string literal "a"
+lists.he:31:17 `,`
+lists.he:31:19 string literal "b"
+lists.he:31:22 `,`
+lists.he:31:24 string literal "c"
+lists.he:31:27 `]`
+lists.he:32:1 `fn` newline
+lists.he:32:4 identifier "add"
+lists.he:32:7 `(`
+lists.he:32:8 identifier "to"
+lists.he:32:10 `:`
+lists.he:32:12 identifier "list"
+lists.he:32:16 `<`
+lists.he:32:17 `string`
+lists.he:32:23 `>`
+lists.he:32:24 `)`
+lists.he:32:26 `=`
+lists.he:32:28 identifier "to"
+lists.he:32:30 `.`
+lists.he:32:31 identifier "push"
+lists.he:32:35 `(`
+lists.he:32:36 string literal "d"
+lists.he:32:39 `)`
+lists.he:33:1 identifier "add" newline
+lists.he:33:4 `(`
+lists.he:33:5 identifier "names"
+lists.he:33:10 `)`
+lists.he:34:1 `println` newline
+lists.he:34:8 `(`
+lists.he:34:9 identifier "names"
+lists.he:34:14 `.`
+lists.he:34:15 identifier "len"
+lists.he:34:18 `)`
+lists.he:35:1 `println` newline
+lists.he:35:8 `(`
+lists.he:35:9 identifier "names"
+lists.he:35:14 `[`
+lists.he:35:15 int literal "2"
+lists.he:35:16 `]`
+lists.he:35:17 `)`
+lists.he:37:1 `struct` newline
+lists.he:37:8 identifier "Item"
+lists.he:37:13 `{`
+lists.he:37:15 identifier "count"
+lists.he:37:20 `:`
+lists.he:37:22 `int`
+lists.he:37:25 `,`
+lists.he:37:27 identifier "tags"
+lists.he:37:31 `:`
+lists.he:37:33 identifier "list"
+lists.he:37:37 `<`
+lists.he:37:38 `byte`
+lists.he:37:42 `>`
+lists.he:37:44 `}`
+lists.he:38:1 `let` newline
+lists.he:38:5 identifier "items"
+lists.he:38:10 `:`
+lists.he:38:12 identifier "list"
+lists.he:38:16 `<`
+lists.he:38:17 identifier "Item"
+lists.he:38:21 `>=`
+lists.he:38:24 `[`
+lists.he:38:25 identifier "Item"
+lists.he:38:30 `{`
+lists.he:38:32 identifier "count"
+lists.he:38:37 `:`
+lists.he:38:39 int literal "5"
+lists.he:38:40 `,`
+lists.he:38:42 identifier "tags"
+lists.he:38:46 `:`
+lists.he:38:48 `[`
+lists.he:38:49 `]`
+lists.he:38:51 `}`
+lists.he:38:52 `]`
+lists.he:39:1 identifier "items" newline
+lists.he:39:6 `[`
+lists.he:39:7 int literal "0"
+lists.he:39:8 `]`
+lists.he:39:9 `.`
+lists.he:39:10 identifier "count"
+lists.he:39:16 `=`
+lists.he:39:18 identifier "items"
+lists.he:39:23 `[`
+lists.he:39:24 int literal "0"
+lists.he:39:25 `]`
+lists.he:39:26 `.`
+lists.he:39:27 identifier "count"
+lists.he:39:33 `+`
+lists.he:39:35 int literal "1"
+lists.he:40:1 `println` newline
+lists.he:40:8 `(`
+lists.he:40:9 identifier "items"
+lists.he:40:14 `[`
+lists.he:40:15 int literal "0"
+lists.he:40:16 `]`
+lists.he:40:17 `.`
+lists.he:40:18 identifier "count"
+lists.he:40:23 `)`
+lists.he:41:1 `let` newline
+lists.he:41:5 identifier "nested"
+lists.he:41:11 `:`
+lists.he:41:13 identifier "list"
+lists.he:41:17 `<`
+lists.he:41:18 identifier "list"
+lists.he:41:22 `<`
+lists.he:41:23 `int`
+lists.he:41:26 `>`
+lists.he:41:27 `>`
+lists.he:41:29 `=`
+lists.he:41:31 `[`
+lists.he:41:32 `[`
+lists.he:41:33 `]`
+lists.he:41:34 `,`
+lists.he:41:36 `[`
+lists.he:41:37 int literal "1"
+lists.he:41:38 `,`
+lists.he:41:40 int literal "2"
+lists.he:41:41 `]`
+lists.he:41:42 `]`
+lists.he:42:1 identifier "nested" newline
+lists.he:42:7 `[`
+lists.he:42:8 int literal "0"
+lists.he:42:9 `]`
+lists.he:42:10 `.`
+lists.he:42:11 identifier "push"
+lists.he:42:15 `(`
+lists.he:42:16 int literal "3"
+lists.he:42:17 `)`
+lists.he:43:1 `println` newline
+lists.he:43:8 `(`
+lists.he:43:9 identifier "nested"
+lists.he:43:15 `[`
+lists.he:43:16 int literal "0"
+lists.he:43:17 `]`
+lists.he:43:18 `.`
+lists.he:43:19 identifier "len"
+lists.he:43:23 `+`
+lists.he:43:25 identifier "nested"
+lists.he:43:31 `[`
+lists.he:43:32 int literal "1"
+lists.he:43:33 `]`
+lists.he:43:34 `.`
+lists.he:43:35 identifier "len"
+lists.he:43:39 `+`
+lists.he:43:41 identifier "nested"
+lists.he:43:47 `[`
+lists.he:43:48 int literal "1"
+lists.he:43:49 `]`
+lists.he:43:50 `[`
+lists.he:43:51 int literal "0"
+lists.he:43:52 `]`
+lists.he:43:54 `+`
+lists.he:43:56 int literal "1"
+lists.he:43:57 `)`
+lists.he:44:1 identifier "items" newline
+lists.he:44:6 `[`
+lists.he:44:7 int literal "0"
+lists.he:44:8 `]`
+lists.he:44:9 `.`
+lists.he:44:10 identifier "tags"
+lists.he:44:14 `.`
+lists.he:44:15 identifier "push"
+lists.he:44:19 `(`
+lists.he:44:20 character literal "h"
+lists.he:44:23 `)`
+lists.he:45:1 identifier "items" newline
+lists.he:45:6 `[`
+lists.he:45:7 int literal "0"
+lists.he:45:8 `]`
+lists.he:45:9 `.`
+lists.he:45:10 identifier "tags"
+lists.he:45:14 `.`
+lists.he:45:15 identifier "push"
+lists.he:45:19 `(`
+lists.he:45:20 character literal "i"
+lists.he:45:23 `)`
+lists.he:46:1 `println` newline
+lists.he:46:8 `(`
+lists.he:46:9 `string`
+lists.he:46:15 `(`
+lists.he:46:16 identifier "items"
+lists.he:46:21 `[`
+lists.he:46:22 int literal "0"
+lists.he:46:23 `]`
+lists.he:46:24 `.`
+lists.he:46:25 identifier "tags"
+lists.he:46:29 `)`
+lists.he:46:30 `)`
+lists.he:47:1 end of file newline
+=== tree
+lists.he:37:8 struct Item
+  lists.he:37:15 field count: int
+  lists.he:37:27 field tags: list<byte>
+lists.he:32:4 fn add
+  lists.he:32:8 param to: list<string>
+  lists.he:32:4 returns void
+  lists.he:32:28 call
+    lists.he:32:28 field push
+      lists.he:32:28 name to
+    lists.he:32:36 string "d"
+lists.he:11:5 let xs: list<int>
+  lists.he:11:21 list
+lists.he:12:5 let i: auto
+  lists.he:12:9 int 0
+lists.he:13:1 while
+  lists.he:13:8 binary `<` at lists.he:13:10
+    lists.he:13:8 name i
+    lists.he:13:12 int 1000
+lists.he:13:1 do
+  lists.he:14:5 expression
+    lists.he:14:5 call
+      lists.he:14:5 field push
+        lists.he:14:5 name xs
+      lists.he:14:13 binary `*` at lists.he:14:15
+        lists.he:14:13 name i
+        lists.he:14:17 int 2
+  lists.he:15:5 assign
+    lists.he:15:5 name i
+    lists.he:15:9 binary `+` at lists.he:15:11
+      lists.he:15:9 name i
+      lists.he:15:13 int 1
+lists.he:17:1 expression
+  lists.he:17:1 builtin `println`
+    lists.he:17:9 field len
+      lists.he:17:9 name xs
+lists.he:18:5 let sum: auto
+  lists.he:18:11 int 0
+lists.he:19:1 assign
+  lists.he:19:1 name i
+  lists.he:19:5 int 0
+lists.he:20:1 while
+  lists.he:20:8 binary `<` at lists.he:20:10
+    lists.he:20:8 name i
+    lists.he:20:12 field len
+      lists.he:20:12 name xs
+lists.he:20:1 do
+  lists.he:21:5 assign
+    lists.he:21:5 name sum
+    lists.he:21:11 binary `+` at lists.he:21:15
+      lists.he:21:11 name sum
+      lists.he:21:17 index
+        lists.he:21:17 name xs
+        lists.he:21:20 name i
+  lists.he:22:5 assign
+    lists.he:22:5 name i
+    lists.he:22:9 binary `+` at lists.he:22:11
+      lists.he:22:9 name i
+      lists.he:22:13 int 1
+lists.he:24:1 expression
+  lists.he:24:1 builtin `println`
+    lists.he:24:9 name sum
+lists.he:25:5 let same: auto
+  lists.he:25:12 name xs
+lists.he:26:1 expression
+  lists.he:26:1 builtin `println`
+    lists.he:26:9 binary `/` at lists.he:26:20
+      lists.he:26:9 call
+        lists.he:26:9 field pop
+          lists.he:26:9 name same
+      lists.he:26:22 int 2
+lists.he:27:1 expression
+  lists.he:27:1 builtin `println`
+    lists.he:27:9 field len
+      lists.he:27:9 name xs
+lists.he:28:1 assign
+  lists.he:28:1 index
+    lists.he:28:1 name xs
+    lists.he:28:4 int 0
+  lists.he:28:9 int -5
+lists.he:29:1 expression
+  lists.he:29:1 builtin `println`
+    lists.he:29:9 index
+      lists.he:29:9 name same
+      lists.he:29:14 int 0
+lists.he:31:5 let names: auto
+  lists.he:31:13 list
+    lists.he:31:14 string "a"
+    lists.he:31:19 string "b"
+    lists.he:31:24 string "c"
+lists.he:33:1 expression
+  lists.he:33:1 call
+    lists.he:33:1 name add
+    lists.he:33:5 name names
+lists.he:34:1 expression
+  lists.he:34:1 builtin `println`
+    lists.he:34:9 field len
+      lists.he:34:9 name names
+lists.he:35:1 expression
+  lists.he:35:1 builtin `println`
+    lists.he:35:9 index
+      lists.he:35:9 name names
+      lists.he:35:15 int 2
+lists.he:38:5 let items: list<Item>
+  lists.he:38:24 list
+    lists.he:38:25 struct Item
+      lists.he:38:32 set count
+        lists.he:38:39 int 5
+      lists.he:38:42 set tags
+        lists.he:38:48 list
+lists.he:39:1 assign
+  lists.he:39:1 field count
+    lists.he:39:1 index
+      lists.he:39:1 name items
+      lists.he:39:7 int 0
+  lists.he:39:18 binary `+` at lists.he:39:33
+    lists.he:39:18 field count
+      lists.he:39:18 index
+        lists.he:39:18 name items
+        lists.he:39:24 int 0
+    lists.he:39:35 int 1
+lists.he:40:1 expression
+  lists.he:40:1 builtin `println`
+    lists.he:40:9 field count
+      lists.he:40:9 index
+        lists.he:40:9 name items
+        lists.he:40:15 int 0
+lists.he:41:5 let nested: list<list<int>>
+  lists.he:41:31 list
+    lists.he:41:32 list
+    lists.he:41:36 list
+      lists.he:41:37 int 1
+      lists.he:41:40 int 2
+lists.he:42:1 expression
+  lists.he:42:1 call
+    lists.he:42:1 field push
+      lists.he:42:1 index
+        lists.he:42:1 name nested
+        lists.he:42:8 int 0
+    lists.he:42:16 int 3
+lists.he:43:1 expression
+  lists.he:43:1 builtin `println`
+    lists.he:43:9 binary `+` at lists.he:43:54
+      lists.he:43:9 binary `+` at lists.he:43:39
+        lists.he:43:9 binary `+` at lists.he:43:23
+          lists.he:43:9 field len
+            lists.he:43:9 index
+              lists.he:43:9 name nested
+              lists.he:43:16 int 0
+          lists.he:43:25 field len
+            lists.he:43:25 index
+              lists.he:43:25 name nested
+              lists.he:43:32 int 1
+        lists.he:43:41 index
+          lists.he:43:41 index
+            lists.he:43:41 name nested
+            lists.he:43:48 int 1
+          lists.he:43:51 int 0
+      lists.he:43:56 int 1
+lists.he:44:1 expression
+  lists.he:44:1 call
+    lists.he:44:1 field push
+      lists.he:44:1 field tags
+        lists.he:44:1 index
+          lists.he:44:1 name items
+          lists.he:44:7 int 0
+    lists.he:44:20 byte 104
+lists.he:45:1 expression
+  lists.he:45:1 call
+    lists.he:45:1 field push
+      lists.he:45:1 field tags
+        lists.he:45:1 index
+          lists.he:45:1 name items
+          lists.he:45:7 int 0
+    lists.he:45:20 byte 105
+lists.he:46:1 expression
+  lists.he:46:1 builtin `println`
+    lists.he:46:9 cast string
+      lists.he:46:16 field tags
+        lists.he:46:16 index
+          lists.he:46:16 name items
+          lists.he:46:22 int 0
+=== types
+lists.he:37:8 struct Item
+  lists.he:37:15 field count: int
+  lists.he:37:27 field tags: list<byte>
+lists.he:32:4 fn add
+  lists.he:32:8 param to: list<string>
+  lists.he:32:4 returns void
+  lists.he:32:28 call (push) : void
+    lists.he:32:28 field push (field 0) : none
+      lists.he:32:28 name to (variable) : list<string>
+    lists.he:32:36 string "d" : string
+lists.he:11:5 let xs: list<int>
+  lists.he:11:21 list : list<int>
+lists.he:12:5 let i: auto
+  lists.he:12:9 int 0 : int
+lists.he:13:1 while
+  lists.he:13:8 binary `<` at lists.he:13:10 : bool
+    lists.he:13:8 name i (variable) : int
+    lists.he:13:12 int 1000 : int
+lists.he:13:1 do
+  lists.he:14:5 expression
+    lists.he:14:5 call (push) : void
+      lists.he:14:5 field push (field 0) : none
+        lists.he:14:5 name xs (variable) : list<int>
+      lists.he:14:13 binary `*` at lists.he:14:15 : int
+        lists.he:14:13 name i (variable) : int
+        lists.he:14:17 int 2 : int
+  lists.he:15:5 assign
+    lists.he:15:5 name i (variable) : int
+    lists.he:15:9 binary `+` at lists.he:15:11 : int
+      lists.he:15:9 name i (variable) : int
+      lists.he:15:13 int 1 : int
+lists.he:17:1 expression
+  lists.he:17:1 builtin `println` : void
+    lists.he:17:9 field len (length) : int
+      lists.he:17:9 name xs (variable) : list<int>
+lists.he:18:5 let sum: auto
+  lists.he:18:11 int 0 : int
+lists.he:19:1 assign
+  lists.he:19:1 name i (variable) : int
+  lists.he:19:5 int 0 : int
+lists.he:20:1 while
+  lists.he:20:8 binary `<` at lists.he:20:10 : bool
+    lists.he:20:8 name i (variable) : int
+    lists.he:20:12 field len (length) : int
+      lists.he:20:12 name xs (variable) : list<int>
+lists.he:20:1 do
+  lists.he:21:5 assign
+    lists.he:21:5 name sum (variable) : int
+    lists.he:21:11 binary `+` at lists.he:21:15 : int
+      lists.he:21:11 name sum (variable) : int
+      lists.he:21:17 index : int
+        lists.he:21:17 name xs (variable) : list<int>
+        lists.he:21:20 name i (variable) : int
+  lists.he:22:5 assign
+    lists.he:22:5 name i (variable) : int
+    lists.he:22:9 binary `+` at lists.he:22:11 : int
+      lists.he:22:9 name i (variable) : int
+      lists.he:22:13 int 1 : int
+lists.he:24:1 expression
+  lists.he:24:1 builtin `println` : void
+    lists.he:24:9 name sum (variable) : int
+lists.he:25:5 let same: auto
+  lists.he:25:12 name xs (variable) : list<int>
+lists.he:26:1 expression
+  lists.he:26:1 builtin `println` : void
+    lists.he:26:9 binary `/` at lists.he:26:20 : int
+      lists.he:26:9 call (pop) : int
+        lists.he:26:9 field pop (field 0) : none
+          lists.he:26:9 name same (variable) : list<int>
+      lists.he:26:22 int 2 : int
+lists.he:27:1 expression
+  lists.he:27:1 builtin `println` : void
+    lists.he:27:9 field len (length) : int
+      lists.he:27:9 name xs (variable) : list<int>
+lists.he:28:1 assign
+  lists.he:28:1 index : int
+    lists.he:28:1 name xs (variable) : list<int>
+    lists.he:28:4 int 0 : int
+  lists.he:28:9 int -5 : int
+lists.he:29:1 expression
+  lists.he:29:1 builtin `println` : void
+    lists.he:29:9 index : int
+      lists.he:29:9 name same (variable) : list<int>
+      lists.he:29:14 int 0 : int
+lists.he:31:5 let names: auto
+  lists.he:31:13 list : list<string>
+    lists.he:31:14 string "a" : string
+    lists.he:31:19 string "b" : string
+    lists.he:31:24 string "c" : string
+lists.he:33:1 expression
+  lists.he:33:1 call (function) : void
+    lists.he:33:1 name add (function) : func(list<string>) -> void
+    lists.he:33:5 name names (variable) : list<string>
+lists.he:34:1 expression
+  lists.he:34:1 builtin `println` : void
+    lists.he:34:9 field len (length) : int
+      lists.he:34:9 name names (variable) : list<string>
+lists.he:35:1 expression
+  lists.he:35:1 builtin `println` : void
+    lists.he:35:9 index : string
+      lists.he:35:9 name names (variable) : list<string>
+      lists.he:35:15 int 2 : int
+lists.he:38:5 let items: list<Item>
+  lists.he:38:24 list : list<Item>
+    lists.he:38:25 struct Item : Item
+      lists.he:38:32 set count (0)
+        lists.he:38:39 int 5 : int
+      lists.he:38:42 set tags (1)
+        lists.he:38:48 list : list<byte>
+lists.he:39:1 assign
+  lists.he:39:1 field count (field 0) : int
+    lists.he:39:1 index : Item
+      lists.he:39:1 name items (variable) : list<Item>
+      lists.he:39:7 int 0 : int
+  lists.he:39:18 binary `+` at lists.he:39:33 : int
+    lists.he:39:18 field count (field 0) : int
+      lists.he:39:18 index : Item
+        lists.he:39:18 name items (variable) : list<Item>
+        lists.he:39:24 int 0 : int
+    lists.he:39:35 int 1 : int
+lists.he:40:1 expression
+  lists.he:40:1 builtin `println` : void
+    lists.he:40:9 field count (field 0) : int
+      lists.he:40:9 index : Item
+        lists.he:40:9 name items (variable) : list<Item>
+        lists.he:40:15 int 0 : int
+lists.he:41:5 let nested: list<list<int>>
+  lists.he:41:31 list : list<list<int>>
+    lists.he:41:32 list : list<int>
+    lists.he:41:36 list : list<int>
+      lists.he:41:37 int 1 : int
+      lists.he:41:40 int 2 : int
+lists.he:42:1 expression
+  lists.he:42:1 call (push) : void
+    lists.he:42:1 field push (field 0) : none
+      lists.he:42:1 index : list<int>
+        lists.he:42:1 name nested (variable) : list<list<int>>
+        lists.he:42:8 int 0 : int
+    lists.he:42:16 int 3 : int
+lists.he:43:1 expression
+  lists.he:43:1 builtin `println` : void
+    lists.he:43:9 binary `+` at lists.he:43:54 : int
+      lists.he:43:9 binary `+` at lists.he:43:39 : int
+        lists.he:43:9 binary `+` at lists.he:43:23 : int
+          lists.he:43:9 field len (length) : int
+            lists.he:43:9 index : list<int>
+              lists.he:43:9 name nested (variable) : list<list<int>>
+              lists.he:43:16 int 0 : int
+          lists.he:43:25 field len (length) : int
+            lists.he:43:25 index : list<int>
+              lists.he:43:25 name nested (variable) : list<list<int>>
+              lists.he:43:32 int 1 : int
+        lists.he:43:41 index : int
+          lists.he:43:41 index : list<int>
+            lists.he:43:41 name nested (variable) : list<list<int>>
+            lists.he:43:48 int 1 : int
+          lists.he:43:51 int 0 : int
+      lists.he:43:56 int 1 : int
+lists.he:44:1 expression
+  lists.he:44:1 call (push) : void
+    lists.he:44:1 field push (field 0) : none
+      lists.he:44:1 field tags (field 1) : list<byte>
+        lists.he:44:1 index : Item
+          lists.he:44:1 name items (variable) : list<Item>
+          lists.he:44:7 int 0 : int
+    lists.he:44:20 byte 104 : byte
+lists.he:45:1 expression
+  lists.he:45:1 call (push) : void
+    lists.he:45:1 field push (field 0) : none
+      lists.he:45:1 field tags (field 1) : list<byte>
+        lists.he:45:1 index : Item
+          lists.he:45:1 name items (variable) : list<Item>
+          lists.he:45:7 int 0 : int
+    lists.he:45:20 byte 105 : byte
+lists.he:46:1 expression
+  lists.he:46:1 builtin `println` : void
+    lists.he:46:9 cast string : string
+      lists.he:46:16 field tags (field 1) : list<byte>
+        lists.he:46:16 index : Item
+          lists.he:46:16 name items (variable) : list<Item>
+          lists.he:46:22 int 0 : int

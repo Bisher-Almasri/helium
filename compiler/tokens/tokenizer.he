@@ -1,4 +1,4 @@
-// Turns source text into tokens. A port of src/tokenization.hpp.
+// Turns source text into tokens.
 
 use <std.string>
 use "../errors.he"
@@ -166,7 +166,7 @@ fn read_character(t: *Tokenizer) -> byte {
     if (escape == 't') { -> '\t' }
     if (escape == 'r') { -> '\r' }
     if (escape == '0') { -> '\0' }
-    if (escape == '"' || escape == '\'' || escape == '\\') { -> escape }
+    if (escape == '"' || escape == '\'' || escape == '\\' || escape == '{' || escape == '}') { -> escape }
     fail(loc, "unknown escape `\\" + string(escape) + "`; expected \\n, \\t, \\r, \\0, \\\", \\' or \\\\")
     exit(1)
 }

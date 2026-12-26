@@ -1,0 +1,6 @@
+=== tokens
+char_empty.he:2:9: error: expected a character after `'`
+=== tree
+char_empty.he:2:9: error: expected a character after `'`
+=== types
+char_empty.he:2:9: error: expected a character after `'`

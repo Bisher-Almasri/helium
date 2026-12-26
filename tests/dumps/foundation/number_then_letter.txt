@@ -1,0 +1,6 @@
+=== tokens
+number_then_letter.he:2:10: error: unexpected `a` in a number
+=== tree
+number_then_letter.he:2:10: error: unexpected `a` in a number
+=== types
+number_then_letter.he:2:10: error: unexpected `a` in a number

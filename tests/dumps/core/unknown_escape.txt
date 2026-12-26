@@ -1,0 +1,6 @@
+=== tokens
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+=== tree
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+=== types
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\

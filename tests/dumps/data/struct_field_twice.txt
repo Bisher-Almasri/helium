@@ -1,0 +1,33 @@
+=== tokens
+struct_field_twice.he:2:1 `struct` newline
+struct_field_twice.he:2:8 identifier "P"
+struct_field_twice.he:2:10 `{`
+struct_field_twice.he:2:12 identifier "x"
+struct_field_twice.he:2:13 `:`
+struct_field_twice.he:2:15 `int`
+struct_field_twice.he:2:19 `}`
+struct_field_twice.he:3:1 `let` newline
+struct_field_twice.he:3:5 identifier "p"
+struct_field_twice.he:3:7 `=`
+struct_field_twice.he:3:9 identifier "P"
+struct_field_twice.he:3:11 `{`
+struct_field_twice.he:3:13 identifier "x"
+struct_field_twice.he:3:14 `:`
+struct_field_twice.he:3:16 int literal "1"
+struct_field_twice.he:3:17 `,`
+struct_field_twice.he:3:19 identifier "x"
+struct_field_twice.he:3:20 `:`
+struct_field_twice.he:3:22 int literal "2"
+struct_field_twice.he:3:24 `}`
+struct_field_twice.he:4:1 end of file newline
+=== tree
+struct_field_twice.he:2:8 struct P
+  struct_field_twice.he:2:12 field x: int
+struct_field_twice.he:3:5 let p: auto
+  struct_field_twice.he:3:9 struct P
+    struct_field_twice.he:3:13 set x
+      struct_field_twice.he:3:16 int 1
+    struct_field_twice.he:3:19 set x
+      struct_field_twice.he:3:22 int 2
+=== types
+struct_field_twice.he:3:19: error: `x` is already set

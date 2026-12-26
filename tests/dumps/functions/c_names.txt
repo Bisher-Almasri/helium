@@ -1,0 +1,64 @@
+=== tokens
+c_names.he:3:1 `fn` newline
+c_names.he:3:4 identifier "main"
+c_names.he:3:8 `(`
+c_names.he:3:9 `)`
+c_names.he:3:11 `=`
+c_names.he:3:13 `println`
+c_names.he:3:20 `(`
+c_names.he:3:21 int literal "1"
+c_names.he:3:22 `)`
+c_names.he:4:1 `fn` newline
+c_names.he:4:4 identifier "printf"
+c_names.he:4:10 `(`
+c_names.he:4:11 identifier "x"
+c_names.he:4:12 `:`
+c_names.he:4:14 `int`
+c_names.he:4:17 `)`
+c_names.he:4:19 `=`
+c_names.he:4:21 `println`
+c_names.he:4:28 `(`
+c_names.he:4:29 identifier "x"
+c_names.he:4:30 `)`
+c_names.he:5:1 identifier "main" newline
+c_names.he:5:5 `(`
+c_names.he:5:6 `)`
+c_names.he:6:1 identifier "printf" newline
+c_names.he:6:7 `(`
+c_names.he:6:8 int literal "2"
+c_names.he:6:9 `)`
+c_names.he:7:1 end of file newline
+=== tree
+c_names.he:3:4 fn main
+  c_names.he:3:4 returns void
+  c_names.he:3:13 builtin `println`
+    c_names.he:3:21 int 1
+c_names.he:4:4 fn printf
+  c_names.he:4:11 param x: int
+  c_names.he:4:4 returns void
+  c_names.he:4:21 builtin `println`
+    c_names.he:4:29 name x
+c_names.he:5:1 expression
+  c_names.he:5:1 call
+    c_names.he:5:1 name main
+c_names.he:6:1 expression
+  c_names.he:6:1 call
+    c_names.he:6:1 name printf
+    c_names.he:6:8 int 2
+=== types
+c_names.he:3:4 fn main
+  c_names.he:3:4 returns void
+  c_names.he:3:13 builtin `println` : void
+    c_names.he:3:21 int 1 : int
+c_names.he:4:4 fn printf
+  c_names.he:4:11 param x: int
+  c_names.he:4:4 returns void
+  c_names.he:4:21 builtin `println` : void
+    c_names.he:4:29 name x (variable) : int
+c_names.he:5:1 expression
+  c_names.he:5:1 call (function) : void
+    c_names.he:5:1 name main (function) : func() -> void
+c_names.he:6:1 expression
+  c_names.he:6:1 call (function) : void
+    c_names.he:6:1 name printf (function) : func(int) -> void
+    c_names.he:6:8 int 2 : int

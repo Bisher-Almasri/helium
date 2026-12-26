@@ -1,0 +1,143 @@
+=== tokens
+logic.he:8:1 `fn` newline
+logic.he:8:4 identifier "rhs"
+logic.he:8:7 `(`
+logic.he:8:8 `)`
+logic.he:8:10 `->`
+logic.he:8:13 `bool`
+logic.he:8:18 `{`
+logic.he:9:5 `println` newline
+logic.he:9:12 `(`
+logic.he:9:13 string literal "rhs"
+logic.he:9:18 `)`
+logic.he:10:5 `->` newline
+logic.he:10:8 `true`
+logic.he:11:1 `}` newline
+logic.he:13:1 `println` newline
+logic.he:13:8 `(`
+logic.he:13:9 `true`
+logic.he:13:14 `||`
+logic.he:13:17 identifier "rhs"
+logic.he:13:20 `(`
+logic.he:13:21 `)`
+logic.he:13:22 `)`
+logic.he:14:1 `println` newline
+logic.he:14:8 `(`
+logic.he:14:9 `false`
+logic.he:14:15 `&&`
+logic.he:14:18 identifier "rhs"
+logic.he:14:21 `(`
+logic.he:14:22 `)`
+logic.he:14:23 `)`
+logic.he:15:1 `println` newline
+logic.he:15:8 `(`
+logic.he:15:9 `true`
+logic.he:15:14 `||`
+logic.he:15:17 `false`
+logic.he:15:23 `&&`
+logic.he:15:26 `false`
+logic.he:15:31 `)`
+logic.he:16:1 `println` newline
+logic.he:16:8 `(`
+logic.he:16:9 `true`
+logic.he:16:14 `&&`
+logic.he:16:17 identifier "rhs"
+logic.he:16:20 `(`
+logic.he:16:21 `)`
+logic.he:16:22 `)`
+logic.he:17:1 `println` newline
+logic.he:17:8 `(`
+logic.he:17:9 int literal "2"
+logic.he:17:11 `&&`
+logic.he:17:14 string literal "x"
+logic.he:17:17 `)`
+logic.he:18:1 `println` newline
+logic.he:18:8 `(`
+logic.he:18:9 `!`
+logic.he:18:10 `true`
+logic.he:18:14 `)`
+logic.he:19:1 end of file newline
+=== tree
+logic.he:8:4 fn rhs
+  logic.he:8:4 returns bool
+  logic.he:9:5 expression
+    logic.he:9:5 builtin `println`
+      logic.he:9:13 string "rhs"
+  logic.he:10:5 return
+    logic.he:10:8 bool true
+logic.he:13:1 expression
+  logic.he:13:1 builtin `println`
+    logic.he:13:9 binary `||` at logic.he:13:14
+      logic.he:13:9 bool true
+      logic.he:13:17 call
+        logic.he:13:17 name rhs
+logic.he:14:1 expression
+  logic.he:14:1 builtin `println`
+    logic.he:14:9 binary `&&` at logic.he:14:15
+      logic.he:14:9 bool false
+      logic.he:14:18 call
+        logic.he:14:18 name rhs
+logic.he:15:1 expression
+  logic.he:15:1 builtin `println`
+    logic.he:15:9 binary `||` at logic.he:15:14
+      logic.he:15:9 bool true
+      logic.he:15:17 binary `&&` at logic.he:15:23
+        logic.he:15:17 bool false
+        logic.he:15:26 bool false
+logic.he:16:1 expression
+  logic.he:16:1 builtin `println`
+    logic.he:16:9 binary `&&` at logic.he:16:14
+      logic.he:16:9 bool true
+      logic.he:16:17 call
+        logic.he:16:17 name rhs
+logic.he:17:1 expression
+  logic.he:17:1 builtin `println`
+    logic.he:17:9 binary `&&` at logic.he:17:11
+      logic.he:17:9 int 2
+      logic.he:17:14 string "x"
+logic.he:18:1 expression
+  logic.he:18:1 builtin `println`
+    logic.he:18:9 unary `!`
+      logic.he:18:10 bool true
+=== types
+logic.he:8:4 fn rhs
+  logic.he:8:4 returns bool
+  logic.he:9:5 expression
+    logic.he:9:5 builtin `println` : void
+      logic.he:9:13 string "rhs" : string
+  logic.he:10:5 return
+    logic.he:10:8 bool true : bool
+logic.he:13:1 expression
+  logic.he:13:1 builtin `println` : void
+    logic.he:13:9 binary `||` at logic.he:13:14 : bool
+      logic.he:13:9 bool true : bool
+      logic.he:13:17 call (function) : bool
+        logic.he:13:17 name rhs (function) : func() -> bool
+logic.he:14:1 expression
+  logic.he:14:1 builtin `println` : void
+    logic.he:14:9 binary `&&` at logic.he:14:15 : bool
+      logic.he:14:9 bool false : bool
+      logic.he:14:18 call (function) : bool
+        logic.he:14:18 name rhs (function) : func() -> bool
+logic.he:15:1 expression
+  logic.he:15:1 builtin `println` : void
+    logic.he:15:9 binary `||` at logic.he:15:14 : bool
+      logic.he:15:9 bool true : bool
+      logic.he:15:17 binary `&&` at logic.he:15:23 : bool
+        logic.he:15:17 bool false : bool
+        logic.he:15:26 bool false : bool
+logic.he:16:1 expression
+  logic.he:16:1 builtin `println` : void
+    logic.he:16:9 binary `&&` at logic.he:16:14 : bool
+      logic.he:16:9 bool true : bool
+      logic.he:16:17 call (function) : bool
+        logic.he:16:17 name rhs (function) : func() -> bool
+logic.he:17:1 expression
+  logic.he:17:1 builtin `println` : void
+    logic.he:17:9 binary `&&` at logic.he:17:11 : bool
+      logic.he:17:9 int 2 : int
+      logic.he:17:14 string "x" : string
+logic.he:18:1 expression
+  logic.he:18:1 builtin `println` : void
+    logic.he:18:9 unary `!` : bool
+      logic.he:18:10 bool true : bool

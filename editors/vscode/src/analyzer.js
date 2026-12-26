@@ -1,7 +1,7 @@
 // Understands Helium source well enough to drive the editor. It has no dependency on VS Code.
 //
-// Unlike hlc it never fails: it skips whatever it can't read and carries on, because the file is
-// usually half-typed. It doesn't report errors either; those come from hlc itself.
+// Unlike the compiler it never fails: it skips whatever it can't read and carries on, because the file is
+// usually half-typed. It doesn't report errors either; those come from the compiler.
 //
 // It follows src/tokenization.hpp, parser.hpp and checker.hpp; keep it in step with them.
 
@@ -201,7 +201,7 @@ function analyze(text, imports = []) {
         for (let i = scopes.length - 1; i >= 0; i--) {
             if (scopes[i].names.has(name)) return scopes[i].names.get(name);
         }
-        // hlc rejects a function that uses a top-level variable, but going to it still helps.
+        // The compiler rejects a function that uses a top-level variable, but going to it still helps.
         return functions.get(name) || (outer && outer.names.get(name)) || null;
     }
 

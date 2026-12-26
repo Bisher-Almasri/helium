@@ -1,0 +1,22 @@
+=== tokens
+string_is_constant.he:2:1 `let` newline
+string_is_constant.he:2:5 identifier "s"
+string_is_constant.he:2:7 `=`
+string_is_constant.he:2:9 string literal "abc"
+string_is_constant.he:3:1 identifier "s" newline
+string_is_constant.he:3:2 `[`
+string_is_constant.he:3:3 int literal "0"
+string_is_constant.he:3:4 `]`
+string_is_constant.he:3:6 `=`
+string_is_constant.he:3:8 character literal "x"
+string_is_constant.he:4:1 end of file newline
+=== tree
+string_is_constant.he:2:5 let s: auto
+  string_is_constant.he:2:9 string "abc"
+string_is_constant.he:3:1 assign
+  string_is_constant.he:3:1 index
+    string_is_constant.he:3:1 name s
+    string_is_constant.he:3:3 int 0
+  string_is_constant.he:3:8 byte 120
+=== types
+string_is_constant.he:3:1: error: strings can't be changed; build a new one, or use a list<byte>

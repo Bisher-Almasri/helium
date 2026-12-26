@@ -1,0 +1,17 @@
+=== tokens
+list_item_type.he:2:1 `let` newline
+list_item_type.he:2:5 identifier "xs"
+list_item_type.he:2:8 `=`
+list_item_type.he:2:10 `[`
+list_item_type.he:2:11 int literal "1"
+list_item_type.he:2:12 `,`
+list_item_type.he:2:14 string literal "a"
+list_item_type.he:2:17 `]`
+list_item_type.he:3:1 end of file newline
+=== tree
+list_item_type.he:2:5 let xs: auto
+  list_item_type.he:2:10 list
+    list_item_type.he:2:11 int 1
+    list_item_type.he:2:14 string "a"
+=== types
+list_item_type.he:2:14: error: expected int, found string

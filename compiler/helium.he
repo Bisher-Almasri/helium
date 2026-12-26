@@ -1,4 +1,4 @@
-// The Helium compiler, written in Helium. It works just like hlc, the one in src/ that is written in C++:
+// The Helium compiler, written in Helium. `bootstrap.sh` builds it with an older version of itself.
 //
 //     helium program.he                          writes program.ll and the program itself
 //     helium --dump tokens|tree|types program.he shows what a stage makes of it
