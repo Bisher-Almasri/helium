@@ -36,12 +36,13 @@ compiler that contains `std`.
 |---|---|---|
 | `helium.compilerPath` | empty | Path to the compiler |
 | `helium.check` | `onType` | When to check for errors: `onType`, `onSave` or `off` |
-| `helium.inlayHints.types` | `true` | Show inferred types after `let` |
+| `helium.inlayHints.types` | `true` | Show inferred types after `let`, and for the parameters of functions without a name |
 
 To see errors from your own tasks, use the problem matcher `$helium`.
 
 ## Limits
 
+- After `if (p.next)`, `let q = p.next` shows no type: the extension doesn't follow which pointers were checked. The compiler does.
 - Other errors only show once there are no syntax errors left.
 - Checking doesn't link, so a missing C function only shows up when building.
 - Run File builds in a temporary directory. Build File writes the program and its `.ll` file next to

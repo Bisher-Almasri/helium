@@ -57,8 +57,8 @@ example.he:3:13: error: `nope` is not declared
 
 `helium --dump tokens`, `--dump tree` and `--dump types` show what a stage of the compiler makes of a program.
 
-There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
-`top_words.he` finds the most common ones.
+There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, `top_words.he` finds the most
+common ones, and `n_body.he` moves planets.
 
 ## Language
 
@@ -69,7 +69,7 @@ from an outer one.
 let x = 42
 let name: string = "helium"
 x = x + 1
-x += 1        // also -=, *=, /= and %=
+x += 1        // also -=, *=, /=, %=, &=, |=, ^=, <<= and >>=
 ```
 
 **Constants** are declared at the top level with `const`, and can be used everywhere, also in functions. Their
@@ -86,11 +86,13 @@ const TITLE = "Helium {VERSION}"
 | Type | Values |
 |---|---|
 | `int` | 64-bit whole numbers |
+| `float` | 64-bit numbers with decimals, such as `1.5` and `6.02e23` |
 | `byte` | 0 to 255, or a character such as `'a'`; counts as an `int` in arithmetic and comparisons |
 | `bool` | `true` and `false` |
 | `string` | text, which can't be changed |
 | `list<T>` | a list that can grow; copies share their contents |
-| `*T` | a pointer to a `T`, or `null` |
+| `*T` | a pointer to a `T`, which is never `null` |
+| `?*T` | a pointer to a `T`, or `null` |
 | `func(int, int) -> bool` | a function |
 | structs and enums | see below |
 
@@ -101,13 +103,20 @@ const TITLE = "Helium {VERSION}"
 | `\|\|` | conditions |
 | `&&` | conditions |
 | `==` `!=` | numbers, `bool`s, `string`s, pointers, and structs and enums that are made of those |
-| `<` `>` `<=` `>=` | `int` |
-| `+` `-` | `int`; `+` also joins two `string`s |
-| `*` `/` `%` | `int` |
-| `-x` `!x` `*x` | `int`, conditions, pointers |
+| `<` `>` `<=` `>=` | `int`, `float` |
+| `\|` | the bits of `int`s: or |
+| `^` | exclusive or |
+| `&` | and |
+| `<<` `>>` | shifts by 0 to 63; `>>` keeps the sign |
+| `+` `-` | `int`, `float`; `+` also joins two `string`s |
+| `*` `/` `%` | `int`, `float` |
+| `-x` `~x` `!x` `*x` | numbers, bits, conditions, pointers |
 
-A **condition** is a `bool`, a number (true unless it is 0), a `string` (true unless it is empty) or a
-pointer (true unless it is `null`).
+An `int` and a `float` don't mix: write `float(count) * 1.5`. `float`s aren't exact, so `0.1 + 0.2 == 0.3` is `false`;
+compare them with `math.is_close`.
+
+A **condition** is a `bool`, an `int` or `byte` (true unless it is 0), a `string` (true unless it is empty) or a
+`?*T` (true unless it is `null`).
 
 **Control flow** is `if`/`elif`/`else`, `while`, `for`, `break` and `continue`.
 
@@ -140,9 +149,32 @@ fn square(x: int) -> int = x * x
 fn greet() = println("Hello!")
 ```
 
+A **function without a name** is a value. It can use the variables around it, and change them. They stay alive for as
+long as it does. Types that follow from where it is used can be left out:
+
+```he
+use <std.list>
+
+let ages = [40, 7, 23]
+let order = [0, 1, 2]
+list.sort(order, fn (a, b) = ages[a] < ages[b])    // 1, 2, 0
+
+fn counter() -> func() -> int {
+    let count = 0
+    -> fn () {
+        count += 1
+        -> count
+    }
+}
+let next = counter()
+println(next() + next())                           // 3
+
+let half = fn (x: float) -> float = x / 2.0        // nothing else says what `x` is
+```
+
 **Strings and lists** are indexed from 0. Going out of range stops the program with an error that
-says where, and how the program got there. So do using a null pointer, dividing by zero, and arithmetic whose result
-doesn't fit in an `int`.
+says where, and how the program got there. So do dividing by zero, and arithmetic whose result
+doesn't fit in an `int`. With `float`s, those give `inf` or `nan`.
 
 ```he
 let s = "hello"
@@ -157,8 +189,9 @@ xs[0] = xs.pop()
 println(xs.len)        // 2
 ```
 
-**Conversions** are written `int(x)`, `byte(x)` and `string(x)`. `string` takes a number, `bool` or
-`list<byte>`. `byte` keeps only the lowest 8 bits.
+**Conversions** are written `int(x)`, `float(x)`, `byte(x)` and `string(x)`. `string` takes a number, `bool` or
+`list<byte>`. `byte` keeps only the lowest 8 bits. `int` rounds a `float` towards zero, and stops the program if it doesn't
+fit.
 
 **Structs** are copied when you assign or pass them. `new` puts a copy of a value on the heap and
 returns a pointer to it. A garbage collector frees what the program can't reach anymore.
@@ -166,14 +199,40 @@ returns a pointer to it. A garbage collector frees what the program can't reach 
 ```he
 struct Node {
     value: int
-    next: *Node
+    next: ?*Node
 }
 
 let last = new Node { value: 2, next: null }
 let first = Node { value: 1, next: last }
-first.next.value = 3   // `.` also works through a pointer
-println(last.value)    // 3
+last.value = 3                                   // `.` also works through a pointer
+if (first.next) { println(first.next.value) }    // 3
 ```
+
+**Pointers that may be null** have a type of their own, `?*T`. Before you can use one, the program has to check it. Where
+the check says that it isn't `null`, it counts as a `*T`:
+
+```he
+fn length(node: ?*Node) -> int {
+    let count = 0
+    while (node) {
+        count += 1
+        node = node.next
+    }
+    -> count
+}
+
+fn last_value(node: ?*Node) -> int {
+    if (!node) { -> 0 }
+    let last = node                              // so this is a *Node
+    while (last.next) { last = last.next }
+    -> last.value
+}
+```
+
+This works for variables and their fields, with `if`, `while`, `!`, `&&`, `||` and comparisons with `null`. Setting them
+to something else ends it, also for the start of a loop that does so further on. Another function may change a field after the check, so Helium looks at those again when
+the program runs. If you know that a pointer isn't `null` for another reason, use `not_null(p)` from `<std.assert>`: it stops
+the program if you are wrong.
 
 **Enums** are one of several variants, which can have values. `match` takes them apart, and has to
 handle every variant or have an `else`. It works on pointers to enums too. With numbers and strings, `match`
@@ -181,20 +240,20 @@ compares with constants, and needs an `else`.
 
 ```he
 enum Shape {
-    Circle(radius: int)
-    Rect(width: int, height: int)
+    Circle(radius: float)
+    Rect(width: float, height: float)
     Empty
 }
 
-fn area(shape: Shape) -> int {
+fn area(shape: Shape) -> float {
     match (shape) {
         Rect(width, height) { -> width * height }
-        Circle(r) { -> 3 * r * r }
-        Empty { -> 0 }
+        Circle(r) { -> 3.14159 * r * r }
+        Empty { -> 0.0 }
     }
 }
 
-println(area(Shape.Rect(2, 5)))
+println(area(Shape.Rect(2.0, 5.5)))
 
 match (2 + 2) {
     4 { println("four") }
@@ -246,8 +305,7 @@ fn find<T>(xs: list<T>, matches: func(T) -> bool) -> Maybe<T> {
 
 fn Pair.flip<A, B>(self: Pair<A, B>) -> Pair<B, A> = Pair { first: self.second, second: self.first }
 
-fn is_big(x: int) -> bool = x > 10
-let found = find([5, 20], is_big)            // a Maybe<int>
+let found = find([5, 20], fn (x) = x > 10)   // a Maybe<int>
 let nothing: Maybe<string> = Maybe.None      // only the annotation says which type
 println(Pair { first: 1, second: "a" }.flip().first)  // a
 ```
@@ -313,29 +371,29 @@ ends the program with exit code 1, if the error is a string or has a `message`. 
 
 | Library | Contains |
 |---|---|
-| `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
-| `<std.bits>` | `and`, `or`, `xor`, `not`, `shift_left`, `shift_right`, single bits, `wrapping_add` and others |
+| `<std.assert>` | `panic`, `assert`, `not_null`, `assert_int`, `assert_string`, `assert_float`, `assert_bool` |
+| `<std.bits>` | `has`, `set`, `clear`, `count`, `shift_right_unsigned`, and `wrapping_add` and others, which may overflow |
 | `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
-| `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `list.sort` and others |
+| `<std.compare>` | `int_is_less`, `float_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `list.sort` and others |
 | `<std.csv>` | `parse`, `to_string` |
 | `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
 | `<std.flags>` | `parse` for command-line options, whose result has `has`, `get` and `get_or` |
-| `<std.format>` | `fill("{} is {}", [...])`, `table`, `size`, `group_digits`, `to_hex`, `parse_base` |
+| `<std.format>` | `fill("{} is {}", [...])`, `decimal(x, 2)`, `table`, `size`, `group_digits`, `to_hex`, `parse_base` |
 | `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy`, `move`, `delete` |
 | `<std.hash>` | `hash_string`, `hash_int`, `crc32`, `sha256` |
 | `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
-| `<std.json>` | `parse`, and `Json` with `get`, `items`, `int_or`, `to_string`, `to_pretty_string` |
+| `<std.json>` | `parse`, and `Json` with `get`, `items`, `int_or`, `float_or`, `to_string`, `to_pretty_string` |
 | `<std.list>` | `sort(xs, is_less)`, `map`, `filter`, `find`, `insert`, `binary_search`, ..., `range`, `sum` |
 | `<std.map>` | `Map<K, V>` and `Set<T>`: `string_map()`, `int_map()`, `string_set()`, `int_set()`, or `new_map` for other keys |
-| `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
-| `<std.maybe>` | `Maybe<T>`, with `or(fallback)` and `is_some()` |
+| `<std.math>` | for `int`s `min`, `max`, `abs`, `int_pow`, `int_sqrt`, `gcd`, `modulo`, `is_prime`; for `float`s `sqrt`, `pow`, `log`, `sin`, `floor`, `round`, `float_max`, `is_close`, `PI`, ... |
+| `<std.maybe>` | `Maybe<T>`, with `or(fallback)` and `is_some()`, and `or_null()` for pointers |
 | `<std.memory>` | `used` and `collect`, to measure how much memory a program needs |
 | `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
 | `<std.path>` | `join`, `base_name`, `dir_name`, `extension`, `normalize` |
 | `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
-| `<std.random>` | `new_random`, `from_seed`, `between`, `chance`, `shuffle` |
+| `<std.random>` | `new_random`, `from_seed`, `between`, `fraction`, `chance`, `shuffle` |
 | `<std.result>` | `Error`, `ErrorKind`, `failed`, and `Result<T, E>` with `or(fallback)`, `is_ok()` and `error()`; `done()` if there is no value |
-| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `pad_left`, `parse_int`, `Builder`, ... |
+| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `pad_left`, `parse_int`, `parse_float`, `Builder`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
 
 ```he
@@ -356,12 +414,23 @@ Each file in [`std/`](std) describes everything in it.
 `helium` finds the library in the closest directory above itself that has `std` in it. Set `HELIUM_HOME` to
 use another one.
 
-**C functions** can be declared with `extern fn`. Write C's `int` as `c_int`; it converts to and from
-`int` automatically. A `string` is passed as a NUL-terminated copy.
+**C functions** can be declared with `extern fn`. Write C's `int` as `c_int` and its
+`double` as `c_double`; they convert to and from `int` and `float` automatically. A `string` is passed as a NUL-terminated
+copy. Write `?*T` for pointers that may be null. If a function returns null where its type is a `*T`, the program stops.
 
 ```he
 extern fn system(command: string) -> c_int
+extern fn getenv(name: string) -> ?*byte
 system("date")
+if (!getenv("EDITOR")) { println("no editor") }
+```
+
+C can also call Helium. A parameter of type `c_func` takes the name of a function that was declared with `fn`. Values
+of type `func` don't work there, since C can't pass along the variables that they use.
+
+```he
+extern fn qsort(items: *int, count: int, size: int, compare: c_func(*int, *int) -> c_int)
+fn compare(a: *int, b: *int) -> int = int(*a > *b) - int(*a < *b)
 ```
 
 The garbage collector doesn't look at memory from C. If C code keeps a pointer after its function returned, keep one in

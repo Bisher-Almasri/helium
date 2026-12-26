@@ -50,6 +50,7 @@ pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
 // Returns a literal with the value of an expression that was already checked. If it isn't constant, this
 // reports an error and returns null.
 pub fn evaluate(c: *Checker, expr: *Expr) -> ?*Expr {
+    if (is_unknown(expr.type)) { -> null } // that is an error already
     match (expr.kind) {
         Int(_) { -> expr }
         Float(_) { -> expr }
