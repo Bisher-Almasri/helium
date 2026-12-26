@@ -1,13 +1,14 @@
 // Parses types.
 
 use "../errors.he" { report }
-use "parser.he" { Parser, accept, at, expect, fail_expected, peek }
+use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
 use "../tokens/token.he" { Tok, Token, named }
 use "../tree/types.he" { Type, TypeKind, TypeParam, new_type, new_type_of, type_of_param }
 
 pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     let token = peek(p, 0)
     if (accept(p, Tok.IntType)) { -> new_type(TypeKind.Int) }
+    if (accept(p, Tok.FloatType)) { -> new_type(TypeKind.Float) }
     if (accept(p, Tok.ByteType)) { -> new_type(TypeKind.Byte) }
     if (accept(p, Tok.StringType)) {
         // <std.string> has the name of a type.
@@ -17,6 +18,17 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     if (accept(p, Tok.BoolType)) { -> new_type(TypeKind.Bool) }
     if (accept(p, Tok.Star)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
 
+    if (accept(p, Tok.Question)) {
+        if (!at(p, Tok.Star)) { fail_expected(p, "`*`, since only a pointer can be null") }
+        let type = parse_type(p, false)
+        type.is_nullable = true
+        -> type
+    }
+
+    if (accept(p, Tok.CDoubleType)) {
+        if (!in_extern) { report(p.errors, token.loc, "`c_double` is only allowed in an `extern fn`; use `float` here") }
+        -> new_type(TypeKind.Float)
+    }
     if (accept(p, Tok.CIntType)) {
         if (!in_extern) { report(p.errors, token.loc, "`c_int` is only allowed in an `extern fn`") }
         -> new_type(TypeKind.CInt)
@@ -30,16 +42,21 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
         -> type
     }
 
-    if (accept(p, Tok.FuncType)) {
+    if (at(p, Tok.FuncType) || at(p, Tok.CFuncType)) {
         let type = new_type(TypeKind.Func)
+        let is_c = advance(p).kind == Tok.CFuncType
+        if (is_c) {
+            type.kind = TypeKind.CFunc
+            if (!in_extern) { report(p.errors, token.loc, "`c_func` is only allowed in an `extern fn`; use `func` here") }
+        }
         expect(p, Tok.OpenParen)
         while (!at(p, Tok.CloseParen)) {
-            type.params.push(parse_type(p, false))
+            type.params.push(parse_type(p, is_c))
             if (!accept(p, Tok.Comma)) { break }
         }
         expect(p, Tok.CloseParen)
         type.ret = new_type(TypeKind.Void)
-        if (accept(p, Tok.Arrow)) { type.ret = parse_return_type(p, false) }
+        if (accept(p, Tok.Arrow)) { type.ret = parse_return_type(p, is_c) }
         -> type
     }
 

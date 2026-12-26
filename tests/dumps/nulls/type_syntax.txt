@@ -1,0 +1,25 @@
+=== tokens
+type_syntax.he:2:1 `let` newline
+type_syntax.he:2:5 identifier "n"
+type_syntax.he:2:6 `:`
+type_syntax.he:2:8 `?`
+type_syntax.he:2:9 `int`
+type_syntax.he:2:13 `=`
+type_syntax.he:2:15 int literal "5"
+type_syntax.he:3:1 `let` newline
+type_syntax.he:3:5 identifier "m"
+type_syntax.he:3:6 `:`
+type_syntax.he:3:8 `?`
+type_syntax.he:3:9 `*`
+type_syntax.he:3:10 `int`
+type_syntax.he:3:14 `=`
+type_syntax.he:3:16 `null`
+type_syntax.he:4:1 end of file newline
+=== tree
+type_syntax.he:2:9: error: expected `*`, since only a pointer can be null, found `int`
+  2 | let n: ?int = 5
+    |         ^
+=== types
+type_syntax.he:2:9: error: expected `*`, since only a pointer can be null, found `int`
+  2 | let n: ?int = 5
+    |         ^

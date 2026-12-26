@@ -92,6 +92,109 @@ define internal void @helium.overflow(ptr %loc, ptr %operator) cold noinline nor
   unreachable
 \}
 
+@helium.from_c_format = private constant [23 x i8] c\"%s: runtime error: %s\\0A\\00\"
+
+; Checks a pointer that C said is never null.
+define internal void @helium.check_from_c(ptr %pointer, ptr %loc, ptr %message) \{
+  %is_null = icmp eq ptr %pointer, null
+  br i1 %is_null, label %fail, label %end
+fail:
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.from_c_format, ptr %loc, ptr %message)
+  call void @helium_trace()
+  call void @exit(i32 1)
+  unreachable
+end:
+  ret void
+\}
+
+; Arithmetic that doesn't stop, which <std.bits> declares
+define internal i64 @helium_wrapping_add(i64 %a, i64 %b) \{
+  %result = add i64 %a, %b
+  ret i64 %result
+\}
+
+define internal i64 @helium_wrapping_subtract(i64 %a, i64 %b) \{
+  %result = sub i64 %a, %b
+  ret i64 %result
+\}
+
+define internal i64 @helium_wrapping_multiply(i64 %a, i64 %b) \{
+  %result = mul i64 %a, %b
+  ret i64 %result
+\}
+
+@helium.float_format = private constant [5 x i8] c\"%.*g\\00\"
+@helium.fixed_format = private constant [5 x i8] c\"%.*f\\00\"
+@helium.nan = private constant [3 x i8] c\"nan\"
+
+; The text of a float: as many digits as it needs to be the same number when it is read again, and at least a `.0` to
+; show that it isn't an int.
+define internal \{ ptr, i64 \} @helium.float_text(double %x) \{
+entry:
+  %is_nan = fcmp uno double %x, %x
+  br i1 %is_nan, label %nan, label %start
+nan:
+  ret \{ ptr, i64 \} \{ ptr @helium.nan, i64 3 \}
+start:
+  %data = call ptr @helium.alloc(i64 40, i64 1)
+  br label %try
+try:
+  %digits = phi i32 [ 15, %start ], [ %more, %again ]
+  %count = call i32 (ptr, i64, ptr, ...) @snprintf(ptr %data, i64 40, ptr @helium.float_format, i32 %digits, double %x)
+  %back = call double @strtod(ptr %data, ptr null)
+  %is_same = fcmp oeq double %back, %x
+  %is_last = icmp eq i32 %digits, 17
+  %is_done = or i1 %is_same, %is_last
+  br i1 %is_done, label %done, label %again
+again:
+  %more = add i32 %digits, 1
+  br label %try
+done:
+  %length = sext i32 %count to i64
+  br label %scan
+scan:
+  ; Look for a dot, an exponent, or the `n` in `inf`.
+  %i = phi i64 [ 0, %done ], [ %next, %other ]
+  %is_end = icmp eq i64 %i, %length
+  br i1 %is_end, label %whole, label %look
+look:
+  %address = getelementptr i8, ptr %data, i64 %i
+  %c = load i8, ptr %address
+  %is_dot = icmp eq i8 %c, 46
+  %is_e = icmp eq i8 %c, 101
+  %is_n = icmp eq i8 %c, 110
+  %either = or i1 %is_dot, %is_e
+  %is_float = or i1 %either, %is_n
+  br i1 %is_float, label %end, label %other
+other:
+  %next = add i64 %i, 1
+  br label %scan
+whole:
+  %dot = getelementptr i8, ptr %data, i64 %length
+  store i8 46, ptr %dot
+  %after = add i64 %length, 1
+  %zero = getelementptr i8, ptr %data, i64 %after
+  store i8 48, ptr %zero
+  %longer = add i64 %length, 2
+  br label %end
+end:
+  %size = phi i64 [ %length, %look ], [ %longer, %whole ]
+  %half = insertvalue \{ ptr, i64 \} zeroinitializer, ptr %data, 0
+  %text = insertvalue \{ ptr, i64 \} %half, i64 %size, 1
+  ret \{ ptr, i64 \} %text
+\}
+
+; A float with this many digits after the dot, which <std.format> declares
+define internal ptr @helium_float_fixed(double %x, i64 %decimals) \{
+  %digits = trunc i64 %decimals to i32
+  %count = call i32 (ptr, i64, ptr, ...) @snprintf(ptr null, i64 0, ptr @helium.fixed_format, i32 %digits, double %x)
+  %length = sext i32 %count to i64
+  %size = add i64 %length, 1
+  %data = call ptr @helium.alloc(i64 %size, i64 1)
+  call i32 (ptr, i64, ptr, ...) @snprintf(ptr %data, i64 %size, ptr @helium.fixed_format, i32 %digits, double %x)
+  ret ptr %data
+\}
+
 @helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
 @helium.text_format = private constant [5 x i8] c\"%.*s\\00\"

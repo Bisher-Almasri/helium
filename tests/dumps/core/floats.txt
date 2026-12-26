@@ -1,0 +1,724 @@
+=== tokens
+floats.he:31:1 `let` newline
+floats.he:31:5 identifier "x"
+floats.he:31:7 `=`
+floats.he:31:9 float literal "1.5"
+floats.he:32:1 `println` newline
+floats.he:32:8 `(`
+floats.he:32:9 identifier "x"
+floats.he:32:11 `+`
+floats.he:32:13 float literal "2.25"
+floats.he:32:17 `)`
+floats.he:33:1 `println` newline
+floats.he:33:8 `(`
+floats.he:33:9 float literal "5.0"
+floats.he:33:12 `)`
+floats.he:34:1 `println` newline
+floats.he:34:8 `(`
+floats.he:34:9 float literal "0.1"
+floats.he:34:13 `+`
+floats.he:34:15 float literal "0.2"
+floats.he:34:18 `)`
+floats.he:35:1 `println` newline
+floats.he:35:8 `(`
+floats.he:35:9 float literal "1e100"
+floats.he:35:14 `)`
+floats.he:36:1 `println` newline
+floats.he:36:8 `(`
+floats.he:36:9 float literal "1.0"
+floats.he:36:13 `/`
+floats.he:36:15 float literal "3.0"
+floats.he:36:18 `)`
+floats.he:37:1 `println` newline
+floats.he:37:8 `(`
+floats.he:37:9 `-`
+floats.he:37:10 identifier "x"
+floats.he:37:11 `)`
+floats.he:38:1 `println` newline
+floats.he:38:8 `(`
+floats.he:38:9 `float`
+floats.he:38:14 `(`
+floats.he:38:15 int literal "7"
+floats.he:38:16 `)`
+floats.he:38:18 `/`
+floats.he:38:20 float literal "2.0"
+floats.he:38:23 `)`
+floats.he:39:1 `println` newline
+floats.he:39:8 `(`
+floats.he:39:9 `int`
+floats.he:39:12 `(`
+floats.he:39:13 `-`
+floats.he:39:14 float literal "3.99"
+floats.he:39:18 `)`
+floats.he:39:19 `)`
+floats.he:40:1 `println` newline
+floats.he:40:8 `(`
+floats.he:40:9 `int`
+floats.he:40:12 `(`
+floats.he:40:13 float literal "1e18"
+floats.he:40:17 `)`
+floats.he:40:18 `)`
+floats.he:41:1 `println` newline
+floats.he:41:8 `(`
+floats.he:41:9 float literal "1.0"
+floats.he:41:13 `/`
+floats.he:41:15 float literal "0.0"
+floats.he:41:18 `)`
+floats.he:42:1 `println` newline
+floats.he:42:8 `(`
+floats.he:42:9 `-`
+floats.he:42:10 float literal "1.0"
+floats.he:42:14 `/`
+floats.he:42:16 float literal "0.0"
+floats.he:42:19 `)`
+floats.he:43:1 `let` newline
+floats.he:43:5 identifier "nan"
+floats.he:43:9 `=`
+floats.he:43:11 float literal "0.0"
+floats.he:43:15 `/`
+floats.he:43:17 float literal "0.0"
+floats.he:44:1 `println` newline
+floats.he:44:8 `(`
+floats.he:44:9 identifier "nan"
+floats.he:44:12 `)`
+floats.he:45:1 `println` newline
+floats.he:45:8 `(`
+floats.he:45:9 string literal
+floats.he:45:11 identifier "nan"
+floats.he:45:15 `==`
+floats.he:45:18 identifier "nan"
+floats.he:45:21 `}` in a string " "
+floats.he:45:24 identifier "nan"
+floats.he:45:28 `!=`
+floats.he:45:31 identifier "nan"
+floats.he:45:34 `}` in a string " "
+floats.he:45:37 identifier "nan"
+floats.he:45:41 `<`
+floats.he:45:43 float literal "1.0"
+floats.he:45:46 `}` in a string " "
+floats.he:45:49 float literal "1.0"
+floats.he:45:53 `<`
+floats.he:45:55 float literal "2.0"
+floats.he:45:58 `}` in a string " "
+floats.he:45:61 float literal "2.0"
+floats.he:45:65 `>=`
+floats.he:45:68 float literal "2.0"
+floats.he:45:71 `}` in a string
+floats.he:45:73 `)`
+floats.he:46:1 `println` newline
+floats.he:46:8 `(`
+floats.he:46:9 `-`
+floats.he:46:10 float literal "0.0"
+floats.he:46:13 `)`
+floats.he:47:1 `println` newline
+floats.he:47:8 `(`
+floats.he:47:9 float literal "7.5"
+floats.he:47:13 `%`
+floats.he:47:15 float literal "2.0"
+floats.he:47:18 `)`
+floats.he:48:1 `println` newline
+floats.he:48:8 `(`
+floats.he:48:9 string literal "x is "
+floats.he:48:16 identifier "x"
+floats.he:48:17 `}` in a string ", "
+floats.he:48:21 `float`
+floats.he:48:26 `(`
+floats.he:48:27 character literal "a"
+floats.he:48:30 `)`
+floats.he:48:31 `}` in a string
+floats.he:48:33 `)`
+floats.he:49:1 `println` newline
+floats.he:49:8 `(`
+floats.he:49:9 float literal "123456789.125"
+floats.he:49:22 `)`
+floats.he:50:1 `println` newline
+floats.he:50:8 `(`
+floats.he:50:9 float literal "1e15"
+floats.he:50:13 `)`
+floats.he:51:1 `println` newline
+floats.he:51:8 `(`
+floats.he:51:9 float literal "100000000000000.0"
+floats.he:51:26 `)`
+floats.he:52:1 `println` newline
+floats.he:52:8 `(`
+floats.he:52:9 float literal "5e-324"
+floats.he:52:15 `)`
+floats.he:53:1 `println` newline
+floats.he:53:8 `(`
+floats.he:53:9 float literal "1.7976931348623157e308"
+floats.he:53:31 `)`
+floats.he:54:1 `struct` newline
+floats.he:54:8 identifier "P"
+floats.he:54:10 `{`
+floats.he:54:12 identifier "x"
+floats.he:54:13 `:`
+floats.he:54:15 `float`
+floats.he:54:22 identifier "y"
+floats.he:54:23 `:`
+floats.he:54:25 `float`
+floats.he:54:31 `}`
+floats.he:55:1 `let` newline
+floats.he:55:5 identifier "p"
+floats.he:55:7 `=`
+floats.he:55:9 identifier "P"
+floats.he:55:11 `{`
+floats.he:55:13 identifier "x"
+floats.he:55:14 `:`
+floats.he:55:16 float literal "1.0"
+floats.he:55:19 `,`
+floats.he:55:21 identifier "y"
+floats.he:55:22 `:`
+floats.he:55:24 float literal "2.0"
+floats.he:55:28 `}`
+floats.he:56:1 identifier "p" newline
+floats.he:56:2 `.`
+floats.he:56:3 identifier "x"
+floats.he:56:5 `+=`
+floats.he:56:8 float literal "0.5"
+floats.he:57:1 identifier "p" newline
+floats.he:57:2 `.`
+floats.he:57:3 identifier "y"
+floats.he:57:5 `*=`
+floats.he:57:8 float literal "4.0"
+floats.he:58:1 `println` newline
+floats.he:58:8 `(`
+floats.he:58:9 identifier "p"
+floats.he:58:10 `.`
+floats.he:58:11 identifier "x"
+floats.he:58:13 `*`
+floats.he:58:15 identifier "p"
+floats.he:58:16 `.`
+floats.he:58:17 identifier "y"
+floats.he:58:18 `)`
+floats.he:59:1 `println` newline
+floats.he:59:8 `(`
+floats.he:59:9 identifier "p"
+floats.he:59:11 `==`
+floats.he:59:14 identifier "P"
+floats.he:59:16 `{`
+floats.he:59:18 identifier "x"
+floats.he:59:19 `:`
+floats.he:59:21 float literal "1.5"
+floats.he:59:24 `,`
+floats.he:59:26 identifier "y"
+floats.he:59:27 `:`
+floats.he:59:29 float literal "8.0"
+floats.he:59:33 `}`
+floats.he:59:34 `)`
+floats.he:60:1 `let` newline
+floats.he:60:5 identifier "xs"
+floats.he:60:8 `=`
+floats.he:60:10 `[`
+floats.he:60:11 float literal "1.5"
+floats.he:60:14 `,`
+floats.he:60:16 float literal "2.5"
+floats.he:60:19 `]`
+floats.he:61:1 identifier "xs" newline
+floats.he:61:3 `.`
+floats.he:61:4 identifier "push"
+floats.he:61:8 `(`
+floats.he:61:9 float literal "3.0"
+floats.he:61:12 `)`
+floats.he:62:1 `let` newline
+floats.he:62:5 identifier "sum"
+floats.he:62:9 `=`
+floats.he:62:11 float literal "0.0"
+floats.he:63:1 `for` newline
+floats.he:63:5 `(`
+floats.he:63:6 identifier "v"
+floats.he:63:8 identifier "in"
+floats.he:63:11 identifier "xs"
+floats.he:63:13 `)`
+floats.he:63:15 `{`
+floats.he:63:17 identifier "sum"
+floats.he:63:21 `+=`
+floats.he:63:24 identifier "v"
+floats.he:63:26 `}`
+floats.he:64:1 `println` newline
+floats.he:64:8 `(`
+floats.he:64:9 identifier "sum"
+floats.he:64:12 `)`
+floats.he:65:1 `fn` newline
+floats.he:65:4 identifier "half"
+floats.he:65:8 `(`
+floats.he:65:9 identifier "x"
+floats.he:65:10 `:`
+floats.he:65:12 `float`
+floats.he:65:17 `)`
+floats.he:65:19 `->`
+floats.he:65:22 `float`
+floats.he:65:28 `=`
+floats.he:65:30 identifier "x"
+floats.he:65:32 `/`
+floats.he:65:34 float literal "2.0"
+floats.he:66:1 `println` newline
+floats.he:66:8 `(`
+floats.he:66:9 identifier "half"
+floats.he:66:13 `(`
+floats.he:66:14 identifier "half"
+floats.he:66:18 `(`
+floats.he:66:19 float literal "10.0"
+floats.he:66:23 `)`
+floats.he:66:24 `)`
+floats.he:66:25 `)`
+floats.he:67:1 `extern` newline
+floats.he:67:8 `fn`
+floats.he:67:11 identifier "sqrt"
+floats.he:67:15 `(`
+floats.he:67:16 identifier "x"
+floats.he:67:17 `:`
+floats.he:67:19 `c_double`
+floats.he:67:27 `)`
+floats.he:67:29 `->`
+floats.he:67:32 `c_double`
+floats.he:68:1 `extern` newline
+floats.he:68:8 `fn`
+floats.he:68:11 identifier "hypot"
+floats.he:68:16 `(`
+floats.he:68:17 identifier "x"
+floats.he:68:18 `:`
+floats.he:68:20 `float`
+floats.he:68:25 `,`
+floats.he:68:27 identifier "y"
+floats.he:68:28 `:`
+floats.he:68:30 `float`
+floats.he:68:35 `)`
+floats.he:68:37 `->`
+floats.he:68:40 `float`
+floats.he:69:1 `println` newline
+floats.he:69:8 `(`
+floats.he:69:9 identifier "sqrt"
+floats.he:69:13 `(`
+floats.he:69:14 float literal "2.0"
+floats.he:69:17 `)`
+floats.he:69:18 `)`
+floats.he:70:1 `println` newline
+floats.he:70:8 `(`
+floats.he:70:9 identifier "hypot"
+floats.he:70:14 `(`
+floats.he:70:15 float literal "3.0"
+floats.he:70:18 `,`
+floats.he:70:20 float literal "4.0"
+floats.he:70:23 `)`
+floats.he:70:24 `)`
+floats.he:71:1 `for` newline
+floats.he:71:5 `(`
+floats.he:71:6 identifier "i"
+floats.he:71:8 identifier "in"
+floats.he:71:11 int literal "0"
+floats.he:71:12 `..`
+floats.he:71:14 int literal "2"
+floats.he:71:15 `)`
+floats.he:71:17 `{`
+floats.he:71:19 `println`
+floats.he:71:26 `(`
+floats.he:71:27 identifier "i"
+floats.he:71:28 `)`
+floats.he:71:30 `}`
+floats.he:72:1 end of file newline
+=== tree
+floats.he:54:8 struct P
+  floats.he:54:12 field x: float
+  floats.he:54:22 field y: float
+floats.he:65:4 fn half
+  floats.he:65:9 param x: float
+  floats.he:65:4 returns float
+  floats.he:65:30 binary `/` at floats.he:65:32
+    floats.he:65:30 name x
+    floats.he:65:34 float 2.0
+floats.he:67:11 extern fn sqrt
+  floats.he:67:16 param x: float
+  floats.he:67:11 returns float
+floats.he:68:11 extern fn hypot
+  floats.he:68:17 param x: float
+  floats.he:68:27 param y: float
+  floats.he:68:11 returns float
+floats.he:31:5 let x: auto
+  floats.he:31:9 float 1.5
+floats.he:32:1 expression
+  floats.he:32:1 builtin `println`
+    floats.he:32:9 binary `+` at floats.he:32:11
+      floats.he:32:9 name x
+      floats.he:32:13 float 2.25
+floats.he:33:1 expression
+  floats.he:33:1 builtin `println`
+    floats.he:33:9 float 5.0
+floats.he:34:1 expression
+  floats.he:34:1 builtin `println`
+    floats.he:34:9 binary `+` at floats.he:34:13
+      floats.he:34:9 float 0.1
+      floats.he:34:15 float 0.2
+floats.he:35:1 expression
+  floats.he:35:1 builtin `println`
+    floats.he:35:9 float 1e100
+floats.he:36:1 expression
+  floats.he:36:1 builtin `println`
+    floats.he:36:9 binary `/` at floats.he:36:13
+      floats.he:36:9 float 1.0
+      floats.he:36:15 float 3.0
+floats.he:37:1 expression
+  floats.he:37:1 builtin `println`
+    floats.he:37:9 unary `-`
+      floats.he:37:10 name x
+floats.he:38:1 expression
+  floats.he:38:1 builtin `println`
+    floats.he:38:9 binary `/` at floats.he:38:18
+      floats.he:38:9 cast float
+        floats.he:38:15 int 7
+      floats.he:38:20 float 2.0
+floats.he:39:1 expression
+  floats.he:39:1 builtin `println`
+    floats.he:39:9 cast int
+      floats.he:39:13 float -3.99
+floats.he:40:1 expression
+  floats.he:40:1 builtin `println`
+    floats.he:40:9 cast int
+      floats.he:40:13 float 1e18
+floats.he:41:1 expression
+  floats.he:41:1 builtin `println`
+    floats.he:41:9 binary `/` at floats.he:41:13
+      floats.he:41:9 float 1.0
+      floats.he:41:15 float 0.0
+floats.he:42:1 expression
+  floats.he:42:1 builtin `println`
+    floats.he:42:9 binary `/` at floats.he:42:14
+      floats.he:42:9 float -1.0
+      floats.he:42:16 float 0.0
+floats.he:43:5 let nan: auto
+  floats.he:43:11 binary `/` at floats.he:43:15
+    floats.he:43:11 float 0.0
+    floats.he:43:17 float 0.0
+floats.he:44:1 expression
+  floats.he:44:1 builtin `println`
+    floats.he:44:9 name nan
+floats.he:45:1 expression
+  floats.he:45:1 builtin `println`
+    floats.he:45:9 text
+      floats.he:45:11 binary `==` at floats.he:45:15
+        floats.he:45:11 name nan
+        floats.he:45:18 name nan
+      floats.he:45:21 string " "
+      floats.he:45:24 binary `!=` at floats.he:45:28
+        floats.he:45:24 name nan
+        floats.he:45:31 name nan
+      floats.he:45:34 string " "
+      floats.he:45:37 binary `<` at floats.he:45:41
+        floats.he:45:37 name nan
+        floats.he:45:43 float 1.0
+      floats.he:45:46 string " "
+      floats.he:45:49 binary `<` at floats.he:45:53
+        floats.he:45:49 float 1.0
+        floats.he:45:55 float 2.0
+      floats.he:45:58 string " "
+      floats.he:45:61 binary `>=` at floats.he:45:65
+        floats.he:45:61 float 2.0
+        floats.he:45:68 float 2.0
+floats.he:46:1 expression
+  floats.he:46:1 builtin `println`
+    floats.he:46:9 float -0.0
+floats.he:47:1 expression
+  floats.he:47:1 builtin `println`
+    floats.he:47:9 binary `%` at floats.he:47:13
+      floats.he:47:9 float 7.5
+      floats.he:47:15 float 2.0
+floats.he:48:1 expression
+  floats.he:48:1 builtin `println`
+    floats.he:48:9 text
+      floats.he:48:9 string "x is "
+      floats.he:48:16 name x
+      floats.he:48:17 string ", "
+      floats.he:48:21 cast float
+        floats.he:48:27 byte 97
+floats.he:49:1 expression
+  floats.he:49:1 builtin `println`
+    floats.he:49:9 float 123456789.125
+floats.he:50:1 expression
+  floats.he:50:1 builtin `println`
+    floats.he:50:9 float 1e15
+floats.he:51:1 expression
+  floats.he:51:1 builtin `println`
+    floats.he:51:9 float 100000000000000.0
+floats.he:52:1 expression
+  floats.he:52:1 builtin `println`
+    floats.he:52:9 float 5e-324
+floats.he:53:1 expression
+  floats.he:53:1 builtin `println`
+    floats.he:53:9 float 1.7976931348623157e308
+floats.he:55:5 let p: auto
+  floats.he:55:9 struct P
+    floats.he:55:13 set x
+      floats.he:55:16 float 1.0
+    floats.he:55:21 set y
+      floats.he:55:24 float 2.0
+floats.he:56:1 update `+` at floats.he:56:5
+  floats.he:56:1 field x
+    floats.he:56:1 name p
+  floats.he:56:8 float 0.5
+floats.he:57:1 update `*` at floats.he:57:5
+  floats.he:57:1 field y
+    floats.he:57:1 name p
+  floats.he:57:8 float 4.0
+floats.he:58:1 expression
+  floats.he:58:1 builtin `println`
+    floats.he:58:9 binary `*` at floats.he:58:13
+      floats.he:58:9 field x
+        floats.he:58:9 name p
+      floats.he:58:15 field y
+        floats.he:58:15 name p
+floats.he:59:1 expression
+  floats.he:59:1 builtin `println`
+    floats.he:59:9 binary `==` at floats.he:59:11
+      floats.he:59:9 name p
+      floats.he:59:14 struct P
+        floats.he:59:18 set x
+          floats.he:59:21 float 1.5
+        floats.he:59:26 set y
+          floats.he:59:29 float 8.0
+floats.he:60:5 let xs: auto
+  floats.he:60:10 list
+    floats.he:60:11 float 1.5
+    floats.he:60:16 float 2.5
+floats.he:61:1 expression
+  floats.he:61:1 call
+    floats.he:61:1 field push
+      floats.he:61:1 name xs
+    floats.he:61:9 float 3.0
+floats.he:62:5 let sum: auto
+  floats.he:62:11 float 0.0
+floats.he:63:1 for v
+  floats.he:63:11 name xs
+floats.he:63:1 do
+  floats.he:63:17 update `+` at floats.he:63:21
+    floats.he:63:17 name sum
+    floats.he:63:24 name v
+floats.he:64:1 expression
+  floats.he:64:1 builtin `println`
+    floats.he:64:9 name sum
+floats.he:66:1 expression
+  floats.he:66:1 builtin `println`
+    floats.he:66:9 call
+      floats.he:66:9 name half
+      floats.he:66:14 call
+        floats.he:66:14 name half
+        floats.he:66:19 float 10.0
+floats.he:69:1 expression
+  floats.he:69:1 builtin `println`
+    floats.he:69:9 call
+      floats.he:69:9 name sqrt
+      floats.he:69:14 float 2.0
+floats.he:70:1 expression
+  floats.he:70:1 builtin `println`
+    floats.he:70:9 call
+      floats.he:70:9 name hypot
+      floats.he:70:15 float 3.0
+      floats.he:70:20 float 4.0
+floats.he:71:1 for i
+  floats.he:71:11 int 0
+  floats.he:71:14 int 2
+floats.he:71:1 do
+  floats.he:71:19 expression
+    floats.he:71:19 builtin `println`
+      floats.he:71:27 name i
+=== types
+floats.he:54:8 struct P
+  floats.he:54:12 field x: float
+  floats.he:54:22 field y: float
+floats.he:65:4 fn half
+  floats.he:65:9 param x: float
+  floats.he:65:4 returns float
+  floats.he:65:30 binary `/` at floats.he:65:32 : float
+    floats.he:65:30 name x (variable) : float
+    floats.he:65:34 float 2.0 : float
+floats.he:67:11 extern fn sqrt
+  floats.he:67:16 param x: float
+  floats.he:67:11 returns float
+floats.he:68:11 extern fn hypot
+  floats.he:68:17 param x: float
+  floats.he:68:27 param y: float
+  floats.he:68:11 returns float
+floats.he:31:5 let x: auto
+  floats.he:31:9 float 1.5 : float
+floats.he:32:1 expression
+  floats.he:32:1 builtin `println` : void
+    floats.he:32:9 binary `+` at floats.he:32:11 : float
+      floats.he:32:9 name x (variable) : float
+      floats.he:32:13 float 2.25 : float
+floats.he:33:1 expression
+  floats.he:33:1 builtin `println` : void
+    floats.he:33:9 float 5.0 : float
+floats.he:34:1 expression
+  floats.he:34:1 builtin `println` : void
+    floats.he:34:9 binary `+` at floats.he:34:13 : float
+      floats.he:34:9 float 0.1 : float
+      floats.he:34:15 float 0.2 : float
+floats.he:35:1 expression
+  floats.he:35:1 builtin `println` : void
+    floats.he:35:9 float 1e100 : float
+floats.he:36:1 expression
+  floats.he:36:1 builtin `println` : void
+    floats.he:36:9 binary `/` at floats.he:36:13 : float
+      floats.he:36:9 float 1.0 : float
+      floats.he:36:15 float 3.0 : float
+floats.he:37:1 expression
+  floats.he:37:1 builtin `println` : void
+    floats.he:37:9 unary `-` : float
+      floats.he:37:10 name x (variable) : float
+floats.he:38:1 expression
+  floats.he:38:1 builtin `println` : void
+    floats.he:38:9 binary `/` at floats.he:38:18 : float
+      floats.he:38:9 cast float : float
+        floats.he:38:15 int 7 : int
+      floats.he:38:20 float 2.0 : float
+floats.he:39:1 expression
+  floats.he:39:1 builtin `println` : void
+    floats.he:39:9 cast int : int
+      floats.he:39:13 float -3.99 : float
+floats.he:40:1 expression
+  floats.he:40:1 builtin `println` : void
+    floats.he:40:9 cast int : int
+      floats.he:40:13 float 1e18 : float
+floats.he:41:1 expression
+  floats.he:41:1 builtin `println` : void
+    floats.he:41:9 binary `/` at floats.he:41:13 : float
+      floats.he:41:9 float 1.0 : float
+      floats.he:41:15 float 0.0 : float
+floats.he:42:1 expression
+  floats.he:42:1 builtin `println` : void
+    floats.he:42:9 binary `/` at floats.he:42:14 : float
+      floats.he:42:9 float -1.0 : float
+      floats.he:42:16 float 0.0 : float
+floats.he:43:5 let nan: auto
+  floats.he:43:11 binary `/` at floats.he:43:15 : float
+    floats.he:43:11 float 0.0 : float
+    floats.he:43:17 float 0.0 : float
+floats.he:44:1 expression
+  floats.he:44:1 builtin `println` : void
+    floats.he:44:9 name nan (variable) : float
+floats.he:45:1 expression
+  floats.he:45:1 builtin `println` : void
+    floats.he:45:9 text : string
+      floats.he:45:11 binary `==` at floats.he:45:15 : bool
+        floats.he:45:11 name nan (variable) : float
+        floats.he:45:18 name nan (variable) : float
+      floats.he:45:21 string " " : string
+      floats.he:45:24 binary `!=` at floats.he:45:28 : bool
+        floats.he:45:24 name nan (variable) : float
+        floats.he:45:31 name nan (variable) : float
+      floats.he:45:34 string " " : string
+      floats.he:45:37 binary `<` at floats.he:45:41 : bool
+        floats.he:45:37 name nan (variable) : float
+        floats.he:45:43 float 1.0 : float
+      floats.he:45:46 string " " : string
+      floats.he:45:49 binary `<` at floats.he:45:53 : bool
+        floats.he:45:49 float 1.0 : float
+        floats.he:45:55 float 2.0 : float
+      floats.he:45:58 string " " : string
+      floats.he:45:61 binary `>=` at floats.he:45:65 : bool
+        floats.he:45:61 float 2.0 : float
+        floats.he:45:68 float 2.0 : float
+floats.he:46:1 expression
+  floats.he:46:1 builtin `println` : void
+    floats.he:46:9 float -0.0 : float
+floats.he:47:1 expression
+  floats.he:47:1 builtin `println` : void
+    floats.he:47:9 binary `%` at floats.he:47:13 : float
+      floats.he:47:9 float 7.5 : float
+      floats.he:47:15 float 2.0 : float
+floats.he:48:1 expression
+  floats.he:48:1 builtin `println` : void
+    floats.he:48:9 text : string
+      floats.he:48:9 string "x is " : string
+      floats.he:48:16 name x (variable) : float
+      floats.he:48:17 string ", " : string
+      floats.he:48:21 cast float : float
+        floats.he:48:27 byte 97 : byte
+floats.he:49:1 expression
+  floats.he:49:1 builtin `println` : void
+    floats.he:49:9 float 123456789.125 : float
+floats.he:50:1 expression
+  floats.he:50:1 builtin `println` : void
+    floats.he:50:9 float 1e15 : float
+floats.he:51:1 expression
+  floats.he:51:1 builtin `println` : void
+    floats.he:51:9 float 100000000000000.0 : float
+floats.he:52:1 expression
+  floats.he:52:1 builtin `println` : void
+    floats.he:52:9 float 5e-324 : float
+floats.he:53:1 expression
+  floats.he:53:1 builtin `println` : void
+    floats.he:53:9 float 1.7976931348623157e308 : float
+floats.he:55:5 let p: auto
+  floats.he:55:9 struct P : P
+    floats.he:55:13 set x (0)
+      floats.he:55:16 float 1.0 : float
+    floats.he:55:21 set y (1)
+      floats.he:55:24 float 2.0 : float
+floats.he:56:1 update `+` at floats.he:56:5
+  floats.he:56:1 field x (field 0) : float
+    floats.he:56:1 name p (variable) : P
+  floats.he:56:8 float 0.5 : float
+floats.he:57:1 update `*` at floats.he:57:5
+  floats.he:57:1 field y (field 1) : float
+    floats.he:57:1 name p (variable) : P
+  floats.he:57:8 float 4.0 : float
+floats.he:58:1 expression
+  floats.he:58:1 builtin `println` : void
+    floats.he:58:9 binary `*` at floats.he:58:13 : float
+      floats.he:58:9 field x (field 0) : float
+        floats.he:58:9 name p (variable) : P
+      floats.he:58:15 field y (field 1) : float
+        floats.he:58:15 name p (variable) : P
+floats.he:59:1 expression
+  floats.he:59:1 builtin `println` : void
+    floats.he:59:9 binary `==` at floats.he:59:11 : bool
+      floats.he:59:9 name p (variable) : P
+      floats.he:59:14 struct P : P
+        floats.he:59:18 set x (0)
+          floats.he:59:21 float 1.5 : float
+        floats.he:59:26 set y (1)
+          floats.he:59:29 float 8.0 : float
+floats.he:60:5 let xs: auto
+  floats.he:60:10 list : list<float>
+    floats.he:60:11 float 1.5 : float
+    floats.he:60:16 float 2.5 : float
+floats.he:61:1 expression
+  floats.he:61:1 call (push) : void
+    floats.he:61:1 field push (field 0) : none
+      floats.he:61:1 name xs (variable) : list<float>
+    floats.he:61:9 float 3.0 : float
+floats.he:62:5 let sum: auto
+  floats.he:62:11 float 0.0 : float
+floats.he:63:1 for v
+  floats.he:63:11 name xs (variable) : list<float>
+floats.he:63:1 do
+  floats.he:63:17 update `+` at floats.he:63:21
+    floats.he:63:17 name sum (variable) : float
+    floats.he:63:24 name v (variable) : float
+floats.he:64:1 expression
+  floats.he:64:1 builtin `println` : void
+    floats.he:64:9 name sum (variable) : float
+floats.he:66:1 expression
+  floats.he:66:1 builtin `println` : void
+    floats.he:66:9 call (function) : float
+      floats.he:66:9 name half (function) : func(float) -> float
+      floats.he:66:14 call (function) : float
+        floats.he:66:14 name half (function) : func(float) -> float
+        floats.he:66:19 float 10.0 : float
+floats.he:69:1 expression
+  floats.he:69:1 builtin `println` : void
+    floats.he:69:9 call (function) : float
+      floats.he:69:9 name sqrt (function) : func(float) -> float
+      floats.he:69:14 float 2.0 : float
+floats.he:70:1 expression
+  floats.he:70:1 builtin `println` : void
+    floats.he:70:9 call (function) : float
+      floats.he:70:9 name hypot (function) : func(float, float) -> float
+      floats.he:70:15 float 3.0 : float
+      floats.he:70:20 float 4.0 : float
+floats.he:71:1 for i
+  floats.he:71:11 int 0 : int
+  floats.he:71:14 int 2 : int
+floats.he:71:1 do
+  floats.he:71:19 expression
+    floats.he:71:19 builtin `println` : void
+      floats.he:71:27 name i (variable) : int

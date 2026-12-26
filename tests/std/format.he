@@ -3,7 +3,7 @@
 //! out: a     1234
 //! out: ff ff
 //! err: panic: format.fill: more `{}` than values in "{} {}"
-//! err:   called from std/format.he:18:39, in `fill`
+//! err:   called from std/format.he:21:39, in `fill`
 //! err:   called from program.he:44:1
 //! exit: 1
 

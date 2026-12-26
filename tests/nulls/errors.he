@@ -1,0 +1,57 @@
+//! error: 25:9: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 26:9: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 27:9: this ?*Node may be null; put it in a variable and check that first, as in `if (p) { ... }`
+//! error: 28:6: expected *Node, found ?*Node, which may be null; check it first
+//! error: 29:6: a *Node is never null; if this one can be, make its type ?*Node
+//! error: 30:16: expected *Node, found ?*Node, which may be null; check it first
+//! error: 31:5: a *Node is never null; if this one can be, make its type ?*Node
+//! error: 32:5: this is never null, since it is a *Node and not a ?*Node
+//! error: 33:9: this is never null, since it is a *Node and not a ?*Node
+//! error: 35:23: expected list<*Node>, found list<?*Node>
+//! error: 38:6: expected list<?*Node>, found list<*Node>
+//! error: 39:31: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 42:13: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 46:17: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 47:13: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 51:9: `p` may be null; check it first, as in `if (p) { ... }`
+//! error: 55:13: `sure.next` may be null; check it first, as in `if (sure.next) { ... }`
+//! error: 57:8: `p` may be null; check it first, as in `if (p) { ... }`
+struct Node { value: int  next: ?*Node }
+fn Node.get(self: *Node) -> int = self.value
+fn make() -> ?*Node = null
+fn take(p: *Node) {}
+let p = make()
+let sure = new Node { value: 1, next: null }
+println(p.value)
+println(p.get())
+println(make().value)
+take(p)
+take(null)
+let q: *Node = p
+q = null
+if (sure) { println("always") }
+println(sure == null)
+let xs: list<?*Node> = [sure]
+let ys: list<*Node> = xs
+let zs: list<?*Node> = [sure]
+let ws: list<*Node> = [sure]
+zs = ws
+if (p || sure.next) { println(p.value) }
+if (p) {
+    p = make()
+    println(p.value)
+}
+if (p) {
+    for (_ in 0..2) {
+        println(p.value)
+        p = p.next
+    }
+}
+while (!p) { break }
+println(p.value)
+if (sure.next) {
+    let other = sure
+    other.next = null
+    println(sure.next.value)
+}
+match (p) { else {} }

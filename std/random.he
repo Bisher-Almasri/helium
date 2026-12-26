@@ -47,6 +47,13 @@ pub fn between(random: *Random, low: int, high: int) -> int {
     }
 }
 
+// From 0.0 up to, but not including, 1.0.
+pub fn fraction(random: *Random) -> float {
+    // A float has 53 bits of precision.
+    let x = bits(random) << 21 | bits(random) >> 11
+    -> float(x) / 9007199254740992.0
+}
+
 pub fn flip(random: *Random) -> bool = bits(random) >= 2147483648
 
 // True `percent` out of 100 times.

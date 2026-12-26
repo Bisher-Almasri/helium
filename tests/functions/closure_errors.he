@@ -1,0 +1,27 @@
+//! error: 15:16: C functions can't take or return a func; use `c_func`, which takes the name of a function
+//! error: 16:16: C can't pass a string to a function; use `*byte`
+//! error: 17:13: can't tell what type `x` has; write it out, as in `fn (x: int)`
+//! error: 18:9: not every path through `fn` returns a value
+//! error: 19:27: expected a function with 1 parameter, found 2
+//! error: 20:36: expected int, found string
+//! error: 22:23: expected func(*byte, *byte) -> int, found func(int) -> int
+//! error: 23:23: C can only call a function that is declared at the top level; write its name here
+//! error: 24:32: `break` can only be used in a loop
+//! error: 25:25: `missing` is not declared
+//! error: 26:33: expected string, found int
+//! error: 27:26: `+` doesn't work on int and string
+use <std.list>
+extern fn qsort(data: *byte, count: int, size: int, compare: c_func(*byte, *byte) -> c_int)
+extern fn call(f: func(int) -> int)
+extern fn name(f: c_func(string))
+let f = fn (x) = x
+let g = fn (x: int) { if (x > 1) { -> x } }
+let h: func(int) -> int = fn (a, b) = a
+let i: func(int) -> int = fn (a) = "text"
+fn named(a: int) -> int = a
+qsort("ab".ptr, 2, 1, named)
+qsort("ab".ptr, 2, 1, fn (a, b) = 0)
+while (true) { let j = fn () { break } }
+let k = fn () { println(missing) }
+let l = fn (x: int) -> string = x
+list.map([1], fn (x) = x + "a")

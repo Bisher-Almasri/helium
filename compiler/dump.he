@@ -6,7 +6,7 @@ use "tokens/token.he" { Tok, Token, show_tok }
 use "tree/declarations.he" { FieldDecl, Function, Module, Program, full_name }
 use "tree/expressions.he" { Expr }
 use "tree/statements.he" { MatchStmt, Stmt }
-use "tree/types.he" { Type, show_type, show_type_params, show_types }
+use "tree/types.he" { Type, TypeKind, show_type, show_type_params, show_types }
 
 fn quote(text: string) -> string {
     let hex = "0123456789abcdef"
@@ -68,7 +68,8 @@ fn dump_module(d: Dumper, module: *Module) {
         let type = "auto"
         if (decl.type) { type = show_type(decl.type) }
         dump_line(d, 0, decl.name.loc, "const " + decl.name.value + ": " + type)
-        dump_expr(d, 1, decl.value)
+        let value = decl.value
+        if (value) { dump_expr(d, 1, value) }
     }
 
     for (function in module.functions) {
@@ -101,12 +102,16 @@ fn dump_function(d: Dumper, function: *Function) {
     if (function.is_extern) { start = "extern fn " }
     if (function.is_pub) { start = "pub " + start }
     dump_line(d, 0, function.name.loc, start + full_name(function) + show_type_params(function.type_params))
+    dump_signature_and_body(d, 1, function)
+}
+
+fn dump_signature_and_body(d: Dumper, depth: int, function: *Function) {
     for (param in function.params) {
-        dump_line(d, 1, param.name.loc, "param " + param.name.value + ": " + show_type(param.type))
+        dump_line(d, depth, param.name.loc, "param " + param.name.value + ": " + show_type(param.type))
     }
-    dump_line(d, 1, function.name.loc, "returns " + show_type(function.ret))
-    if (function.body) { dump_stmts(d, 1, function.body.stmts) }
-    if (function.body_expr) { dump_expr(d, 1, function.body_expr) }
+    dump_line(d, depth, function.name.loc, "returns " + show_type(function.ret))
+    if (function.body) { dump_stmts(d, depth, function.body.stmts) }
+    if (function.body_expr) { dump_expr(d, depth, function.body_expr) }
 }
 
 fn dump_stmts(d: Dumper, depth: int, stmts: list<*Stmt>) {
@@ -207,10 +212,10 @@ fn dump_expr(d: Dumper, depth: int, expr: *Expr) {
     let text = describe_expr(d, expr)
     if (d.types) {
         text += " : "
-        if (expr.type) {
-            text += show_type(expr.type)
-        } else {
+        if (expr.type.kind == TypeKind.Auto) {
             text += "none"
+        } else {
+            text += show_type(expr.type)
         }
     }
     dump_line(d, depth, expr.loc, text)
@@ -239,6 +244,7 @@ fn dump_expr(d: Dumper, depth: int, expr: *Expr) {
             }
         }
         New(value) { dump_expr(d, inner, value) }
+        Closure(node) { dump_signature_and_body(d, inner, node.function) }
         Try(value, _) { dump_expr(d, inner, value) }
         Unary(_, operand) { dump_expr(d, inner, operand) }
         Binary(_, lhs, rhs) { dump_exprs(d, inner, [lhs, rhs]) }
@@ -255,6 +261,7 @@ fn type_args(types: list<*Type>) -> string {
 fn describe_expr(d: Dumper, expr: *Expr) -> string {
     match (expr.kind) {
         Int(value) { -> "int " + string(value) }
+        Float(value) { -> "float " + value }
         Byte(value) { -> "byte " + string(int(value)) }
         Bool(value) { -> "bool " + string(value) }
         String(value) { -> "string " + quote(value) }
@@ -299,6 +306,11 @@ fn describe_expr(d: Dumper, expr: *Expr) -> string {
         List { -> "list" }
         Struct(node) { -> "struct " + node.type.name }
         New { -> "new" }
+        Closure(node) {
+            let names: list<string> = []
+            for (variable in node.captures) { names.push(variable.name) }
+            -> "function" + note(d, "uses " + string.join(names, ", "))
+        }
         Try(_, loc) { -> "try at " + show_loc(loc) }
         Unary(op, _) { -> "unary " + show_tok(op) }
         Binary(op, _, _) { -> "binary " + show_tok(op.kind) + " at " + show_loc(op.loc) }

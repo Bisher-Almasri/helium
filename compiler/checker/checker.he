@@ -8,7 +8,7 @@ use "names.he" { add_used_names, declare, declare_names, pop_scope, push_scope }
 use "statements.he" { check_return_value, check_stmts }
 use "../errors.he" { Errors, Loc, report, stop_if_errors }
 use "../tree/declarations.he" { ConstDecl, Function, Module, Program }
-use "../tree/expressions.he" { Variable }
+use "../tree/expressions.he" { Closure, Variable }
 use "../tree/types.he" { Type, TypeKind, new_type }
 
 pub struct Checker {
@@ -18,9 +18,17 @@ pub struct Checker {
     busy_consts: list<*ConstDecl> // the ones whose value is being worked out, each used by the one before it
     top_level_names: Set<string>
     scopes: list<Map<string, *Variable>> // innermost last
-    function: *Function         // null in top-level code
+    function: ?*Function        // null in top-level code
+    closures: list<OpenClosure> // the functions around the current code that are values; innermost last
+    variable_count: int
+    not_null: list<string>      // see nulls.he
     loop_has_break: list<bool>  // one item per enclosing loop
     has_infinite_type: bool
+}
+
+pub struct OpenClosure {
+    node: *Closure
+    depth: int // how many scopes are around it
 }
 
 // Reports an error. The result is for expressions that can't have any other type because of it.
@@ -39,6 +47,9 @@ pub fn check_program(program: *Program, errors: Errors) {
         top_level_names: string_set()
         scopes: []
         function: null
+        closures: []
+        variable_count: 0
+        not_null: []
         loop_has_break: []
         has_infinite_type: false
     }
@@ -81,6 +92,13 @@ pub fn check_program(program: *Program, errors: Errors) {
 
 fn check_function(c: *Checker, function: *Function) {
     c.function = function
+    c.not_null = []
+    check_body(c, function)
+    c.function = null
+}
+
+// Checks the parameters and body of the current function.
+pub fn check_body(c: *Checker, function: *Function) {
     push_scope(c)
     for (i, param in function.params) {
         param.variable = declare(c, param.name, function.type.params[i])
@@ -91,11 +109,12 @@ fn check_function(c: *Checker, function: *Function) {
     } elif (function.body) {
         // The body shares a scope with the parameters.
         let falls_through = check_stmts(c, function.body.stmts)
+        // Without any `->` in it, it returns nothing.
+        if (function.ret.kind == TypeKind.Auto) { function.ret = new_type(TypeKind.Void) }
         if (falls_through && function.ret.kind != TypeKind.Void) {
             fail(c, function.name.loc, "not every path through `" + function.name.value + "` returns a value")
         }
     }
 
     pop_scope(c)
-    c.function = null
 }

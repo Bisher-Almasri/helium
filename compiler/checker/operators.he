@@ -3,17 +3,24 @@
 use "checker.he" { Checker, fail }
 use "expressions.he" { check_condition, check_expr }
 use "generics.he" { needs_type }
+use "nulls.he" { assume, fits, is_null, widen }
 use "../tokens/token.he" { Tok, Token, show_tok }
 use "../tree/declarations.he" { field_types }
 use "../tree/expressions.he" { Expr }
-use "../tree/types.he" { Type, TypeKind, bindings_of, is_unknown, new_type, same_type, show_type }
+use "../tree/types.he" {
+    Type, TypeKind, bindings_of, enum_of, is_nullable, is_unknown, new_type, show_type, struct_of
+}
 
 pub fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
 
 pub fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
     if (op.kind == Tok.And || op.kind == Tok.Or) {
         check_condition(c, lhs)
+        // The right side only matters if the left one didn't decide the result.
+        let before = c.not_null
+        assume(c, lhs, op.kind == Tok.And)
         check_condition(c, rhs)
+        c.not_null = before
         -> new_type(TypeKind.Bool)
     }
 
@@ -24,11 +31,24 @@ pub fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
         first = rhs
         second = lhs
     }
-    let hint = check_expr(c, first, null)
+    let hint: ?*Type = check_expr(c, first, null)
+    if (is_null(second)) {
+        let type = first.type
+        widen(first)
+        hint = first.type
+        if (type.kind == TypeKind.Pointer && !is_nullable(first.type)) {
+            hint = fail(c, first.loc, "this is never null, since it is a {show_type(type)} and not a ?{show_type(type)}")
+        }
+    }
     // The other side of a number doesn't have to be the same type: it may be a byte.
     if (is_number(hint)) { hint = null }
     check_expr(c, second, hint)
 
+    // It is fine to compare something that may be null.
+    if (op.kind == Tok.Equal || op.kind == Tok.NotEqual) {
+        widen(lhs)
+        widen(rhs)
+    }
     -> operator_type(c, op, show_tok(op.kind), lhs.type, rhs.type)
 }
 
@@ -39,14 +59,25 @@ pub fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) 
         if (is_comparison) { -> new_type(TypeKind.Bool) }
         -> new_type(TypeKind.Int)
     }
+    if (a.kind == TypeKind.Float && b.kind == TypeKind.Float) {
+        if (is_comparison) { -> new_type(TypeKind.Bool) }
+        if (is_arithmetic(op.kind)) { -> a }
+    }
     if (is_unknown(a) || is_unknown(b)) {
         if (is_comparison) { -> new_type(TypeKind.Bool) }
         -> new_type(TypeKind.Unknown)
     }
-    if (is_comparison && !is_ordering(op.kind) && same_type(a, b) && has_equality(a)) { -> new_type(TypeKind.Bool) }
+    if (is_comparison && !is_ordering(op.kind) && (fits(a, b) || fits(b, a)) && has_equality(a)) { -> new_type(TypeKind.Bool) }
     if (op.kind == Tok.Plus && a.kind == TypeKind.String && b.kind == TypeKind.String) { -> a }
-    -> fail(c, op.loc, shown + " doesn't work on " + show_type(a) + " and " + show_type(b))
+    let hint = ""
+    if ((a.kind == TypeKind.Float && is_number(b)) || (is_number(a) && b.kind == TypeKind.Float)) {
+        hint = "; convert one of them with `float(...)` or `int(...)`"
+    }
+    -> fail(c, op.loc, shown + " doesn't work on " + show_type(a) + " and " + show_type(b) + hint)
 }
+
+fn is_arithmetic(op: Tok) -> bool =
+    op == Tok.Plus || op == Tok.Minus || op == Tok.Star || op == Tok.Slash || op == Tok.Percent
 
 fn is_ordering(op: Tok) -> bool =
     op == Tok.Less || op == Tok.Greater || op == Tok.LessEqual || op == Tok.GreaterEqual
@@ -56,14 +87,15 @@ fn is_ordering(op: Tok) -> bool =
 // asks if they are the same list, or have the same items.
 fn has_equality(type: *Type) -> bool {
     match (type.kind) {
-        Struct { -> all_have_equality(field_types(type.struct_decl.fields, bindings_of(type))) }
+        Struct { -> all_have_equality(field_types(struct_of(type).fields, bindings_of(type))) }
         Enum {
-            for (variant in type.enum_decl.variants) {
+            for (variant in enum_of(type).variants) {
                 if (!all_have_equality(field_types(variant.fields, bindings_of(type)))) { -> false }
             }
             -> true
         }
         Int { -> true }
+        Float { -> true }
         Byte { -> true }
         Bool { -> true }
         String { -> true }

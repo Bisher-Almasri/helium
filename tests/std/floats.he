@@ -1,0 +1,74 @@
+//! out: 0.67 3 -1.50 1234567.8899999999
+//! out: 3.14159
+//! out: [0.1, 1.5, 2.5]
+
+use <std.assert> { assert, assert_float, assert_int, assert_string }
+use <std.compare>
+use <std.format>
+use <std.list>
+use <std.math>
+use <std.random>
+use <std.string>
+
+println("{format.decimal(2.0 / 3.0, 2)} {format.decimal(3.2, 0)} {format.decimal(-1.5, 2)} {format.decimal(1234567.89, 10)}")
+println(format.decimal(math.PI, 5))
+
+assert_float(math.sqrt(2.25), 1.5)
+assert_float(math.pow(2.0, 0.5), math.sqrt(2.0))
+assert_float(math.pow(2.0, -2.0), 0.25)
+assert_float(math.floor(-1.5), -2.0)
+assert_float(math.ceil(-1.5), -1.0)
+assert_float(math.round(-2.5), -3.0)
+assert_int(int(math.round(2.4999)), 2)
+assert_float(math.log2(1024.0), 10.0)
+assert_float(math.log10(1000.0), 3.0)
+assert(math.is_close(math.log(math.E), 1.0, 1e-15), "log")
+assert(math.is_close(math.exp(1.0), math.E, 1e-15), "exp")
+assert(math.is_close(math.sin(math.PI / 6.0), 0.5, 1e-15), "sin")
+assert(math.is_close(math.cos(math.PI / 3.0), 0.5, 1e-15), "cos")
+assert(math.is_close(math.tan(math.PI / 4.0), 1.0, 1e-15), "tan")
+assert(math.is_close(math.asin(1.0) + math.acos(1.0), math.PI / 2.0, 1e-15), "asin")
+assert(math.is_close(math.atan(1.0), math.atan2(2.0, 2.0), 1e-15), "atan")
+assert(!math.is_close(1.0, 1.1, 0.01), "is_close")
+assert(math.is_nan(math.sqrt(-1.0)) && !math.is_nan(1.0), "is_nan")
+assert(math.is_infinite(math.log(0.0)) && !math.is_infinite(1.0) && !math.is_infinite(math.sqrt(-1.0)), "is_infinite")
+assert_string(string(math.float_abs(-0.0)) + string(math.float_abs(-2.5)), "0.02.5")
+assert_float(math.float_min(1.5, -1.5) + math.float_max(1.5, 10.0), 8.5)
+let nan = math.sqrt(-1.0)
+assert(math.is_nan(math.float_max(nan, 2.0)) && math.is_nan(math.float_min(2.0, nan)), "nan")
+
+fn read(text: string) -> string {
+    match (string.parse_float(text)) {
+        Ok(value) { -> string(value) }
+        Failed(error) { -> error.message }
+    }
+}
+assert_string(read("42"), "42.0")
+assert_string(read("-0.5e1"), "-5.0")
+assert_string(read("1E+2"), "100.0")
+assert_string(read("0.1"), "0.1")
+assert_string(read("1e-999"), "0.0")
+assert_string(read("1e999"), "`1e999` is too large for a float")
+for (text in ["", "-", ".5", "5.", "1.5.2", "1e", "1e+", " 1", "1 ", "0x10", "nan", "inf", "--1", "1.e5", "1\0"]) {
+    assert_string(read(text), "`{text}` isn't a number")
+}
+
+// Every float reads back the same.
+let numbers = random.from_seed(5)
+for (_ in 0..2000) {
+    let x = (random.fraction(numbers) - 0.5) * math.pow(10.0, float(random.between(numbers, -300, 300)))
+    assert_string(read(string(x)), string(x))
+    assert_float(string.parse_float(string(x))?, x)
+}
+let lowest = 1.0
+let highest = 0.0
+for (_ in 0..10000) {
+    let x = random.fraction(numbers)
+    lowest = math.float_min(lowest, x)
+    highest = math.float_max(highest, x)
+}
+assert(lowest >= 0.0 && lowest < 0.01 && highest < 1.0 && highest > 0.99, "fraction")
+
+let xs = [2.5, 0.1, 1.5]
+list.sort(xs, compare.float_is_less)
+println("[{xs[0]}, {xs[1]}, {xs[2]}]")

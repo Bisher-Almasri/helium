@@ -5,12 +5,13 @@
 //! out: 7
 
 // A program that runs for long doesn't need more and more memory.
+use <std.assert> { not_null }
 use <std.list>
 use <std.map> { Map, string_map }
 use <std.memory>
 use <std.os>
 
-struct Node { next: *Node, other: *Node, items: list<string> }
+struct Node { next: ?*Node, other: ?*Node, items: list<string> }
 
 // Two nodes that point at each other, which only a collector can free
 fn cycle(i: int) -> *Node {
@@ -24,11 +25,12 @@ fn work(rounds: int) -> int {
     let total = 0
     for (i in 0..rounds) {
         let node = cycle(i)
-        node.next.items.push("{i} {i}")
+        let next = not_null(node.next)
+        next.items.push("{i} {i}")
         let counts: Map<string, int> = string_map()
         for (k in 0..20) { counts.add("key {k % 7}", k) }
         let large = list.range(0, 3000)
-        total += node.next.items[0].len + counts.len() + large.len + os.env_or("HOME", "").len * 0
+        total += next.items[0].len + counts.len() + large.len + os.env_or("HOME", "").len * 0
     }
     -> total
 }
@@ -40,4 +42,4 @@ println(work(20000))
 let after = memory.used()
 println(after - before < 100000)
 println(before < 1000000)
-println(kept.next.next.items[0])
+println(not_null(not_null(kept.next).next).items[0])

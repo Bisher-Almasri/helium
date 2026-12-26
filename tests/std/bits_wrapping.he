@@ -754,13 +754,15 @@ for (i, x in a) {
     assert_int(bits.wrapping_add(x, y), sums[i])
     assert_int(bits.wrapping_subtract(x, y), differences[i])
     assert_int(bits.wrapping_multiply(x, y), products[i])
-    assert_int(bits.and(x, y), ands[i])
-    assert_int(bits.or(x, y), ors[i])
-    assert_int(bits.xor(x, y), xors[i])
+    assert_int(x & y, ands[i])
+    assert_int(x | y, ors[i])
+    assert_int(x ^ y, xors[i])
     let count = math.modulo(y, 66)
-    assert_int(bits.shift_left(x, count), lefts[i])
-    assert_int(bits.shift_right(x, count), rights[i])
-    assert_int(bits.shift_right_unsigned(x, count), unsigned_rights[i])
+    if (count < 64) {
+        assert_int(x << count, lefts[i])
+        assert_int(x >> count, rights[i])
+        assert_int(bits.shift_right_unsigned(x, count), unsigned_rights[i])
+    }
     assert_int(int(math.add_fits(x, y)) + 2 * int(math.subtract_fits(x, y)) + 4 * int(math.multiply_fits(x, y)), fits[i])
 }
 println("checked {a.len}")

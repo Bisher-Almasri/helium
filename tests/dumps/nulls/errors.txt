@@ -1,0 +1,480 @@
+=== tokens
+errors.he:19:1 `struct` newline
+errors.he:19:8 identifier "Node"
+errors.he:19:13 `{`
+errors.he:19:15 identifier "value"
+errors.he:19:20 `:`
+errors.he:19:22 `int`
+errors.he:19:27 identifier "next"
+errors.he:19:31 `:`
+errors.he:19:33 `?`
+errors.he:19:34 `*`
+errors.he:19:35 identifier "Node"
+errors.he:19:40 `}`
+errors.he:20:1 `fn` newline
+errors.he:20:4 identifier "Node"
+errors.he:20:8 `.`
+errors.he:20:9 identifier "get"
+errors.he:20:12 `(`
+errors.he:20:13 identifier "self"
+errors.he:20:17 `:`
+errors.he:20:19 `*`
+errors.he:20:20 identifier "Node"
+errors.he:20:24 `)`
+errors.he:20:26 `->`
+errors.he:20:29 `int`
+errors.he:20:33 `=`
+errors.he:20:35 identifier "self"
+errors.he:20:39 `.`
+errors.he:20:40 identifier "value"
+errors.he:21:1 `fn` newline
+errors.he:21:4 identifier "make"
+errors.he:21:8 `(`
+errors.he:21:9 `)`
+errors.he:21:11 `->`
+errors.he:21:14 `?`
+errors.he:21:15 `*`
+errors.he:21:16 identifier "Node"
+errors.he:21:21 `=`
+errors.he:21:23 `null`
+errors.he:22:1 `fn` newline
+errors.he:22:4 identifier "take"
+errors.he:22:8 `(`
+errors.he:22:9 identifier "p"
+errors.he:22:10 `:`
+errors.he:22:12 `*`
+errors.he:22:13 identifier "Node"
+errors.he:22:17 `)`
+errors.he:22:19 `{`
+errors.he:22:20 `}`
+errors.he:23:1 `let` newline
+errors.he:23:5 identifier "p"
+errors.he:23:7 `=`
+errors.he:23:9 identifier "make"
+errors.he:23:13 `(`
+errors.he:23:14 `)`
+errors.he:24:1 `let` newline
+errors.he:24:5 identifier "sure"
+errors.he:24:10 `=`
+errors.he:24:12 `new`
+errors.he:24:16 identifier "Node"
+errors.he:24:21 `{`
+errors.he:24:23 identifier "value"
+errors.he:24:28 `:`
+errors.he:24:30 int literal "1"
+errors.he:24:31 `,`
+errors.he:24:33 identifier "next"
+errors.he:24:37 `:`
+errors.he:24:39 `null`
+errors.he:24:44 `}`
+errors.he:25:1 `println` newline
+errors.he:25:8 `(`
+errors.he:25:9 identifier "p"
+errors.he:25:10 `.`
+errors.he:25:11 identifier "value"
+errors.he:25:16 `)`
+errors.he:26:1 `println` newline
+errors.he:26:8 `(`
+errors.he:26:9 identifier "p"
+errors.he:26:10 `.`
+errors.he:26:11 identifier "get"
+errors.he:26:14 `(`
+errors.he:26:15 `)`
+errors.he:26:16 `)`
+errors.he:27:1 `println` newline
+errors.he:27:8 `(`
+errors.he:27:9 identifier "make"
+errors.he:27:13 `(`
+errors.he:27:14 `)`
+errors.he:27:15 `.`
+errors.he:27:16 identifier "value"
+errors.he:27:21 `)`
+errors.he:28:1 identifier "take" newline
+errors.he:28:5 `(`
+errors.he:28:6 identifier "p"
+errors.he:28:7 `)`
+errors.he:29:1 identifier "take" newline
+errors.he:29:5 `(`
+errors.he:29:6 `null`
+errors.he:29:10 `)`
+errors.he:30:1 `let` newline
+errors.he:30:5 identifier "q"
+errors.he:30:6 `:`
+errors.he:30:8 `*`
+errors.he:30:9 identifier "Node"
+errors.he:30:14 `=`
+errors.he:30:16 identifier "p"
+errors.he:31:1 identifier "q" newline
+errors.he:31:3 `=`
+errors.he:31:5 `null`
+errors.he:32:1 `if` newline
+errors.he:32:4 `(`
+errors.he:32:5 identifier "sure"
+errors.he:32:9 `)`
+errors.he:32:11 `{`
+errors.he:32:13 `println`
+errors.he:32:20 `(`
+errors.he:32:21 string literal "always"
+errors.he:32:29 `)`
+errors.he:32:31 `}`
+errors.he:33:1 `println` newline
+errors.he:33:8 `(`
+errors.he:33:9 identifier "sure"
+errors.he:33:14 `==`
+errors.he:33:17 `null`
+errors.he:33:21 `)`
+errors.he:34:1 `let` newline
+errors.he:34:5 identifier "xs"
+errors.he:34:7 `:`
+errors.he:34:9 identifier "list"
+errors.he:34:13 `<`
+errors.he:34:14 `?`
+errors.he:34:15 `*`
+errors.he:34:16 identifier "Node"
+errors.he:34:20 `>`
+errors.he:34:22 `=`
+errors.he:34:24 `[`
+errors.he:34:25 identifier "sure"
+errors.he:34:29 `]`
+errors.he:35:1 `let` newline
+errors.he:35:5 identifier "ys"
+errors.he:35:7 `:`
+errors.he:35:9 identifier "list"
+errors.he:35:13 `<`
+errors.he:35:14 `*`
+errors.he:35:15 identifier "Node"
+errors.he:35:19 `>`
+errors.he:35:21 `=`
+errors.he:35:23 identifier "xs"
+errors.he:36:1 `let` newline
+errors.he:36:5 identifier "zs"
+errors.he:36:7 `:`
+errors.he:36:9 identifier "list"
+errors.he:36:13 `<`
+errors.he:36:14 `?`
+errors.he:36:15 `*`
+errors.he:36:16 identifier "Node"
+errors.he:36:20 `>`
+errors.he:36:22 `=`
+errors.he:36:24 `[`
+errors.he:36:25 identifier "sure"
+errors.he:36:29 `]`
+errors.he:37:1 `let` newline
+errors.he:37:5 identifier "ws"
+errors.he:37:7 `:`
+errors.he:37:9 identifier "list"
+errors.he:37:13 `<`
+errors.he:37:14 `*`
+errors.he:37:15 identifier "Node"
+errors.he:37:19 `>`
+errors.he:37:21 `=`
+errors.he:37:23 `[`
+errors.he:37:24 identifier "sure"
+errors.he:37:28 `]`
+errors.he:38:1 identifier "zs" newline
+errors.he:38:4 `=`
+errors.he:38:6 identifier "ws"
+errors.he:39:1 `if` newline
+errors.he:39:4 `(`
+errors.he:39:5 identifier "p"
+errors.he:39:7 `||`
+errors.he:39:10 identifier "sure"
+errors.he:39:14 `.`
+errors.he:39:15 identifier "next"
+errors.he:39:19 `)`
+errors.he:39:21 `{`
+errors.he:39:23 `println`
+errors.he:39:30 `(`
+errors.he:39:31 identifier "p"
+errors.he:39:32 `.`
+errors.he:39:33 identifier "value"
+errors.he:39:38 `)`
+errors.he:39:40 `}`
+errors.he:40:1 `if` newline
+errors.he:40:4 `(`
+errors.he:40:5 identifier "p"
+errors.he:40:6 `)`
+errors.he:40:8 `{`
+errors.he:41:5 identifier "p" newline
+errors.he:41:7 `=`
+errors.he:41:9 identifier "make"
+errors.he:41:13 `(`
+errors.he:41:14 `)`
+errors.he:42:5 `println` newline
+errors.he:42:12 `(`
+errors.he:42:13 identifier "p"
+errors.he:42:14 `.`
+errors.he:42:15 identifier "value"
+errors.he:42:20 `)`
+errors.he:43:1 `}` newline
+errors.he:44:1 `if` newline
+errors.he:44:4 `(`
+errors.he:44:5 identifier "p"
+errors.he:44:6 `)`
+errors.he:44:8 `{`
+errors.he:45:5 `for` newline
+errors.he:45:9 `(`
+errors.he:45:10 identifier "_"
+errors.he:45:12 identifier "in"
+errors.he:45:15 int literal "0"
+errors.he:45:16 `..`
+errors.he:45:18 int literal "2"
+errors.he:45:19 `)`
+errors.he:45:21 `{`
+errors.he:46:9 `println` newline
+errors.he:46:16 `(`
+errors.he:46:17 identifier "p"
+errors.he:46:18 `.`
+errors.he:46:19 identifier "value"
+errors.he:46:24 `)`
+errors.he:47:9 identifier "p" newline
+errors.he:47:11 `=`
+errors.he:47:13 identifier "p"
+errors.he:47:14 `.`
+errors.he:47:15 identifier "next"
+errors.he:48:5 `}` newline
+errors.he:49:1 `}` newline
+errors.he:50:1 `while` newline
+errors.he:50:7 `(`
+errors.he:50:8 `!`
+errors.he:50:9 identifier "p"
+errors.he:50:10 `)`
+errors.he:50:12 `{`
+errors.he:50:14 `break`
+errors.he:50:20 `}`
+errors.he:51:1 `println` newline
+errors.he:51:8 `(`
+errors.he:51:9 identifier "p"
+errors.he:51:10 `.`
+errors.he:51:11 identifier "value"
+errors.he:51:16 `)`
+errors.he:52:1 `if` newline
+errors.he:52:4 `(`
+errors.he:52:5 identifier "sure"
+errors.he:52:9 `.`
+errors.he:52:10 identifier "next"
+errors.he:52:14 `)`
+errors.he:52:16 `{`
+errors.he:53:5 `let` newline
+errors.he:53:9 identifier "other"
+errors.he:53:15 `=`
+errors.he:53:17 identifier "sure"
+errors.he:54:5 identifier "other" newline
+errors.he:54:10 `.`
+errors.he:54:11 identifier "next"
+errors.he:54:16 `=`
+errors.he:54:18 `null`
+errors.he:55:5 `println` newline
+errors.he:55:12 `(`
+errors.he:55:13 identifier "sure"
+errors.he:55:17 `.`
+errors.he:55:18 identifier "next"
+errors.he:55:22 `.`
+errors.he:55:23 identifier "value"
+errors.he:55:28 `)`
+errors.he:56:1 `}` newline
+errors.he:57:1 `match` newline
+errors.he:57:7 `(`
+errors.he:57:8 identifier "p"
+errors.he:57:9 `)`
+errors.he:57:11 `{`
+errors.he:57:13 `else`
+errors.he:57:18 `{`
+errors.he:57:19 `}`
+errors.he:57:21 `}`
+errors.he:58:1 end of file newline
+=== tree
+errors.he:19:8 struct Node
+  errors.he:19:15 field value: int
+  errors.he:19:27 field next: ?*Node
+errors.he:20:9 fn Node.get
+  errors.he:20:13 param self: *Node
+  errors.he:20:9 returns int
+  errors.he:20:35 field value
+    errors.he:20:35 name self
+errors.he:21:4 fn make
+  errors.he:21:4 returns ?*Node
+  errors.he:21:23 null
+errors.he:22:4 fn take
+  errors.he:22:9 param p: *Node
+  errors.he:22:4 returns void
+errors.he:23:5 let p: auto
+  errors.he:23:9 call
+    errors.he:23:9 name make
+errors.he:24:5 let sure: auto
+  errors.he:24:12 new
+    errors.he:24:16 struct Node
+      errors.he:24:23 set value
+        errors.he:24:30 int 1
+      errors.he:24:33 set next
+        errors.he:24:39 null
+errors.he:25:1 expression
+  errors.he:25:1 builtin `println`
+    errors.he:25:9 field value
+      errors.he:25:9 name p
+errors.he:26:1 expression
+  errors.he:26:1 builtin `println`
+    errors.he:26:9 call
+      errors.he:26:9 field get
+        errors.he:26:9 name p
+errors.he:27:1 expression
+  errors.he:27:1 builtin `println`
+    errors.he:27:9 field value
+      errors.he:27:9 call
+        errors.he:27:9 name make
+errors.he:28:1 expression
+  errors.he:28:1 call
+    errors.he:28:1 name take
+    errors.he:28:6 name p
+errors.he:29:1 expression
+  errors.he:29:1 call
+    errors.he:29:1 name take
+    errors.he:29:6 null
+errors.he:30:5 let q: *Node
+  errors.he:30:16 name p
+errors.he:31:1 assign
+  errors.he:31:1 name q
+  errors.he:31:5 null
+errors.he:32:1 if
+  errors.he:32:5 name sure
+errors.he:32:1 then
+  errors.he:32:13 expression
+    errors.he:32:13 builtin `println`
+      errors.he:32:21 string "always"
+errors.he:33:1 expression
+  errors.he:33:1 builtin `println`
+    errors.he:33:9 binary `==` at errors.he:33:14
+      errors.he:33:9 name sure
+      errors.he:33:17 null
+errors.he:34:5 let xs: list<?*Node>
+  errors.he:34:24 list
+    errors.he:34:25 name sure
+errors.he:35:5 let ys: list<*Node>
+  errors.he:35:23 name xs
+errors.he:36:5 let zs: list<?*Node>
+  errors.he:36:24 list
+    errors.he:36:25 name sure
+errors.he:37:5 let ws: list<*Node>
+  errors.he:37:23 list
+    errors.he:37:24 name sure
+errors.he:38:1 assign
+  errors.he:38:1 name zs
+  errors.he:38:6 name ws
+errors.he:39:1 if
+  errors.he:39:5 binary `||` at errors.he:39:7
+    errors.he:39:5 name p
+    errors.he:39:10 field next
+      errors.he:39:10 name sure
+errors.he:39:1 then
+  errors.he:39:23 expression
+    errors.he:39:23 builtin `println`
+      errors.he:39:31 field value
+        errors.he:39:31 name p
+errors.he:40:1 if
+  errors.he:40:5 name p
+errors.he:40:1 then
+  errors.he:41:5 assign
+    errors.he:41:5 name p
+    errors.he:41:9 call
+      errors.he:41:9 name make
+  errors.he:42:5 expression
+    errors.he:42:5 builtin `println`
+      errors.he:42:13 field value
+        errors.he:42:13 name p
+errors.he:44:1 if
+  errors.he:44:5 name p
+errors.he:44:1 then
+  errors.he:45:5 for _
+    errors.he:45:15 int 0
+    errors.he:45:18 int 2
+  errors.he:45:5 do
+    errors.he:46:9 expression
+      errors.he:46:9 builtin `println`
+        errors.he:46:17 field value
+          errors.he:46:17 name p
+    errors.he:47:9 assign
+      errors.he:47:9 name p
+      errors.he:47:13 field next
+        errors.he:47:13 name p
+errors.he:50:1 while
+  errors.he:50:8 unary `!`
+    errors.he:50:9 name p
+errors.he:50:1 do
+  errors.he:50:14 break
+errors.he:51:1 expression
+  errors.he:51:1 builtin `println`
+    errors.he:51:9 field value
+      errors.he:51:9 name p
+errors.he:52:1 if
+  errors.he:52:5 field next
+    errors.he:52:5 name sure
+errors.he:52:1 then
+  errors.he:53:9 let other: auto
+    errors.he:53:17 name sure
+  errors.he:54:5 assign
+    errors.he:54:5 field next
+      errors.he:54:5 name other
+    errors.he:54:18 null
+  errors.he:55:5 expression
+    errors.he:55:5 builtin `println`
+      errors.he:55:13 field value
+        errors.he:55:13 field next
+          errors.he:55:13 name sure
+errors.he:57:1 match
+  errors.he:57:8 name p
+errors.he:57:1 else
+=== types
+errors.he:25:9: error: `p` may be null; check it first, as in `if (p) { ... }`
+  25 | println(p.value)
+     |         ^
+errors.he:26:9: error: `p` may be null; check it first, as in `if (p) { ... }`
+  26 | println(p.get())
+     |         ^
+errors.he:27:9: error: this ?*Node may be null; put it in a variable and check that first, as in `if (p) { ... }`
+  27 | println(make().value)
+     |         ^
+errors.he:28:6: error: expected *Node, found ?*Node, which may be null; check it first
+  28 | take(p)
+     |      ^
+errors.he:29:6: error: a *Node is never null; if this one can be, make its type ?*Node
+  29 | take(null)
+     |      ^
+errors.he:30:16: error: expected *Node, found ?*Node, which may be null; check it first
+  30 | let q: *Node = p
+     |                ^
+errors.he:31:5: error: a *Node is never null; if this one can be, make its type ?*Node
+  31 | q = null
+     |     ^
+errors.he:32:5: error: this is never null, since it is a *Node and not a ?*Node
+  32 | if (sure) { println("always") }
+     |     ^
+errors.he:33:9: error: this is never null, since it is a *Node and not a ?*Node
+  33 | println(sure == null)
+     |         ^
+errors.he:35:23: error: expected list<*Node>, found list<?*Node>
+  35 | let ys: list<*Node> = xs
+     |                       ^
+errors.he:38:6: error: expected list<?*Node>, found list<*Node>
+  38 | zs = ws
+     |      ^
+errors.he:39:31: error: `p` may be null; check it first, as in `if (p) { ... }`
+  39 | if (p || sure.next) { println(p.value) }
+     |                               ^
+errors.he:42:13: error: `p` may be null; check it first, as in `if (p) { ... }`
+  42 |     println(p.value)
+     |             ^
+errors.he:46:17: error: `p` may be null; check it first, as in `if (p) { ... }`
+  46 |         println(p.value)
+     |                 ^
+errors.he:47:13: error: `p` may be null; check it first, as in `if (p) { ... }`
+  47 |         p = p.next
+     |             ^
+errors.he:51:9: error: `p` may be null; check it first, as in `if (p) { ... }`
+  51 | println(p.value)
+     |         ^
+errors.he:55:13: error: `sure.next` may be null; check it first, as in `if (sure.next) { ... }`
+  55 |     println(sure.next.value)
+     |             ^
+errors.he:57:8: error: `p` may be null; check it first, as in `if (p) { ... }`
+  57 | match (p) { else {} }
+     |        ^

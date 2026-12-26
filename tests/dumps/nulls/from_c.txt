@@ -1,0 +1,62 @@
+=== tokens
+from_c.he:6:1 `extern` newline
+from_c.he:6:8 `fn`
+from_c.he:6:11 identifier "getenv"
+from_c.he:6:17 `(`
+from_c.he:6:18 identifier "name"
+from_c.he:6:22 `:`
+from_c.he:6:24 `string`
+from_c.he:6:30 `)`
+from_c.he:6:32 `->`
+from_c.he:6:35 `*`
+from_c.he:6:36 `byte`
+from_c.he:7:1 `fn` newline
+from_c.he:7:4 identifier "read"
+from_c.he:7:8 `(`
+from_c.he:7:9 `)`
+from_c.he:7:11 `{`
+from_c.he:7:13 identifier "getenv"
+from_c.he:7:19 `(`
+from_c.he:7:20 string literal "HELIUM_IS_NOT_SET"
+from_c.he:7:39 `)`
+from_c.he:7:41 `}`
+from_c.he:8:1 `println` newline
+from_c.he:8:8 `(`
+from_c.he:8:9 string literal "before"
+from_c.he:8:17 `)`
+from_c.he:9:1 identifier "read" newline
+from_c.he:9:5 `(`
+from_c.he:9:6 `)`
+from_c.he:10:1 end of file newline
+=== tree
+from_c.he:6:11 extern fn getenv
+  from_c.he:6:18 param name: string
+  from_c.he:6:11 returns *byte
+from_c.he:7:4 fn read
+  from_c.he:7:4 returns void
+  from_c.he:7:13 expression
+    from_c.he:7:13 call
+      from_c.he:7:13 name getenv
+      from_c.he:7:20 string "HELIUM_IS_NOT_SET"
+from_c.he:8:1 expression
+  from_c.he:8:1 builtin `println`
+    from_c.he:8:9 string "before"
+from_c.he:9:1 expression
+  from_c.he:9:1 call
+    from_c.he:9:1 name read
+=== types
+from_c.he:6:11 extern fn getenv
+  from_c.he:6:18 param name: string
+  from_c.he:6:11 returns *byte
+from_c.he:7:4 fn read
+  from_c.he:7:4 returns void
+  from_c.he:7:13 expression
+    from_c.he:7:13 call (function) : *byte
+      from_c.he:7:13 name getenv (function) : func(string) -> *byte
+      from_c.he:7:20 string "HELIUM_IS_NOT_SET" : string
+from_c.he:8:1 expression
+  from_c.he:8:1 builtin `println` : void
+    from_c.he:8:9 string "before" : string
+from_c.he:9:1 expression
+  from_c.he:9:1 call (function) : void
+    from_c.he:9:1 name read (function) : func() -> void

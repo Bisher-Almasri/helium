@@ -10,6 +10,8 @@
 
 use <std.result> { Error, ErrorKind, Result, failed }
 
+extern fn strtod(text: string, end: ?*byte) -> c_double
+
 // Text that is put together piece by piece. Copies of a Builder share their text.
 pub struct Builder {
     bytes: list<byte>
@@ -64,6 +66,32 @@ pub fn parse_int(text: string) -> Result<int, Error> {
     if (negative) { -> Result.Ok(value) }
     if (value == smallest) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
     -> Result.Ok(-value)
+}
+
+// Reads a number, such as "42", "-0.5" or "6.02e23". There can't be anything else in the text.
+pub fn parse_float(text: string) -> Result<float, Error> {
+    let i = skip_digits(text, int(text.len > 0 && text[0] == '-'))
+    let is_number = i > 0 && is_digit(text[i - 1])
+    if (is_number && i < text.len && text[i] == '.') {
+        i = skip_digits(text, i + 1)
+        is_number = is_digit(text[i - 1])
+    }
+    if (is_number && i < text.len && (text[i] == 'e' || text[i] == 'E')) {
+        i += 1
+        if (i < text.len && (text[i] == '-' || text[i] == '+')) { i += 1 }
+        i = skip_digits(text, i)
+        is_number = is_digit(text[i - 1])
+    }
+    if (!is_number || i < text.len) { -> failed(ErrorKind.Invalid, "`{text}` isn't a number") }
+
+    let value = strtod(text, null)
+    if (value - value != 0.0) { -> failed(ErrorKind.Invalid, "`{text}` is too large for a float") }
+    -> Result.Ok(value)
+}
+
+fn skip_digits(text: string, i: int) -> int {
+    while (i < text.len && is_digit(text[i])) { i += 1 }
+    -> i
 }
 
 // --- Characters ---

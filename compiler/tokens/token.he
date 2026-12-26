@@ -8,9 +8,9 @@ pub enum Tok {
     // Built-in functions
     Exit, Print, Println
     // Types
-    IntType, ByteType, StringType, BoolType, VoidType, FuncType, CIntType, AutoType
+    IntType, FloatType, ByteType, StringType, BoolType, VoidType, FuncType, CIntType, CDoubleType, CFuncType, AutoType
     // Names and literals
-    Ident, IntLit, StringLit, CharLit
+    Ident, IntLit, FloatLit, StringLit, CharLit
     // `"a {x} b"` is a TextStart for `a `, the tokens of `x`, and a TextEnd for ` b`. With more than one
     // expression in it, there is a TextMiddle between them.
     TextStart, TextMiddle, TextEnd
@@ -19,6 +19,10 @@ pub enum Tok {
     Assign, Plus, Minus, Star, Slash, Percent
     PlusAssign, MinusAssign, StarAssign, SlashAssign, PercentAssign
     Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not, Question
+    BitAnd, BitOr, BitXor, BitNot, ShiftLeft
+    BitAndAssign, BitOrAssign, BitXorAssign, ShiftLeftAssign
+    // The parser makes these from a `>` and what follows: in `list<list<int>>`, that isn't an operator.
+    ShiftRight, ShiftRightAssign
 
     Unknown // something that the tokenizer already reported an error for
     EndOfFile
@@ -27,17 +31,18 @@ pub enum Tok {
 pub fn keywords() -> list<Tok> = [
     Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.For, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern,
     Tok.Struct, Tok.Enum, Tok.Match, Tok.Use, Tok.Pub, Tok.Const, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
-    Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
-    Tok.AutoType
+    Tok.IntType, Tok.FloatType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
+    Tok.CDoubleType, Tok.CFuncType, Tok.AutoType
 ]
 
 // Longer symbols come first, so that `==` isn't read as two `=`.
 pub fn symbols() -> list<Tok> = [
+    Tok.ShiftLeftAssign, Tok.ShiftLeft, Tok.BitAndAssign, Tok.BitOrAssign, Tok.BitXorAssign,
     Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.PlusAssign,
     Tok.MinusAssign, Tok.StarAssign, Tok.SlashAssign, Tok.PercentAssign, Tok.DotDot, Tok.OpenParen,
     Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
     Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot,
-    Tok.Question
+    Tok.Question, Tok.BitAnd, Tok.BitOr, Tok.BitXor, Tok.BitNot
 ]
 
 // How a keyword or symbol is written. Empty for the others.
@@ -67,12 +72,15 @@ pub fn tok_text(tok: Tok) -> string {
         Print { -> "print" }
         Println { -> "println" }
         IntType { -> "int" }
+        FloatType { -> "float" }
         ByteType { -> "byte" }
         StringType { -> "string" }
         BoolType { -> "bool" }
         VoidType { -> "void" }
         FuncType { -> "func" }
         CIntType { -> "c_int" }
+        CDoubleType { -> "c_double" }
+        CFuncType { -> "c_func" }
         AutoType { -> "auto" }
         OpenParen { -> "(" }
         CloseParen { -> ")" }
@@ -106,8 +114,20 @@ pub fn tok_text(tok: Tok) -> string {
         Or { -> "||" }
         Not { -> "!" }
         Question { -> "?" }
+        BitAnd { -> "&" }
+        BitOr { -> "|" }
+        BitXor { -> "^" }
+        BitNot { -> "~" }
+        ShiftLeft { -> "<<" }
+        ShiftRight { -> ">>" }
+        BitAndAssign { -> "&=" }
+        BitOrAssign { -> "|=" }
+        BitXorAssign { -> "^=" }
+        ShiftLeftAssign { -> "<<=" }
+        ShiftRightAssign { -> ">>=" }
         Ident { -> "" }
         IntLit { -> "" }
+        FloatLit { -> "" }
         StringLit { -> "" }
         CharLit { -> "" }
         TextStart { -> "" }
@@ -123,6 +143,7 @@ pub fn show_tok(tok: Tok) -> string {
     match (tok) {
         Ident { -> "identifier" }
         IntLit { -> "int literal" }
+        FloatLit { -> "float literal" }
         StringLit { -> "string literal" }
         CharLit { -> "character literal" }
         TextStart { -> "string literal" }

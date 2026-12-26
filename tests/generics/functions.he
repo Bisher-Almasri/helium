@@ -53,7 +53,7 @@ fn sort<T>(xs: list<T>, is_less: func(T, T) -> bool) {
 
 fn nothing<T>() -> list<T> = []
 
-fn or_else<T>(x: *T, fallback: T) -> T {
+fn or_else<T>(x: ?*T, fallback: T) -> T {
     if (x) { -> *x }
     -> fallback
 }

@@ -3,7 +3,7 @@
 //! error: 23:9: `Point` isn't generic, so it can't have types in `<>`
 //! error: 24:15: there is no type named `Missing`
 //! error: 25:9: there is no type named `T`
-//! error: 27:22: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+//! error: 27:22: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
 //! error: 28:9: can't tell what `T` is in `None`; write out the type of the result, as in `let x: list<int> = ...`
 //! error: 29:19: expected Box<int>, found Box<string>
 //! error: 30:21: expected Maybe<int>, found Maybe<string>

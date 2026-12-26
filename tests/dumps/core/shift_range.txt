@@ -1,0 +1,44 @@
+=== tokens
+shift_range.he:5:1 `let` newline
+shift_range.he:5:5 identifier "n"
+shift_range.he:5:7 `=`
+shift_range.he:5:9 int literal "64"
+shift_range.he:6:1 `println` newline
+shift_range.he:6:8 `(`
+shift_range.he:6:9 int literal "1"
+shift_range.he:6:11 `<<`
+shift_range.he:6:14 int literal "63"
+shift_range.he:6:16 `)`
+shift_range.he:7:1 `println` newline
+shift_range.he:7:8 `(`
+shift_range.he:7:9 int literal "1"
+shift_range.he:7:11 `<<`
+shift_range.he:7:14 identifier "n"
+shift_range.he:7:15 `)`
+shift_range.he:8:1 end of file newline
+=== tree
+shift_range.he:5:5 let n: auto
+  shift_range.he:5:9 int 64
+shift_range.he:6:1 expression
+  shift_range.he:6:1 builtin `println`
+    shift_range.he:6:9 binary `<<` at shift_range.he:6:11
+      shift_range.he:6:9 int 1
+      shift_range.he:6:14 int 63
+shift_range.he:7:1 expression
+  shift_range.he:7:1 builtin `println`
+    shift_range.he:7:9 binary `<<` at shift_range.he:7:11
+      shift_range.he:7:9 int 1
+      shift_range.he:7:14 name n
+=== types
+shift_range.he:5:5 let n: auto
+  shift_range.he:5:9 int 64 : int
+shift_range.he:6:1 expression
+  shift_range.he:6:1 builtin `println` : void
+    shift_range.he:6:9 binary `<<` at shift_range.he:6:11 : int
+      shift_range.he:6:9 int 1 : int
+      shift_range.he:6:14 int 63 : int
+shift_range.he:7:1 expression
+  shift_range.he:7:1 builtin `println` : void
+    shift_range.he:7:9 binary `<<` at shift_range.he:7:11 : int
+      shift_range.he:7:9 int 1 : int
+      shift_range.he:7:14 name n (variable) : int

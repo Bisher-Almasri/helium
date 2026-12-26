@@ -493,10 +493,10 @@ errors.he:49:6: error: expected T, found void
 errors.he:49:14: error: expected T, found void
   49 | pick(stop(), stop())
      |              ^
-errors.he:50:6: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+errors.he:50:6: error: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
   50 | pick(null, null)
      |      ^
-errors.he:50:12: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+errors.he:50:12: error: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
   50 | pick(null, null)
      |            ^
 errors.he:51:6: error: `oops` is not declared

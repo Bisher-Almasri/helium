@@ -13,7 +13,7 @@ use "types.he" { concrete, enum_words, fields_type, llvm_type, string_type }
 use "../tokens/token.he" { Tok, Token, show_tok }
 use "../tree/declarations.he" { field_types }
 use "../tree/expressions.he" { Expr }
-use "../tree/types.he" { Type, TypeKind, bindings_of }
+use "../tree/types.he" { Type, TypeKind, bindings_of, enum_of, struct_of }
 
 pub fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
     if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
@@ -26,6 +26,8 @@ pub fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
 // Any operator but `&&` and `||`, on values that were already generated
 pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
     if (a_type.kind == TypeKind.String && op.kind == Tok.Plus) { -> gen_concat(g, [a, b]) }
+
+    if (a_type.kind == TypeKind.Float) { -> emit_value(g, float_instruction_for(op.kind) + " double " + a + ", " + b) }
 
     // In arithmetic and comparisons, a byte counts as an int.
     let is_byte = a_type.kind == TypeKind.Byte
@@ -50,6 +52,8 @@ pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: strin
                 let is_minus_one = emit_value(g, "icmp eq i64 " + b + ", -1")
                 b = emit_value(g, "select i1 " + is_minus_one + ", i64 1, i64 " + b)
             }
+            ShiftLeft { check_shift(g, b, op.loc) }
+            ShiftRight { check_shift(g, b, op.loc) }
             else {}
         }
         -> emit_value(g, instruction_for(op.kind) + " i64 " + a + ", " + b)
@@ -58,6 +62,11 @@ pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: strin
     let equal = gen_equal(g, a_type, a, b)
     if (op.kind == Tok.Equal) { -> equal }
     -> emit_value(g, "xor i1 " + equal + ", true")
+}
+
+fn check_shift(g: *Generator, count: string, loc: Loc) {
+    // As an unsigned number, a negative one is larger than any other.
+    check(g, emit_value(g, "icmp ult i64 " + count + ", 64"), loc, "can't shift by %lld; it has to be from 0 to 63", [count])
 }
 
 // Arithmetic that stops the program if the result doesn't fit in an int. `name` is what LLVM calls it.
@@ -72,8 +81,9 @@ fn gen_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     type = concrete(g, type)
     match (type.kind) {
         String { -> gen_strings_equal(g, a, b) }
-        Struct { -> gen_fields_equal(g, field_types(type.struct_decl.fields, bindings_of(type)), llvm_type(g, type), a, b) }
+        Struct { -> gen_fields_equal(g, field_types(struct_of(type).fields, bindings_of(type)), llvm_type(g, type), a, b) }
         Enum { -> gen_enums_equal(g, type, a, b) }
+        Float { -> emit_value(g, "fcmp oeq double " + a + ", " + b) }
         else { -> emit_value(g, "icmp eq " + llvm_type(g, type) + " " + a + ", " + b) }
     }
 }
@@ -105,7 +115,7 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     branch(g, same_tag, same_label, end_label)
 
     start_block(g, same_label)
-    let variants = type.enum_decl.variants
+    let variants = enum_of(type).variants
     let labels: list<string> = []
     let cases = ""
     for (i, variant in variants) {
@@ -129,10 +139,36 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     -> load(g, "i1", result)
 }
 
+// Every comparison with a number that isn't one (NaN) is false, except `!=`.
+fn float_instruction_for(op: Tok) -> string {
+    match (op) {
+        Plus { -> "fadd" }
+        Minus { -> "fsub" }
+        Star { -> "fmul" }
+        Slash { -> "fdiv" }
+        Percent { -> "frem" }
+        Equal { -> "fcmp oeq" }
+        NotEqual { -> "fcmp une" }
+        Less { -> "fcmp olt" }
+        Greater { -> "fcmp ogt" }
+        LessEqual { -> "fcmp ole" }
+        GreaterEqual { -> "fcmp oge" }
+        else {
+            internal_error("unknown float operator " + show_tok(op))
+            exit(1)
+        }
+    }
+}
+
 fn instruction_for(op: Tok) -> string {
     match (op) {
         Slash { -> "sdiv" }
         Percent { -> "srem" }
+        BitAnd { -> "and" }
+        BitOr { -> "or" }
+        BitXor { -> "xor" }
+        ShiftLeft { -> "shl" }
+        ShiftRight { -> "ashr" }
         Equal { -> "icmp eq" }
         NotEqual { -> "icmp ne" }
         Less { -> "icmp slt" }

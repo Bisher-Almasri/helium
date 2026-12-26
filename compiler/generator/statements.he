@@ -1,6 +1,6 @@
 // Generates statements.
 
-use "checks.he" { check_not_null }
+use <std.assert> { not_null }
 use "expressions.he" { gen_address, gen_expr }
 use "functions.he" { gen_leave }
 use "generator.he" { Generator, Loop }
@@ -14,7 +14,7 @@ use "../tokens/token.he" { Tok, no_token }
 use "../tree/declarations.he" { field_types }
 use "../tree/expressions.he" { Expr }
 use "../tree/statements.he" { ForStmt, MatchArm, MatchStmt, Scope, Stmt }
-use "../tree/types.he" { Type, TypeKind, bindings_of }
+use "../tree/types.he" { new_type, Type, TypeKind, bindings_of, elem_of }
 
 pub fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
     for (stmt in stmts) {
@@ -63,23 +63,23 @@ fn gen_stmt(g: *Generator, stmt: *Stmt) {
 }
 
 // `expr` may be null.
-pub fn gen_return(g: *Generator, expr: *Expr) {
+pub fn gen_return(g: *Generator, expr: ?*Expr) {
     let value = ""
-    let is_void = true
+    let type = new_type(TypeKind.Void)
     if (expr) {
         value = gen_expr(g, expr)
-        is_void = expr.type.kind == TypeKind.Void
+        type = expr.type
     }
 
     if (g.is_ended) { -> } // the expression was a call to exit
-    if (is_void) {
+    if (type.kind == TypeKind.Void) {
         gen_leave(g, "ret void")
     } else {
-        gen_leave(g, "ret " + llvm_type(g, expr.type) + " " + value)
+        gen_leave(g, "ret " + llvm_type(g, type) + " " + value)
     }
 }
 
-fn gen_if(g: *Generator, cond: *Expr, scope: *Scope, else_stmt: *Stmt) {
+fn gen_if(g: *Generator, cond: *Expr, scope: *Scope, else_stmt: ?*Stmt) {
     let value = gen_condition(g, cond)
     let then_label = new_label(g, "if.then")
     let end_label = new_label(g, "if.end")
@@ -136,7 +136,7 @@ fn gen_for(g: *Generator, node: *ForStmt) {
         store(g, "i64", items, counter)
     } else {
         store(g, "i64", "0", counter)
-        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else {
+        if (is_list) { item_type = llvm_type(g, elem_of(node.items.type)) } else {
             end = extract(g, string_type(), items, 1)
             text = allocate(g, string_type())
             keep_on_stack(g, text)
@@ -188,7 +188,8 @@ fn gen_value_match(g: *Generator, node: *MatchStmt) {
     let end_label = new_label(g, "match.end")
     let reaches_end = false
     for (arm in node.arms) {
-        let is_equal = gen_operator(g, equal, value, type, gen_expr(g, arm.pattern), arm.pattern.type)
+        let pattern = not_null(arm.pattern)
+        let is_equal = gen_operator(g, equal, value, type, gen_expr(g, pattern), pattern.type)
         let arm_label = new_label(g, "match.arm")
         let next_label = new_label(g, "match.next")
         branch(g, is_equal, arm_label, next_label)
@@ -199,7 +200,7 @@ fn gen_value_match(g: *Generator, node: *MatchStmt) {
         start_block(g, next_label)
     }
 
-    gen_stmts(g, node.else_scope.stmts)
+    gen_stmts(g, not_null(node.else_scope).stmts) // the checker made sure that there is one
     if (jump(g, end_label)) { reaches_end = true }
 
     // As in gen_if
@@ -211,8 +212,7 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     let type = node.value.type
     let value = gen_expr(g, node.value)
     if (type.kind == TypeKind.Pointer) {
-        type = type.elem
-        check_not_null(g, value, node.value.loc)
+        type = elem_of(type)
         value = load(g, llvm_type(g, type), value)
     }
     let enum_type = llvm_type(g, type)
@@ -227,7 +227,7 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     for (arm in node.arms) {
         let label = new_label(g, "match." + arm.name.value)
         labels.push(label)
-        cases += " i64 " + string(arm.variant.index) + ", label %" + label
+        cases += " i64 " + string(not_null(arm.variant).index) + ", label %" + label
     }
     end_block(g, "switch i64 " + tag + ", label %" + else_label + " [" + cases + " ]")
 
@@ -254,7 +254,7 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
 fn gen_bindings(g: *Generator, arm: *MatchArm, type: *Type, address: string) {
     if (arm.variables.len == 0) { -> }
     let values = field_address(g, llvm_type(g, type), address, 1)
-    let values_type = fields_type(g, field_types(arm.variant.fields, bindings_of(concrete(g, type))))
+    let values_type = fields_type(g, field_types(not_null(arm.variant).fields, bindings_of(concrete(g, type))))
     for (i, variable in arm.variables) {
         if (variable) {
             create_variable(g, variable, load(g, llvm_type(g, variable.type), field_address(g, values_type, values, i)))

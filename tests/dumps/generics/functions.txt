@@ -290,16 +290,17 @@ functions.he:56:13 `>`
 functions.he:56:14 `(`
 functions.he:56:15 identifier "x"
 functions.he:56:16 `:`
-functions.he:56:18 `*`
-functions.he:56:19 identifier "T"
-functions.he:56:20 `,`
-functions.he:56:22 identifier "fallback"
-functions.he:56:30 `:`
-functions.he:56:32 identifier "T"
-functions.he:56:33 `)`
-functions.he:56:35 `->`
-functions.he:56:38 identifier "T"
-functions.he:56:40 `{`
+functions.he:56:18 `?`
+functions.he:56:19 `*`
+functions.he:56:20 identifier "T"
+functions.he:56:21 `,`
+functions.he:56:23 identifier "fallback"
+functions.he:56:31 `:`
+functions.he:56:33 identifier "T"
+functions.he:56:34 `)`
+functions.he:56:36 `->`
+functions.he:56:39 identifier "T"
+functions.he:56:41 `{`
 functions.he:57:5 `if` newline
 functions.he:57:8 `(`
 functions.he:57:9 identifier "x"
@@ -845,8 +846,8 @@ functions.he:54:4 fn nothing<T>
   functions.he:54:4 returns list<T>
   functions.he:54:30 list
 functions.he:56:4 fn or_else<T>
-  functions.he:56:15 param x: *T
-  functions.he:56:22 param fallback: T
+  functions.he:56:15 param x: ?*T
+  functions.he:56:23 param fallback: T
   functions.he:56:4 returns T
   functions.he:57:5 if
     functions.he:57:9 name x
@@ -1190,11 +1191,11 @@ functions.he:54:4 fn nothing<T>
   functions.he:54:4 returns list<T>
   functions.he:54:30 list : list<T>
 functions.he:56:4 fn or_else<T>
-  functions.he:56:15 param x: *T
-  functions.he:56:22 param fallback: T
+  functions.he:56:15 param x: ?*T
+  functions.he:56:23 param fallback: T
   functions.he:56:4 returns T
   functions.he:57:5 if
-    functions.he:57:9 name x (variable) : *T
+    functions.he:57:9 name x (variable) : ?*T
   functions.he:57:5 then
     functions.he:57:14 return
       functions.he:57:17 unary `*` : T
@@ -1373,20 +1374,20 @@ functions.he:93:1 expression
 functions.he:95:1 expression
   functions.he:95:1 builtin `println` : void
     functions.he:95:9 call (function) : int
-      functions.he:95:9 name or_else (function<int>) : func(*int, int) -> int
-      functions.he:95:17 null : *int
+      functions.he:95:9 name or_else (function<int>) : func(?*int, int) -> int
+      functions.he:95:17 null : ?*int
       functions.he:95:23 int 5 : int
 functions.he:96:1 expression
   functions.he:96:1 builtin `println` : void
     functions.he:96:9 call (function) : int
-      functions.he:96:9 name or_else (function<int>) : func(*int, int) -> int
+      functions.he:96:9 name or_else (function<int>) : func(?*int, int) -> int
       functions.he:96:17 new : *int
         functions.he:96:21 int 6 : int
       functions.he:96:24 int 5 : int
 functions.he:97:1 expression
   functions.he:97:1 builtin `println` : void
     functions.he:97:9 call (function) : string
-      functions.he:97:9 name or_else (function<string>) : func(*string, string) -> string
+      functions.he:97:9 name or_else (function<string>) : func(?*string, string) -> string
       functions.he:97:17 new : *string
         functions.he:97:21 string "text" : string
       functions.he:97:29 string "" : string

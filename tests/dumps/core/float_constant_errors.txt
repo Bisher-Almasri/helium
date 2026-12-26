@@ -1,0 +1,116 @@
+=== tokens
+float_constant_errors.he:9:1 `const` newline
+float_constant_errors.he:9:7 identifier "A"
+float_constant_errors.he:9:9 `=`
+float_constant_errors.he:9:11 `int`
+float_constant_errors.he:9:14 `(`
+float_constant_errors.he:9:15 float literal "1e300"
+float_constant_errors.he:9:20 `)`
+float_constant_errors.he:10:1 `const` newline
+float_constant_errors.he:10:7 identifier "B"
+float_constant_errors.he:10:9 `=`
+float_constant_errors.he:10:11 `int`
+float_constant_errors.he:10:14 `(`
+float_constant_errors.he:10:15 float literal "0.0"
+float_constant_errors.he:10:19 `/`
+float_constant_errors.he:10:21 float literal "0.0"
+float_constant_errors.he:10:24 `)`
+float_constant_errors.he:11:1 `const` newline
+float_constant_errors.he:11:7 identifier "C"
+float_constant_errors.he:11:9 `=`
+float_constant_errors.he:11:11 float literal "1e999"
+float_constant_errors.he:12:1 `println` newline
+float_constant_errors.he:12:8 `(`
+float_constant_errors.he:12:9 `-`
+float_constant_errors.he:12:10 float literal "1e999"
+float_constant_errors.he:12:15 `)`
+float_constant_errors.he:13:1 `const` newline
+float_constant_errors.he:13:7 identifier "D"
+float_constant_errors.he:13:8 `:`
+float_constant_errors.he:13:10 `int`
+float_constant_errors.he:13:14 `=`
+float_constant_errors.he:13:16 float literal "1.5"
+float_constant_errors.he:14:1 `const` newline
+float_constant_errors.he:14:7 identifier "E"
+float_constant_errors.he:14:9 `=`
+float_constant_errors.he:14:11 float literal "1.5"
+float_constant_errors.he:14:15 `+`
+float_constant_errors.he:14:17 int literal "1"
+float_constant_errors.he:15:1 `const` newline
+float_constant_errors.he:15:7 identifier "F"
+float_constant_errors.he:15:9 `=`
+float_constant_errors.he:15:11 `~`
+float_constant_errors.he:15:12 `(`
+float_constant_errors.he:15:13 float literal "1.5"
+float_constant_errors.he:15:17 `&`
+float_constant_errors.he:15:19 float literal "2.5"
+float_constant_errors.he:15:22 `)`
+float_constant_errors.he:16:1 `const` newline
+float_constant_errors.he:16:7 identifier "G"
+float_constant_errors.he:16:9 `=`
+float_constant_errors.he:16:11 `-`
+float_constant_errors.he:16:12 `(`
+float_constant_errors.he:16:13 string literal "a"
+float_constant_errors.he:16:17 `-`
+float_constant_errors.he:16:19 string literal "b"
+float_constant_errors.he:16:22 `)`
+float_constant_errors.he:16:24 `+`
+float_constant_errors.he:16:26 int literal "1"
+float_constant_errors.he:17:1 end of file newline
+=== tree
+float_constant_errors.he:9:7 const A: auto
+  float_constant_errors.he:9:11 cast int
+    float_constant_errors.he:9:15 float 1e300
+float_constant_errors.he:10:7 const B: auto
+  float_constant_errors.he:10:11 cast int
+    float_constant_errors.he:10:15 binary `/` at float_constant_errors.he:10:19
+      float_constant_errors.he:10:15 float 0.0
+      float_constant_errors.he:10:21 float 0.0
+float_constant_errors.he:11:7 const C: auto
+  float_constant_errors.he:11:11 float 1e999
+float_constant_errors.he:13:7 const D: int
+  float_constant_errors.he:13:16 float 1.5
+float_constant_errors.he:14:7 const E: auto
+  float_constant_errors.he:14:11 binary `+` at float_constant_errors.he:14:15
+    float_constant_errors.he:14:11 float 1.5
+    float_constant_errors.he:14:17 int 1
+float_constant_errors.he:15:7 const F: auto
+  float_constant_errors.he:15:11 unary `~`
+    float_constant_errors.he:15:13 binary `&` at float_constant_errors.he:15:17
+      float_constant_errors.he:15:13 float 1.5
+      float_constant_errors.he:15:19 float 2.5
+float_constant_errors.he:16:7 const G: auto
+  float_constant_errors.he:16:11 binary `+` at float_constant_errors.he:16:24
+    float_constant_errors.he:16:11 unary `-`
+      float_constant_errors.he:16:13 binary `-` at float_constant_errors.he:16:17
+        float_constant_errors.he:16:13 string "a"
+        float_constant_errors.he:16:19 string "b"
+    float_constant_errors.he:16:26 int 1
+float_constant_errors.he:12:1 expression
+  float_constant_errors.he:12:1 builtin `println`
+    float_constant_errors.he:12:9 float -1e999
+=== types
+float_constant_errors.he:9:11: error: this float doesn't fit in an int
+  9 | const A = int(1e300)
+    |           ^
+float_constant_errors.he:10:11: error: this float doesn't fit in an int
+  10 | const B = int(0.0 / 0.0)
+     |           ^
+float_constant_errors.he:11:11: error: this number is too large for a float
+  11 | const C = 1e999
+     |           ^
+float_constant_errors.he:12:9: error: this number is too large for a float
+  12 | println(-1e999)
+     |         ^
+float_constant_errors.he:13:16: error: expected int, found float
+  13 | const D: int = 1.5
+     |                ^
+float_constant_errors.he:14:15: error: `+` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+  14 | const E = 1.5 + 1
+     |               ^
+float_constant_errors.he:15:17: error: `&` doesn't work on float and float
+  15 | const F = ~(1.5 & 2.5)
+     |                 ^
+float_constant_errors.he:16:17: error: `-` doesn't work on string and string
+  16 | const G = -("a" - "b") + 1
+     |                 ^

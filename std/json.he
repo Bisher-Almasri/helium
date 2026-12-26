@@ -8,7 +8,7 @@ pub enum Json {
     Null
     Bool(value: bool)
     Int(value: int)
-    Decimal(text: string) // any number that isn't an int, as it was written, since Helium has no floats
+    Float(value: float) // any number that isn't an int, or doesn't fit in one
     String(text: string)
     Array(items: list<Json>)
     Object(entries: list<Entry>)
@@ -71,6 +71,15 @@ pub fn Json.int_or(self: Json, fallback: int) -> int {
     }
 }
 
+// Works for ints too.
+pub fn Json.float_or(self: Json, fallback: float) -> float {
+    match (self) {
+        Float(value) { -> value }
+        Int(value) { -> float(value) }
+        else { -> fallback }
+    }
+}
+
 pub fn Json.bool_or(self: Json, fallback: bool) -> bool {
     match (self) {
         Bool(value) { -> value }
@@ -116,7 +125,10 @@ fn write(out: list<byte>, json: Json, level: int) {
         Null { string.append(out, "null") }
         Bool(value) { string.append(out, string(value)) }
         Int(value) { string.append(out, string(value)) }
-        Decimal(text) { string.append(out, text) }
+        Float(value) {
+            // JSON has no way to write `inf` and `nan`.
+            if (value - value == 0.0) { string.append(out, string(value)) } else { string.append(out, "null") }
+        }
         String(text) { write_string(out, text) }
         Array(items) {
             out.push('[')
@@ -315,6 +327,7 @@ fn read_number(parser: *Parser) -> Json {
         skip_digits(parser)
     }
 
+    if (parser.error != "") { -> Json.Null }
     let text = parser.text[start:parser.at]
     if (is_whole && text != "-0") {
         match (string.parse_int(text)) {
@@ -322,7 +335,14 @@ fn read_number(parser: *Parser) -> Json {
             Failed(_) {} // too large
         }
     }
-    -> Json.Decimal(text)
+    match (string.parse_float(text)) {
+        Ok(value) { -> Json.Float(value) }
+        Failed(_) {
+            parser.at = start
+            parser.error = "a number that is too large"
+            -> Json.Null
+        }
+    }
 }
 
 fn read_string(parser: *Parser) -> string {

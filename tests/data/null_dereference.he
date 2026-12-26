@@ -1,5 +1,4 @@
-//! err: program.he:5:7: runtime error: null pointer
-//! exit: 1
-let p: *int = null
+//! error: 4:7: `p` may be null; check it first, as in `if (p) { ... }`
+let p: ?*int = null
 
 print(*p)

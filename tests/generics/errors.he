@@ -15,8 +15,8 @@
 //! error: 48:8: expected func(int) -> U, found func(string) -> int
 //! error: 49:6: expected T, found void
 //! error: 49:14: expected T, found void
-//! error: 50:6: can't tell what type this `null` has; write it out, as in `let p: *int = null`
-//! error: 50:12: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+//! error: 50:6: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
+//! error: 50:12: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
 //! error: 51:6: `oops` is not declared
 //! error: 52:29: expected int, found bool
 // Generic code is checked once, where it is written, and knows nothing about `T`.

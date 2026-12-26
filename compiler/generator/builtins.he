@@ -1,6 +1,6 @@
 // Generates the built-in functions: exit, print and println.
 
-use "expressions.he" { gen_expr }
+use "expressions.he" { gen_expr, gen_to_string }
 use "functions.he" { declare_c }
 use "generator.he" { Generator }
 use "instructions.he" { emit, emit_value, end_block, extract }
@@ -20,19 +20,24 @@ pub fn gen_print(g: *Generator, expr: *Expr, newline: bool) {
     if (newline) { end = "\n" }
 
     match (expr.type.kind) {
+        Float {
+            gen_print_string(g, gen_to_string(g, value, expr.type), newline)
+        }
         Int { gen_printf(g, "%lld" + end, ", i64 " + value) }
         Byte { gen_printf(g, "%c" + end, ", i32 " + emit_value(g, "zext i8 " + value + " to i32")) }
         Bool {
             let choices = "ptr " + gen_constant(g, "true") + ", ptr " + gen_constant(g, "false")
             gen_printf(g, "%s" + end, ", ptr " + emit_value(g, "select i1 " + value + ", " + choices))
         }
-        else {
-            let data = extract(g, string_type(), value, 0)
-            let length = extract(g, string_type(), value, 1)
-            emit(g, "call void @helium.print(ptr " + data + ", i64 " + length + ")")
-            if (newline) { gen_printf(g, "\n", "") }
-        }
+        else { gen_print_string(g, value, newline) }
     }
+}
+
+fn gen_print_string(g: *Generator, text: string, newline: bool) {
+    let data = extract(g, string_type(), text, 0)
+    let length = extract(g, string_type(), text, 1)
+    emit(g, "call void @helium.print(ptr " + data + ", i64 " + length + ")")
+    if (newline) { gen_printf(g, "\n", "") }
 }
 
 // `args` is a comma before each argument, then its type and value.

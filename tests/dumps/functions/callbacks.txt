@@ -1,0 +1,229 @@
+=== tokens
+callbacks.he:5:1 `extern` newline
+callbacks.he:5:8 `fn`
+callbacks.he:5:11 identifier "qsort"
+callbacks.he:5:16 `(`
+callbacks.he:5:17 identifier "data"
+callbacks.he:5:21 `:`
+callbacks.he:5:23 `*`
+callbacks.he:5:24 `byte`
+callbacks.he:5:28 `,`
+callbacks.he:5:30 identifier "count"
+callbacks.he:5:35 `:`
+callbacks.he:5:37 `int`
+callbacks.he:5:40 `,`
+callbacks.he:5:42 identifier "size"
+callbacks.he:5:46 `:`
+callbacks.he:5:48 `int`
+callbacks.he:5:51 `,`
+callbacks.he:5:53 identifier "compare"
+callbacks.he:5:60 `:`
+callbacks.he:5:62 `c_func`
+callbacks.he:5:68 `(`
+callbacks.he:5:69 `*`
+callbacks.he:5:70 `byte`
+callbacks.he:5:74 `,`
+callbacks.he:5:76 `*`
+callbacks.he:5:77 `byte`
+callbacks.he:5:81 `)`
+callbacks.he:5:83 `->`
+callbacks.he:5:86 `c_int`
+callbacks.he:5:91 `)`
+callbacks.he:6:1 `extern` newline
+callbacks.he:6:8 `fn`
+callbacks.he:6:11 identifier "atexit"
+callbacks.he:6:17 `(`
+callbacks.he:6:18 identifier "f"
+callbacks.he:6:19 `:`
+callbacks.he:6:21 `c_func`
+callbacks.he:6:27 `(`
+callbacks.he:6:28 `)`
+callbacks.he:6:29 `)`
+callbacks.he:6:31 `->`
+callbacks.he:6:34 `c_int`
+callbacks.he:8:1 `fn` newline
+callbacks.he:8:4 identifier "compare"
+callbacks.he:8:11 `(`
+callbacks.he:8:12 identifier "a"
+callbacks.he:8:13 `:`
+callbacks.he:8:15 `*`
+callbacks.he:8:16 `byte`
+callbacks.he:8:20 `,`
+callbacks.he:8:22 identifier "b"
+callbacks.he:8:23 `:`
+callbacks.he:8:25 `*`
+callbacks.he:8:26 `byte`
+callbacks.he:8:30 `)`
+callbacks.he:8:32 `->`
+callbacks.he:8:35 `int`
+callbacks.he:8:39 `=`
+callbacks.he:8:41 `*`
+callbacks.he:8:42 identifier "a"
+callbacks.he:8:44 `-`
+callbacks.he:8:46 `*`
+callbacks.he:8:47 identifier "b"
+callbacks.he:9:1 `fn` newline
+callbacks.he:9:4 identifier "bye"
+callbacks.he:9:7 `(`
+callbacks.he:9:8 `)`
+callbacks.he:9:10 `{`
+callbacks.he:9:12 `println`
+callbacks.he:9:19 `(`
+callbacks.he:9:20 string literal "bye"
+callbacks.he:9:25 `)`
+callbacks.he:9:27 `}`
+callbacks.he:11:1 `let` newline
+callbacks.he:11:5 identifier "bytes"
+callbacks.he:11:10 `:`
+callbacks.he:11:12 identifier "list"
+callbacks.he:11:16 `<`
+callbacks.he:11:17 `byte`
+callbacks.he:11:21 `>`
+callbacks.he:11:23 `=`
+callbacks.he:11:25 `[`
+callbacks.he:11:26 character literal "d"
+callbacks.he:11:29 `,`
+callbacks.he:11:31 character literal "a"
+callbacks.he:11:34 `,`
+callbacks.he:11:36 character literal "c"
+callbacks.he:11:39 `,`
+callbacks.he:11:41 character literal "b"
+callbacks.he:11:44 `]`
+callbacks.he:12:1 `let` newline
+callbacks.he:12:5 identifier "text"
+callbacks.he:12:10 `=`
+callbacks.he:12:12 `string`
+callbacks.he:12:18 `(`
+callbacks.he:12:19 identifier "bytes"
+callbacks.he:12:24 `)`
+callbacks.he:13:1 identifier "qsort" newline
+callbacks.he:13:6 `(`
+callbacks.he:13:7 identifier "text"
+callbacks.he:13:11 `.`
+callbacks.he:13:12 identifier "ptr"
+callbacks.he:13:15 `,`
+callbacks.he:13:17 identifier "text"
+callbacks.he:13:21 `.`
+callbacks.he:13:22 identifier "len"
+callbacks.he:13:25 `,`
+callbacks.he:13:27 int literal "1"
+callbacks.he:13:28 `,`
+callbacks.he:13:30 identifier "compare"
+callbacks.he:13:37 `)`
+callbacks.he:14:1 `println` newline
+callbacks.he:14:8 `(`
+callbacks.he:14:9 identifier "text"
+callbacks.he:14:13 `)`
+callbacks.he:15:1 identifier "atexit" newline
+callbacks.he:15:7 `(`
+callbacks.he:15:8 identifier "bye"
+callbacks.he:15:11 `)`
+callbacks.he:16:1 `println` newline
+callbacks.he:16:8 `(`
+callbacks.he:16:9 string literal "done"
+callbacks.he:16:15 `)`
+callbacks.he:17:1 end of file newline
+=== tree
+callbacks.he:5:11 extern fn qsort
+  callbacks.he:5:17 param data: *byte
+  callbacks.he:5:30 param count: int
+  callbacks.he:5:42 param size: int
+  callbacks.he:5:53 param compare: c_func(*byte, *byte) -> c_int
+  callbacks.he:5:11 returns void
+callbacks.he:6:11 extern fn atexit
+  callbacks.he:6:18 param f: c_func() -> void
+  callbacks.he:6:11 returns c_int
+callbacks.he:8:4 fn compare
+  callbacks.he:8:12 param a: *byte
+  callbacks.he:8:22 param b: *byte
+  callbacks.he:8:4 returns int
+  callbacks.he:8:41 binary `-` at callbacks.he:8:44
+    callbacks.he:8:41 unary `*`
+      callbacks.he:8:42 name a
+    callbacks.he:8:46 unary `*`
+      callbacks.he:8:47 name b
+callbacks.he:9:4 fn bye
+  callbacks.he:9:4 returns void
+  callbacks.he:9:12 expression
+    callbacks.he:9:12 builtin `println`
+      callbacks.he:9:20 string "bye"
+callbacks.he:11:5 let bytes: list<byte>
+  callbacks.he:11:25 list
+    callbacks.he:11:26 byte 100
+    callbacks.he:11:31 byte 97
+    callbacks.he:11:36 byte 99
+    callbacks.he:11:41 byte 98
+callbacks.he:12:5 let text: auto
+  callbacks.he:12:12 cast string
+    callbacks.he:12:19 name bytes
+callbacks.he:13:1 expression
+  callbacks.he:13:1 call
+    callbacks.he:13:1 name qsort
+    callbacks.he:13:7 field ptr
+      callbacks.he:13:7 name text
+    callbacks.he:13:17 field len
+      callbacks.he:13:17 name text
+    callbacks.he:13:27 int 1
+    callbacks.he:13:30 name compare
+callbacks.he:14:1 expression
+  callbacks.he:14:1 builtin `println`
+    callbacks.he:14:9 name text
+callbacks.he:15:1 expression
+  callbacks.he:15:1 call
+    callbacks.he:15:1 name atexit
+    callbacks.he:15:8 name bye
+callbacks.he:16:1 expression
+  callbacks.he:16:1 builtin `println`
+    callbacks.he:16:9 string "done"
+=== types
+callbacks.he:5:11 extern fn qsort
+  callbacks.he:5:17 param data: *byte
+  callbacks.he:5:30 param count: int
+  callbacks.he:5:42 param size: int
+  callbacks.he:5:53 param compare: c_func(*byte, *byte) -> c_int
+  callbacks.he:5:11 returns void
+callbacks.he:6:11 extern fn atexit
+  callbacks.he:6:18 param f: c_func() -> void
+  callbacks.he:6:11 returns c_int
+callbacks.he:8:4 fn compare
+  callbacks.he:8:12 param a: *byte
+  callbacks.he:8:22 param b: *byte
+  callbacks.he:8:4 returns int
+  callbacks.he:8:41 binary `-` at callbacks.he:8:44 : int
+    callbacks.he:8:41 unary `*` : byte
+      callbacks.he:8:42 name a (variable) : *byte
+    callbacks.he:8:46 unary `*` : byte
+      callbacks.he:8:47 name b (variable) : *byte
+callbacks.he:9:4 fn bye
+  callbacks.he:9:4 returns void
+  callbacks.he:9:12 expression
+    callbacks.he:9:12 builtin `println` : void
+      callbacks.he:9:20 string "bye" : string
+callbacks.he:11:5 let bytes: list<byte>
+  callbacks.he:11:25 list : list<byte>
+    callbacks.he:11:26 byte 100 : byte
+    callbacks.he:11:31 byte 97 : byte
+    callbacks.he:11:36 byte 99 : byte
+    callbacks.he:11:41 byte 98 : byte
+callbacks.he:12:5 let text: auto
+  callbacks.he:12:12 cast string : string
+    callbacks.he:12:19 name bytes (variable) : list<byte>
+callbacks.he:13:1 expression
+  callbacks.he:13:1 call (function) : void
+    callbacks.he:13:1 name qsort (function) : func(*byte, int, int, c_func(*byte, *byte) -> c_int) -> void
+    callbacks.he:13:7 field ptr (data) : *byte
+      callbacks.he:13:7 name text (variable) : string
+    callbacks.he:13:17 field len (length) : int
+      callbacks.he:13:17 name text (variable) : string
+    callbacks.he:13:27 int 1 : int
+    callbacks.he:13:30 name compare (function) : c_func(*byte, *byte) -> c_int
+callbacks.he:14:1 expression
+  callbacks.he:14:1 builtin `println` : void
+    callbacks.he:14:9 name text (variable) : string
+callbacks.he:15:1 expression
+  callbacks.he:15:1 call (function) : int
+    callbacks.he:15:1 name atexit (function) : func(c_func() -> void) -> int
+    callbacks.he:15:8 name bye (function) : c_func() -> void
+callbacks.he:16:1 expression
+  callbacks.he:16:1 builtin `println` : void
+    callbacks.he:16:9 string "done" : string

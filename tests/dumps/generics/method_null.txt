@@ -1,69 +1,59 @@
 === tokens
-method_null.he:3:1 `struct` newline
-method_null.he:3:8 identifier "Point"
-method_null.he:3:14 `{`
-method_null.he:3:16 identifier "x"
-method_null.he:3:17 `:`
-method_null.he:3:19 `int`
-method_null.he:3:23 `}`
-method_null.he:4:1 `fn` newline
-method_null.he:4:4 identifier "Point"
-method_null.he:4:9 `.`
-method_null.he:4:10 identifier "get"
-method_null.he:4:13 `(`
-method_null.he:4:14 identifier "self"
-method_null.he:4:18 `:`
-method_null.he:4:20 identifier "Point"
-method_null.he:4:25 `)`
-method_null.he:4:27 `->`
-method_null.he:4:30 `int`
-method_null.he:4:34 `=`
-method_null.he:4:36 identifier "self"
-method_null.he:4:40 `.`
-method_null.he:4:41 identifier "x"
-method_null.he:6:1 `let` newline
-method_null.he:6:5 identifier "p"
-method_null.he:6:6 `:`
-method_null.he:6:8 `*`
-method_null.he:6:9 identifier "Point"
-method_null.he:6:15 `=`
-method_null.he:6:17 `null`
-method_null.he:7:1 `println` newline
-method_null.he:7:8 `(`
-method_null.he:7:9 identifier "p"
-method_null.he:7:10 `.`
-method_null.he:7:11 identifier "get"
-method_null.he:7:14 `(`
-method_null.he:7:15 `)`
-method_null.he:7:16 `)`
-method_null.he:8:1 end of file newline
+method_null.he:2:1 `struct` newline
+method_null.he:2:8 identifier "Point"
+method_null.he:2:14 `{`
+method_null.he:2:16 identifier "x"
+method_null.he:2:17 `:`
+method_null.he:2:19 `int`
+method_null.he:2:23 `}`
+method_null.he:3:1 `fn` newline
+method_null.he:3:4 identifier "Point"
+method_null.he:3:9 `.`
+method_null.he:3:10 identifier "get"
+method_null.he:3:13 `(`
+method_null.he:3:14 identifier "self"
+method_null.he:3:18 `:`
+method_null.he:3:20 identifier "Point"
+method_null.he:3:25 `)`
+method_null.he:3:27 `->`
+method_null.he:3:30 `int`
+method_null.he:3:34 `=`
+method_null.he:3:36 identifier "self"
+method_null.he:3:40 `.`
+method_null.he:3:41 identifier "x"
+method_null.he:5:1 `let` newline
+method_null.he:5:5 identifier "p"
+method_null.he:5:6 `:`
+method_null.he:5:8 `?`
+method_null.he:5:9 `*`
+method_null.he:5:10 identifier "Point"
+method_null.he:5:16 `=`
+method_null.he:5:18 `null`
+method_null.he:6:1 `println` newline
+method_null.he:6:8 `(`
+method_null.he:6:9 identifier "p"
+method_null.he:6:10 `.`
+method_null.he:6:11 identifier "get"
+method_null.he:6:14 `(`
+method_null.he:6:15 `)`
+method_null.he:6:16 `)`
+method_null.he:7:1 end of file newline
 === tree
-method_null.he:3:8 struct Point
-  method_null.he:3:16 field x: int
-method_null.he:4:10 fn Point.get
-  method_null.he:4:14 param self: Point
-  method_null.he:4:10 returns int
-  method_null.he:4:36 field x
-    method_null.he:4:36 name self
-method_null.he:6:5 let p: *Point
-  method_null.he:6:17 null
-method_null.he:7:1 expression
-  method_null.he:7:1 builtin `println`
-    method_null.he:7:9 call
-      method_null.he:7:9 field get
-        method_null.he:7:9 name p
+method_null.he:2:8 struct Point
+  method_null.he:2:16 field x: int
+method_null.he:3:10 fn Point.get
+  method_null.he:3:14 param self: Point
+  method_null.he:3:10 returns int
+  method_null.he:3:36 field x
+    method_null.he:3:36 name self
+method_null.he:5:5 let p: ?*Point
+  method_null.he:5:18 null
+method_null.he:6:1 expression
+  method_null.he:6:1 builtin `println`
+    method_null.he:6:9 call
+      method_null.he:6:9 field get
+        method_null.he:6:9 name p
 === types
-method_null.he:3:8 struct Point
-  method_null.he:3:16 field x: int
-method_null.he:4:10 fn Point.get
-  method_null.he:4:14 param self: Point
-  method_null.he:4:10 returns int
-  method_null.he:4:36 field x (field 0) : int
-    method_null.he:4:36 name self (variable) : Point
-method_null.he:6:5 let p: *Point
-  method_null.he:6:17 null : *Point
-method_null.he:7:1 expression
-  method_null.he:7:1 builtin `println` : void
-    method_null.he:7:9 call (method) : int
-      method_null.he:7:9 field get (method) : func(Point) -> int
-        method_null.he:7:9 name p (variable) : *Point
+method_null.he:6:9: error: `p` may be null; check it first, as in `if (p) { ... }`
+  6 | println(p.get())
+    |         ^

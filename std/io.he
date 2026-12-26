@@ -5,14 +5,14 @@ use <std.os>
 use <std.result> { Error, ErrorKind, Nothing, Result, failed }
 use <std.string>
 
-extern fn fopen(path: string, mode: string) -> *byte
+extern fn fopen(path: string, mode: string) -> ?*byte
 extern fn fclose(file: *byte) -> c_int
 extern fn fread(data: *byte, size: int, count: int, file: *byte) -> int
 extern fn fwrite(data: *byte, size: int, count: int, file: *byte) -> int
 extern fn ferror(file: *byte) -> c_int
-extern fn fflush(file: *byte) -> c_int
+extern fn fflush(file: ?*byte) -> c_int
 extern fn getchar() -> c_int
-extern fn realloc(data: *byte, size: int) -> *byte
+extern fn realloc(data: ?*byte, size: int) -> ?*byte
 extern fn free(data: *byte)
 extern fn write(fd: c_int, data: *byte, size: int) -> int
 

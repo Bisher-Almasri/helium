@@ -92,7 +92,7 @@
         "helium.inlayHints.types": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show the inferred type after the name in `let x = ...`."
+          "markdownDescription": "Show the inferred type after the name in `let x = ...`, and after the parameters in `fn (x) = ...`."
         }
       }
     },

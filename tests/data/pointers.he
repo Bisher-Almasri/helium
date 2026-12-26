@@ -7,7 +7,7 @@
 //! out: end
 struct Node {
     value: int
-    next: *Node
+    next: ?*Node
 }
 
 let p = new 1
@@ -21,7 +21,7 @@ println(*p)
 println(p == q)
 println(p == new 5)
 
-let list: *Node = null
+let list: ?*Node = null
 let i = 3
 while (i > 0) {
     list = new Node { value: i, next: list }

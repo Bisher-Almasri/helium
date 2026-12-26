@@ -1,0 +1,21 @@
+//! error: 11:13: `+` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+//! error: 12:11: `*` doesn't work on int and float; convert one of them with `float(...)` or `int(...)`
+//! error: 13:16: expected float, found int
+//! error: 14:14: expected int, found float
+//! error: 15:5: float can't be used as a condition
+//! error: 16:13: `&` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+//! error: 17:9: can't convert float to byte
+//! error: 18:8: can't match on float
+//! error: 19:10: expected int, found float
+//! error: 21:3: `+=` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+println(1.5 + 1)
+println(2 * 1.5)
+let x: float = 1
+let y: int = 1.5
+if (1.5) { println("yes") }
+println(1.5 & 2)
+println(byte(1.5))
+match (1.5) { else {} }
+println(~1.5)
+let z = 1.5
+z += 1

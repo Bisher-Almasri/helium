@@ -8,6 +8,6 @@ null_needs_type.he:3:1 end of file newline
 null_needs_type.he:2:5 let p: auto
   null_needs_type.he:2:9 null
 === types
-null_needs_type.he:2:9: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+null_needs_type.he:2:9: error: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
   2 | let p = null
     |         ^

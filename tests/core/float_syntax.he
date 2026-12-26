@@ -1,0 +1,6 @@
+//! error: 4:12: unexpected `x` in a number
+//! error: 5:12: unexpected `f` in a number
+//! error: 6:13: expected identifier, found int literal
+println(1.5x)
+println(1e5f)
+println(1.5.5)

@@ -1,0 +1,89 @@
+=== tokens
+changed_capture.he:5:1 `let` newline
+changed_capture.he:5:5 identifier "p"
+changed_capture.he:5:6 `:`
+changed_capture.he:5:8 `?`
+changed_capture.he:5:9 `*`
+changed_capture.he:5:10 `int`
+changed_capture.he:5:14 `=`
+changed_capture.he:5:16 `new`
+changed_capture.he:5:20 int literal "1"
+changed_capture.he:6:1 `let` newline
+changed_capture.he:6:5 identifier "clear"
+changed_capture.he:6:11 `=`
+changed_capture.he:6:13 `fn`
+changed_capture.he:6:16 `(`
+changed_capture.he:6:17 `)`
+changed_capture.he:6:19 `{`
+changed_capture.he:6:21 identifier "p"
+changed_capture.he:6:23 `=`
+changed_capture.he:6:25 `null`
+changed_capture.he:6:30 `}`
+changed_capture.he:7:1 `if` newline
+changed_capture.he:7:4 `(`
+changed_capture.he:7:5 identifier "p"
+changed_capture.he:7:6 `)`
+changed_capture.he:7:8 `{`
+changed_capture.he:8:5 `println` newline
+changed_capture.he:8:12 `(`
+changed_capture.he:8:13 `*`
+changed_capture.he:8:14 identifier "p"
+changed_capture.he:8:15 `)`
+changed_capture.he:9:5 identifier "clear" newline
+changed_capture.he:9:10 `(`
+changed_capture.he:9:11 `)`
+changed_capture.he:10:5 `println` newline
+changed_capture.he:10:12 `(`
+changed_capture.he:10:13 `*`
+changed_capture.he:10:14 identifier "p"
+changed_capture.he:10:15 `)`
+changed_capture.he:11:1 `}` newline
+changed_capture.he:12:1 end of file newline
+=== tree
+changed_capture.he:5:5 let p: ?*int
+  changed_capture.he:5:16 new
+    changed_capture.he:5:20 int 1
+changed_capture.he:6:5 let clear: auto
+  changed_capture.he:6:13 function
+    changed_capture.he:6:13 returns auto
+    changed_capture.he:6:21 assign
+      changed_capture.he:6:21 name p
+      changed_capture.he:6:25 null
+changed_capture.he:7:1 if
+  changed_capture.he:7:5 name p
+changed_capture.he:7:1 then
+  changed_capture.he:8:5 expression
+    changed_capture.he:8:5 builtin `println`
+      changed_capture.he:8:13 unary `*`
+        changed_capture.he:8:14 name p
+  changed_capture.he:9:5 expression
+    changed_capture.he:9:5 call
+      changed_capture.he:9:5 name clear
+  changed_capture.he:10:5 expression
+    changed_capture.he:10:5 builtin `println`
+      changed_capture.he:10:13 unary `*`
+        changed_capture.he:10:14 name p
+=== types
+changed_capture.he:5:5 let p: ?*int
+  changed_capture.he:5:16 new : *int
+    changed_capture.he:5:20 int 1 : int
+changed_capture.he:6:5 let clear: auto
+  changed_capture.he:6:13 function (uses p) : func() -> void
+    changed_capture.he:6:13 returns void
+    changed_capture.he:6:21 assign
+      changed_capture.he:6:21 name p (variable) : ?*int
+      changed_capture.he:6:25 null : ?*int
+changed_capture.he:7:1 if
+  changed_capture.he:7:5 name p (variable) : ?*int
+changed_capture.he:7:1 then
+  changed_capture.he:8:5 expression
+    changed_capture.he:8:5 builtin `println` : void
+      changed_capture.he:8:13 unary `*` : int
+        changed_capture.he:8:14 name p (variable) : *int
+  changed_capture.he:9:5 expression
+    changed_capture.he:9:5 call (function) : void
+      changed_capture.he:9:5 name clear (variable) : func() -> void
+  changed_capture.he:10:5 expression
+    changed_capture.he:10:5 builtin `println` : void
+      changed_capture.he:10:13 unary `*` : int
+        changed_capture.he:10:14 name p (variable) : *int

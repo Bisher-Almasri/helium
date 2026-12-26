@@ -17,7 +17,7 @@ const DEBUG = SIZE > 50 && !(VERSION == "x")
 const LETTER = byte('a' + 1)
 enum Color { Red, Green }
 const DEFAULT = Color.Red
-const NOTHING: *int = null
+const NOTHING: ?*int = null
 const MINUTE = 60
 
 fn double() -> int = DOUBLE

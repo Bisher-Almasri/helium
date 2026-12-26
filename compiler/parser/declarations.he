@@ -8,7 +8,7 @@ use "statements.he" { parse_scope }
 use "types.he" { parse_return_type, parse_type, parse_type_params }
 use "../tokens/token.he" { Tok, keywords, no_token, tok_text }
 use "../tree/declarations.he" {
-    ConstDecl, EnumDecl, FieldDecl, Function, Param, Progress, StructDecl, Use, Variant
+    ConstDecl, EnumDecl, FieldDecl, Function, Param, Progress, StructDecl, Use, Variant, new_function
 }
 use "../tree/types.he" { Type, TypeKind, new_type }
 
@@ -71,7 +71,7 @@ pub fn parse_const(p: *Parser) -> *ConstDecl {
     let is_pub = p.is_pub
     expect(p, Tok.Const)
     let name = expect(p, Tok.Ident)
-    let type: *Type = null
+    let type: ?*Type = null
     if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
     expect(p, Tok.Assign)
     -> new ConstDecl {
@@ -138,25 +138,11 @@ pub fn parse_function(p: *Parser) -> *Function {
     let ret = new_type(TypeKind.Void)
     if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, is_extern) }
 
-    let type = new_type(TypeKind.Func)
-    for (param in params) { type.params.push(visible_type(param.type)) }
-    type.ret = visible_type(ret)
-
-    let function = new Function {
-        module: p.module
-        is_pub: is_pub
-        receiver: receiver
-        name: name
-        type_params: type_params
-        params: params
-        ret: ret
-        type: type
-        is_extern: is_extern
-        body: null
-        body_expr: null
-        is_repeated: false
-        copies: 0
-    }
+    let function = new_function(p.module, name, params, ret)
+    function.is_pub = is_pub
+    function.receiver = receiver
+    function.type_params = type_params
+    function.is_extern = is_extern
     if (is_extern) {
         p.type_params = []
         -> function
@@ -171,10 +157,4 @@ pub fn parse_function(p: *Parser) -> *Function {
     }
     p.type_params = []
     -> function
-}
-
-// The type that Helium code sees for a type in an extern signature
-fn visible_type(type: *Type) -> *Type {
-    if (type.kind == TypeKind.CInt) { -> new_type(TypeKind.Int) }
-    -> type
 }

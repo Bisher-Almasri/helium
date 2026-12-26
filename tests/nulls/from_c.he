@@ -1,0 +1,9 @@
+//! out: before
+//! err: program.he:6:11: runtime error: `getenv` returned null; if it can, declare it to return ?*byte
+//! err:   called from program.he:9:1
+//! exit: 1
+
+extern fn getenv(name: string) -> *byte
+fn read() { getenv("HELIUM_IS_NOT_SET") }
+println("before")
+read()

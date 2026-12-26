@@ -1,0 +1,14 @@
+//! out: 40
+//! out: true
+//! err: panic: a pointer is null
+//! err:   called from std/assert.he:46:5, in `not_null`
+//! err:   called from program.he:14:21
+//! exit: 1
+
+use <std.assert> { not_null }
+use <std.map> { Map, string_map }
+let ages: Map<string, *int> = string_map()
+ages.set("Ann", new 40)
+println(*not_null(ages.get("Ann").or_null()))
+println(ages.get("Bob").or_null() == null)
+let missing: *int = not_null(ages.get("Bob").or_null())

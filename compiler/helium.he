@@ -124,7 +124,7 @@ fn build(options: Options, ir: string, output: string) -> bool {
     if (options.release) { clang += " -O2" }
 
     // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
-    let command = clang + " -Wno-override-module -o " + os.shell_quote(output) + " " + os.shell_quote(ir_path)
+    let command = clang + " -Wno-override-module -o " + os.shell_quote(output) + " " + os.shell_quote(ir_path) + " -lm"
     let code = os.run(command).or(-1)
     if (code != 0) { io.eprintln("clang failed with error " + string(code)) }
     -> code == 0

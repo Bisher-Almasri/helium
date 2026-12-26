@@ -16,11 +16,11 @@ pub enum StmtKind {
     Assign(target: *Expr, value: *Expr) // the target is a variable, a field, a list element or a `*pointer`
     Update(op: Token, target: *Expr, value: *Expr) // target += value; the operator is a `+`
     Expression(expr: *Expr)
-    Return(value: *Expr) // null for a bare `->`
+    Return(value: ?*Expr) // null for a bare `->`
     Break
     Continue
     Block(scope: *Scope)
-    If(cond: *Expr, scope: *Scope, else_stmt: *Stmt) // the else is a Block, an If for `elif`, or null
+    If(cond: *Expr, scope: *Scope, else_stmt: ?*Stmt) // the else is a Block, an If for `elif`, or null
     While(cond: *Expr, scope: *Scope)
     For(node: *ForStmt)
     Match(node: *MatchStmt)
@@ -32,9 +32,9 @@ pub struct Scope {
 
 pub struct LetStmt {
     name: Token
-    type: *Type // null if it should be inferred
+    type: ?*Type // null if it should be inferred
     value: *Expr
-    variable: *Variable // filled in by the checker
+    variable: ?*Variable // filled in by the checker
 }
 
 // for (name in items), for (index, name in items) or for (name in items..end)
@@ -42,27 +42,27 @@ pub struct ForStmt {
     index: Token // its value is empty if it is left out
     name: Token
     items: *Expr // a list or string, or the first number of a range
-    end: *Expr   // where the range stops, or null
+    end: ?*Expr   // where the range stops, or null
     scope: *Scope
     // Filled in by the checker; null for `_`, or if there is none
-    index_variable: *Variable
-    variable: *Variable
+    index_variable: ?*Variable
+    variable: ?*Variable
 }
 
 pub struct MatchStmt {
     value: *Expr // an enum or a pointer to one, a number or a string
     arms: list<*MatchArm>
-    else_scope: *Scope // or null
+    else_scope: ?*Scope // or null
 }
 
 pub struct MatchArm {
     name: Token    // of a variant
-    pattern: *Expr // the value to compare with, or null for a variant
+    pattern: ?*Expr // the value to compare with, or null for a variant
     bindings: list<Token> // empty if the variant's values are ignored
     scope: *Scope
     // Filled in by the checker
-    variant: *Variant
-    variables: list<*Variable> // one for each binding; null for `_`
+    variant: ?*Variant
+    variables: list<?*Variable> // one for each binding; null for `_`
 }
 
 pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }

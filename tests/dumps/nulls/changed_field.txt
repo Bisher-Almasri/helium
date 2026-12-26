@@ -1,0 +1,183 @@
+=== tokens
+changed_field.he:7:1 `struct` newline
+changed_field.he:7:8 identifier "Node"
+changed_field.he:7:13 `{`
+changed_field.he:7:15 identifier "value"
+changed_field.he:7:20 `:`
+changed_field.he:7:22 `int`
+changed_field.he:7:27 identifier "next"
+changed_field.he:7:31 `:`
+changed_field.he:7:33 `?`
+changed_field.he:7:34 `*`
+changed_field.he:7:35 identifier "Node"
+changed_field.he:7:40 `}`
+changed_field.he:8:1 `fn` newline
+changed_field.he:8:4 identifier "cut"
+changed_field.he:8:7 `(`
+changed_field.he:8:8 identifier "node"
+changed_field.he:8:12 `:`
+changed_field.he:8:14 `*`
+changed_field.he:8:15 identifier "Node"
+changed_field.he:8:19 `)`
+changed_field.he:8:21 `{`
+changed_field.he:8:23 identifier "node"
+changed_field.he:8:27 `.`
+changed_field.he:8:28 identifier "next"
+changed_field.he:8:33 `=`
+changed_field.he:8:35 `null`
+changed_field.he:8:40 `}`
+changed_field.he:9:1 `fn` newline
+changed_field.he:9:4 identifier "test"
+changed_field.he:9:8 `(`
+changed_field.he:9:9 identifier "node"
+changed_field.he:9:13 `:`
+changed_field.he:9:15 `*`
+changed_field.he:9:16 identifier "Node"
+changed_field.he:9:20 `)`
+changed_field.he:9:22 `{`
+changed_field.he:10:5 `if` newline
+changed_field.he:10:8 `(`
+changed_field.he:10:9 identifier "node"
+changed_field.he:10:13 `.`
+changed_field.he:10:14 identifier "next"
+changed_field.he:10:18 `)`
+changed_field.he:10:20 `{`
+changed_field.he:11:9 `println` newline
+changed_field.he:11:16 `(`
+changed_field.he:11:17 identifier "node"
+changed_field.he:11:21 `.`
+changed_field.he:11:22 identifier "next"
+changed_field.he:11:26 `.`
+changed_field.he:11:27 identifier "value"
+changed_field.he:11:32 `)`
+changed_field.he:12:9 identifier "cut" newline
+changed_field.he:12:12 `(`
+changed_field.he:12:13 identifier "node"
+changed_field.he:12:17 `)`
+changed_field.he:13:9 `println` newline
+changed_field.he:13:16 `(`
+changed_field.he:13:17 identifier "node"
+changed_field.he:13:21 `.`
+changed_field.he:13:22 identifier "next"
+changed_field.he:13:26 `.`
+changed_field.he:13:27 identifier "value"
+changed_field.he:13:32 `)`
+changed_field.he:14:5 `}` newline
+changed_field.he:15:1 `}` newline
+changed_field.he:16:1 identifier "test" newline
+changed_field.he:16:5 `(`
+changed_field.he:16:6 `new`
+changed_field.he:16:10 identifier "Node"
+changed_field.he:16:15 `{`
+changed_field.he:16:17 identifier "value"
+changed_field.he:16:22 `:`
+changed_field.he:16:24 int literal "1"
+changed_field.he:16:25 `,`
+changed_field.he:16:27 identifier "next"
+changed_field.he:16:31 `:`
+changed_field.he:16:33 `new`
+changed_field.he:16:37 identifier "Node"
+changed_field.he:16:42 `{`
+changed_field.he:16:44 identifier "value"
+changed_field.he:16:49 `:`
+changed_field.he:16:51 int literal "2"
+changed_field.he:16:52 `,`
+changed_field.he:16:54 identifier "next"
+changed_field.he:16:58 `:`
+changed_field.he:16:60 `null`
+changed_field.he:16:65 `}`
+changed_field.he:16:67 `}`
+changed_field.he:16:68 `)`
+changed_field.he:17:1 end of file newline
+=== tree
+changed_field.he:7:8 struct Node
+  changed_field.he:7:15 field value: int
+  changed_field.he:7:27 field next: ?*Node
+changed_field.he:8:4 fn cut
+  changed_field.he:8:8 param node: *Node
+  changed_field.he:8:4 returns void
+  changed_field.he:8:23 assign
+    changed_field.he:8:23 field next
+      changed_field.he:8:23 name node
+    changed_field.he:8:35 null
+changed_field.he:9:4 fn test
+  changed_field.he:9:9 param node: *Node
+  changed_field.he:9:4 returns void
+  changed_field.he:10:5 if
+    changed_field.he:10:9 field next
+      changed_field.he:10:9 name node
+  changed_field.he:10:5 then
+    changed_field.he:11:9 expression
+      changed_field.he:11:9 builtin `println`
+        changed_field.he:11:17 field value
+          changed_field.he:11:17 field next
+            changed_field.he:11:17 name node
+    changed_field.he:12:9 expression
+      changed_field.he:12:9 call
+        changed_field.he:12:9 name cut
+        changed_field.he:12:13 name node
+    changed_field.he:13:9 expression
+      changed_field.he:13:9 builtin `println`
+        changed_field.he:13:17 field value
+          changed_field.he:13:17 field next
+            changed_field.he:13:17 name node
+changed_field.he:16:1 expression
+  changed_field.he:16:1 call
+    changed_field.he:16:1 name test
+    changed_field.he:16:6 new
+      changed_field.he:16:10 struct Node
+        changed_field.he:16:17 set value
+          changed_field.he:16:24 int 1
+        changed_field.he:16:27 set next
+          changed_field.he:16:33 new
+            changed_field.he:16:37 struct Node
+              changed_field.he:16:44 set value
+                changed_field.he:16:51 int 2
+              changed_field.he:16:54 set next
+                changed_field.he:16:60 null
+=== types
+changed_field.he:7:8 struct Node
+  changed_field.he:7:15 field value: int
+  changed_field.he:7:27 field next: ?*Node
+changed_field.he:8:4 fn cut
+  changed_field.he:8:8 param node: *Node
+  changed_field.he:8:4 returns void
+  changed_field.he:8:23 assign
+    changed_field.he:8:23 field next (field 1) : ?*Node
+      changed_field.he:8:23 name node (variable) : *Node
+    changed_field.he:8:35 null : ?*Node
+changed_field.he:9:4 fn test
+  changed_field.he:9:9 param node: *Node
+  changed_field.he:9:4 returns void
+  changed_field.he:10:5 if
+    changed_field.he:10:9 field next (field 1) : ?*Node
+      changed_field.he:10:9 name node (variable) : *Node
+  changed_field.he:10:5 then
+    changed_field.he:11:9 expression
+      changed_field.he:11:9 builtin `println` : void
+        changed_field.he:11:17 field value (field 0) : int
+          changed_field.he:11:17 field next (field 1) : *Node
+            changed_field.he:11:17 name node (variable) : *Node
+    changed_field.he:12:9 expression
+      changed_field.he:12:9 call (function) : void
+        changed_field.he:12:9 name cut (function) : func(*Node) -> void
+        changed_field.he:12:13 name node (variable) : *Node
+    changed_field.he:13:9 expression
+      changed_field.he:13:9 builtin `println` : void
+        changed_field.he:13:17 field value (field 0) : int
+          changed_field.he:13:17 field next (field 1) : *Node
+            changed_field.he:13:17 name node (variable) : *Node
+changed_field.he:16:1 expression
+  changed_field.he:16:1 call (function) : void
+    changed_field.he:16:1 name test (function) : func(*Node) -> void
+    changed_field.he:16:6 new : *Node
+      changed_field.he:16:10 struct Node : Node
+        changed_field.he:16:17 set value (0)
+          changed_field.he:16:24 int 1 : int
+        changed_field.he:16:27 set next (1)
+          changed_field.he:16:33 new : *Node
+            changed_field.he:16:37 struct Node : Node
+              changed_field.he:16:44 set value (0)
+                changed_field.he:16:51 int 2 : int
+              changed_field.he:16:54 set next (1)
+                changed_field.he:16:60 null : ?*Node

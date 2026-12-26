@@ -18,7 +18,7 @@ struct Pair<A, B> {
 
 struct Node<T> {
     value: T
-    next: *Node<T>
+    next: ?*Node<T>
 }
 
 struct Nested<T> {
@@ -30,7 +30,7 @@ fn pair<A, B>(first: A, second: B) -> Pair<A, B> = Pair { first: first, second: 
 
 fn flip<A, B>(p: Pair<A, B>) -> Pair<B, A> = Pair { first: p.second, second: p.first }
 
-fn prepend<T>(list_: *Node<T>, value: T) -> *Node<T> = new Node { value: value, next: list_ }
+fn prepend<T>(list_: ?*Node<T>, value: T) -> *Node<T> = new Node { value: value, next: list_ }
 
 let p = pair(1, "one")
 println("{p.first} {p.second}")
@@ -40,13 +40,13 @@ q.first += "!"
 println(q.first + p.second)
 
 // The expected type decides what the fields don't.
-let node = new Node { value: 'a', next: null }
-let empty: Pair<list<int>, *int> = Pair { first: [], second: null }
+let node: *Node<byte> = new Node { value: 'a', next: null }
+let empty: Pair<list<int>, ?*int> = Pair { first: [], second: null }
 empty.first.push(3)
 println(empty.first.len)
 println(empty.second == null)
 
-let words: *Node<string> = null
+let words: ?*Node<string> = null
 for (word in ["a", "b", "c"]) { words = prepend(words, word) }
 while (words) {
     print(words.value)

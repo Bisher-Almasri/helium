@@ -14,8 +14,8 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 10 | Modules | **done**: two libraries can both have a `max` |
 | 11 | Errors as values | **done**: `read_file` says why it failed |
 | 12 | Memory | **done**: a program can run for a day without growing |
-| 13 | Pointers that are never null | the compiler has no null pointer left that it doesn't expect |
-| 14 | Floats and closures | the n-body benchmark and a sort by captured key both work |
+| 13 | Pointers that are never null | **done**: the compiler has no null pointer left that it doesn't expect |
+| 14 | Floats and closures | **done**: the n-body benchmark and a sort by captured key both work |
 | 15 | Tools | the editor, formatter and compiler share one parser |
 | 16 | 1.0 | the language is written down, and stays compatible |
 
@@ -23,16 +23,15 @@ Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 13 to
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 211 tests
+Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 232 tests
 pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| There are no numbers with decimals | `<std.json>` keeps them as text | 14 |
-| A function value can't use variables from around it | sorting by a value that was looked up needs a list of pairs | 14 |
-| The extension has its own parser and checker | modules had to be written twice | 15 |
+| The extension has its own parser and checker | modules, floats and closures all had to be written twice | 15 |
+| There is no way to run tests from Helium | the ones of Helium itself are run by a Python script | 15 |
 
 ## Milestone 7: One compiler
 
@@ -104,7 +103,7 @@ This breaks every program that uses a library, so do it before there are many of
 - [x] A warning for a `Result` that is ignored
 - [x] A stack trace when a program panics
 
-Out-of-range indexes, null pointers and division by zero still stop the program. Those are bugs, not errors
+Out-of-range indexes and division by zero still stop the program. Those are bugs, not errors
 to handle.
 
 ## Milestone 12: Memory
@@ -136,22 +135,30 @@ It has no support for threads.
 Null pointers are the last common way for a program to stop that the compiler could have found. This changes every
 program that uses `null`, the compiler most of all, so do it before the features that come after it.
 
-- [ ] `?*T` is a pointer that may be null. Only those can be compared with `null` or set to it
-- [ ] `*T` never is, so using one needs no check while the program runs
-- [ ] `if (p) { ... }` and `if (!p) { -> ... }` make a `?*T` a `*T` for the code that follows
-- [ ] An `extern fn` says which of its pointers may be null
-- [ ] Convert `compiler/` and `std/`, one release later
+- [x] `?*T` is a pointer that may be null. Only those can be compared with `null` or set to it
+- [x] `*T` never is, so using one needs no check while the program runs
+- [x] `if (p) { ... }` and `if (!p) { -> ... }` make a `?*T` a `*T` for the code that follows
+- [x] An `extern fn` says which of its pointers may be null
+- [x] Convert `compiler/` and `std/`, one release later
+
+*Result:* the compiler had a few dozen pointers that may be null, out of hundreds. Where a type can't say why one isn't, it now
+calls `not_null`. One check stays while the program runs: a field that was checked is looked at again when it is used, since a
+function that was called in between may have changed it.
 
 ## Milestone 14: Floats and closures
 
-- [ ] `float` (64 bits), with literals, arithmetic, printing that reads back as the same number, and `c_double`
-- [ ] Conversions between `int` and `float` are always written out
-- [ ] Bit operators, to replace the functions in `<std.bits>`
-- [ ] Closures: `fn (x) = x * factor`, which can use variables from around them. A function value becomes
+- [x] `float` (64 bits), with literals, arithmetic, printing that reads back as the same number, and `c_double`
+- [x] Conversions between `int` and `float` are always written out
+- [x] Bit operators, to replace the functions in `<std.bits>`
+- [x] Closures: `fn (x) = x * factor`, which can use variables from around them. A function value becomes
       two pointers, so passing one to C needs a separate type
-- [ ] Add floats to `<std.math>`, and to `<std.json>`, which keeps decimals as text for now
+- [x] Add floats to `<std.math>`, and to `<std.json>`, which keeps decimals as text for now
 
 Closures keep variables alive after their function returns, so they are easier once milestone 12 is done.
+
+*Result:* a function value is one pointer, to the code and the variables together. A function that C can call has the type
+`c_func`, which only the parameters of an `extern fn` can have. `examples/n_body.he` moves the planets 5 million times in 0.3 seconds
+with `--release`.
 
 ## Milestone 15: Tools
 
@@ -185,8 +192,7 @@ These get expensive to change once code depends on them. The first four were mad
 4. **Can variables be reassigned by default?** *Decided:* yes.
 5. **What happens when an `int` overflows?** *Decided:* it stops the program, as for a bad index. `<std.bits>` has
    functions that wrap around, for hashing.
-6. **Can any pointer be `null`?** *Decided:* not for much longer. `*T` will never be null, and `?*T` will be one that can
-   be: milestone 13.
+6. **Can any pointer be `null`?** *Decided:* no. `*T` never is, and `?*T` may be.
 7. **Do method calls change the original?** *Decided:* `self` is a pointer when the method asks for one, and
    the caller doesn't have to write anything.
 8. **What type is an error?** *Decided:* the library has one, `Error`, with a kind for the program and a message for

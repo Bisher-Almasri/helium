@@ -1,58 +1,49 @@
 === tokens
-null_pointer.he:4:1 `struct` newline
-null_pointer.he:4:8 identifier "P"
-null_pointer.he:4:10 `{`
-null_pointer.he:4:12 identifier "x"
-null_pointer.he:4:13 `:`
-null_pointer.he:4:15 `int`
-null_pointer.he:4:19 `}`
-null_pointer.he:5:1 `let` newline
-null_pointer.he:5:5 identifier "p"
-null_pointer.he:5:6 `:`
-null_pointer.he:5:8 `*`
-null_pointer.he:5:9 identifier "P"
-null_pointer.he:5:11 `=`
-null_pointer.he:5:13 `null`
-null_pointer.he:6:1 `println` newline
-null_pointer.he:6:8 `(`
-null_pointer.he:6:9 string literal "before"
-null_pointer.he:6:17 `)`
-null_pointer.he:6:19 `let`
-null_pointer.he:6:23 identifier "q"
-null_pointer.he:6:25 `=`
-null_pointer.he:6:27 identifier "p"
-null_pointer.he:7:1 `print` newline
-null_pointer.he:7:6 `(`
-null_pointer.he:7:7 identifier "q"
-null_pointer.he:7:8 `.`
-null_pointer.he:7:9 identifier "x"
-null_pointer.he:7:10 `)`
-null_pointer.he:8:1 end of file newline
+null_pointer.he:2:1 `struct` newline
+null_pointer.he:2:8 identifier "P"
+null_pointer.he:2:10 `{`
+null_pointer.he:2:12 identifier "x"
+null_pointer.he:2:13 `:`
+null_pointer.he:2:15 `int`
+null_pointer.he:2:19 `}`
+null_pointer.he:3:1 `let` newline
+null_pointer.he:3:5 identifier "p"
+null_pointer.he:3:6 `:`
+null_pointer.he:3:8 `?`
+null_pointer.he:3:9 `*`
+null_pointer.he:3:10 identifier "P"
+null_pointer.he:3:12 `=`
+null_pointer.he:3:14 `null`
+null_pointer.he:4:1 `println` newline
+null_pointer.he:4:8 `(`
+null_pointer.he:4:9 string literal "before"
+null_pointer.he:4:17 `)`
+null_pointer.he:4:19 `let`
+null_pointer.he:4:23 identifier "q"
+null_pointer.he:4:25 `=`
+null_pointer.he:4:27 identifier "p"
+null_pointer.he:5:1 `print` newline
+null_pointer.he:5:6 `(`
+null_pointer.he:5:7 identifier "q"
+null_pointer.he:5:8 `.`
+null_pointer.he:5:9 identifier "x"
+null_pointer.he:5:10 `)`
+null_pointer.he:6:1 end of file newline
 === tree
-null_pointer.he:4:8 struct P
-  null_pointer.he:4:12 field x: int
-null_pointer.he:5:5 let p: *P
-  null_pointer.he:5:13 null
-null_pointer.he:6:1 expression
-  null_pointer.he:6:1 builtin `println`
-    null_pointer.he:6:9 string "before"
-null_pointer.he:6:23 let q: auto
-  null_pointer.he:6:27 name p
-null_pointer.he:7:1 expression
-  null_pointer.he:7:1 builtin `print`
-    null_pointer.he:7:7 field x
-      null_pointer.he:7:7 name q
+null_pointer.he:2:8 struct P
+  null_pointer.he:2:12 field x: int
+null_pointer.he:3:5 let p: ?*P
+  null_pointer.he:3:14 null
+null_pointer.he:4:1 expression
+  null_pointer.he:4:1 builtin `println`
+    null_pointer.he:4:9 string "before"
+null_pointer.he:4:23 let q: auto
+  null_pointer.he:4:27 name p
+null_pointer.he:5:1 expression
+  null_pointer.he:5:1 builtin `print`
+    null_pointer.he:5:7 field x
+      null_pointer.he:5:7 name q
 === types
-null_pointer.he:4:8 struct P
-  null_pointer.he:4:12 field x: int
-null_pointer.he:5:5 let p: *P
-  null_pointer.he:5:13 null : *P
-null_pointer.he:6:1 expression
-  null_pointer.he:6:1 builtin `println` : void
-    null_pointer.he:6:9 string "before" : string
-null_pointer.he:6:23 let q: auto
-  null_pointer.he:6:27 name p (variable) : *P
-null_pointer.he:7:1 expression
-  null_pointer.he:7:1 builtin `print` : void
-    null_pointer.he:7:7 field x (field 0) : int
-      null_pointer.he:7:7 name q (variable) : *P
+null_pointer.he:5:7: error: `q` may be null; check it first, as in `if (q) { ... }`
+  5 | print(q.x)
+    |       ^

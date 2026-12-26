@@ -1,0 +1,1803 @@
+=== tokens
+checks.he:15:1 `struct` newline
+checks.he:15:8 identifier "Node"
+checks.he:15:13 `{`
+checks.he:15:15 identifier "value"
+checks.he:15:20 `:`
+checks.he:15:22 `int`
+checks.he:15:27 identifier "next"
+checks.he:15:31 `:`
+checks.he:15:33 `?`
+checks.he:15:34 `*`
+checks.he:15:35 identifier "Node"
+checks.he:15:40 `}`
+checks.he:16:1 `fn` newline
+checks.he:16:4 identifier "list_of"
+checks.he:16:11 `(`
+checks.he:16:12 identifier "count"
+checks.he:16:17 `:`
+checks.he:16:19 `int`
+checks.he:16:22 `)`
+checks.he:16:24 `->`
+checks.he:16:27 `?`
+checks.he:16:28 `*`
+checks.he:16:29 identifier "Node"
+checks.he:16:34 `{`
+checks.he:17:5 `let` newline
+checks.he:17:9 identifier "first"
+checks.he:17:14 `:`
+checks.he:17:16 `?`
+checks.he:17:17 `*`
+checks.he:17:18 identifier "Node"
+checks.he:17:23 `=`
+checks.he:17:25 `null`
+checks.he:18:5 `for` newline
+checks.he:18:9 `(`
+checks.he:18:10 identifier "i"
+checks.he:18:12 identifier "in"
+checks.he:18:15 int literal "0"
+checks.he:18:16 `..`
+checks.he:18:18 identifier "count"
+checks.he:18:23 `)`
+checks.he:18:25 `{`
+checks.he:18:27 identifier "first"
+checks.he:18:33 `=`
+checks.he:18:35 `new`
+checks.he:18:39 identifier "Node"
+checks.he:18:44 `{`
+checks.he:18:46 identifier "value"
+checks.he:18:51 `:`
+checks.he:18:53 identifier "count"
+checks.he:18:59 `-`
+checks.he:18:61 identifier "i"
+checks.he:18:62 `,`
+checks.he:18:64 identifier "next"
+checks.he:18:68 `:`
+checks.he:18:70 identifier "first"
+checks.he:18:76 `}`
+checks.he:18:78 `}`
+checks.he:19:5 `->` newline
+checks.he:19:8 identifier "first"
+checks.he:20:1 `}` newline
+checks.he:22:1 `fn` newline
+checks.he:22:4 identifier "in_if"
+checks.he:22:9 `(`
+checks.he:22:10 identifier "p"
+checks.he:22:11 `:`
+checks.he:22:13 `?`
+checks.he:22:14 `*`
+checks.he:22:15 identifier "Node"
+checks.he:22:19 `)`
+checks.he:22:21 `->`
+checks.he:22:24 `int`
+checks.he:22:28 `{`
+checks.he:23:5 `if` newline
+checks.he:23:8 `(`
+checks.he:23:9 identifier "p"
+checks.he:23:10 `)`
+checks.he:23:12 `{`
+checks.he:23:14 `->`
+checks.he:23:17 identifier "p"
+checks.he:23:18 `.`
+checks.he:23:19 identifier "value"
+checks.he:23:25 `}`
+checks.he:24:5 `->` newline
+checks.he:24:8 int literal "0"
+checks.he:25:1 `}` newline
+checks.he:26:1 `fn` newline
+checks.he:26:4 identifier "early"
+checks.he:26:9 `(`
+checks.he:26:10 identifier "p"
+checks.he:26:11 `:`
+checks.he:26:13 `?`
+checks.he:26:14 `*`
+checks.he:26:15 identifier "Node"
+checks.he:26:19 `)`
+checks.he:26:21 `->`
+checks.he:26:24 `int`
+checks.he:26:28 `{`
+checks.he:27:5 `if` newline
+checks.he:27:8 `(`
+checks.he:27:9 `!`
+checks.he:27:10 identifier "p"
+checks.he:27:11 `)`
+checks.he:27:13 `{`
+checks.he:27:15 `->`
+checks.he:27:18 int literal "0"
+checks.he:27:20 `}`
+checks.he:28:5 `let` newline
+checks.he:28:9 identifier "sure"
+checks.he:28:13 `:`
+checks.he:28:15 `*`
+checks.he:28:16 identifier "Node"
+checks.he:28:21 `=`
+checks.he:28:23 identifier "p"
+checks.he:29:5 `->` newline
+checks.he:29:8 identifier "sure"
+checks.he:29:12 `.`
+checks.he:29:13 identifier "value"
+checks.he:29:19 `+`
+checks.he:29:21 identifier "p"
+checks.he:29:22 `.`
+checks.he:29:23 identifier "value"
+checks.he:30:1 `}` newline
+checks.he:31:1 `fn` newline
+checks.he:31:4 identifier "compared"
+checks.he:31:12 `(`
+checks.he:31:13 identifier "p"
+checks.he:31:14 `:`
+checks.he:31:16 `?`
+checks.he:31:17 `*`
+checks.he:31:18 identifier "Node"
+checks.he:31:22 `)`
+checks.he:31:24 `->`
+checks.he:31:27 `int`
+checks.he:31:31 `{`
+checks.he:32:5 `if` newline
+checks.he:32:8 `(`
+checks.he:32:9 identifier "p"
+checks.he:32:11 `==`
+checks.he:32:14 `null`
+checks.he:32:18 `)`
+checks.he:32:20 `{`
+checks.he:32:22 `->`
+checks.he:32:25 int literal "0"
+checks.he:32:27 `}`
+checks.he:32:29 `elif`
+checks.he:32:34 `(`
+checks.he:32:35 `null`
+checks.he:32:40 `!=`
+checks.he:32:43 identifier "p"
+checks.he:32:44 `.`
+checks.he:32:45 identifier "next"
+checks.he:32:49 `)`
+checks.he:32:51 `{`
+checks.he:32:53 `->`
+checks.he:32:56 identifier "p"
+checks.he:32:57 `.`
+checks.he:32:58 identifier "next"
+checks.he:32:62 `.`
+checks.he:32:63 identifier "value"
+checks.he:32:69 `}`
+checks.he:33:5 `->` newline
+checks.he:33:8 identifier "p"
+checks.he:33:9 `.`
+checks.he:33:10 identifier "value"
+checks.he:34:1 `}` newline
+checks.he:35:1 `fn` newline
+checks.he:35:4 identifier "combined"
+checks.he:35:12 `(`
+checks.he:35:13 identifier "a"
+checks.he:35:14 `:`
+checks.he:35:16 `?`
+checks.he:35:17 `*`
+checks.he:35:18 identifier "Node"
+checks.he:35:22 `,`
+checks.he:35:24 identifier "b"
+checks.he:35:25 `:`
+checks.he:35:27 `?`
+checks.he:35:28 `*`
+checks.he:35:29 identifier "Node"
+checks.he:35:33 `)`
+checks.he:35:35 `->`
+checks.he:35:38 `int`
+checks.he:35:42 `{`
+checks.he:36:5 `if` newline
+checks.he:36:8 `(`
+checks.he:36:9 identifier "a"
+checks.he:36:11 `&&`
+checks.he:36:14 identifier "b"
+checks.he:36:16 `&&`
+checks.he:36:19 identifier "a"
+checks.he:36:20 `.`
+checks.he:36:21 identifier "value"
+checks.he:36:27 `<`
+checks.he:36:29 identifier "b"
+checks.he:36:30 `.`
+checks.he:36:31 identifier "value"
+checks.he:36:36 `)`
+checks.he:36:38 `{`
+checks.he:36:40 `->`
+checks.he:36:43 int literal "1"
+checks.he:36:45 `}`
+checks.he:37:5 `if` newline
+checks.he:37:8 `(`
+checks.he:37:9 `!`
+checks.he:37:10 identifier "a"
+checks.he:37:12 `||`
+checks.he:37:15 `!`
+checks.he:37:16 identifier "b"
+checks.he:37:17 `)`
+checks.he:37:19 `{`
+checks.he:37:21 `->`
+checks.he:37:24 int literal "2"
+checks.he:37:26 `}`
+checks.he:38:5 `if` newline
+checks.he:38:8 `(`
+checks.he:38:9 `!`
+checks.he:38:10 `(`
+checks.he:38:11 identifier "a"
+checks.he:38:12 `.`
+checks.he:38:13 identifier "next"
+checks.he:38:18 `==`
+checks.he:38:21 `null`
+checks.he:38:26 `||`
+checks.he:38:29 identifier "a"
+checks.he:38:30 `.`
+checks.he:38:31 identifier "next"
+checks.he:38:35 `.`
+checks.he:38:36 identifier "value"
+checks.he:38:42 `==`
+checks.he:38:45 int literal "2"
+checks.he:38:46 `)`
+checks.he:38:47 `)`
+checks.he:38:49 `{`
+checks.he:38:51 `->`
+checks.he:38:54 int literal "3"
+checks.he:38:56 `}`
+checks.he:39:5 `->` newline
+checks.he:39:8 identifier "a"
+checks.he:39:9 `.`
+checks.he:39:10 identifier "value"
+checks.he:39:16 `+`
+checks.he:39:18 identifier "b"
+checks.he:39:19 `.`
+checks.he:39:20 identifier "value"
+checks.he:40:1 `}` newline
+checks.he:41:1 `fn` newline
+checks.he:41:4 identifier "length"
+checks.he:41:10 `(`
+checks.he:41:11 identifier "p"
+checks.he:41:12 `:`
+checks.he:41:14 `?`
+checks.he:41:15 `*`
+checks.he:41:16 identifier "Node"
+checks.he:41:20 `)`
+checks.he:41:22 `->`
+checks.he:41:25 `int`
+checks.he:41:29 `{`
+checks.he:42:5 `let` newline
+checks.he:42:9 identifier "count"
+checks.he:42:15 `=`
+checks.he:42:17 int literal "0"
+checks.he:43:5 `while` newline
+checks.he:43:11 `(`
+checks.he:43:12 identifier "p"
+checks.he:43:13 `)`
+checks.he:43:15 `{`
+checks.he:44:9 identifier "count" newline
+checks.he:44:15 `+=`
+checks.he:44:18 int literal "1"
+checks.he:45:9 identifier "p" newline
+checks.he:45:11 `=`
+checks.he:45:13 identifier "p"
+checks.he:45:14 `.`
+checks.he:45:15 identifier "next"
+checks.he:46:5 `}` newline
+checks.he:47:5 `->` newline
+checks.he:47:8 identifier "count"
+checks.he:48:1 `}` newline
+checks.he:49:1 `fn` newline
+checks.he:49:4 identifier "last"
+checks.he:49:8 `(`
+checks.he:49:9 identifier "p"
+checks.he:49:10 `:`
+checks.he:49:12 `*`
+checks.he:49:13 identifier "Node"
+checks.he:49:17 `)`
+checks.he:49:19 `->`
+checks.he:49:22 `*`
+checks.he:49:23 identifier "Node"
+checks.he:49:28 `{`
+checks.he:50:5 `while` newline
+checks.he:50:11 `(`
+checks.he:50:12 identifier "p"
+checks.he:50:13 `.`
+checks.he:50:14 identifier "next"
+checks.he:50:18 `)`
+checks.he:50:20 `{`
+checks.he:50:22 identifier "p"
+checks.he:50:24 `=`
+checks.he:50:26 identifier "p"
+checks.he:50:27 `.`
+checks.he:50:28 identifier "next"
+checks.he:50:33 `}`
+checks.he:51:5 `->` newline
+checks.he:51:8 identifier "p"
+checks.he:52:1 `}` newline
+checks.he:53:1 `fn` newline
+checks.he:53:4 identifier "last_or_new"
+checks.he:53:15 `(`
+checks.he:53:16 identifier "p"
+checks.he:53:17 `:`
+checks.he:53:19 `?`
+checks.he:53:20 `*`
+checks.he:53:21 identifier "Node"
+checks.he:53:25 `)`
+checks.he:53:27 `->`
+checks.he:53:30 `*`
+checks.he:53:31 identifier "Node"
+checks.he:53:36 `{`
+checks.he:54:5 `if` newline
+checks.he:54:8 `(`
+checks.he:54:9 `!`
+checks.he:54:10 identifier "p"
+checks.he:54:11 `)`
+checks.he:54:13 `{`
+checks.he:54:15 identifier "p"
+checks.he:54:17 `=`
+checks.he:54:19 `new`
+checks.he:54:23 identifier "Node"
+checks.he:54:28 `{`
+checks.he:54:30 identifier "value"
+checks.he:54:35 `:`
+checks.he:54:37 int literal "77"
+checks.he:54:39 `,`
+checks.he:54:41 identifier "next"
+checks.he:54:45 `:`
+checks.he:54:47 `null`
+checks.he:54:52 `}`
+checks.he:54:54 `}`
+checks.he:55:5 `->` newline
+checks.he:55:8 identifier "p"
+checks.he:56:1 `}` newline
+checks.he:57:1 `fn` newline
+checks.he:57:4 identifier "first_large"
+checks.he:57:15 `(`
+checks.he:57:16 identifier "p"
+checks.he:57:17 `:`
+checks.he:57:19 `?`
+checks.he:57:20 `*`
+checks.he:57:21 identifier "Node"
+checks.he:57:25 `)`
+checks.he:57:27 `->`
+checks.he:57:30 `int`
+checks.he:57:34 `{`
+checks.he:58:5 `while` newline
+checks.he:58:11 `(`
+checks.he:58:12 `true`
+checks.he:58:16 `)`
+checks.he:58:18 `{`
+checks.he:59:9 `if` newline
+checks.he:59:12 `(`
+checks.he:59:13 `!`
+checks.he:59:14 identifier "p"
+checks.he:59:15 `)`
+checks.he:59:17 `{`
+checks.he:59:19 `break`
+checks.he:59:25 `}`
+checks.he:60:9 `if` newline
+checks.he:60:12 `(`
+checks.he:60:13 identifier "p"
+checks.he:60:14 `.`
+checks.he:60:15 identifier "value"
+checks.he:60:21 `>`
+checks.he:60:23 int literal "1"
+checks.he:60:24 `)`
+checks.he:60:26 `{`
+checks.he:60:28 `->`
+checks.he:60:31 identifier "p"
+checks.he:60:32 `.`
+checks.he:60:33 identifier "value"
+checks.he:60:39 `}`
+checks.he:61:9 identifier "p" newline
+checks.he:61:11 `=`
+checks.he:61:13 identifier "p"
+checks.he:61:14 `.`
+checks.he:61:15 identifier "next"
+checks.he:62:5 `}` newline
+checks.he:63:5 `->` newline
+checks.he:63:8 `-`
+checks.he:63:9 int literal "1"
+checks.he:64:1 `}` newline
+checks.he:65:1 `fn` newline
+checks.he:65:4 identifier "skip"
+checks.he:65:8 `(`
+checks.he:65:9 identifier "items"
+checks.he:65:14 `:`
+checks.he:65:16 identifier "list"
+checks.he:65:20 `<`
+checks.he:65:21 `?`
+checks.he:65:22 `*`
+checks.he:65:23 identifier "Node"
+checks.he:65:27 `>`
+checks.he:65:28 `)`
+checks.he:65:30 `->`
+checks.he:65:33 `int`
+checks.he:65:37 `{`
+checks.he:66:5 `let` newline
+checks.he:66:9 identifier "sum"
+checks.he:66:13 `=`
+checks.he:66:15 int literal "0"
+checks.he:67:5 `for` newline
+checks.he:67:9 `(`
+checks.he:67:10 identifier "item"
+checks.he:67:15 identifier "in"
+checks.he:67:18 identifier "items"
+checks.he:67:23 `)`
+checks.he:67:25 `{`
+checks.he:68:9 `if` newline
+checks.he:68:12 `(`
+checks.he:68:13 `!`
+checks.he:68:14 identifier "item"
+checks.he:68:18 `)`
+checks.he:68:20 `{`
+checks.he:68:22 `continue`
+checks.he:68:31 `}`
+checks.he:69:9 identifier "sum" newline
+checks.he:69:13 `+=`
+checks.he:69:16 identifier "item"
+checks.he:69:20 `.`
+checks.he:69:21 identifier "value"
+checks.he:70:5 `}` newline
+checks.he:71:5 `->` newline
+checks.he:71:8 identifier "sum"
+checks.he:72:1 `}` newline
+checks.he:73:1 `fn` newline
+checks.he:73:4 identifier "matched"
+checks.he:73:11 `(`
+checks.he:73:12 identifier "n"
+checks.he:73:13 `:`
+checks.he:73:15 `int`
+checks.he:73:18 `,`
+checks.he:73:20 identifier "p"
+checks.he:73:21 `:`
+checks.he:73:23 `?`
+checks.he:73:24 `*`
+checks.he:73:25 identifier "Node"
+checks.he:73:29 `)`
+checks.he:73:31 `->`
+checks.he:73:34 `int`
+checks.he:73:38 `{`
+checks.he:74:5 `match` newline
+checks.he:74:11 `(`
+checks.he:74:12 identifier "n"
+checks.he:74:13 `)`
+checks.he:74:15 `{`
+checks.he:75:9 int literal "1" newline
+checks.he:75:11 `{`
+checks.he:75:13 `if`
+checks.he:75:16 `(`
+checks.he:75:17 `!`
+checks.he:75:18 identifier "p"
+checks.he:75:19 `)`
+checks.he:75:21 `{`
+checks.he:75:23 `->`
+checks.he:75:26 int literal "0"
+checks.he:75:28 `}`
+checks.he:75:30 `}`
+checks.he:76:9 int literal "2" newline
+checks.he:76:11 `{`
+checks.he:76:13 identifier "p"
+checks.he:76:15 `=`
+checks.he:76:17 `new`
+checks.he:76:21 identifier "Node"
+checks.he:76:26 `{`
+checks.he:76:28 identifier "value"
+checks.he:76:33 `:`
+checks.he:76:35 int literal "5"
+checks.he:76:36 `,`
+checks.he:76:38 identifier "next"
+checks.he:76:42 `:`
+checks.he:76:44 `null`
+checks.he:76:49 `}`
+checks.he:76:51 `}`
+checks.he:77:9 `else` newline
+checks.he:77:14 `{`
+checks.he:77:16 `exit`
+checks.he:77:20 `(`
+checks.he:77:21 int literal "1"
+checks.he:77:22 `)`
+checks.he:77:24 `}`
+checks.he:78:5 `}` newline
+checks.he:79:5 `->` newline
+checks.he:79:8 identifier "p"
+checks.he:79:9 `.`
+checks.he:79:10 identifier "value"
+checks.he:80:1 `}` newline
+checks.he:81:1 `let` newline
+checks.he:81:5 identifier "three"
+checks.he:81:11 `=`
+checks.he:81:13 identifier "list_of"
+checks.he:81:20 `(`
+checks.he:81:21 int literal "3"
+checks.he:81:22 `)`
+checks.he:82:1 `println` newline
+checks.he:82:8 `(`
+checks.he:82:9 string literal
+checks.he:82:11 identifier "in_if"
+checks.he:82:16 `(`
+checks.he:82:17 identifier "three"
+checks.he:82:22 `)`
+checks.he:82:23 `}` in a string " "
+checks.he:82:26 identifier "in_if"
+checks.he:82:31 `(`
+checks.he:82:32 `null`
+checks.he:82:36 `)`
+checks.he:82:37 `}` in a string " "
+checks.he:82:40 identifier "early"
+checks.he:82:45 `(`
+checks.he:82:46 identifier "three"
+checks.he:82:51 `)`
+checks.he:82:52 `}` in a string " "
+checks.he:82:55 identifier "early"
+checks.he:82:60 `(`
+checks.he:82:61 `null`
+checks.he:82:65 `)`
+checks.he:82:66 `}` in a string
+checks.he:82:68 `)`
+checks.he:83:1 `println` newline
+checks.he:83:8 `(`
+checks.he:83:9 string literal
+checks.he:83:11 identifier "compared"
+checks.he:83:19 `(`
+checks.he:83:20 identifier "three"
+checks.he:83:25 `)`
+checks.he:83:26 `}` in a string " "
+checks.he:83:29 identifier "compared"
+checks.he:83:37 `(`
+checks.he:83:38 identifier "list_of"
+checks.he:83:45 `(`
+checks.he:83:46 int literal "1"
+checks.he:83:47 `)`
+checks.he:83:48 `)`
+checks.he:83:49 `}` in a string " "
+checks.he:83:52 identifier "compared"
+checks.he:83:60 `(`
+checks.he:83:61 `null`
+checks.he:83:65 `)`
+checks.he:83:66 `}` in a string
+checks.he:83:68 `)`
+checks.he:84:1 `println` newline
+checks.he:84:8 `(`
+checks.he:84:9 string literal
+checks.he:84:11 identifier "combined"
+checks.he:84:19 `(`
+checks.he:84:20 identifier "three"
+checks.he:84:25 `,`
+checks.he:84:27 identifier "list_of"
+checks.he:84:34 `(`
+checks.he:84:35 int literal "1"
+checks.he:84:36 `)`
+checks.he:84:37 `)`
+checks.he:84:38 `}` in a string " "
+checks.he:84:41 identifier "combined"
+checks.he:84:49 `(`
+checks.he:84:50 `null`
+checks.he:84:54 `,`
+checks.he:84:56 identifier "three"
+checks.he:84:61 `)`
+checks.he:84:62 `}` in a string " "
+checks.he:84:65 identifier "combined"
+checks.he:84:73 `(`
+checks.he:84:74 identifier "list_of"
+checks.he:84:81 `(`
+checks.he:84:82 int literal "1"
+checks.he:84:83 `)`
+checks.he:84:84 `,`
+checks.he:84:86 `new`
+checks.he:84:90 identifier "Node"
+checks.he:84:95 `{`
+checks.he:84:97 identifier "value"
+checks.he:84:102 `:`
+checks.he:84:104 int literal "9"
+checks.he:84:105 `,`
+checks.he:84:107 identifier "next"
+checks.he:84:111 `:`
+checks.he:84:113 `null`
+checks.he:84:118 `}`
+checks.he:84:119 `)`
+checks.he:84:120 `}` in a string
+checks.he:84:122 `)`
+checks.he:85:1 `println` newline
+checks.he:85:8 `(`
+checks.he:85:9 string literal
+checks.he:85:11 identifier "length"
+checks.he:85:17 `(`
+checks.he:85:18 identifier "three"
+checks.he:85:23 `)`
+checks.he:85:24 `}` in a string " "
+checks.he:85:27 identifier "last_or_new"
+checks.he:85:38 `(`
+checks.he:85:39 `null`
+checks.he:85:43 `)`
+checks.he:85:44 `.`
+checks.he:85:45 identifier "value"
+checks.he:85:50 `}` in a string " "
+checks.he:85:53 identifier "last_or_new"
+checks.he:85:64 `(`
+checks.he:85:65 identifier "three"
+checks.he:85:70 `)`
+checks.he:85:71 `.`
+checks.he:85:72 identifier "value"
+checks.he:85:77 `}` in a string " "
+checks.he:85:80 identifier "first_large"
+checks.he:85:91 `(`
+checks.he:85:92 identifier "three"
+checks.he:85:97 `)`
+checks.he:85:98 `}` in a string " "
+checks.he:85:101 identifier "first_large"
+checks.he:85:112 `(`
+checks.he:85:113 `null`
+checks.he:85:117 `)`
+checks.he:85:118 `}` in a string
+checks.he:85:120 `)`
+checks.he:86:1 `if` newline
+checks.he:86:4 `(`
+checks.he:86:5 identifier "three"
+checks.he:86:10 `)`
+checks.he:86:12 `{`
+checks.he:86:14 `println`
+checks.he:86:21 `(`
+checks.he:86:22 identifier "last"
+checks.he:86:26 `(`
+checks.he:86:27 identifier "three"
+checks.he:86:32 `)`
+checks.he:86:33 `.`
+checks.he:86:34 identifier "value"
+checks.he:86:39 `)`
+checks.he:86:41 `}`
+checks.he:87:1 `println` newline
+checks.he:87:8 `(`
+checks.he:87:9 identifier "skip"
+checks.he:87:13 `(`
+checks.he:87:14 `[`
+checks.he:87:15 identifier "three"
+checks.he:87:20 `,`
+checks.he:87:22 `null`
+checks.he:87:26 `,`
+checks.he:87:28 identifier "three"
+checks.he:87:33 `]`
+checks.he:87:34 `)`
+checks.he:87:35 `)`
+checks.he:88:1 `println` newline
+checks.he:88:8 `(`
+checks.he:88:9 string literal
+checks.he:88:11 identifier "matched"
+checks.he:88:18 `(`
+checks.he:88:19 int literal "1"
+checks.he:88:20 `,`
+checks.he:88:22 identifier "three"
+checks.he:88:27 `)`
+checks.he:88:28 `}` in a string " "
+checks.he:88:31 identifier "matched"
+checks.he:88:38 `(`
+checks.he:88:39 int literal "2"
+checks.he:88:40 `,`
+checks.he:88:42 `null`
+checks.he:88:46 `)`
+checks.he:88:47 `}` in a string " "
+checks.he:88:50 identifier "matched"
+checks.he:88:57 `(`
+checks.he:88:58 int literal "1"
+checks.he:88:59 `,`
+checks.he:88:61 `null`
+checks.he:88:65 `)`
+checks.he:88:66 `}` in a string
+checks.he:88:68 `)`
+checks.he:91:1 `enum` newline
+checks.he:91:6 identifier "Tree"
+checks.he:91:11 `{`
+checks.he:91:13 identifier "Leaf"
+checks.he:91:19 identifier "Branch"
+checks.he:91:25 `(`
+checks.he:91:26 identifier "left"
+checks.he:91:30 `:`
+checks.he:91:32 `?`
+checks.he:91:33 `*`
+checks.he:91:34 identifier "Tree"
+checks.he:91:38 `,`
+checks.he:91:40 identifier "right"
+checks.he:91:45 `:`
+checks.he:91:47 `?`
+checks.he:91:48 `*`
+checks.he:91:49 identifier "Tree"
+checks.he:91:53 `)`
+checks.he:91:55 `}`
+checks.he:92:1 `fn` newline
+checks.he:92:4 identifier "Tree"
+checks.he:92:8 `.`
+checks.he:92:9 identifier "size"
+checks.he:92:13 `(`
+checks.he:92:14 identifier "self"
+checks.he:92:18 `:`
+checks.he:92:20 `*`
+checks.he:92:21 identifier "Tree"
+checks.he:92:25 `)`
+checks.he:92:27 `->`
+checks.he:92:30 `int`
+checks.he:92:34 `{`
+checks.he:93:5 `match` newline
+checks.he:93:11 `(`
+checks.he:93:12 identifier "self"
+checks.he:93:16 `)`
+checks.he:93:18 `{`
+checks.he:94:9 identifier "Leaf" newline
+checks.he:94:14 `{`
+checks.he:94:16 `->`
+checks.he:94:19 int literal "1"
+checks.he:94:21 `}`
+checks.he:95:9 identifier "Branch" newline
+checks.he:95:15 `(`
+checks.he:95:16 identifier "left"
+checks.he:95:20 `,`
+checks.he:95:22 identifier "right"
+checks.he:95:27 `)`
+checks.he:95:29 `{`
+checks.he:96:13 `let` newline
+checks.he:96:17 identifier "size"
+checks.he:96:22 `=`
+checks.he:96:24 int literal "1"
+checks.he:97:13 `if` newline
+checks.he:97:16 `(`
+checks.he:97:17 identifier "left"
+checks.he:97:21 `)`
+checks.he:97:23 `{`
+checks.he:97:25 identifier "size"
+checks.he:97:30 `+=`
+checks.he:97:33 identifier "left"
+checks.he:97:37 `.`
+checks.he:97:38 identifier "size"
+checks.he:97:42 `(`
+checks.he:97:43 `)`
+checks.he:97:45 `}`
+checks.he:98:13 `if` newline
+checks.he:98:16 `(`
+checks.he:98:17 identifier "right"
+checks.he:98:22 `)`
+checks.he:98:24 `{`
+checks.he:98:26 identifier "size"
+checks.he:98:31 `+=`
+checks.he:98:34 identifier "right"
+checks.he:98:39 `.`
+checks.he:98:40 identifier "size"
+checks.he:98:44 `(`
+checks.he:98:45 `)`
+checks.he:98:47 `}`
+checks.he:99:13 `->` newline
+checks.he:99:16 identifier "size"
+checks.he:100:9 `}` newline
+checks.he:101:5 `}` newline
+checks.he:102:1 `}` newline
+checks.he:103:1 `let` newline
+checks.he:103:5 identifier "tree"
+checks.he:103:10 `=`
+checks.he:103:12 `new`
+checks.he:103:16 identifier "Tree"
+checks.he:103:20 `.`
+checks.he:103:21 identifier "Branch"
+checks.he:103:27 `(`
+checks.he:103:28 `new`
+checks.he:103:32 identifier "Tree"
+checks.he:103:36 `.`
+checks.he:103:37 identifier "Leaf"
+checks.he:103:41 `,`
+checks.he:103:43 `null`
+checks.he:103:47 `)`
+checks.he:104:1 `println` newline
+checks.he:104:8 `(`
+checks.he:104:9 identifier "tree"
+checks.he:104:13 `.`
+checks.he:104:14 identifier "size"
+checks.he:104:18 `(`
+checks.he:104:19 `)`
+checks.he:104:20 `)`
+checks.he:105:1 `let` newline
+checks.he:105:5 identifier "copy"
+checks.he:105:10 `=`
+checks.he:105:12 identifier "three"
+checks.he:106:1 `if` newline
+checks.he:106:4 `(`
+checks.he:106:5 identifier "copy"
+checks.he:106:9 `)`
+checks.he:106:11 `{`
+checks.he:106:13 `println`
+checks.he:106:20 `(`
+checks.he:106:21 `(`
+checks.he:106:22 `*`
+checks.he:106:23 identifier "copy"
+checks.he:106:27 `)`
+checks.he:106:28 `.`
+checks.he:106:29 identifier "value"
+checks.he:106:34 `)`
+checks.he:106:36 `}`
+checks.he:109:1 `let` newline
+checks.he:109:5 identifier "sure"
+checks.he:109:10 `=`
+checks.he:109:12 `new`
+checks.he:109:16 int literal "1"
+checks.he:110:1 `let` newline
+checks.he:110:5 identifier "maybe"
+checks.he:110:10 `:`
+checks.he:110:12 `?`
+checks.he:110:13 `*`
+checks.he:110:14 `int`
+checks.he:110:18 `=`
+checks.he:110:20 identifier "sure"
+checks.he:111:1 `println` newline
+checks.he:111:8 `(`
+checks.he:111:9 identifier "maybe"
+checks.he:111:15 `==`
+checks.he:111:18 identifier "sure"
+checks.he:111:22 `)`
+checks.he:112:1 `let` newline
+checks.he:112:5 identifier "two"
+checks.he:112:8 `:`
+checks.he:112:10 identifier "list"
+checks.he:112:14 `<`
+checks.he:112:15 `?`
+checks.he:112:16 `*`
+checks.he:112:17 `int`
+checks.he:112:20 `>`
+checks.he:112:22 `=`
+checks.he:112:24 `[`
+checks.he:112:25 identifier "sure"
+checks.he:112:29 `,`
+checks.he:112:31 `null`
+checks.he:112:35 `]`
+checks.he:113:1 `println` newline
+checks.he:113:8 `(`
+checks.he:113:9 identifier "two"
+checks.he:113:12 `[`
+checks.he:113:13 int literal "1"
+checks.he:113:14 `]`
+checks.he:113:16 `==`
+checks.he:113:19 `null`
+checks.he:113:23 `)`
+checks.he:116:1 `let` newline
+checks.he:116:5 identifier "kept"
+checks.he:116:9 `:`
+checks.he:116:11 `?`
+checks.he:116:12 `*`
+checks.he:116:13 `int`
+checks.he:116:17 `=`
+checks.he:116:19 `new`
+checks.he:116:23 int literal "3"
+checks.he:117:1 `if` newline
+checks.he:117:4 `(`
+checks.he:117:5 identifier "kept"
+checks.he:117:9 `)`
+checks.he:117:11 `{`
+checks.he:118:5 `let` newline
+checks.he:118:9 identifier "get"
+checks.he:118:13 `=`
+checks.he:118:15 `fn`
+checks.he:118:18 `(`
+checks.he:118:19 `)`
+checks.he:118:21 `=`
+checks.he:118:23 `*`
+checks.he:118:24 identifier "kept"
+checks.he:119:5 `println` newline
+checks.he:119:12 `(`
+checks.he:119:13 identifier "get"
+checks.he:119:16 `(`
+checks.he:119:17 `)`
+checks.he:119:18 `)`
+checks.he:120:1 `}` newline
+checks.he:121:1 end of file newline
+=== tree
+checks.he:15:8 struct Node
+  checks.he:15:15 field value: int
+  checks.he:15:27 field next: ?*Node
+checks.he:91:6 enum Tree
+  checks.he:91:13 variant Leaf
+  checks.he:91:19 variant Branch
+    checks.he:91:26 field left: ?*Tree
+    checks.he:91:40 field right: ?*Tree
+checks.he:16:4 fn list_of
+  checks.he:16:12 param count: int
+  checks.he:16:4 returns ?*Node
+  checks.he:17:9 let first: ?*Node
+    checks.he:17:25 null
+  checks.he:18:5 for i
+    checks.he:18:15 int 0
+    checks.he:18:18 name count
+  checks.he:18:5 do
+    checks.he:18:27 assign
+      checks.he:18:27 name first
+      checks.he:18:35 new
+        checks.he:18:39 struct Node
+          checks.he:18:46 set value
+            checks.he:18:53 binary `-` at checks.he:18:59
+              checks.he:18:53 name count
+              checks.he:18:61 name i
+          checks.he:18:64 set next
+            checks.he:18:70 name first
+  checks.he:19:5 return
+    checks.he:19:8 name first
+checks.he:22:4 fn in_if
+  checks.he:22:10 param p: ?*Node
+  checks.he:22:4 returns int
+  checks.he:23:5 if
+    checks.he:23:9 name p
+  checks.he:23:5 then
+    checks.he:23:14 return
+      checks.he:23:17 field value
+        checks.he:23:17 name p
+  checks.he:24:5 return
+    checks.he:24:8 int 0
+checks.he:26:4 fn early
+  checks.he:26:10 param p: ?*Node
+  checks.he:26:4 returns int
+  checks.he:27:5 if
+    checks.he:27:9 unary `!`
+      checks.he:27:10 name p
+  checks.he:27:5 then
+    checks.he:27:15 return
+      checks.he:27:18 int 0
+  checks.he:28:9 let sure: *Node
+    checks.he:28:23 name p
+  checks.he:29:5 return
+    checks.he:29:8 binary `+` at checks.he:29:19
+      checks.he:29:8 field value
+        checks.he:29:8 name sure
+      checks.he:29:21 field value
+        checks.he:29:21 name p
+checks.he:31:4 fn compared
+  checks.he:31:13 param p: ?*Node
+  checks.he:31:4 returns int
+  checks.he:32:5 if
+    checks.he:32:9 binary `==` at checks.he:32:11
+      checks.he:32:9 name p
+      checks.he:32:14 null
+  checks.he:32:5 then
+    checks.he:32:22 return
+      checks.he:32:25 int 0
+  checks.he:32:5 else
+    checks.he:32:29 if
+      checks.he:32:35 binary `!=` at checks.he:32:40
+        checks.he:32:35 null
+        checks.he:32:43 field next
+          checks.he:32:43 name p
+    checks.he:32:29 then
+      checks.he:32:53 return
+        checks.he:32:56 field value
+          checks.he:32:56 field next
+            checks.he:32:56 name p
+  checks.he:33:5 return
+    checks.he:33:8 field value
+      checks.he:33:8 name p
+checks.he:35:4 fn combined
+  checks.he:35:13 param a: ?*Node
+  checks.he:35:24 param b: ?*Node
+  checks.he:35:4 returns int
+  checks.he:36:5 if
+    checks.he:36:9 binary `&&` at checks.he:36:16
+      checks.he:36:9 binary `&&` at checks.he:36:11
+        checks.he:36:9 name a
+        checks.he:36:14 name b
+      checks.he:36:19 binary `<` at checks.he:36:27
+        checks.he:36:19 field value
+          checks.he:36:19 name a
+        checks.he:36:29 field value
+          checks.he:36:29 name b
+  checks.he:36:5 then
+    checks.he:36:40 return
+      checks.he:36:43 int 1
+  checks.he:37:5 if
+    checks.he:37:9 binary `||` at checks.he:37:12
+      checks.he:37:9 unary `!`
+        checks.he:37:10 name a
+      checks.he:37:15 unary `!`
+        checks.he:37:16 name b
+  checks.he:37:5 then
+    checks.he:37:21 return
+      checks.he:37:24 int 2
+  checks.he:38:5 if
+    checks.he:38:9 unary `!`
+      checks.he:38:11 binary `||` at checks.he:38:26
+        checks.he:38:11 binary `==` at checks.he:38:18
+          checks.he:38:11 field next
+            checks.he:38:11 name a
+          checks.he:38:21 null
+        checks.he:38:29 binary `==` at checks.he:38:42
+          checks.he:38:29 field value
+            checks.he:38:29 field next
+              checks.he:38:29 name a
+          checks.he:38:45 int 2
+  checks.he:38:5 then
+    checks.he:38:51 return
+      checks.he:38:54 int 3
+  checks.he:39:5 return
+    checks.he:39:8 binary `+` at checks.he:39:16
+      checks.he:39:8 field value
+        checks.he:39:8 name a
+      checks.he:39:18 field value
+        checks.he:39:18 name b
+checks.he:41:4 fn length
+  checks.he:41:11 param p: ?*Node
+  checks.he:41:4 returns int
+  checks.he:42:9 let count: auto
+    checks.he:42:17 int 0
+  checks.he:43:5 while
+    checks.he:43:12 name p
+  checks.he:43:5 do
+    checks.he:44:9 update `+` at checks.he:44:15
+      checks.he:44:9 name count
+      checks.he:44:18 int 1
+    checks.he:45:9 assign
+      checks.he:45:9 name p
+      checks.he:45:13 field next
+        checks.he:45:13 name p
+  checks.he:47:5 return
+    checks.he:47:8 name count
+checks.he:49:4 fn last
+  checks.he:49:9 param p: *Node
+  checks.he:49:4 returns *Node
+  checks.he:50:5 while
+    checks.he:50:12 field next
+      checks.he:50:12 name p
+  checks.he:50:5 do
+    checks.he:50:22 assign
+      checks.he:50:22 name p
+      checks.he:50:26 field next
+        checks.he:50:26 name p
+  checks.he:51:5 return
+    checks.he:51:8 name p
+checks.he:53:4 fn last_or_new
+  checks.he:53:16 param p: ?*Node
+  checks.he:53:4 returns *Node
+  checks.he:54:5 if
+    checks.he:54:9 unary `!`
+      checks.he:54:10 name p
+  checks.he:54:5 then
+    checks.he:54:15 assign
+      checks.he:54:15 name p
+      checks.he:54:19 new
+        checks.he:54:23 struct Node
+          checks.he:54:30 set value
+            checks.he:54:37 int 77
+          checks.he:54:41 set next
+            checks.he:54:47 null
+  checks.he:55:5 return
+    checks.he:55:8 name p
+checks.he:57:4 fn first_large
+  checks.he:57:16 param p: ?*Node
+  checks.he:57:4 returns int
+  checks.he:58:5 while
+    checks.he:58:12 bool true
+  checks.he:58:5 do
+    checks.he:59:9 if
+      checks.he:59:13 unary `!`
+        checks.he:59:14 name p
+    checks.he:59:9 then
+      checks.he:59:19 break
+    checks.he:60:9 if
+      checks.he:60:13 binary `>` at checks.he:60:21
+        checks.he:60:13 field value
+          checks.he:60:13 name p
+        checks.he:60:23 int 1
+    checks.he:60:9 then
+      checks.he:60:28 return
+        checks.he:60:31 field value
+          checks.he:60:31 name p
+    checks.he:61:9 assign
+      checks.he:61:9 name p
+      checks.he:61:13 field next
+        checks.he:61:13 name p
+  checks.he:63:5 return
+    checks.he:63:8 int -1
+checks.he:65:4 fn skip
+  checks.he:65:9 param items: list<?*Node>
+  checks.he:65:4 returns int
+  checks.he:66:9 let sum: auto
+    checks.he:66:15 int 0
+  checks.he:67:5 for item
+    checks.he:67:18 name items
+  checks.he:67:5 do
+    checks.he:68:9 if
+      checks.he:68:13 unary `!`
+        checks.he:68:14 name item
+    checks.he:68:9 then
+      checks.he:68:22 continue
+    checks.he:69:9 update `+` at checks.he:69:13
+      checks.he:69:9 name sum
+      checks.he:69:16 field value
+        checks.he:69:16 name item
+  checks.he:71:5 return
+    checks.he:71:8 name sum
+checks.he:73:4 fn matched
+  checks.he:73:12 param n: int
+  checks.he:73:20 param p: ?*Node
+  checks.he:73:4 returns int
+  checks.he:74:5 match
+    checks.he:74:12 name n
+  checks.he:75:9 arm value
+    checks.he:75:9 int 1
+    checks.he:75:13 if
+      checks.he:75:17 unary `!`
+        checks.he:75:18 name p
+    checks.he:75:13 then
+      checks.he:75:23 return
+        checks.he:75:26 int 0
+  checks.he:76:9 arm value
+    checks.he:76:9 int 2
+    checks.he:76:13 assign
+      checks.he:76:13 name p
+      checks.he:76:17 new
+        checks.he:76:21 struct Node
+          checks.he:76:28 set value
+            checks.he:76:35 int 5
+          checks.he:76:38 set next
+            checks.he:76:44 null
+  checks.he:74:5 else
+    checks.he:77:16 expression
+      checks.he:77:16 builtin `exit`
+        checks.he:77:21 int 1
+  checks.he:79:5 return
+    checks.he:79:8 field value
+      checks.he:79:8 name p
+checks.he:92:9 fn Tree.size
+  checks.he:92:14 param self: *Tree
+  checks.he:92:9 returns int
+  checks.he:93:5 match
+    checks.he:93:12 name self
+  checks.he:94:9 arm Leaf
+    checks.he:94:16 return
+      checks.he:94:19 int 1
+  checks.he:95:9 arm Branch left right
+    checks.he:96:17 let size: auto
+      checks.he:96:24 int 1
+    checks.he:97:13 if
+      checks.he:97:17 name left
+    checks.he:97:13 then
+      checks.he:97:25 update `+` at checks.he:97:30
+        checks.he:97:25 name size
+        checks.he:97:33 call
+          checks.he:97:33 field size
+            checks.he:97:33 name left
+    checks.he:98:13 if
+      checks.he:98:17 name right
+    checks.he:98:13 then
+      checks.he:98:26 update `+` at checks.he:98:31
+        checks.he:98:26 name size
+        checks.he:98:34 call
+          checks.he:98:34 field size
+            checks.he:98:34 name right
+    checks.he:99:13 return
+      checks.he:99:16 name size
+checks.he:81:5 let three: auto
+  checks.he:81:13 call
+    checks.he:81:13 name list_of
+    checks.he:81:21 int 3
+checks.he:82:1 expression
+  checks.he:82:1 builtin `println`
+    checks.he:82:9 text
+      checks.he:82:11 call
+        checks.he:82:11 name in_if
+        checks.he:82:17 name three
+      checks.he:82:23 string " "
+      checks.he:82:26 call
+        checks.he:82:26 name in_if
+        checks.he:82:32 null
+      checks.he:82:37 string " "
+      checks.he:82:40 call
+        checks.he:82:40 name early
+        checks.he:82:46 name three
+      checks.he:82:52 string " "
+      checks.he:82:55 call
+        checks.he:82:55 name early
+        checks.he:82:61 null
+checks.he:83:1 expression
+  checks.he:83:1 builtin `println`
+    checks.he:83:9 text
+      checks.he:83:11 call
+        checks.he:83:11 name compared
+        checks.he:83:20 name three
+      checks.he:83:26 string " "
+      checks.he:83:29 call
+        checks.he:83:29 name compared
+        checks.he:83:38 call
+          checks.he:83:38 name list_of
+          checks.he:83:46 int 1
+      checks.he:83:49 string " "
+      checks.he:83:52 call
+        checks.he:83:52 name compared
+        checks.he:83:61 null
+checks.he:84:1 expression
+  checks.he:84:1 builtin `println`
+    checks.he:84:9 text
+      checks.he:84:11 call
+        checks.he:84:11 name combined
+        checks.he:84:20 name three
+        checks.he:84:27 call
+          checks.he:84:27 name list_of
+          checks.he:84:35 int 1
+      checks.he:84:38 string " "
+      checks.he:84:41 call
+        checks.he:84:41 name combined
+        checks.he:84:50 null
+        checks.he:84:56 name three
+      checks.he:84:62 string " "
+      checks.he:84:65 call
+        checks.he:84:65 name combined
+        checks.he:84:74 call
+          checks.he:84:74 name list_of
+          checks.he:84:82 int 1
+        checks.he:84:86 new
+          checks.he:84:90 struct Node
+            checks.he:84:97 set value
+              checks.he:84:104 int 9
+            checks.he:84:107 set next
+              checks.he:84:113 null
+checks.he:85:1 expression
+  checks.he:85:1 builtin `println`
+    checks.he:85:9 text
+      checks.he:85:11 call
+        checks.he:85:11 name length
+        checks.he:85:18 name three
+      checks.he:85:24 string " "
+      checks.he:85:27 field value
+        checks.he:85:27 call
+          checks.he:85:27 name last_or_new
+          checks.he:85:39 null
+      checks.he:85:50 string " "
+      checks.he:85:53 field value
+        checks.he:85:53 call
+          checks.he:85:53 name last_or_new
+          checks.he:85:65 name three
+      checks.he:85:77 string " "
+      checks.he:85:80 call
+        checks.he:85:80 name first_large
+        checks.he:85:92 name three
+      checks.he:85:98 string " "
+      checks.he:85:101 call
+        checks.he:85:101 name first_large
+        checks.he:85:113 null
+checks.he:86:1 if
+  checks.he:86:5 name three
+checks.he:86:1 then
+  checks.he:86:14 expression
+    checks.he:86:14 builtin `println`
+      checks.he:86:22 field value
+        checks.he:86:22 call
+          checks.he:86:22 name last
+          checks.he:86:27 name three
+checks.he:87:1 expression
+  checks.he:87:1 builtin `println`
+    checks.he:87:9 call
+      checks.he:87:9 name skip
+      checks.he:87:14 list
+        checks.he:87:15 name three
+        checks.he:87:22 null
+        checks.he:87:28 name three
+checks.he:88:1 expression
+  checks.he:88:1 builtin `println`
+    checks.he:88:9 text
+      checks.he:88:11 call
+        checks.he:88:11 name matched
+        checks.he:88:19 int 1
+        checks.he:88:22 name three
+      checks.he:88:28 string " "
+      checks.he:88:31 call
+        checks.he:88:31 name matched
+        checks.he:88:39 int 2
+        checks.he:88:42 null
+      checks.he:88:47 string " "
+      checks.he:88:50 call
+        checks.he:88:50 name matched
+        checks.he:88:58 int 1
+        checks.he:88:61 null
+checks.he:103:5 let tree: auto
+  checks.he:103:12 new
+    checks.he:103:16 call
+      checks.he:103:16 field Branch
+        checks.he:103:16 name Tree
+      checks.he:103:28 new
+        checks.he:103:32 field Leaf
+          checks.he:103:32 name Tree
+      checks.he:103:43 null
+checks.he:104:1 expression
+  checks.he:104:1 builtin `println`
+    checks.he:104:9 call
+      checks.he:104:9 field size
+        checks.he:104:9 name tree
+checks.he:105:5 let copy: auto
+  checks.he:105:12 name three
+checks.he:106:1 if
+  checks.he:106:5 name copy
+checks.he:106:1 then
+  checks.he:106:13 expression
+    checks.he:106:13 builtin `println`
+      checks.he:106:22 field value
+        checks.he:106:22 unary `*`
+          checks.he:106:23 name copy
+checks.he:109:5 let sure: auto
+  checks.he:109:12 new
+    checks.he:109:16 int 1
+checks.he:110:5 let maybe: ?*int
+  checks.he:110:20 name sure
+checks.he:111:1 expression
+  checks.he:111:1 builtin `println`
+    checks.he:111:9 binary `==` at checks.he:111:15
+      checks.he:111:9 name maybe
+      checks.he:111:18 name sure
+checks.he:112:5 let two: list<?*int>
+  checks.he:112:24 list
+    checks.he:112:25 name sure
+    checks.he:112:31 null
+checks.he:113:1 expression
+  checks.he:113:1 builtin `println`
+    checks.he:113:9 binary `==` at checks.he:113:16
+      checks.he:113:9 index
+        checks.he:113:9 name two
+        checks.he:113:13 int 1
+      checks.he:113:19 null
+checks.he:116:5 let kept: ?*int
+  checks.he:116:19 new
+    checks.he:116:23 int 3
+checks.he:117:1 if
+  checks.he:117:5 name kept
+checks.he:117:1 then
+  checks.he:118:9 let get: auto
+    checks.he:118:15 function
+      checks.he:118:15 returns auto
+      checks.he:118:23 unary `*`
+        checks.he:118:24 name kept
+  checks.he:119:5 expression
+    checks.he:119:5 builtin `println`
+      checks.he:119:13 call
+        checks.he:119:13 name get
+=== types
+checks.he:15:8 struct Node
+  checks.he:15:15 field value: int
+  checks.he:15:27 field next: ?*Node
+checks.he:91:6 enum Tree
+  checks.he:91:13 variant Leaf
+  checks.he:91:19 variant Branch
+    checks.he:91:26 field left: ?*Tree
+    checks.he:91:40 field right: ?*Tree
+checks.he:16:4 fn list_of
+  checks.he:16:12 param count: int
+  checks.he:16:4 returns ?*Node
+  checks.he:17:9 let first: ?*Node
+    checks.he:17:25 null : ?*Node
+  checks.he:18:5 for i
+    checks.he:18:15 int 0 : int
+    checks.he:18:18 name count (variable) : int
+  checks.he:18:5 do
+    checks.he:18:27 assign
+      checks.he:18:27 name first (variable) : ?*Node
+      checks.he:18:35 new : *Node
+        checks.he:18:39 struct Node : Node
+          checks.he:18:46 set value (0)
+            checks.he:18:53 binary `-` at checks.he:18:59 : int
+              checks.he:18:53 name count (variable) : int
+              checks.he:18:61 name i (variable) : int
+          checks.he:18:64 set next (1)
+            checks.he:18:70 name first (variable) : ?*Node
+  checks.he:19:5 return
+    checks.he:19:8 name first (variable) : ?*Node
+checks.he:22:4 fn in_if
+  checks.he:22:10 param p: ?*Node
+  checks.he:22:4 returns int
+  checks.he:23:5 if
+    checks.he:23:9 name p (variable) : ?*Node
+  checks.he:23:5 then
+    checks.he:23:14 return
+      checks.he:23:17 field value (field 0) : int
+        checks.he:23:17 name p (variable) : *Node
+  checks.he:24:5 return
+    checks.he:24:8 int 0 : int
+checks.he:26:4 fn early
+  checks.he:26:10 param p: ?*Node
+  checks.he:26:4 returns int
+  checks.he:27:5 if
+    checks.he:27:9 unary `!` : bool
+      checks.he:27:10 name p (variable) : ?*Node
+  checks.he:27:5 then
+    checks.he:27:15 return
+      checks.he:27:18 int 0 : int
+  checks.he:28:9 let sure: *Node
+    checks.he:28:23 name p (variable) : *Node
+  checks.he:29:5 return
+    checks.he:29:8 binary `+` at checks.he:29:19 : int
+      checks.he:29:8 field value (field 0) : int
+        checks.he:29:8 name sure (variable) : *Node
+      checks.he:29:21 field value (field 0) : int
+        checks.he:29:21 name p (variable) : *Node
+checks.he:31:4 fn compared
+  checks.he:31:13 param p: ?*Node
+  checks.he:31:4 returns int
+  checks.he:32:5 if
+    checks.he:32:9 binary `==` at checks.he:32:11 : bool
+      checks.he:32:9 name p (variable) : ?*Node
+      checks.he:32:14 null : ?*Node
+  checks.he:32:5 then
+    checks.he:32:22 return
+      checks.he:32:25 int 0 : int
+  checks.he:32:5 else
+    checks.he:32:29 if
+      checks.he:32:35 binary `!=` at checks.he:32:40 : bool
+        checks.he:32:35 null : ?*Node
+        checks.he:32:43 field next (field 1) : ?*Node
+          checks.he:32:43 name p (variable) : *Node
+    checks.he:32:29 then
+      checks.he:32:53 return
+        checks.he:32:56 field value (field 0) : int
+          checks.he:32:56 field next (field 1) : *Node
+            checks.he:32:56 name p (variable) : *Node
+  checks.he:33:5 return
+    checks.he:33:8 field value (field 0) : int
+      checks.he:33:8 name p (variable) : *Node
+checks.he:35:4 fn combined
+  checks.he:35:13 param a: ?*Node
+  checks.he:35:24 param b: ?*Node
+  checks.he:35:4 returns int
+  checks.he:36:5 if
+    checks.he:36:9 binary `&&` at checks.he:36:16 : bool
+      checks.he:36:9 binary `&&` at checks.he:36:11 : bool
+        checks.he:36:9 name a (variable) : ?*Node
+        checks.he:36:14 name b (variable) : ?*Node
+      checks.he:36:19 binary `<` at checks.he:36:27 : bool
+        checks.he:36:19 field value (field 0) : int
+          checks.he:36:19 name a (variable) : *Node
+        checks.he:36:29 field value (field 0) : int
+          checks.he:36:29 name b (variable) : *Node
+  checks.he:36:5 then
+    checks.he:36:40 return
+      checks.he:36:43 int 1 : int
+  checks.he:37:5 if
+    checks.he:37:9 binary `||` at checks.he:37:12 : bool
+      checks.he:37:9 unary `!` : bool
+        checks.he:37:10 name a (variable) : ?*Node
+      checks.he:37:15 unary `!` : bool
+        checks.he:37:16 name b (variable) : ?*Node
+  checks.he:37:5 then
+    checks.he:37:21 return
+      checks.he:37:24 int 2 : int
+  checks.he:38:5 if
+    checks.he:38:9 unary `!` : bool
+      checks.he:38:11 binary `||` at checks.he:38:26 : bool
+        checks.he:38:11 binary `==` at checks.he:38:18 : bool
+          checks.he:38:11 field next (field 1) : ?*Node
+            checks.he:38:11 name a (variable) : *Node
+          checks.he:38:21 null : ?*Node
+        checks.he:38:29 binary `==` at checks.he:38:42 : bool
+          checks.he:38:29 field value (field 0) : int
+            checks.he:38:29 field next (field 1) : *Node
+              checks.he:38:29 name a (variable) : *Node
+          checks.he:38:45 int 2 : int
+  checks.he:38:5 then
+    checks.he:38:51 return
+      checks.he:38:54 int 3 : int
+  checks.he:39:5 return
+    checks.he:39:8 binary `+` at checks.he:39:16 : int
+      checks.he:39:8 field value (field 0) : int
+        checks.he:39:8 name a (variable) : *Node
+      checks.he:39:18 field value (field 0) : int
+        checks.he:39:18 name b (variable) : *Node
+checks.he:41:4 fn length
+  checks.he:41:11 param p: ?*Node
+  checks.he:41:4 returns int
+  checks.he:42:9 let count: auto
+    checks.he:42:17 int 0 : int
+  checks.he:43:5 while
+    checks.he:43:12 name p (variable) : ?*Node
+  checks.he:43:5 do
+    checks.he:44:9 update `+` at checks.he:44:15
+      checks.he:44:9 name count (variable) : int
+      checks.he:44:18 int 1 : int
+    checks.he:45:9 assign
+      checks.he:45:9 name p (variable) : ?*Node
+      checks.he:45:13 field next (field 1) : ?*Node
+        checks.he:45:13 name p (variable) : *Node
+  checks.he:47:5 return
+    checks.he:47:8 name count (variable) : int
+checks.he:49:4 fn last
+  checks.he:49:9 param p: *Node
+  checks.he:49:4 returns *Node
+  checks.he:50:5 while
+    checks.he:50:12 field next (field 1) : ?*Node
+      checks.he:50:12 name p (variable) : *Node
+  checks.he:50:5 do
+    checks.he:50:22 assign
+      checks.he:50:22 name p (variable) : *Node
+      checks.he:50:26 field next (field 1) : *Node
+        checks.he:50:26 name p (variable) : *Node
+  checks.he:51:5 return
+    checks.he:51:8 name p (variable) : *Node
+checks.he:53:4 fn last_or_new
+  checks.he:53:16 param p: ?*Node
+  checks.he:53:4 returns *Node
+  checks.he:54:5 if
+    checks.he:54:9 unary `!` : bool
+      checks.he:54:10 name p (variable) : ?*Node
+  checks.he:54:5 then
+    checks.he:54:15 assign
+      checks.he:54:15 name p (variable) : ?*Node
+      checks.he:54:19 new : *Node
+        checks.he:54:23 struct Node : Node
+          checks.he:54:30 set value (0)
+            checks.he:54:37 int 77 : int
+          checks.he:54:41 set next (1)
+            checks.he:54:47 null : ?*Node
+  checks.he:55:5 return
+    checks.he:55:8 name p (variable) : *Node
+checks.he:57:4 fn first_large
+  checks.he:57:16 param p: ?*Node
+  checks.he:57:4 returns int
+  checks.he:58:5 while
+    checks.he:58:12 bool true : bool
+  checks.he:58:5 do
+    checks.he:59:9 if
+      checks.he:59:13 unary `!` : bool
+        checks.he:59:14 name p (variable) : ?*Node
+    checks.he:59:9 then
+      checks.he:59:19 break
+    checks.he:60:9 if
+      checks.he:60:13 binary `>` at checks.he:60:21 : bool
+        checks.he:60:13 field value (field 0) : int
+          checks.he:60:13 name p (variable) : *Node
+        checks.he:60:23 int 1 : int
+    checks.he:60:9 then
+      checks.he:60:28 return
+        checks.he:60:31 field value (field 0) : int
+          checks.he:60:31 name p (variable) : *Node
+    checks.he:61:9 assign
+      checks.he:61:9 name p (variable) : ?*Node
+      checks.he:61:13 field next (field 1) : ?*Node
+        checks.he:61:13 name p (variable) : *Node
+  checks.he:63:5 return
+    checks.he:63:8 int -1 : int
+checks.he:65:4 fn skip
+  checks.he:65:9 param items: list<?*Node>
+  checks.he:65:4 returns int
+  checks.he:66:9 let sum: auto
+    checks.he:66:15 int 0 : int
+  checks.he:67:5 for item
+    checks.he:67:18 name items (variable) : list<?*Node>
+  checks.he:67:5 do
+    checks.he:68:9 if
+      checks.he:68:13 unary `!` : bool
+        checks.he:68:14 name item (variable) : ?*Node
+    checks.he:68:9 then
+      checks.he:68:22 continue
+    checks.he:69:9 update `+` at checks.he:69:13
+      checks.he:69:9 name sum (variable) : int
+      checks.he:69:16 field value (field 0) : int
+        checks.he:69:16 name item (variable) : *Node
+  checks.he:71:5 return
+    checks.he:71:8 name sum (variable) : int
+checks.he:73:4 fn matched
+  checks.he:73:12 param n: int
+  checks.he:73:20 param p: ?*Node
+  checks.he:73:4 returns int
+  checks.he:74:5 match
+    checks.he:74:12 name n (variable) : int
+  checks.he:75:9 arm value
+    checks.he:75:9 int 1 : int
+    checks.he:75:13 if
+      checks.he:75:17 unary `!` : bool
+        checks.he:75:18 name p (variable) : ?*Node
+    checks.he:75:13 then
+      checks.he:75:23 return
+        checks.he:75:26 int 0 : int
+  checks.he:76:9 arm value
+    checks.he:76:9 int 2 : int
+    checks.he:76:13 assign
+      checks.he:76:13 name p (variable) : ?*Node
+      checks.he:76:17 new : *Node
+        checks.he:76:21 struct Node : Node
+          checks.he:76:28 set value (0)
+            checks.he:76:35 int 5 : int
+          checks.he:76:38 set next (1)
+            checks.he:76:44 null : ?*Node
+  checks.he:74:5 else
+    checks.he:77:16 expression
+      checks.he:77:16 builtin `exit` : void
+        checks.he:77:21 int 1 : int
+  checks.he:79:5 return
+    checks.he:79:8 field value (field 0) : int
+      checks.he:79:8 name p (variable) : *Node
+checks.he:92:9 fn Tree.size
+  checks.he:92:14 param self: *Tree
+  checks.he:92:9 returns int
+  checks.he:93:5 match
+    checks.he:93:12 name self (variable) : *Tree
+  checks.he:94:9 arm Leaf (variant 0)
+    checks.he:94:16 return
+      checks.he:94:19 int 1 : int
+  checks.he:95:9 arm Branch left right (variant 1)
+    checks.he:96:17 let size: auto
+      checks.he:96:24 int 1 : int
+    checks.he:97:13 if
+      checks.he:97:17 name left (variable) : ?*Tree
+    checks.he:97:13 then
+      checks.he:97:25 update `+` at checks.he:97:30
+        checks.he:97:25 name size (variable) : int
+        checks.he:97:33 call (method) : int
+          checks.he:97:33 field size (method) : func(*Tree) -> int
+            checks.he:97:33 name left (variable) : *Tree
+    checks.he:98:13 if
+      checks.he:98:17 name right (variable) : ?*Tree
+    checks.he:98:13 then
+      checks.he:98:26 update `+` at checks.he:98:31
+        checks.he:98:26 name size (variable) : int
+        checks.he:98:34 call (method) : int
+          checks.he:98:34 field size (method) : func(*Tree) -> int
+            checks.he:98:34 name right (variable) : *Tree
+    checks.he:99:13 return
+      checks.he:99:16 name size (variable) : int
+checks.he:81:5 let three: auto
+  checks.he:81:13 call (function) : ?*Node
+    checks.he:81:13 name list_of (function) : func(int) -> ?*Node
+    checks.he:81:21 int 3 : int
+checks.he:82:1 expression
+  checks.he:82:1 builtin `println` : void
+    checks.he:82:9 text : string
+      checks.he:82:11 call (function) : int
+        checks.he:82:11 name in_if (function) : func(?*Node) -> int
+        checks.he:82:17 name three (variable) : ?*Node
+      checks.he:82:23 string " " : string
+      checks.he:82:26 call (function) : int
+        checks.he:82:26 name in_if (function) : func(?*Node) -> int
+        checks.he:82:32 null : ?*Node
+      checks.he:82:37 string " " : string
+      checks.he:82:40 call (function) : int
+        checks.he:82:40 name early (function) : func(?*Node) -> int
+        checks.he:82:46 name three (variable) : ?*Node
+      checks.he:82:52 string " " : string
+      checks.he:82:55 call (function) : int
+        checks.he:82:55 name early (function) : func(?*Node) -> int
+        checks.he:82:61 null : ?*Node
+checks.he:83:1 expression
+  checks.he:83:1 builtin `println` : void
+    checks.he:83:9 text : string
+      checks.he:83:11 call (function) : int
+        checks.he:83:11 name compared (function) : func(?*Node) -> int
+        checks.he:83:20 name three (variable) : ?*Node
+      checks.he:83:26 string " " : string
+      checks.he:83:29 call (function) : int
+        checks.he:83:29 name compared (function) : func(?*Node) -> int
+        checks.he:83:38 call (function) : ?*Node
+          checks.he:83:38 name list_of (function) : func(int) -> ?*Node
+          checks.he:83:46 int 1 : int
+      checks.he:83:49 string " " : string
+      checks.he:83:52 call (function) : int
+        checks.he:83:52 name compared (function) : func(?*Node) -> int
+        checks.he:83:61 null : ?*Node
+checks.he:84:1 expression
+  checks.he:84:1 builtin `println` : void
+    checks.he:84:9 text : string
+      checks.he:84:11 call (function) : int
+        checks.he:84:11 name combined (function) : func(?*Node, ?*Node) -> int
+        checks.he:84:20 name three (variable) : ?*Node
+        checks.he:84:27 call (function) : ?*Node
+          checks.he:84:27 name list_of (function) : func(int) -> ?*Node
+          checks.he:84:35 int 1 : int
+      checks.he:84:38 string " " : string
+      checks.he:84:41 call (function) : int
+        checks.he:84:41 name combined (function) : func(?*Node, ?*Node) -> int
+        checks.he:84:50 null : ?*Node
+        checks.he:84:56 name three (variable) : ?*Node
+      checks.he:84:62 string " " : string
+      checks.he:84:65 call (function) : int
+        checks.he:84:65 name combined (function) : func(?*Node, ?*Node) -> int
+        checks.he:84:74 call (function) : ?*Node
+          checks.he:84:74 name list_of (function) : func(int) -> ?*Node
+          checks.he:84:82 int 1 : int
+        checks.he:84:86 new : *Node
+          checks.he:84:90 struct Node : Node
+            checks.he:84:97 set value (0)
+              checks.he:84:104 int 9 : int
+            checks.he:84:107 set next (1)
+              checks.he:84:113 null : ?*Node
+checks.he:85:1 expression
+  checks.he:85:1 builtin `println` : void
+    checks.he:85:9 text : string
+      checks.he:85:11 call (function) : int
+        checks.he:85:11 name length (function) : func(?*Node) -> int
+        checks.he:85:18 name three (variable) : ?*Node
+      checks.he:85:24 string " " : string
+      checks.he:85:27 field value (field 0) : int
+        checks.he:85:27 call (function) : *Node
+          checks.he:85:27 name last_or_new (function) : func(?*Node) -> *Node
+          checks.he:85:39 null : ?*Node
+      checks.he:85:50 string " " : string
+      checks.he:85:53 field value (field 0) : int
+        checks.he:85:53 call (function) : *Node
+          checks.he:85:53 name last_or_new (function) : func(?*Node) -> *Node
+          checks.he:85:65 name three (variable) : ?*Node
+      checks.he:85:77 string " " : string
+      checks.he:85:80 call (function) : int
+        checks.he:85:80 name first_large (function) : func(?*Node) -> int
+        checks.he:85:92 name three (variable) : ?*Node
+      checks.he:85:98 string " " : string
+      checks.he:85:101 call (function) : int
+        checks.he:85:101 name first_large (function) : func(?*Node) -> int
+        checks.he:85:113 null : ?*Node
+checks.he:86:1 if
+  checks.he:86:5 name three (variable) : ?*Node
+checks.he:86:1 then
+  checks.he:86:14 expression
+    checks.he:86:14 builtin `println` : void
+      checks.he:86:22 field value (field 0) : int
+        checks.he:86:22 call (function) : *Node
+          checks.he:86:22 name last (function) : func(*Node) -> *Node
+          checks.he:86:27 name three (variable) : *Node
+checks.he:87:1 expression
+  checks.he:87:1 builtin `println` : void
+    checks.he:87:9 call (function) : int
+      checks.he:87:9 name skip (function) : func(list<?*Node>) -> int
+      checks.he:87:14 list : list<?*Node>
+        checks.he:87:15 name three (variable) : ?*Node
+        checks.he:87:22 null : ?*Node
+        checks.he:87:28 name three (variable) : ?*Node
+checks.he:88:1 expression
+  checks.he:88:1 builtin `println` : void
+    checks.he:88:9 text : string
+      checks.he:88:11 call (function) : int
+        checks.he:88:11 name matched (function) : func(int, ?*Node) -> int
+        checks.he:88:19 int 1 : int
+        checks.he:88:22 name three (variable) : ?*Node
+      checks.he:88:28 string " " : string
+      checks.he:88:31 call (function) : int
+        checks.he:88:31 name matched (function) : func(int, ?*Node) -> int
+        checks.he:88:39 int 2 : int
+        checks.he:88:42 null : ?*Node
+      checks.he:88:47 string " " : string
+      checks.he:88:50 call (function) : int
+        checks.he:88:50 name matched (function) : func(int, ?*Node) -> int
+        checks.he:88:58 int 1 : int
+        checks.he:88:61 null : ?*Node
+checks.he:103:5 let tree: auto
+  checks.he:103:12 new : *Tree
+    checks.he:103:16 call (variant) : Tree
+      checks.he:103:16 field Branch (variant 1) : Tree
+        checks.he:103:16 name Tree (type) : none
+      checks.he:103:28 new : *Tree
+        checks.he:103:32 field Leaf (variant 0) : Tree
+          checks.he:103:32 name Tree (type) : none
+      checks.he:103:43 null : ?*Tree
+checks.he:104:1 expression
+  checks.he:104:1 builtin `println` : void
+    checks.he:104:9 call (method) : int
+      checks.he:104:9 field size (method) : func(*Tree) -> int
+        checks.he:104:9 name tree (variable) : *Tree
+checks.he:105:5 let copy: auto
+  checks.he:105:12 name three (variable) : ?*Node
+checks.he:106:1 if
+  checks.he:106:5 name copy (variable) : ?*Node
+checks.he:106:1 then
+  checks.he:106:13 expression
+    checks.he:106:13 builtin `println` : void
+      checks.he:106:22 field value (field 0) : int
+        checks.he:106:22 unary `*` : Node
+          checks.he:106:23 name copy (variable) : *Node
+checks.he:109:5 let sure: auto
+  checks.he:109:12 new : *int
+    checks.he:109:16 int 1 : int
+checks.he:110:5 let maybe: ?*int
+  checks.he:110:20 name sure (variable) : *int
+checks.he:111:1 expression
+  checks.he:111:1 builtin `println` : void
+    checks.he:111:9 binary `==` at checks.he:111:15 : bool
+      checks.he:111:9 name maybe (variable) : ?*int
+      checks.he:111:18 name sure (variable) : *int
+checks.he:112:5 let two: list<?*int>
+  checks.he:112:24 list : list<?*int>
+    checks.he:112:25 name sure (variable) : *int
+    checks.he:112:31 null : ?*int
+checks.he:113:1 expression
+  checks.he:113:1 builtin `println` : void
+    checks.he:113:9 binary `==` at checks.he:113:16 : bool
+      checks.he:113:9 index : ?*int
+        checks.he:113:9 name two (variable) : list<?*int>
+        checks.he:113:13 int 1 : int
+      checks.he:113:19 null : ?*int
+checks.he:116:5 let kept: ?*int
+  checks.he:116:19 new : *int
+    checks.he:116:23 int 3 : int
+checks.he:117:1 if
+  checks.he:117:5 name kept (variable) : ?*int
+checks.he:117:1 then
+  checks.he:118:9 let get: auto
+    checks.he:118:15 function (uses kept) : func() -> int
+      checks.he:118:15 returns int
+      checks.he:118:23 unary `*` : int
+        checks.he:118:24 name kept (variable) : *int
+  checks.he:119:5 expression
+    checks.he:119:5 builtin `println` : void
+      checks.he:119:13 call (function) : int
+        checks.he:119:13 name get (variable) : func() -> int

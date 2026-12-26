@@ -1,31 +1,36 @@
 // Generates functions, and the ones that call C.
 
+use <std.assert> { not_null }
 use <std.string>
-use "../errors.he" { report, stop_if_errors }
+use "../errors.he" { Loc, report, show_loc, stop_if_errors }
 use "generator.he" { Copy, Generator }
 use "instructions.he" {
-    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, load,
+    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, item_address, load,
     start_function, store
 }
+use "memory.he" { gen_alloc }
 use "statements.he" { gen_return, gen_stmts }
 use "strings.he" { gen_c_string, gen_constant, gen_string_from_c }
 use "types.he" { global_name, llvm_type }
-use "../tree/declarations.he" { Function, full_name }
-use "../tree/types.he" { Type, TypeKind, is_huge, substitute_all }
+use "../tree/declarations.he" { Function, full_name, visible_type }
+use "../tree/expressions.he" { Closure }
+use "../tree/types.he" { Type, TypeKind, is_huge, ret_of, show_type, substitute_all }
 
 pub fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
     g.function = function
+    gen_body(g, function)
+    finish_function(g, helium_signature(g, function))
+}
+
+fn gen_body(g: *Generator, function: *Function) {
     gen_frame(g)
     for (i, param in function.params) {
-        create_variable(g, param.variable, "%arg." + string(i))
+        create_variable(g, not_null(param.variable), "%arg." + string(i))
     }
 
-    if (function.body_expr) {
-        gen_return(g, function.body_expr)
-    } else {
-        gen_stmts(g, function.body.stmts)
-    }
+    let body = function.body
+    if (body) { gen_stmts(g, body.stmts) } else { gen_return(g, function.body_expr) }
 
     if (!g.is_ended) {
         if (function.ret.kind == TypeKind.Void) {
@@ -34,7 +39,115 @@ pub fn gen_function(g: *Generator, function: *Function) {
             end_block(g, "unreachable") // the checker made sure we can't get here
         }
     }
-    finish_function(g, helium_signature(g, function))
+}
+
+// A function that is a value: a pointer to its code, which the addresses of the variables that it uses follow.
+pub fn gen_closure(g: *Generator, node: *Closure) -> string {
+    let name = "@closure.{g.closures}"
+    g.closures += 1
+
+    // Generate its code now, in the middle of the function that it is in.
+    let outer = *g
+    let slots: list<string> = []
+    for (variable in node.captures) { slots.push(variable.slot) }
+    start_function(g)
+    g.function = node.function
+    g.loops = []
+    for (i, variable in node.captures) {
+        variable.slot = load(g, "ptr", item_address(g, "ptr", "%closure", string(i + 1)))
+    }
+    gen_body(g, node.function)
+    let params = ["ptr %closure"]
+    for (i, type in node.function.type.params) { params.push(llvm_type(g, type) + " %arg." + string(i)) }
+    let ret = llvm_type(g, ret_of(node.function.type))
+    finish_function(g, "define internal " + ret + " " + name + "(" + string.join(params, ", ") + ")")
+
+    g.function = outer.function
+    g.frame = outer.frame
+    g.caller = outer.caller
+    g.allocations = outer.allocations
+    g.body = outer.body
+    g.next_value = outer.next_value
+    g.next_label = outer.next_label
+    g.block = outer.block
+    g.is_ended = outer.is_ended
+    g.loops = outer.loops
+    for (i, variable in node.captures) { variable.slot = slots[i] }
+
+    if (slots.len == 0) {
+        string.append(g.out, name + ".value = private constant \{ ptr } \{ ptr " + name + " }\n\n")
+        -> name + ".value"
+    }
+    let closure = gen_alloc(g, string(8 * (slots.len + 1)), false)
+    store(g, "ptr", name, closure)
+    for (i, slot in slots) { store(g, "ptr", slot, item_address(g, "ptr", closure, string(i + 1))) }
+    -> closure
+}
+
+// Turns a declared function into a value, which is called like a closure. `type` is its Func.
+pub fn use_function_value(g: *Generator, function: string, type: *Type) -> string {
+    let name = suffixed(function, ".value")
+    if (!g.function_values.add(name)) { -> name }
+    let params = ["ptr %closure"]
+    let args: list<string> = []
+    for (i, param in type.params) {
+        let arg = llvm_type(g, param) + " %arg." + string(i)
+        params.push(arg)
+        args.push(arg)
+    }
+    let ret = llvm_type(g, ret_of(type))
+    let code = suffixed(function, ".code")
+    let result = "%result = "
+    let end = "ret " + ret + " %result"
+    if (ret_of(type).kind == TypeKind.Void) {
+        result = ""
+        end = "ret void"
+    }
+    string.append(g.out, "define internal " + ret + " " + code + "(" + string.join(params, ", ") + ") \{\n")
+    string.append(g.out, "  " + result + "call " + ret + " " + function + "(" + string.join(args, ", ") + ")\n  " + end + "\n}\n")
+    string.append(g.out, name + " = private constant \{ ptr } \{ ptr " + code + " }\n\n")
+    -> name
+}
+
+// Makes a function that C can call from a declared one. `type` is a CFunc.
+pub fn use_c_callback(g: *Generator, loc: Loc, function: string, type: *Type) -> string {
+    let kinds = ""
+    for (param in type.params) { kinds += "." + c_type(g, param) }
+    let name = suffixed(function, ".c." + c_type(g, ret_of(type)) + kinds)
+    if (!g.function_values.add(name)) { -> name }
+    let params: list<string> = []
+    let args: list<string> = []
+    let body = ""
+    for (i, param in type.params) {
+        params.push(c_type(g, param) + c_extension(param) + " %arg.{i}")
+        if (param.kind == TypeKind.CInt) {
+            body += "  %int.{i} = sext i32 %arg.{i} to i64\n"
+            args.push("i64 %int.{i}")
+        } else {
+            if (param.kind == TypeKind.Pointer && !param.is_nullable) {
+                let message = gen_constant(g, "C passed null to a function that takes a {show_type(param)}")
+                body += "  call void @helium.check_from_c(ptr %arg.{i}, ptr {gen_constant(g, show_loc(loc))}, ptr {message})\n"
+            }
+            args.push(llvm_type(g, param) + " %arg.{i}")
+        }
+    }
+    let ret = c_type(g, ret_of(type))
+    let call = "call " + llvm_type(g, visible_type(ret_of(type))) + " " + function + "(" + string.join(args, ", ") + ")\n"
+    if (ret_of(type).kind == TypeKind.Void) {
+        body += "  " + call + "  ret void\n"
+    } elif (ret_of(type).kind == TypeKind.CInt) {
+        body += "  %result = " + call + "  %int = trunc i64 %result to i32\n  ret i32 %int\n"
+    } else {
+        body += "  %result = " + call + "  ret " + ret + " %result\n"
+    }
+    string.append(g.out, "define internal" + c_extension(ret_of(type)) + " " + ret + " " + name + "(" + string.join(params, ", ") + ") \{\n" + body + "}\n\n")
+    -> name
+}
+
+// A name with something added, which goes inside of the quotes if it has them
+fn suffixed(name: string, end: string) -> string {
+    if (name[name.len - 1] == '"') { -> name[:name.len - 1] + end + "\"" }
+    -> name + end
 }
 
 // Adds the current function to the list of the ones that are running, which is what a trace shows. Each has a
@@ -64,7 +177,7 @@ fn helium_signature(g: *Generator, function: *Function) -> string {
     for (i, type in types) {
         params.push(llvm_type(g, type) + " %arg." + string(i))
     }
-    -> "define internal " + llvm_type(g, function.type.ret) + " @" + function_name(function, g.bindings.types) + "(" + string.join(params, ", ") + ")"
+    -> "define internal " + llvm_type(g, ret_of(function.type)) + " @" + function_name(function, g.bindings.types) + "(" + string.join(params, ", ") + ")"
 }
 
 fn function_name(function: *Function, type_args: list<*Type>) -> string =
@@ -120,11 +233,19 @@ pub fn gen_extern_function(g: *Generator, function: *Function) {
         end_block(g, "ret void")
     } else {
         let result = emit_value(g, call)
+        if (ret.kind == TypeKind.Pointer && !ret.is_nullable) {
+            check_from_c(g, result, function.name.loc, "`{name}` returned null; if it can, declare it to return ?{show_type(ret)}")
+        }
         if (ret.kind == TypeKind.CInt) { result = emit_value(g, "sext i32 " + result + " to i64") }
         if (ret.kind == TypeKind.String) { result = gen_string_from_c(g, result) }
-        end_block(g, "ret " + llvm_type(g, function.type.ret) + " " + result)
+        end_block(g, "ret " + llvm_type(g, ret_of(function.type)) + " " + result)
     }
     finish_function(g, helium_signature(g, function))
+}
+
+// Stops the program if C gives us a null where the program says that there can't be one.
+fn check_from_c(g: *Generator, pointer: string, loc: Loc, message: string) {
+    emit(g, "call void @helium.check_from_c(ptr {pointer}, ptr {gen_constant(g, show_loc(loc))}, ptr {gen_constant(g, message)})")
 }
 
 fn c_type(g: *Generator, type: *Type) -> string {

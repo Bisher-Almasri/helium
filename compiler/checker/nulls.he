@@ -1,0 +1,202 @@
+// Follows which pointers can't be null at the current place in the code, because of the checks around it. There, a
+// `?*T` counts as a `*T`.
+//
+// This works for variables, and for fields of them, like `node.next`. Something else may change a field after the
+// check, or a variable that a closure uses. The generator checks those again where they are used as a `*T`.
+
+use <std.string>
+use "checker.he" { Checker, fail }
+use "names.he" { find_variable }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Tok }
+use "../tree/expressions.he" { Expr, Variable }
+use "../tree/statements.he" { Scope, Stmt }
+use "../tree/types.he" { Type, TypeKind, is_nullable, same_type, show_type, with_nullable }
+
+// Whether a value of the type `actual` can be used where `expected` is needed
+pub fn fits(expected: *Type, actual: *Type) -> bool =
+    same_type(expected, actual) || (is_nullable(expected) && same_type(expected, with_nullable(actual, true)))
+
+// What the known pointers are called: `#4.next` is the field `next` of variable 4. Empty for other expressions.
+fn path_of(expr: *Expr) -> string {
+    match (expr.kind) {
+        Name(node) {
+            if (node.variable) { -> "#{node.variable.id}" }
+        }
+        Field(node) {
+            let base = path_of(node.base)
+            if (base != "") { -> "{base}.{node.name.value}" }
+        }
+        else {}
+    }
+    -> ""
+}
+
+// How an expression is written, for errors
+fn text_of(expr: *Expr) -> string {
+    match (expr.kind) {
+        Name(node) { -> node.name }
+        Field(node) {
+            let base = text_of(node.base)
+            if (base != "") { -> "{base}.{node.name.value}" }
+        }
+        else {}
+    }
+    -> ""
+}
+
+pub fn fail_null(c: *Checker, loc: Loc, expr: *Expr) -> *Type {
+    let text = text_of(expr)
+    if (text == "") {
+        -> fail(c, loc, "this {show_type(expr.type)} may be null; put it in a variable and check that first, as in `if (p) \{ ... }`")
+    }
+    -> fail(c, loc, "`{text}` may be null; check it first, as in `if ({text}) \{ ... }`")
+}
+
+// Makes an expression a `*T` if a check says that it isn't null.
+pub fn narrow(c: *Checker, expr: *Expr) {
+    if (!is_nullable(expr.type)) { -> }
+    let path = path_of(expr)
+    if (path == "" || !has(c.not_null, path)) { -> }
+    expr.type = with_nullable(expr.type, false)
+    expr.is_narrowed = true
+}
+
+// Undoes that, for a place where null is fine.
+pub fn widen(expr: *Expr) {
+    if (!expr.is_narrowed) { -> }
+    expr.type = with_nullable(expr.type, true)
+    expr.is_narrowed = false
+}
+
+fn has(paths: list<string>, path: string) -> bool {
+    for (other in paths) {
+        if (other == path) { -> true }
+    }
+    -> false
+}
+
+// These lists are shared, so none of them is ever changed.
+pub fn both(a: list<string>, b: list<string>) -> list<string> {
+    let result: list<string> = []
+    for (path in a) {
+        if (has(b, path)) { result.push(path) }
+    }
+    -> result
+}
+
+fn joined(a: list<string>, b: list<string>) -> list<string> {
+    if (b.len == 0) { -> a }
+    let result: list<string> = []
+    for (path in a) { result.push(path) }
+    for (path in b) {
+        if (!has(a, path)) { result.push(path) }
+    }
+    -> result
+}
+
+// What is known after a condition turned out to be true or false
+pub fn assume(c: *Checker, cond: *Expr, is_true: bool) {
+    c.not_null = joined(c.not_null, learned(cond, is_true))
+}
+
+fn learned(cond: *Expr, is_true: bool) -> list<string> {
+    match (cond.kind) {
+        Unary(op, operand) {
+            if (op == Tok.Not) { -> learned(operand, !is_true) }
+        }
+        Binary(op, lhs, rhs) {
+            // If `a && b` is false, it isn't clear which of them is.
+            if ((op.kind == Tok.And && is_true) || (op.kind == Tok.Or && !is_true)) {
+                -> joined(learned(lhs, is_true), learned(rhs, is_true))
+            }
+            if (op.kind == Tok.NotEqual || op.kind == Tok.Equal) {
+                if ((op.kind == Tok.NotEqual) != is_true) { -> [] }
+                if (is_null(rhs)) { -> learned(lhs, true) }
+                if (is_null(lhs)) { -> learned(rhs, true) }
+            }
+        }
+        else {
+            let path = path_of(cond)
+            if (is_true && path != "" && cond.type.kind == TypeKind.Pointer) { -> [path] }
+        }
+    }
+    -> []
+}
+
+pub fn is_null(expr: *Expr) -> bool {
+    match (expr.kind) {
+        Null { -> true }
+        else { -> false }
+    }
+}
+
+// Forgets what was known about something that is assigned to, and learns from the type of its new value.
+pub fn assigned(c: *Checker, target: *Expr, value: *Type) {
+    match (target.kind) {
+        Name(node) {
+            if (node.variable) { forget_variable(c, node.variable.id) }
+        }
+        Field(node) { forget_field(c, node.name.value) }
+        else {} // no path goes through it
+    }
+    let path = path_of(target)
+    if (path != "" && is_nullable(target.type) && value.kind == TypeKind.Pointer && !is_nullable(value)) {
+        c.not_null = joined(c.not_null, [path])
+    }
+}
+
+// For a variable whose first value isn't null
+pub fn learn(c: *Checker, variable: *Variable) {
+    c.not_null = joined(c.not_null, ["#{variable.id}"])
+}
+
+fn forget_variable(c: *Checker, id: int) {
+    let left: list<string> = []
+    for (path in c.not_null) {
+        if (path != "#{id}" && !string.starts_with(path, "#{id}.")) { left.push(path) }
+    }
+    c.not_null = left
+}
+
+// Forgets this field of every variable, since two of them may point to the same thing.
+fn forget_field(c: *Checker, name: string) {
+    let left: list<string> = []
+    for (path in c.not_null) {
+        if (!string.contains(path + ".", ".{name}.")) { left.push(path) }
+    }
+    c.not_null = left
+}
+
+// Forgets everything that a loop assigns to: when its body starts again, that may already have happened.
+pub fn forget_assigned(c: *Checker, scope: *Scope) {
+    if (c.not_null.len == 0) { -> }
+    for (stmt in scope.stmts) { forget_in_stmt(c, stmt) }
+}
+
+fn forget_in_stmt(c: *Checker, stmt: *Stmt) {
+    match (stmt.kind) {
+        Assign(target, _) {
+            match (target.kind) {
+                Name(node) {
+                    let variable = find_variable(c, node.name)
+                    if (variable) { forget_variable(c, variable.id) }
+                }
+                Field(node) { forget_field(c, node.name.value) }
+                else {}
+            }
+        }
+        Block(scope) { forget_assigned(c, scope) }
+        If(_, scope, else_stmt) {
+            forget_assigned(c, scope)
+            if (else_stmt) { forget_in_stmt(c, else_stmt) }
+        }
+        While(_, scope) { forget_assigned(c, scope) }
+        For(node) { forget_assigned(c, node.scope) }
+        Match(node) {
+            for (arm in node.arms) { forget_assigned(c, arm.scope) }
+            if (node.else_scope) { forget_assigned(c, node.else_scope) }
+        }
+        else {}
+    }
+}
