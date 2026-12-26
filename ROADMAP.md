@@ -11,9 +11,9 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 7 | One compiler | **done**: a clean machine with only `clang` builds Helium, and CI proves it on macOS and Linux |
 | 8 | Everyday comfort | **done**: the compiler's own source has no hand-counted loops left |
 | 9 | Generics and methods | **done**: `std/list.he` has one `sort`, not one for each type |
-| 10 | Modules | two libraries can both have a `max` |
-| 11 | Errors as values | `read_file` says why it failed |
-| 12 | Memory | a program can run for a day without growing |
+| 10 | Modules | **done**: two libraries can both have a `max` |
+| 11 | Errors as values | **done**: `read_file` says why it failed |
+| 12 | Memory | **done**: a program can run for a day without growing |
 | 13 | Floats and closures | the n-body benchmark and a sort by captured key both work |
 | 14 | Tools | the editor, formatter and compiler share one parser |
 | 15 | 1.0 | the language is written down, and stays compatible |
@@ -22,16 +22,16 @@ Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 12 to
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 22 libraries. All 186 tests
+Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 201 tests
 pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| All files share one namespace | using `<std.math>` takes the name `max` | 10 |
-| Failures don't say why | `read_file` | 11 |
-| Memory is never freed | joining one character to a string 20,000 times takes 231 MB | 12 |
+| There are no numbers with decimals | `<std.json>` keeps them as text | 13 |
+| A function value can't use variables from around it | sorting by a value that was looked up needs a list of pairs | 13 |
+| The extension has its own parser and checker | modules had to be written twice | 14 |
 
 ## Milestone 7: One compiler
 
@@ -90,18 +90,18 @@ point there and not at the caller.
 
 This breaks every program that uses a library, so do it before there are many of them.
 
-- [ ] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
-- [ ] `pub` marks what other files can see; everything else is private
-- [ ] An error when two files use each other's names in a way that can't work, with the path between them
-- [ ] Rename the library to fit: `map_list(xs, f)` becomes `list.map(xs, f)`
+- [x] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
+- [x] `pub` marks what other files can see; everything else is private
+- [x] An error when two files use each other's names in a way that can't work, with the path between them
+- [x] Rename the library to fit: `map_list(xs, f)` becomes `list.map(xs, f)`
 
 ## Milestone 11: Errors as values
 
-- [ ] `Result<T, E>` in the library
-- [ ] `?` after an expression returns the error to the caller
-- [ ] `std.io`, `std.fs`, `std.json` and `std.os` return a `Result` that says what went wrong
-- [ ] A warning for a `Result` that is ignored
-- [ ] A stack trace when a program panics
+- [x] `Result<T, E>` in the library
+- [x] `?` after an expression returns the error to the caller
+- [x] `std.io`, `std.fs`, `std.json` and `std.os` return a `Result` that says what went wrong
+- [x] A warning for a `Result` that is ignored
+- [x] A stack trace when a program panics
 
 Out-of-range indexes, null pointers and division by zero still stop the program. Those are bugs, not errors
 to handle.
@@ -112,11 +112,23 @@ to handle.
 string, and pointers can form cycles. Ownership rules would change what all of that means, and reference
 counting misses the cycles.
 
-- [ ] Try the [Boehm collector](https://github.com/ivmai/bdwgc) first. It only has to replace `malloc` in
+- [x] Try the [Boehm collector](https://github.com/ivmai/bdwgc) first. It only has to replace `malloc` in
       `helium.alloc`, and it allows for pointers into the middle of an object, which slices need
-- [ ] Measure the compiler and a long-running program with it before writing one just for Helium
-- [ ] Free what C functions get: a `string` argument is a new copy on every call
-- [ ] A string builder in the library with a clear name, and a note on when `+` is too slow
+- [x] Measure the compiler and a long-running program with it before writing one just for Helium
+- [x] Free what C functions get: a `string` argument is a new copy on every call
+- [x] A string builder in the library with a clear name, and a note on when `+` is too slow
+
+*Result:* Boehm works, but every user would have to install it. A collector just for Helium turned out to be simple:
+functions can't use top-level variables, so all pointers are on the stack or in the heap, and the compiler knows which
+memory has none in it. It is about 500 lines of IR in `compiler/generator/collector.he`, and faster:
+
+| | never freed | Boehm 8.2.12 | Helium's own |
+|---|---|---|---|
+| a program that keeps replacing its data | 0.61 s, 1548 MB | 0.78 s, 8 MB | 0.64 s, 13 MB |
+| the same with `--release` | 0.48 s, 1548 MB | 0.52 s, 8 MB | 0.23 s, 13 MB |
+| the compiler, checking itself | 0.10 s, 78 MB | 0.10 s, 40 MB | 0.09 s, 34 MB |
+
+It has no support for threads.
 
 ## Milestone 13: Floats and closures
 
@@ -165,6 +177,9 @@ These get expensive to change once code depends on them. The first four were mad
    write `?*T` for one that can be. `Maybe<T>` exists now, so this is the next one to decide.
 7. **Do method calls change the original?** *Decided:* `self` is a pointer when the method asks for one, and
    the caller doesn't have to write anything.
+8. **What type is an error?** The library uses `string` today: it is easy to show, and errors from different libraries
+   fit together with `?`. But a program can't tell a missing file from one that it may not read, other than by the text.
+   *Suggested:* decide before 1.0 whether `std.io`, `std.fs` and `std.os` return an enum with a kind instead.
 
 ## Not before 1.0
 

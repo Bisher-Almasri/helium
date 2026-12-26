@@ -45,6 +45,8 @@ one to compile it with. Then the result compiles itself twice more, to check tha
 Add `--release` to `run` or `build` for a faster program, which takes longer to build. Anything after the file
 name in `helium run` goes to the program. `helium example.he` is short for `helium build example.he`.
 
+With `--release`, errors while the program runs don't show how it got there.
+
 All errors in a program are reported at once, unless there are syntax errors: those come first.
 
 ```
@@ -139,7 +141,7 @@ fn greet() = println("Hello!")
 ```
 
 **Strings and lists** are indexed from 0. Going out of range stops the program with an error that
-says where, and so do using a null pointer and dividing by zero.
+says where, and how the program got there. So do using a null pointer and dividing by zero.
 
 ```he
 let s = "hello"
@@ -158,7 +160,7 @@ println(xs.len)        // 2
 `list<byte>`. `byte` keeps only the lowest 8 bits.
 
 **Structs** are copied when you assign or pass them. `new` puts a copy of a value on the heap and
-returns a pointer to it. Nothing is ever freed.
+returns a pointer to it. A garbage collector frees what the program can't reach anymore.
 
 ```he
 struct Node {
@@ -252,50 +254,94 @@ println(Pair { first: 1, second: "a" }.flip().first)  // a
 Generic code can't assume anything about a `T`: it can store, pass and return one, but not add, compare or print
 it. Pass a function for that, like `matches` above.
 
-**Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and
-`use <std.io>` is part of the standard library. They can only contain declarations. All files share
-one namespace.
+**Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and `use <std.io>` is part
+of the standard library. They can only contain declarations. Each file has its own names, and other files only see
+the ones that are marked `pub`.
+
+```he
+// shapes.he
+pub struct Square { side: int }
+pub fn area(square: Square) -> int = times(square.side, square.side)
+fn times(a: int, b: int) -> int = a * b    // only for this file
+```
+
+```he
+use "shapes.he"                    // shapes.area, shapes.Square
+use <std.math> { max, min }        // just max and min
+use <std.path> as paths            // paths.join, for when `path` is a variable
+
+println(shapes.area(shapes.Square { side: max(2, 3) }))
+```
+
+Fields and enum variants can be used wherever their type can. Methods need `pub` too, and have to be in the same
+file as their type. Two files may use each other.
+
+**Errors** are values. A function that can fail returns a `Result`, which is `Ok` with a value or `Failed` with an
+error:
+
+```he
+use <std.io>
+use <std.result> { Result }
+use <std.string>
+
+fn read_number(path: string) -> Result<int, string> {
+    let text = io.read_file(path)?      // if this is Failed, return that
+    -> string.parse_int(string.trim(text))
+}
+
+match (read_number("size.txt")) {
+    Ok(size) { println("the size is {size}") }
+    Failed(error) { println(error) }     // can't read `size.txt`: No such file or directory
+}
+println(read_number("size.txt").or(10))
+```
+
+`?` takes the value out of an `Ok`, and returns a `Failed` to the caller. At the top level, it shows the error and
+ends the program with exit code 1. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
+
+**The library**
 
 | Library | Contains |
 |---|---|
 | `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
-| `<std.bits>` | `bit_and`, `bit_or`, `bit_xor`, `bit_not`, `shift_left`, `shift_right`, single bits |
+| `<std.bits>` | `and`, `or`, `xor`, `not`, `shift_left`, `shift_right`, single bits |
 | `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
-| `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `sort` and others |
-| `<std.csv>` | `parse_csv`, `to_csv` |
+| `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `list.sort` and others |
+| `<std.csv>` | `parse`, `to_string` |
 | `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
-| `<std.flags>` | `parse_flags` for command-line options, `has_flag`, `flag_or` |
-| `<std.format>` | `format("{} is {}", [...])`, `format_table`, `format_size`, `group_digits`, `to_hex`, `parse_base` |
-| `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy_file`, `move_file`, `delete_file` |
+| `<std.flags>` | `parse` for command-line options, whose result has `has`, `get` and `get_or` |
+| `<std.format>` | `fill("{} is {}", [...])`, `table`, `size`, `group_digits`, `to_hex`, `parse_base` |
+| `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy`, `move`, `delete` |
 | `<std.hash>` | `hash_string`, `hash_int`, `crc32`, `sha256` |
 | `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
-| `<std.json>` | `parse_json`, `json_to_string`, `json_to_pretty_string`, `json_get` |
-| `<std.list>` | `sort(xs, is_less)`, `map_list`, `filter_list`, `find_item`, `insert_item`, `binary_search`, ..., `range`, `sum` |
+| `<std.json>` | `parse`, and `Json` with `get`, `items`, `int_or`, `to_string`, `to_pretty_string` |
+| `<std.list>` | `sort(xs, is_less)`, `map`, `filter`, `find`, `insert`, `binary_search`, ..., `range`, `sum` |
 | `<std.map>` | `Map<K, V>` and `Set<T>`: `string_map()`, `int_map()`, `string_set()`, `int_set()`, or `new_map` for other keys |
 | `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
 | `<std.maybe>` | `Maybe<T>`, with `or(fallback)` and `is_some()` |
+| `<std.memory>` | `used` and `collect`, to measure how much memory a program needs |
 | `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
-| `<std.path>` | `join_path`, `base_name`, `dir_name`, `extension`, `normalize_path` |
+| `<std.path>` | `join`, `base_name`, `dir_name`, `extension`, `normalize` |
 | `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
-| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle` |
-| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `to_upper`, `pad_left`, `parse_int`, ... |
+| `<std.random>` | `new_random`, `from_seed`, `between`, `chance`, `shuffle` |
+| `<std.result>` | `Result<T, E>`, with `or(fallback)`, `is_ok()` and `error()`; `done()` if there is no value |
+| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `pad_left`, `parse_int`, `Builder`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
-| `<std.all>` | all of the above |
 
 ```he
+use <std.compare> { string_is_less }
 use <std.list>
-use <std.map>
+use <std.map> { Map, string_map }
 
 let ages: Map<string, int> = string_map()
 ages.set("Ann", 40)
 ages.set("Bob", 7)
 println(ages.get("Cy").or(0))       // 0
-let names = copy_list(ages.keys)
-sort(names, string_is_less)
+let names = list.copy(ages.keys)
+list.sort(names, string_is_less)
 ```
 
-Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
-program uses `<std.math>`, or another library that does, it can't declare its own `max`.
+Each file in [`std/`](std) describes everything in it.
 
 `helium` finds the library in the closest directory above itself that has `std` in it. Set `HELIUM_HOME` to
 use another one.
@@ -307,6 +353,9 @@ use another one.
 extern fn system(command: string) -> c_int
 system("date")
 ```
+
+The garbage collector doesn't look at memory from C. If C code keeps a pointer after its function returned, keep one in
+Helium too. What a C function allocates has to be freed with C's `free`. Helium code can only run in one thread.
 
 **Built-in functions** are `print(x)`, `println(x)` and `exit(code)`.
 
