@@ -80,6 +80,18 @@ end:
   ret void
 \}
 
+declare \{ i64, i1 \} @llvm.sadd.with.overflow.i64(i64, i64)
+declare \{ i64, i1 \} @llvm.ssub.with.overflow.i64(i64, i64)
+declare \{ i64, i1 \} @llvm.smul.with.overflow.i64(i64, i64)
+@helium.overflow_format = private constant [61 x i8] c\"%s: runtime error: the result of `%s` doesn't fit in an int\\0A\\00\"
+
+define internal void @helium.overflow(ptr %loc, ptr %operator) cold noinline noreturn \{
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.overflow_format, ptr %loc, ptr %operator)
+  call void @helium_trace()
+  call void @exit(i32 1)
+  unreachable
+\}
+
 @helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
 @helium.text_format = private constant [5 x i8] c\"%.*s\\00\"

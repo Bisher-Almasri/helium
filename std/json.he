@@ -1,7 +1,7 @@
 // Reading and writing JSON (RFC 8259).
 
 use <std.format>
-use <std.result> { Result }
+use <std.result> { Error, ErrorKind, Result, failed }
 use <std.string>
 
 pub enum Json {
@@ -179,7 +179,7 @@ struct Parser {
 }
 
 // If the text isn't JSON, the error says where: "expected `:` at line 2, column 8".
-pub fn parse(text: string) -> Result<Json, string> {
+pub fn parse(text: string) -> Result<Json, Error> {
     let parser = new Parser { text: text, at: 0, depth: 0, error: "" }
     let value = read(parser)
     if (parser.error == "") {
@@ -191,7 +191,7 @@ pub fn parse(text: string) -> Result<Json, string> {
     let before = text[:parser.at]
     let line = 1 + string.count(before, "\n")
     let column = parser.at - string.last_index_of(before, "\n") // counted in bytes, like the compiler does
-    -> Result.Failed("{parser.error} at line {line}, column {column}")
+    -> failed(ErrorKind.Invalid, "{parser.error} at line {line}, column {column}")
 }
 
 // The next character, or a NUL at the end. JSON can't contain a NUL, so that is always an error.

@@ -2,7 +2,7 @@
 
 use <std.maybe> { Maybe }
 use <std.os>
-use <std.result> { Nothing, Result }
+use <std.result> { Error, ErrorKind, Nothing, Result, failed }
 use <std.string>
 
 extern fn fopen(path: string, mode: string) -> *byte
@@ -17,9 +17,9 @@ extern fn free(data: *byte)
 extern fn write(fd: c_int, data: *byte, size: int) -> int
 
 // Reads a whole file.
-pub fn read_file(path: string) -> Result<string, string> {
+pub fn read_file(path: string) -> Result<string, Error> {
     let file = fopen(path, "rb")
-    if (file == null) { -> Result.Failed("can't read `{path}`: {os.last_error()}") }
+    if (file == null) { -> os.failure("can't read `{path}`") }
 
     let text = ""
     let size = 65536
@@ -27,7 +27,7 @@ pub fn read_file(path: string) -> Result<string, string> {
         let chunk = realloc(null, size)
         if (chunk == null) {
             fclose(file)
-            -> Result.Failed("can't read `{path}`: it doesn't fit into memory")
+            -> failed(ErrorKind.Other, "can't read `{path}`: it doesn't fit into memory")
         }
         let count = fread(chunk, 1, size, file)
         if (count > 0) { text += string(chunk, count) } // this copies it
@@ -37,28 +37,28 @@ pub fn read_file(path: string) -> Result<string, string> {
         size *= 2
     }
 
-    let result: Result<string, string> = Result.Ok(text)
-    if (ferror(file) != 0) { result = Result.Failed("can't read `{path}`: {os.last_error()}") }
+    let result: Result<string, Error> = Result.Ok(text)
+    if (ferror(file) != 0) { result = os.failure("can't read `{path}`") }
     fclose(file)
     -> result
 }
 
 // Reads a whole file and splits it into lines.
-pub fn read_lines(path: string) -> Result<list<string>, string> = Result.Ok(string.split_lines(read_file(path)?))
+pub fn read_lines(path: string) -> Result<list<string>, Error> = Result.Ok(string.split_lines(read_file(path)?))
 
 // Replaces the contents of a file, creating it if needed.
-pub fn write_file(path: string, text: string) -> Result<Nothing, string> = write_with_mode(path, text, "wb")
+pub fn write_file(path: string, text: string) -> Result<Nothing, Error> = write_with_mode(path, text, "wb")
 
 // Adds to the end of a file, creating it if needed.
-pub fn append_file(path: string, text: string) -> Result<Nothing, string> = write_with_mode(path, text, "ab")
+pub fn append_file(path: string, text: string) -> Result<Nothing, Error> = write_with_mode(path, text, "ab")
 
 // Writes lines to a file, each followed by a newline.
-pub fn write_lines(path: string, lines: list<string>) -> Result<Nothing, string> {
+pub fn write_lines(path: string, lines: list<string>) -> Result<Nothing, Error> {
     if (lines.len == 0) { -> write_file(path, "") }
     -> write_file(path, string.join(lines, "\n") + "\n")
 }
 
-fn write_with_mode(path: string, text: string, mode: string) -> Result<Nothing, string> {
+fn write_with_mode(path: string, text: string, mode: string) -> Result<Nothing, Error> {
     let problem = "can't write `{path}`"
     let file = fopen(path, mode)
     if (file == null) { -> os.checked(false, problem) }

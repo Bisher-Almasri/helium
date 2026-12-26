@@ -1,11 +1,12 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
+use <std.math>
 use "checker.he" { Checker, fail }
 use "declarations.he" { show_path }
 use "expressions.he" { check_expr, expect_type }
 use "operators.he" { is_number }
-use "../errors.he" { internal_error }
+use "../errors.he" { Loc, internal_error }
 use "../tokens/token.he" { Tok, Token }
 use "../tree/declarations.he" { ConstDecl, Progress }
 use "../tree/expressions.he" { Expr, ExprKind, new_expr }
@@ -81,7 +82,9 @@ pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
                 let value = evaluate(c, operand)
                 if (!value) { -> null }
                 if (op == Tok.Not) { -> literal(expr, ExprKind.Bool(!is_true(value))) }
-                -> literal(expr, ExprKind.Int(-int_constant(value)))
+                let x = int_constant(value)
+                if (!math.subtract_fits(0, x)) { -> too_large(c, expr.loc, "-") }
+                -> literal(expr, ExprKind.Int(-x))
             }
         }
         Binary(op, lhs, rhs) {
@@ -114,6 +117,13 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         -> null
     }
     match (op.kind) {
+        Plus { if (!math.add_fits(x, y)) { -> too_large(c, op.loc, "+") } }
+        Minus { if (!math.subtract_fits(x, y)) { -> too_large(c, op.loc, "-") } }
+        Star { if (!math.multiply_fits(x, y)) { -> too_large(c, op.loc, "*") } }
+        Slash { if (y == -1 && !math.subtract_fits(0, x)) { -> too_large(c, op.loc, "/") } }
+        else {}
+    }
+    match (op.kind) {
         Plus { -> literal(expr, ExprKind.Int(x + y)) }
         Minus { -> literal(expr, ExprKind.Int(x - y)) }
         Star { -> literal(expr, ExprKind.Int(x * y)) }
@@ -127,6 +137,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         GreaterEqual { -> literal(expr, ExprKind.Bool(x >= y)) }
         else { internal_error("unknown operator in a constant") }
     }
+    -> null
+}
+
+fn too_large(c: *Checker, loc: Loc, op: string) -> *Expr {
+    fail(c, loc, "the result of `{op}` doesn't fit in an int")
     -> null
 }
 

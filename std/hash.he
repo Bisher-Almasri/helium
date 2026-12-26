@@ -4,16 +4,23 @@ use <std.bits>
 
 // A fast hash for tables, which is never negative. Don't store it: it may change between versions.
 pub fn hash_string(text: string) -> int {
-    let hash = text.len
+    let hash = text.len % PRIME
     for (c in text) {
-        hash = (hash + c + 1) * -7046029254386353131
+        hash = (hash * FACTOR + c + 1) % PRIME
     }
-    // Every bit of the text affects the highest bits the most, so use those.
-    -> hash / 2147483648 + 4294967296
+    -> hash
 }
 
 // The same for a number
-pub fn hash_int(x: int) -> int = (x + 1) * -7046029254386353131 / 2147483648 + 4294967296
+pub fn hash_int(x: int) -> int {
+    let hash = (x % PRIME * FACTOR + x / PRIME) % PRIME
+    if (hash < 0) { -> hash + PRIME }
+    -> hash
+}
+
+// The largest prime that fits in 32 bits, and a number that mixes well and is small enough for the product to fit
+const PRIME = 4294967291
+const FACTOR = 1540483477
 
 // The CRC-32 checksum that zip, gzip and png use. It finds damaged data, not tampering.
 pub fn crc32(text: string) -> int {

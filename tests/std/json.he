@@ -13,7 +13,7 @@ use <std.string>
 fn round_trip(text: string) -> string {
     match (json.parse(text)) {
         Ok(value) { -> value.to_string() }
-        Failed(error) { -> error }
+        Failed(error) { -> error.message }
     }
 }
 fn same(text: string) = assert_string(round_trip(text), text)

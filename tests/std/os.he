@@ -5,6 +5,15 @@
 use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.os>
 use <std.string>
+use <std.result> { Error, Nothing, Result }
+
+fn show(result: Result<Nothing, Error>) {
+    match (result) {
+        Ok(_) {}
+        Failed(error) { println(error.message) }
+    }
+}
+
 print("before\n")
 let result = os.capture("echo hi; exit 3")?
 assert_int(result.code, 3)
@@ -26,8 +35,8 @@ assert_string(os.env_or("HELIUM_TEST", "unset"), "unset")
 assert_string(os.current_dir()? + "\n", os.capture("pwd -P")?.output)
 os.change_dir("/")?
 assert_string(os.current_dir()?, "/")
-println(os.change_dir("/no/such/directory").error().or(""))
-println(os.set_env("a=b", "x").error().or(""))
+show(os.change_dir("/no/such/directory"))
+show(os.set_env("a=b", "x"))
 assert_bool(os.process_id() > 0, true)
 assert_string(os.architecture(), string.replace(string.trim(os.capture("uname -m")?.output), "aarch64", "arm64"))
 assert_bool(os.platform() == "macos" || os.platform() == "linux", true)

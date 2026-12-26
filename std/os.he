@@ -1,13 +1,15 @@
 // The command line, the environment and other programs. To end the program, use the built-in exit.
 
 use <std.maybe> { Maybe }
-use <std.result> { Nothing, Result, done }
+use <std.result> { Error, ErrorKind, Nothing, Result, done, failed }
 use <std.string>
 
 // The compiler defines these in every program.
 extern fn helium_arg_count() -> int
 extern fn helium_arg(index: int) -> string
 extern fn helium_error_text() -> string
+
+extern fn strerror(code: c_int) -> *byte
 
 extern fn system(command: string) -> c_int
 extern fn fflush(file: *byte) -> c_int
@@ -38,18 +40,34 @@ pub fn args() -> list<string> {
 // files with their own `extern fn`. Call it right after the function, before anything else can fail.
 pub fn last_error() -> string = "" + helium_error_text() // copied, since the next call reuses the memory
 
-// For a C function that says whether it worked. `problem` is what couldn't be done, such as "can't make `x`".
-pub fn checked(worked: bool, problem: string) -> Result<Nothing, string> {
+// The same as an error. `problem` is what couldn't be done, such as "can't make `x`".
+pub fn failure<T>(problem: string) -> Result<T, Error> {
+    let reason = last_error()
+    // C's codes for these are the same on macOS and Linux, unlike most others.
+    let kind = ErrorKind.Other
+    if (reason == error_text(2)) { kind = ErrorKind.NotFound }
+    if (reason == error_text(1) || reason == error_text(13)) { kind = ErrorKind.NotAllowed }
+    if (reason == error_text(17)) { kind = ErrorKind.AlreadyExists }
+    -> failed(kind, "{problem}: {reason}")
+}
+
+fn error_text(code: int) -> string {
+    let text = strerror(code)
+    -> "" + string(text, strlen(text))
+}
+
+// For a C function that says whether it worked. `problem` is as in `failure`.
+pub fn checked(worked: bool, problem: string) -> Result<Nothing, Error> {
     if (worked) { -> done() }
-    -> Result.Failed("{problem}: {last_error()}")
+    -> failure(problem)
 }
 
 // Runs a shell command, waits for it, and returns its exit code. As in a shell, that is 128 plus the
 // signal if one killed it. It is only Failed if the shell couldn't be started.
-pub fn run(command: string) -> Result<int, string> {
+pub fn run(command: string) -> Result<int, Error> {
     fflush(null) // so that our output so far comes before the command's
     let status = system(command)
-    if (status == -1) { -> Result.Failed("can't start a shell: {last_error()}") }
+    if (status == -1) { -> failure("can't start a shell") }
     -> Result.Ok(exit_code(status))
 }
 
@@ -66,10 +84,10 @@ pub struct CommandResult {
 
 // Runs a shell command and collects its output. Its stderr isn't included; add `2>&1` to the command if
 // you want that too.
-pub fn capture(command: string) -> Result<CommandResult, string> {
+pub fn capture(command: string) -> Result<CommandResult, Error> {
     fflush(null)
     let file = popen(command, "r")
-    if (file == null) { -> Result.Failed("can't start a shell: {last_error()}") }
+    if (file == null) { -> failure("can't start a shell") }
 
     let output = ""
     let size = 4096
@@ -99,21 +117,21 @@ pub fn env(name: string) -> Maybe<string> {
 pub fn env_or(name: string, fallback: string) -> string = env(name).or(fallback)
 
 // Changes the environment of this program and the commands it runs.
-pub fn set_env(name: string, value: string) -> Result<Nothing, string> =
+pub fn set_env(name: string, value: string) -> Result<Nothing, Error> =
     checked(setenv(name, value, 1) == 0, "can't set the environment variable `{name}`")
 
-pub fn remove_env(name: string) -> Result<Nothing, string> =
+pub fn remove_env(name: string) -> Result<Nothing, Error> =
     checked(unsetenv(name) == 0, "can't remove the environment variable `{name}`")
 
-pub fn current_dir() -> Result<string, string> {
+pub fn current_dir() -> Result<string, Error> {
     let path = getcwd(null, 0)
-    if (path == null) { -> Result.Failed("can't find the current directory: {last_error()}") }
+    if (path == null) { -> failure("can't find the current directory") }
     let copy = "" + string(path, strlen(path))
     free(path)
     -> Result.Ok(copy)
 }
 
-pub fn change_dir(path: string) -> Result<Nothing, string> =
+pub fn change_dir(path: string) -> Result<Nothing, Error> =
     checked(chdir(path) == 0, "can't change to the directory `{path}`")
 
 pub fn process_id() -> int = getpid()

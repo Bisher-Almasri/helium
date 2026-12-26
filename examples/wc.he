@@ -41,7 +41,7 @@ for (i, path in paths) {
             println("{counts.lines} {counts.words} {counts.bytes} {path}")
         }
         Failed(error) {
-            io.eprintln("wc: {error}")
+            io.eprintln("wc: {error.message}")
             failed = true
         }
     }

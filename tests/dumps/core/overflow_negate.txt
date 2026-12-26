@@ -1,0 +1,65 @@
+=== tokens
+overflow_negate.he:6:1 `fn` newline
+overflow_negate.he:6:4 identifier "test"
+overflow_negate.he:6:8 `(`
+overflow_negate.he:6:9 `)`
+overflow_negate.he:6:11 `{`
+overflow_negate.he:7:5 `let` newline
+overflow_negate.he:7:9 identifier "x"
+overflow_negate.he:7:11 `=`
+overflow_negate.he:7:13 `-`
+overflow_negate.he:7:14 int literal "9223372036854775808"
+overflow_negate.he:8:1 `println` newline
+overflow_negate.he:8:8 `(`
+overflow_negate.he:8:9 `-`
+overflow_negate.he:8:10 identifier "x"
+overflow_negate.he:8:11 `)`
+overflow_negate.he:9:5 `println` newline
+overflow_negate.he:9:12 `(`
+overflow_negate.he:9:13 identifier "x"
+overflow_negate.he:9:14 `)`
+overflow_negate.he:10:1 `}` newline
+overflow_negate.he:11:1 `println` newline
+overflow_negate.he:11:8 `(`
+overflow_negate.he:11:9 string literal "before"
+overflow_negate.he:11:17 `)`
+overflow_negate.he:12:1 identifier "test" newline
+overflow_negate.he:12:5 `(`
+overflow_negate.he:12:6 `)`
+overflow_negate.he:13:1 end of file newline
+=== tree
+overflow_negate.he:6:4 fn test
+  overflow_negate.he:6:4 returns void
+  overflow_negate.he:7:9 let x: auto
+    overflow_negate.he:7:13 int -9223372036854775808
+  overflow_negate.he:8:1 expression
+    overflow_negate.he:8:1 builtin `println`
+      overflow_negate.he:8:9 unary `-`
+        overflow_negate.he:8:10 name x
+  overflow_negate.he:9:5 expression
+    overflow_negate.he:9:5 builtin `println`
+      overflow_negate.he:9:13 name x
+overflow_negate.he:11:1 expression
+  overflow_negate.he:11:1 builtin `println`
+    overflow_negate.he:11:9 string "before"
+overflow_negate.he:12:1 expression
+  overflow_negate.he:12:1 call
+    overflow_negate.he:12:1 name test
+=== types
+overflow_negate.he:6:4 fn test
+  overflow_negate.he:6:4 returns void
+  overflow_negate.he:7:9 let x: auto
+    overflow_negate.he:7:13 int -9223372036854775808 : int
+  overflow_negate.he:8:1 expression
+    overflow_negate.he:8:1 builtin `println` : void
+      overflow_negate.he:8:9 unary `-` : int
+        overflow_negate.he:8:10 name x (variable) : int
+  overflow_negate.he:9:5 expression
+    overflow_negate.he:9:5 builtin `println` : void
+      overflow_negate.he:9:13 name x (variable) : int
+overflow_negate.he:11:1 expression
+  overflow_negate.he:11:1 builtin `println` : void
+    overflow_negate.he:11:9 string "before" : string
+overflow_negate.he:12:1 expression
+  overflow_negate.he:12:1 call (function) : void
+    overflow_negate.he:12:1 name test (function) : func() -> void

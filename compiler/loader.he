@@ -83,7 +83,7 @@ pub fn read_tokens(path: string, shown: string, used_at: Loc, errors: Errors) ->
             -> tokenize(text, shown, errors)
         }
         Failed(error) {
-            report(errors, used_at, error)
+            report(errors, used_at, error.message)
             -> tokenize("", shown, errors)
         }
     }

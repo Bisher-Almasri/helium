@@ -21,7 +21,7 @@ println(string(out))
 fn show(text: string) {
     match (string.parse_int(text)) {
         Ok(value) { println(value) }
-        Failed(error) { println(error) }
+        Failed(error) { println(error.message) }
     }
 }
 show("42")

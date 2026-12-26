@@ -14,24 +14,25 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 10 | Modules | **done**: two libraries can both have a `max` |
 | 11 | Errors as values | **done**: `read_file` says why it failed |
 | 12 | Memory | **done**: a program can run for a day without growing |
-| 13 | Floats and closures | the n-body benchmark and a sort by captured key both work |
-| 14 | Tools | the editor, formatter and compiler share one parser |
-| 15 | 1.0 | the language is written down, and stays compatible |
+| 13 | Pointers that are never null | the compiler has no null pointer left that it doesn't expect |
+| 14 | Floats and closures | the n-body benchmark and a sort by captured key both work |
+| 15 | Tools | the editor, formatter and compiler share one parser |
+| 16 | 1.0 | the language is written down, and stays compatible |
 
-Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 12 to 14 can trade places.
+Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 13 to 15 can trade places.
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 201 tests
+Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 211 tests
 pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| There are no numbers with decimals | `<std.json>` keeps them as text | 13 |
-| A function value can't use variables from around it | sorting by a value that was looked up needs a list of pairs | 13 |
-| The extension has its own parser and checker | modules had to be written twice | 14 |
+| There are no numbers with decimals | `<std.json>` keeps them as text | 14 |
+| A function value can't use variables from around it | sorting by a value that was looked up needs a list of pairs | 14 |
+| The extension has its own parser and checker | modules had to be written twice | 15 |
 
 ## Milestone 7: One compiler
 
@@ -130,7 +131,18 @@ memory has none in it. It is about 500 lines of IR in `compiler/generator/collec
 
 It has no support for threads.
 
-## Milestone 13: Floats and closures
+## Milestone 13: Pointers that are never null
+
+Null pointers are the last common way for a program to stop that the compiler could have found. This changes every
+program that uses `null`, the compiler most of all, so do it before the features that come after it.
+
+- [ ] `?*T` is a pointer that may be null. Only those can be compared with `null` or set to it
+- [ ] `*T` never is, so using one needs no check while the program runs
+- [ ] `if (p) { ... }` and `if (!p) { -> ... }` make a `?*T` a `*T` for the code that follows
+- [ ] An `extern fn` says which of its pointers may be null
+- [ ] Convert `compiler/` and `std/`, one release later
+
+## Milestone 14: Floats and closures
 
 - [ ] `float` (64 bits), with literals, arithmetic, printing that reads back as the same number, and `c_double`
 - [ ] Conversions between `int` and `float` are always written out
@@ -141,7 +153,7 @@ It has no support for threads.
 
 Closures keep variables alive after their function returns, so they are easier once milestone 12 is done.
 
-## Milestone 14: Tools
+## Milestone 15: Tools
 
 The VS Code extension has its own copy of the tokenizer, parser and checker in `analyzer.js`. That is the same
 problem as the two compilers, so solve it the same way.
@@ -152,7 +164,7 @@ problem as the two compilers, so solve it the same way.
 - [ ] Debug information, so that `lldb` shows Helium lines and variables
 - [ ] `helium doc`, which makes pages from the comments in `std/`
 
-## Milestone 15: 1.0
+## Milestone 16: 1.0
 
 - [ ] A language reference: the grammar, the types, and what happens in each corner case
 - [ ] A tutorial for people who can already program
@@ -171,15 +183,14 @@ These get expensive to change once code depends on them. The first four were mad
    with `use` contain declarations only.
 3. **How are function types written?** *Decided:* `func(int) -> int`.
 4. **Can variables be reassigned by default?** *Decided:* yes.
-5. **What happens when an `int` overflows?** It wraps around silently today. *Suggested:* stop the program, as
-   for a bad index, and add functions that wrap for hashing. This was due before 0.1, and is still open.
-6. **Can any pointer be `null`?** Yes today. *Suggested:* once `Maybe<T>` exists, make `*T` never null and
-   write `?*T` for one that can be. `Maybe<T>` exists now, so this is the next one to decide.
+5. **What happens when an `int` overflows?** *Decided:* it stops the program, as for a bad index. `<std.bits>` has
+   functions that wrap around, for hashing.
+6. **Can any pointer be `null`?** *Decided:* not for much longer. `*T` will never be null, and `?*T` will be one that can
+   be: milestone 13.
 7. **Do method calls change the original?** *Decided:* `self` is a pointer when the method asks for one, and
    the caller doesn't have to write anything.
-8. **What type is an error?** The library uses `string` today: it is easy to show, and errors from different libraries
-   fit together with `?`. But a program can't tell a missing file from one that it may not read, other than by the text.
-   *Suggested:* decide before 1.0 whether `std.io`, `std.fs` and `std.os` return an enum with a kind instead.
+8. **What type is an error?** *Decided:* the library has one, `Error`, with a kind for the program and a message for
+   people. With only one, errors from different libraries fit together with `?`.
 
 ## Not before 1.0
 

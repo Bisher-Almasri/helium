@@ -141,7 +141,8 @@ fn greet() = println("Hello!")
 ```
 
 **Strings and lists** are indexed from 0. Going out of range stops the program with an error that
-says where, and how the program got there. So do using a null pointer and dividing by zero.
+says where, and how the program got there. So do using a null pointer, dividing by zero, and arithmetic whose result
+doesn't fit in an `int`.
 
 ```he
 let s = "hello"
@@ -281,30 +282,39 @@ error:
 
 ```he
 use <std.io>
-use <std.result> { Result }
+use <std.result> { Error, ErrorKind, Result }
 use <std.string>
 
-fn read_number(path: string) -> Result<int, string> {
+fn read_number(path: string) -> Result<int, Error> {
     let text = io.read_file(path)?      // if this is Failed, return that
     -> string.parse_int(string.trim(text))
 }
 
 match (read_number("size.txt")) {
     Ok(size) { println("the size is {size}") }
-    Failed(error) { println(error) }     // can't read `size.txt`: No such file or directory
+    Failed(error) {
+        if (error.kind == ErrorKind.NotFound) {
+            println("there is no size yet")
+        } else {
+            println(error.message)       // such as: can't read `size.txt`: Permission denied
+        }
+    }
 }
 println(read_number("size.txt").or(10))
 ```
 
+The library's errors have a `kind` for the program and a `message` for people. Your own functions can return
+`failed(ErrorKind.Invalid, "...")`, or use any other type of error.
+
 `?` takes the value out of an `Ok`, and returns a `Failed` to the caller. At the top level, it shows the error and
-ends the program with exit code 1. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
+ends the program with exit code 1, if the error is a string or has a `message`. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
 
 **The library**
 
 | Library | Contains |
 |---|---|
 | `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
-| `<std.bits>` | `and`, `or`, `xor`, `not`, `shift_left`, `shift_right`, single bits |
+| `<std.bits>` | `and`, `or`, `xor`, `not`, `shift_left`, `shift_right`, single bits, `wrapping_add` and others |
 | `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
 | `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `list.sort` and others |
 | `<std.csv>` | `parse`, `to_string` |
@@ -324,7 +334,7 @@ ends the program with exit code 1. Helium warns if you ignore a `Result`; write 
 | `<std.path>` | `join`, `base_name`, `dir_name`, `extension`, `normalize` |
 | `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
 | `<std.random>` | `new_random`, `from_seed`, `between`, `chance`, `shuffle` |
-| `<std.result>` | `Result<T, E>`, with `or(fallback)`, `is_ok()` and `error()`; `done()` if there is no value |
+| `<std.result>` | `Error`, `ErrorKind`, `failed`, and `Result<T, E>` with `or(fallback)`, `is_ok()` and `error()`; `done()` if there is no value |
 | `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `pad_left`, `parse_int`, `Builder`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
 

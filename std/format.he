@@ -3,7 +3,7 @@
 use <std.assert> { panic }
 use <std.list>
 use <std.math>
-use <std.result> { Result }
+use <std.result> { Error, ErrorKind, Result, failed }
 use <std.string>
 
 // Replaces each `{}` with the next value: format("{} is {}", ["x", string(42)]). Write `{{` and `}}` for
@@ -130,24 +130,24 @@ pub fn digit_value(c: byte) -> int {
 
 // Reads a number in base 2 to 36, such as "ff" or "-FF". There can't be anything else in the text, including a prefix
 // like "0x", and it has to fit in an int.
-pub fn parse_base(text: string, base: int) -> Result<int, string> {
+pub fn parse_base(text: string, base: int) -> Result<int, Error> {
     if (base < 2 || base > 36) { panic("format.parse_base: the base has to be from 2 to 36") }
     let negative = string.starts_with(text, "-")
     let i = int(negative)
-    if (i == text.len) { -> Result.Failed("`{text}` isn't a number in base {base}") }
+    if (i == text.len) { -> failed(ErrorKind.Invalid, "`{text}` isn't a number in base {base}") }
     for (c in text[i:]) {
         let digit = digit_value(c)
-        if (digit == -1 || digit >= base) { -> Result.Failed("`{text}` isn't a number in base {base}") }
+        if (digit == -1 || digit >= base) { -> failed(ErrorKind.Invalid, "`{text}` isn't a number in base {base}") }
     }
 
     // Count down from zero, as in parse_int.
     let value = 0
     for (c in text[i:]) {
         let digit = digit_value(c)
-        if (value < (math.min_int() + digit) / base) { -> Result.Failed("`{text}` doesn't fit in an int") }
+        if (value < (math.min_int() + digit) / base) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
         value = value * base - digit
     }
     if (negative) { -> Result.Ok(value) }
-    if (value == math.min_int()) { -> Result.Failed("`{text}` doesn't fit in an int") }
+    if (value == math.min_int()) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
     -> Result.Ok(-value)
 }

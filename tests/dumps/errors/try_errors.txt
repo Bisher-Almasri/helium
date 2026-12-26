@@ -231,7 +231,7 @@ try_errors.he:18:36: error: expected Result<string, string>, found Result<int, s
 try_errors.he:19:33: error: expected Result<int, string>, found int
   19 | fn f() -> Result<int, string> = number()? // not a Result anymore
      |                                 ^
-try_errors.he:20:8: error: at the top level, `?` can only show an error that is a string, and this one is int
+try_errors.he:20:8: error: at the top level, `?` can only show an error that is a string, or a struct with a `message`, and this one is int
   20 | coded()?
      |        ^
 try_errors.he:21:1: error: `oops` is not declared

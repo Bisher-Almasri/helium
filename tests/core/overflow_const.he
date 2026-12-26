@@ -1,0 +1,13 @@
+//! error: 6:16: the result of `+` doesn't fit in an int
+//! error: 7:16: the result of `-` doesn't fit in an int
+//! error: 8:16: the result of `*` doesn't fit in an int
+//! error: 9:16: the result of `/` doesn't fit in an int
+//! error: 10:11: the result of `-` doesn't fit in an int
+const A = MAX  + 1
+const B = MIN  - 1
+const C = MIN  * -1
+const D = MIN  / -1
+const E = -MIN
+const F = MIN % -1
+const MAX = 9223372036854775807
+const MIN = -9223372036854775808

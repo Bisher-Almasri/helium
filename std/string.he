@@ -8,7 +8,7 @@
 //     for (name in names) { out.add_line("- {name}") }
 //     print(out.to_string())
 
-use <std.result> { Result }
+use <std.result> { Error, ErrorKind, Result, failed }
 
 // Text that is put together piece by piece. Copies of a Builder share their text.
 pub struct Builder {
@@ -44,25 +44,25 @@ pub fn is_letter(c: byte) -> bool = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 
 pub fn is_space(c: byte) -> bool = c == ' ' || (c >= '\t' && c <= '\r')
 
 // Reads a whole number, such as "42" or "-7". There can't be anything else in the text, and it has to fit in an int.
-pub fn parse_int(text: string) -> Result<int, string> {
+pub fn parse_int(text: string) -> Result<int, Error> {
     let smallest = -9223372036854775808
     let negative = text.len > 0 && text[0] == '-'
     let i = int(negative)
-    if (i == text.len) { -> Result.Failed("`{text}` isn't a whole number") }
+    if (i == text.len) { -> failed(ErrorKind.Invalid, "`{text}` isn't a whole number") }
     for (c in text[i:]) {
-        if (!is_digit(c)) { -> Result.Failed("`{text}` isn't a whole number") }
+        if (!is_digit(c)) { -> failed(ErrorKind.Invalid, "`{text}` isn't a whole number") }
     }
 
     // Count down from zero, since the smallest int has no positive counterpart.
     let value = 0
     for (c in text[i:]) {
         let digit = c - '0'
-        if (value < (smallest + digit) / 10) { -> Result.Failed("`{text}` doesn't fit in an int") }
+        if (value < (smallest + digit) / 10) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
         value = value * 10 - digit
     }
 
     if (negative) { -> Result.Ok(value) }
-    if (value == smallest) { -> Result.Failed("`{text}` doesn't fit in an int") }
+    if (value == smallest) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
     -> Result.Ok(-value)
 }
 

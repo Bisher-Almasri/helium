@@ -5,7 +5,7 @@ use <std.io>
 use <std.list>
 use <std.os>
 use <std.path> as paths
-use <std.result> { Nothing, Result, done }
+use <std.result> { Error, ErrorKind, Nothing, Result, done, failed }
 
 extern fn strlen(text: *byte) -> int
 extern fn fopen(path: string, mode: string) -> *byte
@@ -35,39 +35,39 @@ pub fn is_link(path: string) -> bool {
 }
 
 // In bytes.
-pub fn size(path: string) -> Result<int, string> {
+pub fn size(path: string) -> Result<int, Error> {
     let problem = "can't find the size of `{path}`"
-    if (is_dir(path)) { -> Result.Failed("{problem}: it is a directory") }
+    if (is_dir(path)) { -> failed(ErrorKind.Other, "{problem}: it is a directory") }
     let file = fopen(path, "rb")
-    if (file == null) { -> Result.Failed("{problem}: {os.last_error()}") }
+    if (file == null) { -> os.failure(problem) }
     let from_end = 2
-    let result: Result<int, string> = Result.Failed("{problem}: it isn't a normal file")
+    let result: Result<int, Error> = failed(ErrorKind.Other, "{problem}: it isn't a normal file")
     if (fseek(file, 0, from_end) == 0) { result = Result.Ok(ftell(file)) }
     fclose(file)
     -> result
 }
 
 // Deletes a file, or a link, but not what the link leads to.
-pub fn delete(path: string) -> Result<Nothing, string> = os.checked(unlink(path) == 0, "can't delete `{path}`")
+pub fn delete(path: string) -> Result<Nothing, Error> = os.checked(unlink(path) == 0, "can't delete `{path}`")
 
 // Deletes a directory, which has to be empty.
-pub fn delete_dir(path: string) -> Result<Nothing, string> = os.checked(rmdir(path) == 0, "can't delete `{path}`")
+pub fn delete_dir(path: string) -> Result<Nothing, Error> = os.checked(rmdir(path) == 0, "can't delete `{path}`")
 
 // Renames or moves a file or directory. This replaces a file that is already at `to`. It can't move
 // anything to another disk.
-pub fn move(from: string, to: string) -> Result<Nothing, string> =
+pub fn move(from: string, to: string) -> Result<Nothing, Error> =
     os.checked(rename(from, to) == 0, "can't move `{from}` to `{to}`")
 
 // Copies the contents of a file, replacing a file that is already at `to`. Its permissions aren't copied.
-pub fn copy(from: string, to: string) -> Result<Nothing, string> = io.write_file(to, io.read_file(from)?)
+pub fn copy(from: string, to: string) -> Result<Nothing, Error> = io.write_file(to, io.read_file(from)?)
 
-pub fn make_dir(path: string) -> Result<Nothing, string> {
+pub fn make_dir(path: string) -> Result<Nothing, Error> {
     let everyone = 511 // rwxrwxrwx, which the system then limits to what the user allows
     -> os.checked(mkdir(path, everyone) == 0, "can't make the directory `{path}`")
 }
 
 // Also makes the directories that `path` is in, if needed. It is fine if they all exist already.
-pub fn make_dirs(path: string) -> Result<Nothing, string> {
+pub fn make_dirs(path: string) -> Result<Nothing, Error> {
     if (is_dir(path)) { -> done() }
     let parent = paths.dir_name(path)
     if (parent != path) { make_dirs(parent)? }
@@ -77,9 +77,9 @@ pub fn make_dirs(path: string) -> Result<Nothing, string> {
 }
 
 // The names of everything in a directory, sorted. `.` and `..` aren't included.
-pub fn list_dir(path: string) -> Result<list<string>, string> {
+pub fn list_dir(path: string) -> Result<list<string>, Error> {
     let dir = opendir(path)
-    if (dir == null) { -> Result.Failed("can't read the directory `{path}`: {os.last_error()}") }
+    if (dir == null) { -> os.failure("can't read the directory `{path}`") }
 
     // Where the name is in a C `struct dirent`. This is for 64-bit systems. On Intel Macs, plain `readdir`
     // is still the version from before inodes had 64 bits.
@@ -107,7 +107,7 @@ pub fn list_dir(path: string) -> Result<list<string>, string> {
 
 // The paths of all files in a directory and the directories in it. Links are listed, but not followed.
 // Directories in it that can't be read are left out.
-pub fn list_files(path: string) -> Result<list<string>, string> {
+pub fn list_files(path: string) -> Result<list<string>, Error> {
     let files: list<string> = []
     for (name in list_dir(path)?) {
         let child = paths.join(path, name)

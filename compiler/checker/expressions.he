@@ -248,6 +248,16 @@ pub fn result_types(type: *Type) -> list<*Type> {
     -> [substitute(variants[0].fields[0].type, bindings), substitute(variants[1].fields[0].type, bindings)]
 }
 
+// Whether an error can be shown: it is a string, or a struct with a string that is called `message`.
+fn has_message(error: *Type) -> bool {
+    if (error.kind == TypeKind.Struct) {
+        for (field in error.struct_decl.fields) {
+            if (field.name.value == "message") { -> field.type.kind == TypeKind.String }
+        }
+    }
+    -> error.kind == TypeKind.String || is_unknown(error)
+}
+
 // value?, which is the value of an `Ok`, and returns a `Failed` to the caller. `loc` is where the `?` is.
 fn check_try(c: *Checker, loc: Loc, value: *Expr) -> *Type {
     let type = check_expr(c, value, null)
@@ -257,8 +267,9 @@ fn check_try(c: *Checker, loc: Loc, value: *Expr) -> *Type {
 
     if (!c.function) {
         // At the top level, it shows the error and stops the program.
-        if (types[1].kind != TypeKind.String && !is_unknown(types[1])) {
-            fail(c, loc, "at the top level, `?` can only show an error that is a string, and this one is {show_type(types[1])}")
+        if (!has_message(types[1])) {
+            let expected = "a string, or a struct with a `message`"
+            fail(c, loc, "at the top level, `?` can only show an error that is {expected}, and this one is {show_type(types[1])}")
         }
         -> types[0]
     }

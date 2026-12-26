@@ -235,6 +235,9 @@ fn int_value(p: *Parser, token: Token, negative: bool) -> int {
         value = value * 10 - digit
     }
     if (negative) { -> value }
-    if (value == smallest) { report(p.errors, token.loc, "number doesn't fit in an int (64 bits)") }
+    if (value == smallest) {
+        report(p.errors, token.loc, "number doesn't fit in an int (64 bits)")
+        -> 0
+    }
     -> -value
 }

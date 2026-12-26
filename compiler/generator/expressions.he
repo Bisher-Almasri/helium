@@ -12,7 +12,7 @@ use "instructions.he" {
     start_block, store
 }
 use "memory.he" { gen_alloc, gen_copy, gen_pop, gen_push }
-use "operators.he" { gen_binary, gen_condition }
+use "operators.he" { gen_binary, gen_checked, gen_condition }
 use "strings.he" { gen_concat, gen_constant, gen_string, make_string }
 use "types.he" { concrete, fields_type, is_plain, llvm_type, size_of, string_type }
 use "../tokens/token.he" { Tok }
@@ -86,7 +86,7 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
         Unary(op, operand) {
             if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
             if (op == Tok.Star) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
-            -> emit_value(g, "sub i64 0, " + gen_expr(g, operand))
+            -> gen_checked(g, "ssub", "-", expr.loc, "0", gen_expr(g, operand))
         }
         Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
     }
@@ -254,7 +254,16 @@ fn gen_try(g: *Generator, expr: *Expr) -> string {
         let ret = concrete(g, g.function.type.ret)
         gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, ret.enum_decl.variants[1], [error]))
     } else {
-        // The checker made sure that it is a string.
+        // The checker made sure that it is a string, or a struct with a message.
+        let error_type = concrete(g, field_types(failed.fields, bindings_of(type))[0])
+        if (error_type.kind == TypeKind.Struct) {
+            for (i, field in error_type.struct_decl.fields) {
+                if (field.name.value == "message") {
+                    error = extract(g, llvm_type(g, error_type), error, i)
+                    break
+                }
+            }
+        }
         declare_c(g, "dprintf", "i32", "i32, ptr, ...")
         let length = emit_value(g, "trunc i64 " + extract(g, string_type(), error, 1) + " to i32")
         let text = ", i32 " + length + ", ptr " + extract(g, string_type(), error, 0)

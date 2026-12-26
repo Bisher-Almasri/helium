@@ -16,10 +16,15 @@ use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.fs>
 use <std.io>
 use <std.os>
-use <std.result> { Result }
+use <std.result> { Error, Result }
 use <std.string>
 
-fn show<T>(result: Result<T, string>) = println(result.error().or("no error"))
+fn show<T>(result: Result<T, Error>) {
+    match (result) {
+        Ok(_) { println("no error") }
+        Failed(error) { println(error.message) }
+    }
+}
 
 assert_bool(fs.make_dir("root").is_ok(), true)
 assert_bool(fs.make_dir("root").is_ok(), false)

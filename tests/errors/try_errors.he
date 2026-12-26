@@ -4,7 +4,7 @@
 //! error: 17:44: `?` only works on a Result, and this is int
 //! error: 18:36: expected Result<string, string>, found Result<int, string>
 //! error: 19:33: expected Result<int, string>, found int
-//! error: 20:8: at the top level, `?` can only show an error that is a string, and this one is int
+//! error: 20:8: at the top level, `?` can only show an error that is a string, or a struct with a `message`, and this one is int
 //! error: 21:1: `oops` is not declared
 use "lib/result.he" { Result }
 

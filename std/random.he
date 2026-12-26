@@ -2,7 +2,7 @@
 // or keys.
 
 use <std.assert> { panic }
-use <std.bits> { shift_right_unsigned }
+use <std.bits> { shift_right_unsigned, wrapping_add, wrapping_multiply }
 use <std.list>
 
 extern fn getentropy(data: *int, size: int) -> c_int
@@ -28,18 +28,18 @@ pub fn new_random() -> *Random {
 
 // 32 random bits: from 0 to 4294967295.
 pub fn bits(random: *Random) -> int {
-    random.state = random.state * 6364136223846793005 + 1442695040888963407
+    random.state = wrapping_add(wrapping_multiply(random.state, 6364136223846793005), 1442695040888963407)
     // The high bits are the most random ones.
     -> shift_right_unsigned(random.state, 32)
 }
 
 // From `low` up to, but not including, `high`.
 pub fn between(random: *Random, low: int, high: int) -> int {
-    let count = high - low
     let limit = 4611686018427387904 // 2 to the power of 62
-    if (low >= high || count < 1 || count > limit) {
+    if (low >= high || (low < 0 && high > low + limit) || (low >= 0 && high - low > limit)) {
         panic("random.between: can't choose from " + string(low) + " up to " + string(high))
     }
+    let count = high - low
     // Try again if the number is in the incomplete range at the end, which would favor low results.
     while (true) {
         let x = bits(random) / 4 * 4294967296 + bits(random)

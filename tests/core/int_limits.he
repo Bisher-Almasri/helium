@@ -1,0 +1,17 @@
+//! out: 9223372036854775807
+//! out: -9223372036854775808
+//! out: -9223372036854775808
+//! out: 0
+//! out: -1
+//! out: 9223372036854775807
+//! out: -9223372036854775807
+// The largest and smallest results that still fit
+let max = 9223372036854775807
+let min = -max - 1
+println(max - 1 + 1)
+println(min)
+println(min / 2 * 2)
+println(min % -1)
+println(max + min)
+println(-(min + 1))
+println(max * -1)

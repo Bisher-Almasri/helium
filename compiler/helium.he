@@ -111,7 +111,7 @@ fn build(options: Options, ir: string, output: string) -> bool {
     match (io.write_file(ir_path, ir)) {
         Ok(_) {}
         Failed(error) {
-            io.eprintln("Error: " + error)
+            io.eprintln("Error: " + error.message)
             -> false
         }
     }

@@ -12,34 +12,40 @@
 
 use <std.io>
 use <std.json>
-use <std.maybe> { Maybe }
-use <std.result> { Nothing, Result, done }
+use <std.result> { Error, ErrorKind, Nothing, Result, done, failed }
 use <std.string>
 
-fn positive(text: string) -> Result<int, string> {
+fn positive(text: string) -> Result<int, Error> {
     let number = string.parse_int(text)?
-    if (number <= 0) { -> Result.Failed("{number} isn't positive") }
+    if (number <= 0) { -> failed(ErrorKind.Invalid, "{number} isn't positive") }
     -> Result.Ok(number)
 }
 
-fn check(text: string) -> Result<Nothing, string> {
+fn check(text: string) -> Result<Nothing, Error> {
     positive(text)?
     -> done()
+}
+
+fn problem<T>(result: Result<T, Error>) -> string {
+    match (result.error()) {
+        Some(error) { -> error.message }
+        None { -> "no error" }
+    }
 }
 
 println(positive("12").or(0))
 println(positive("-12").or(0))
 println(positive("12").is_ok())
-println(positive("x").error().or("no error"))
-println(positive("3").error().or("no error"))
-println(check("-1").error().or("no error"))
+println(problem(positive("x")))
+println(problem(positive("3")))
+println(problem(check("-1")))
 println(check("1").is_ok())
 
 // Errors from different libraries fit together.
-fn setting(path: string, name: string) -> Result<int, string> = Result.Ok(json.parse(io.read_file(path)?)?.get(name).int_or(0))
+fn setting(path: string, name: string) -> Result<int, Error> = Result.Ok(json.parse(io.read_file(path)?)?.get(name).int_or(0))
 
 io.write_file("good.json", "\{\"size\": 5}")?
 io.write_file("bad.json", "\{\"size\" 5}")?
 println(setting("good.json", "size")?)
-println(setting("bad.json", "size").error().or(""))
+println(problem(setting("bad.json", "size")))
 println(setting("missing.json", "size")?)

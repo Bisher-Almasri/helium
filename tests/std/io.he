@@ -23,8 +23,8 @@ match (io.read_line()) {
 io.append_file("a.txt", "c")?
 match (io.read_lines("a.txt")) {
     Ok(lines) { println(string.join(lines, "|")) }
-    Failed(error) { println(error) }
+    Failed(error) { println(error.message) }
 }
 io.write_lines("empty.txt", [])?
-match (io.read_lines("empty.txt")) { Ok(lines) { if (lines.len) { println("not empty") } } Failed(error) { println(error) } }
-match (io.read_lines("missing.txt")) { Ok(_) { println("found") } Failed(error) { println(error) } }
+match (io.read_lines("empty.txt")) { Ok(lines) { if (lines.len) { println("not empty") } } Failed(error) { println(error.message) } }
+match (io.read_lines("missing.txt")) { Ok(_) { println("found") } Failed(error) { println(error.message) } }
