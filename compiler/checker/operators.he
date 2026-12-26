@@ -1,0 +1,59 @@
+// Checks operators with two sides.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "checker.he"
+use "expressions.he"
+
+fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
+
+fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
+    if (op.kind == Tok.And || op.kind == Tok.Or) {
+        check_condition(c, lhs)
+        check_condition(c, rhs)
+        -> new_type(TypeKind.Bool)
+    }
+
+    // Check a `null` last, since it gets its type from the other side.
+    if (is_null_literal(lhs)) {
+        check_expr(c, lhs, check_expr(c, rhs, null))
+    } else {
+        check_expr(c, rhs, check_expr(c, lhs, null))
+    }
+
+    let ok = is_number(lhs.type) && is_number(rhs.type)
+    let result = TypeKind.Int
+    if (op.kind == Tok.Equal || op.kind == Tok.NotEqual) {
+        ok = ok || (same_type(lhs.type, rhs.type) && has_equality(lhs.type))
+        result = TypeKind.Bool
+    } elif (is_ordering(op.kind)) {
+        result = TypeKind.Bool
+    } elif (op.kind == Tok.Plus && lhs.type.kind == TypeKind.String && rhs.type.kind == TypeKind.String) {
+        ok = true
+        result = TypeKind.String
+    }
+
+    if (!ok) {
+        fail(op.loc, show_tok(op.kind) + " doesn't work on " + show_type(lhs.type) + " and " + show_type(rhs.type))
+    }
+    -> new_type(result)
+}
+
+fn is_ordering(op: Tok) -> bool =
+    op == Tok.Less || op == Tok.Greater || op == Tok.LessEqual || op == Tok.GreaterEqual
+
+// Whether `==` works on two values of this type. Enums can only be compared if none of their variants have
+// values.
+fn has_equality(type: *Type) -> bool {
+    if (type.kind == TypeKind.Enum) {
+        let variants = type.enum_decl.variants
+        let i = 0
+        while (i < variants.len) {
+            if (variants[i].fields.len > 0) { -> false }
+            i = i + 1
+        }
+        -> true
+    }
+    -> type.kind == TypeKind.Bool || type.kind == TypeKind.String || type.kind == TypeKind.Pointer
+}

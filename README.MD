@@ -241,8 +241,19 @@ The compiler in `src/` is written in C++:
 - `src/generation.hpp` turns the tree into LLVM IR
 - `src/dump.hpp` shows the tokens or the tree as text, for `--dump`
 
-The one in `compiler/` is written in Helium, with a file for each of these stages. A change to the
-language has to be made in both.
+The one in `compiler/` is written in Helium. A change to the language has to be made in both.
+
+- `compiler/helium.he` runs the stages below, then `clang`
+- `compiler/errors.he` reports errors, with their place in the source
+- `compiler/loader.he` finds the files that a program uses
+- `compiler/tokens/` turns source text into tokens
+- `compiler/parser/` turns tokens into a tree
+- `compiler/tree/` is that tree: types, expressions, statements and declarations
+- `compiler/checker/` resolves names and checks types
+- `compiler/generator/` turns the tree into LLVM IR
+- `compiler/dump.he` shows the tokens or the tree as text, for `--dump`
+
+The rest:
 
 - `std/` is the standard library, written in Helium
 - `editors/vscode/` is the extension for VS Code

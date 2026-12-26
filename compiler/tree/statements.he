@@ -1,0 +1,53 @@
+// Statements.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "declarations.he"
+use "expressions.he"
+use "types.he"
+
+struct Stmt {
+    loc: Loc
+    kind: StmtKind
+}
+
+enum StmtKind {
+    Let(node: *LetStmt)
+    Assign(target: *Expr, value: *Expr) // the target is a variable, a field, a list element or a `*pointer`
+    Expression(expr: *Expr)
+    Return(value: *Expr) // null for a bare `->`
+    Break
+    Continue
+    Block(scope: *Scope)
+    If(cond: *Expr, scope: *Scope, else_stmt: *Stmt) // the else is a Block, an If for `elif`, or null
+    While(cond: *Expr, scope: *Scope)
+    Match(node: *MatchStmt)
+}
+
+struct Scope {
+    stmts: list<*Stmt>
+}
+
+struct LetStmt {
+    name: Token
+    type: *Type // null if it should be inferred
+    value: *Expr
+    variable: *Variable // filled in by the checker
+}
+
+struct MatchStmt {
+    value: *Expr // an enum, or a pointer to one
+    arms: list<*MatchArm>
+    else_scope: *Scope // or null
+}
+
+struct MatchArm {
+    name: Token
+    bindings: list<Token> // empty if the variant's values are ignored
+    scope: *Scope
+    // Filled in by the checker
+    variant: *Variant
+    variables: list<*Variable> // one for each binding; null for `_`
+}
+
+fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }

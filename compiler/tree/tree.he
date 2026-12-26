@@ -1,0 +1,9 @@
+// The program as a tree. The parser builds it, the checker fills in the fields that say so, and the generator
+// reads them. A port of src/types.hpp and the first part of src/parser.hpp.
+//
+// Use this file to get all of it.
+
+use "declarations.he"
+use "expressions.he"
+use "statements.he"
+use "types.he"

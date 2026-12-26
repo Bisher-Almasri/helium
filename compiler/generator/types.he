@@ -1,0 +1,89 @@
+// How types are stored.
+
+use <std.string>
+use "../errors.he"
+use "../tree/tree.he"
+use "generator.he"
+
+// A string is a pointer to its bytes and its length. It may contain '\0', and doesn't end with one.
+fn string_type() -> string = "{ ptr, i64 }"
+
+fn llvm_type(type: *Type) -> string {
+    match (type.kind) {
+        Void { -> "void" }
+        Int { -> "i64" }
+        Byte { -> "i8" }
+        Bool { -> "i1" }
+        CInt { -> "i32" }
+        String { -> string_type() }
+        Func { -> "ptr" }
+        Pointer { -> "ptr" }
+        List { -> "ptr" } // to a %helium.list, so that copies share their contents
+        Struct { -> "%struct." + type.name }
+        Enum { -> "%enum." + type.name }
+        Named {
+            internal_error("unknown type " + type.name)
+            exit(1)
+        }
+    }
+}
+
+fn gen_type_decls(g: *Generator) {
+    let i = 0
+    while (i < g.program.structs.len) {
+        let decl = g.program.structs[i]
+        append(g.out, "%struct." + decl.name.value + " = type " + fields_type(decl.fields) + "\n")
+        i = i + 1
+    }
+
+    // An enum is the index of its variant, then enough space for the values of the largest one.
+    i = 0
+    while (i < g.program.enums.len) {
+        let decl = g.program.enums[i]
+        append(g.out, "%enum." + decl.name.value + " = type { i64, [" + string(enum_words(decl)) + " x i64] }\n")
+        i = i + 1
+    }
+    g.out.push('\n')
+}
+
+fn fields_type(fields: list<FieldDecl>) -> string {
+    let types: list<string> = []
+    let i = 0
+    while (i < fields.len) {
+        types.push(llvm_type(fields[i].type))
+        i = i + 1
+    }
+    -> "{ " + join(types, ", ") + " }"
+}
+
+// At least the size of the values of any variant, in units of 8 bytes
+fn enum_words(decl: *EnumDecl) -> int {
+    let most = 0
+    let i = 0
+    while (i < decl.variants.len) {
+        let words = field_words(decl.variants[i].fields)
+        if (words > most) { most = words }
+        i = i + 1
+    }
+    -> most
+}
+
+// Counting each field as whole words means we don't have to know how the target lays them out.
+fn field_words(fields: list<FieldDecl>) -> int {
+    let words = 0
+    let i = 0
+    while (i < fields.len) {
+        let type = fields[i].type
+        match (type.kind) {
+            String { words = words + 2 }
+            Struct { words = words + field_words(type.struct_decl.fields) }
+            Enum { words = words + 1 + enum_words(type.enum_decl) }
+            else { words = words + 1 }
+        }
+        i = i + 1
+    }
+    -> words
+}
+
+// The size of a type in bytes, as a constant that LLVM works out
+fn size_of(type: string) -> string = "ptrtoint (ptr getelementptr (" + type + ", ptr null, i64 1) to i64)"

@@ -1,0 +1,31 @@
+// Generates everything that has to do with the heap and lists.
+
+use "../errors.he"
+use "checks.he"
+use "generator.he"
+use "instructions.he"
+use "types.he"
+
+fn gen_alloc(g: *Generator, size: string) -> string = emit_value(g, "call ptr @helium.alloc(i64 " + size + ")")
+
+fn gen_copy(g: *Generator, to: string, from: string, size: string) {
+    emit(g, "call void @llvm.memcpy.p0.p0.i64(ptr " + to + ", ptr " + from + ", i64 " + size + ", i1 false)")
+}
+
+fn gen_push(g: *Generator, list_value: string, type: string, value: string) {
+    emit(g, "call void @helium.list_reserve(ptr " + list_value + ", i64 " + size_of(type) + ")")
+    let items = load(g, "ptr", list_value)
+    let length_address = field_address(g, "%helium.list", list_value, 1)
+    let length = load(g, "i64", length_address)
+    store(g, type, value, item_address(g, type, items, length))
+    store(g, "i64", emit_value(g, "add i64 " + length + ", 1"), length_address)
+}
+
+fn gen_pop(g: *Generator, list_value: string, type: string, loc: Loc) -> string {
+    let length_address = field_address(g, "%helium.list", list_value, 1)
+    let length = load(g, "i64", length_address)
+    check(g, emit_value(g, "icmp ne i64 " + length + ", 0"), loc, "pop from an empty list", [])
+    let last = emit_value(g, "sub i64 " + length + ", 1")
+    store(g, "i64", last, length_address)
+    -> load(g, type, item_address(g, type, load(g, "ptr", list_value), last))
+}

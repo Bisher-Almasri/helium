@@ -1,0 +1,162 @@
+// Generates statements.
+
+use "../tree/tree.he"
+use "checks.he"
+use "expressions.he"
+use "generator.he"
+use "instructions.he"
+use "operators.he"
+use "types.he"
+
+fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
+    let i = 0
+    // Skip code after a return, break, continue or exit.
+    while (i < stmts.len && !g.is_ended) {
+        gen_stmt(g, stmts[i])
+        i = i + 1
+    }
+}
+
+fn gen_stmt(g: *Generator, stmt: *Stmt) {
+    match (stmt.kind) {
+        Let(node) { create_variable(g, node.variable, gen_expr(g, node.value)) }
+        Assign(target, value) {
+            // The value comes first: it may push to the list that the target is in, which can move its items.
+            let result = gen_expr(g, value)
+            store(g, llvm_type(target.type), result, gen_address(g, target))
+        }
+        Expression(expr) { gen_expr(g, expr) }
+        Return(value) { gen_return(g, value) }
+        Break { jump(g, g.loops[g.loops.len - 1].end) }
+        Continue { jump(g, g.loops[g.loops.len - 1].cond) }
+        Block(scope) { gen_stmts(g, scope.stmts) }
+        If(cond, scope, else_stmt) { gen_if(g, cond, scope, else_stmt) }
+        While(cond, scope) { gen_while(g, cond, scope) }
+        Match(node) { gen_match(g, node) }
+    }
+}
+
+// `expr` may be null.
+fn gen_return(g: *Generator, expr: *Expr) {
+    let value = ""
+    let is_void = true
+    if (expr) {
+        value = gen_expr(g, expr)
+        is_void = expr.type.kind == TypeKind.Void
+    }
+
+    if (g.is_ended) { -> } // the expression was a call to exit
+    if (is_void) {
+        end_block(g, "ret void")
+    } else {
+        end_block(g, "ret " + llvm_type(expr.type) + " " + value)
+    }
+}
+
+fn gen_if(g: *Generator, cond: *Expr, scope: *Scope, else_stmt: *Stmt) {
+    let value = gen_condition(g, cond)
+    let then_label = new_label(g, "if.then")
+    let end_label = new_label(g, "if.end")
+    let else_label = end_label
+    if (else_stmt) { else_label = new_label(g, "if.else") }
+    branch(g, value, then_label, else_label)
+
+    start_block(g, then_label)
+    gen_stmts(g, scope.stmts)
+    let reaches_end = jump(g, end_label)
+
+    if (else_stmt) {
+        start_block(g, else_label)
+        gen_stmt(g, else_stmt)
+        if (jump(g, end_label)) { reaches_end = true }
+    } else {
+        reaches_end = true
+    }
+
+    // If neither branch gets here, leave the current block ended. That tells our caller to skip whatever
+    // follows.
+    if (reaches_end) { start_block(g, end_label) }
+}
+
+fn gen_while(g: *Generator, cond: *Expr, scope: *Scope) {
+    let cond_label = new_label(g, "while.cond")
+    let body_label = new_label(g, "while.body")
+    let end_label = new_label(g, "while.end")
+    jump(g, cond_label)
+
+    start_block(g, cond_label)
+    let value = gen_condition(g, cond)
+    branch(g, value, body_label, end_label)
+
+    start_block(g, body_label)
+    g.loops.push(Loop { cond: cond_label, end: end_label })
+    gen_stmts(g, scope.stmts)
+    g.loops.pop()
+    jump(g, cond_label)
+
+    start_block(g, end_label)
+}
+
+fn gen_match(g: *Generator, node: *MatchStmt) {
+    // Work on a copy, so that the arms can change the original.
+    let type = node.value.type
+    let value = gen_expr(g, node.value)
+    if (type.kind == TypeKind.Pointer) {
+        type = type.elem
+        check_not_null(g, value, node.value.loc)
+        value = load(g, llvm_type(type), value)
+    }
+    let enum_type = llvm_type(type)
+    let copy = allocate(g, enum_type)
+    store(g, enum_type, value, copy)
+
+    let else_label = new_label(g, "match.else")
+    let end_label = new_label(g, "match.end")
+    let tag = extract(g, enum_type, value, 0)
+    let labels: list<string> = []
+    let cases = ""
+    let i = 0
+    while (i < node.arms.len) {
+        let label = new_label(g, "match." + node.arms[i].name.value)
+        labels.push(label)
+        cases = cases + " i64 " + string(node.arms[i].variant.index) + ", label %" + label
+        i = i + 1
+    }
+    end_block(g, "switch i64 " + tag + ", label %" + else_label + " [" + cases + " ]")
+
+    let reaches_end = false
+    i = 0
+    while (i < node.arms.len) {
+        let arm = node.arms[i]
+        start_block(g, labels[i])
+        gen_bindings(g, arm, enum_type, copy)
+        gen_stmts(g, arm.scope.stmts)
+        if (jump(g, end_label)) { reaches_end = true }
+        i = i + 1
+    }
+
+    start_block(g, else_label)
+    if (node.else_scope) {
+        gen_stmts(g, node.else_scope.stmts)
+        if (jump(g, end_label)) { reaches_end = true }
+    } else {
+        end_block(g, "unreachable") // the checker made sure that every variant has an arm
+    }
+
+    // As in gen_if
+    if (reaches_end) { start_block(g, end_label) }
+}
+
+fn gen_bindings(g: *Generator, arm: *MatchArm, enum_type: string, address: string) {
+    if (arm.variables.len == 0) { -> }
+    let values = field_address(g, enum_type, address, 1)
+    let values_type = fields_type(arm.variant.fields)
+    let i = 0
+    while (i < arm.variables.len) {
+        let variable = arm.variables[i]
+        if (variable) {
+            create_variable(g, variable, load(g, llvm_type(variable.type), field_address(g, values_type, values, i)))
+        }
+        i = i + 1
+    }
+}

@@ -1,7 +1,10 @@
 // Text versions of what each stage produces, for `--dump`. A port of src/dump.hpp, which has to write
 // exactly the same.
 
-use "tree.he"
+use <std.string>
+use "errors.he"
+use "tokens/token.he"
+use "tree/tree.he"
 
 fn quote(text: string) -> string {
     let hex = "0123456789abcdef"

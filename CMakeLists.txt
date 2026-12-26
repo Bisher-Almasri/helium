@@ -44,7 +44,7 @@ else ()
 endif ()
 
 # The same compiler, written in Helium and built by hlc
-file(GLOB HELIUM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/compiler/*.he ${CMAKE_SOURCE_DIR}/std/*.he)
+file(GLOB_RECURSE HELIUM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/compiler/*.he ${CMAKE_SOURCE_DIR}/std/*.he)
 add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/helium
         COMMAND hlc ${CMAKE_SOURCE_DIR}/compiler/helium.he
         DEPENDS hlc ${HELIUM_SOURCES}

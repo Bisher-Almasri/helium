@@ -1,0 +1,128 @@
+// Parses functions, structs, enums and `use`.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "expressions.he"
+use "parser.he"
+use "statements.he"
+use "types.he"
+
+// use <std.io> or use "file.he"
+struct FileUse {
+    loc: Loc
+    path: string // `std/io.he` or `file.he`
+    is_library: bool
+}
+
+fn parse_use(p: *Parser) -> FileUse {
+    let loc = expect(p, Tok.Use).loc
+    if (at(p, Tok.StringLit)) { -> FileUse { loc: loc, path: advance(p).value, is_library: false } }
+
+    if (!accept(p, Tok.Less)) { fail_expected(p, "`<` or a file name in quotes") }
+    let path = parse_path_part(p)
+    while (accept(p, Tok.Dot)) { path = path + "/" + parse_path_part(p) }
+    expect(p, Tok.Greater)
+    -> FileUse { loc: loc, path: path + ".he", is_library: true }
+}
+
+// A name in `use <...>`, which may be a keyword, as in <std.string>
+fn parse_path_part(p: *Parser) -> string {
+    let words = keywords()
+    let i = 0
+    while (i < words.len) {
+        if (accept(p, words[i])) { -> tok_text(words[i]) }
+        i = i + 1
+    }
+    -> expect(p, Tok.Ident).value
+}
+
+// Parses `name: type` until `close`. The commas are optional, so that each can have its own line.
+fn parse_fields(p: *Parser, close: Tok) -> list<FieldDecl> {
+    let fields: list<FieldDecl> = []
+    while (!at(p, close)) {
+        let name = expect(p, Tok.Ident)
+        expect(p, Tok.Colon)
+        fields.push(FieldDecl { name: name, type: parse_type(p, false) })
+        accept(p, Tok.Comma)
+    }
+    advance(p)
+    -> fields
+}
+
+fn parse_struct(p: *Parser) -> *StructDecl {
+    expect(p, Tok.Struct)
+    let name = expect(p, Tok.Ident)
+    expect(p, Tok.OpenBrace)
+    -> new StructDecl { name: name, fields: parse_fields(p, Tok.CloseBrace), size_check: SizeCheck.Todo }
+}
+
+fn parse_enum(p: *Parser) -> *EnumDecl {
+    expect(p, Tok.Enum)
+    let name = expect(p, Tok.Ident)
+    expect(p, Tok.OpenBrace)
+    let variants: list<*Variant> = []
+    while (true) {
+        let variant = expect(p, Tok.Ident)
+        let fields: list<FieldDecl> = []
+        if (accept(p, Tok.OpenParen)) { fields = parse_fields(p, Tok.CloseParen) }
+        variants.push(new Variant { name: variant, fields: fields, index: variants.len })
+        accept(p, Tok.Comma)
+        if (accept(p, Tok.CloseBrace)) { break }
+    }
+    -> new EnumDecl { name: name, variants: variants, size_check: SizeCheck.Todo }
+}
+
+fn parse_function(p: *Parser) -> *Function {
+    let is_extern = accept(p, Tok.Extern)
+    expect(p, Tok.Fn)
+    let name = expect(p, Tok.Ident)
+
+    let params: list<*Param> = []
+    expect(p, Tok.OpenParen)
+    while (!at(p, Tok.CloseParen)) {
+        let param = expect(p, Tok.Ident)
+        expect(p, Tok.Colon)
+        params.push(new Param { name: param, type: parse_type(p, is_extern), variable: null })
+        if (!accept(p, Tok.Comma)) { break }
+    }
+    expect(p, Tok.CloseParen)
+
+    let ret = new_type(TypeKind.Void)
+    if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, is_extern) }
+
+    let type = new_type(TypeKind.Func)
+    let i = 0
+    while (i < params.len) {
+        type.params.push(visible_type(params[i].type))
+        i = i + 1
+    }
+    type.ret = visible_type(ret)
+
+    let function = new Function {
+        name: name
+        params: params
+        ret: ret
+        type: type
+        is_extern: is_extern
+        body: null
+        body_expr: null
+        is_repeated: false
+    }
+    if (is_extern) { -> function }
+
+    if (accept(p, Tok.Assign)) {
+        function.body_expr = parse_expr(p)
+    } elif (at(p, Tok.OpenBrace)) {
+        function.body = parse_scope(p)
+    } else {
+        fail_expected(p, "`{` or `=`")
+    }
+    -> function
+}
+
+// The type that Helium code sees for a type in an extern signature
+fn visible_type(type: *Type) -> *Type {
+    if (type.kind == TypeKind.CInt) { -> new_type(TypeKind.Int) }
+    -> type
+}

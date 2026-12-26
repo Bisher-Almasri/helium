@@ -4,11 +4,13 @@
 //     helium --dump tokens|tree|types program.he shows what a stage makes of it
 
 use <std.fs>
+use <std.io>
 use <std.os>
 use <std.path>
-use "checker.he"
+use "checker/checker.he"
 use "dump.he"
-use "generator.he"
+use "errors.he"
+use "generator/generator.he"
 use "loader.he"
 
 // On macOS, go through xcrun: it picks Apple's clang, which knows where the system libraries are. The first

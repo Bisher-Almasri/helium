@@ -1,10 +1,16 @@
 // Finds and parses the files that a program is made of. A port of src/loader.hpp.
 
 use <std.fs>
+use <std.io>
 use <std.map>
 use <std.os>
 use <std.path>
-use "parser.he"
+use <std.string>
+use "errors.he"
+use "parser/parser.he"
+use "tokens/token.he"
+use "tokens/tokenizer.he"
+use "tree/tree.he"
 
 extern fn realpath(path: string, buffer: *byte) -> string
 

@@ -1,0 +1,117 @@
+// The kinds of tokens, and how they are written.
+
+use "../errors.he"
+
+enum Tok {
+    // Keywords
+    Let, If, Else, Elif, While, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, New, Null, True, False
+    // Built-in functions
+    Exit, Print, Println
+    // Types
+    IntType, ByteType, StringType, BoolType, VoidType, FuncType, CIntType, AutoType
+    // Names and literals
+    Ident, IntLit, StringLit, CharLit
+    // Symbols
+    OpenParen, CloseParen, OpenBrace, CloseBrace, OpenSquare, CloseSquare, Colon, Comma, Dot, Arrow
+    Assign, Plus, Minus, Star, Slash, Percent
+    Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not
+
+    EndOfFile
+}
+
+fn keywords() -> list<Tok> = [
+    Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern, Tok.Struct,
+    Tok.Enum, Tok.Match, Tok.Use, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
+    Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
+    Tok.AutoType
+]
+
+// Longer symbols come first, so that `==` isn't read as two `=`.
+fn symbols() -> list<Tok> = [
+    Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.OpenParen,
+    Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
+    Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot
+]
+
+// How a keyword or symbol is written. Empty for the others.
+fn tok_text(tok: Tok) -> string {
+    match (tok) {
+        Let { -> "let" }
+        If { -> "if" }
+        Else { -> "else" }
+        Elif { -> "elif" }
+        While { -> "while" }
+        Break { -> "break" }
+        Continue { -> "continue" }
+        Fn { -> "fn" }
+        Extern { -> "extern" }
+        Struct { -> "struct" }
+        Enum { -> "enum" }
+        Match { -> "match" }
+        Use { -> "use" }
+        New { -> "new" }
+        Null { -> "null" }
+        True { -> "true" }
+        False { -> "false" }
+        Exit { -> "exit" }
+        Print { -> "print" }
+        Println { -> "println" }
+        IntType { -> "int" }
+        ByteType { -> "byte" }
+        StringType { -> "string" }
+        BoolType { -> "bool" }
+        VoidType { -> "void" }
+        FuncType { -> "func" }
+        CIntType { -> "c_int" }
+        AutoType { -> "auto" }
+        OpenParen { -> "(" }
+        CloseParen { -> ")" }
+        OpenBrace { -> "{" }
+        CloseBrace { -> "}" }
+        OpenSquare { -> "[" }
+        CloseSquare { -> "]" }
+        Colon { -> ":" }
+        Comma { -> "," }
+        Dot { -> "." }
+        Arrow { -> "->" }
+        Assign { -> "=" }
+        Plus { -> "+" }
+        Minus { -> "-" }
+        Star { -> "*" }
+        Slash { -> "/" }
+        Percent { -> "%" }
+        Equal { -> "==" }
+        NotEqual { -> "!=" }
+        Less { -> "<" }
+        Greater { -> ">" }
+        LessEqual { -> "<=" }
+        GreaterEqual { -> ">=" }
+        And { -> "&&" }
+        Or { -> "||" }
+        Not { -> "!" }
+        Ident { -> "" }
+        IntLit { -> "" }
+        StringLit { -> "" }
+        CharLit { -> "" }
+        EndOfFile { -> "" }
+    }
+}
+
+// What to call a token in an error
+fn show_tok(tok: Tok) -> string {
+    match (tok) {
+        Ident { -> "identifier" }
+        IntLit { -> "int literal" }
+        StringLit { -> "string literal" }
+        CharLit { -> "character literal" }
+        EndOfFile { -> "end of file" }
+        else { -> "`" + tok_text(tok) + "`" }
+    }
+}
+
+struct Token {
+    kind: Tok
+    loc: Loc
+    value: string // only set for names and literals
+    newline_before: bool
+}

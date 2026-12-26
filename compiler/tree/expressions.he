@@ -1,0 +1,113 @@
+// Expressions, and the variables they refer to.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "declarations.he"
+use "types.he"
+
+// One declared variable or parameter. The checker links every use of a name to its Variable, so the
+// generator never has to look names up.
+struct Variable {
+    name: string
+    type: *Type
+    slot: string // the address it is stored at; filled in by the generator
+}
+
+struct Expr {
+    loc: Loc
+    kind: ExprKind
+    type: *Type // filled in by the checker
+}
+
+enum ExprKind {
+    Int(value: int)
+    Byte(value: byte)
+    Bool(value: bool)
+    String(value: string)
+    Null
+    Name(node: *NameExpr)
+    Field(node: *FieldExpr)
+    Index(base: *Expr, index: *Expr)
+    Slice(base: *Expr, from: *Expr, to: *Expr) // `from` and `to` are null if they are left out
+    Call(node: *CallExpr)
+    Builtin(function: Tok, arg: *Expr) // exit, print or println
+    Cast(type: *Type, args: list<*Expr>)
+    List(items: list<*Expr>)
+    Struct(node: *StructExpr)
+    New(value: *Expr)
+    Unary(op: Tok, operand: *Expr) // `-`, `!` or `*`
+    Binary(op: Token, lhs: *Expr, rhs: *Expr)
+}
+
+struct NameExpr {
+    name: string
+    // Filled in by the checker. Exactly one is set, unless this is the name of an enum.
+    variable: *Variable
+    function: *Function
+}
+
+// base.name
+struct FieldExpr {
+    base: *Expr
+    name: Token
+    kind: FieldKind // filled in by the checker
+}
+
+enum FieldKind {
+    StructField(index: int)    // through a pointer, if that is what the base is
+    Length                     // of a string or list
+    Data                       // the `ptr` of a string
+    Variant(variant: *Variant) // Enum.Variant; the base is a type, not a value
+}
+
+struct CallExpr {
+    callee: *Expr
+    args: list<*Expr>
+    kind: CallKind // filled in by the checker
+}
+
+// Everything but Function has a Field as its callee.
+enum CallKind {
+    Function
+    Variant // Enum.Variant(...)
+    Push    // list.push(...)
+    Pop     // list.pop()
+}
+
+// Name { field: value }
+struct StructExpr {
+    type: *Type
+    fields: list<StructExprField>
+}
+
+struct StructExprField {
+    name: Token
+    value: *Expr
+    index: int // filled in by the checker
+}
+
+fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
+
+fn is_null_literal(expr: *Expr) -> bool {
+    match (expr.kind) {
+        Null { -> true }
+        else { -> false }
+    }
+}
+
+// Whether an expression refers to a place in memory, and so can be assigned to. Only works once the
+// checker has seen it.
+fn is_addressable(expr: *Expr) -> bool {
+    match (expr.kind) {
+        Name(node) { -> node.variable != null }
+        Unary(op, _) { -> op == Tok.Star }
+        Index(base, _) { -> base.type.kind == TypeKind.List }
+        Field(node) {
+            match (node.kind) {
+                StructField(_) { -> node.base.type.kind == TypeKind.Pointer || is_addressable(node.base) }
+                else { -> false }
+            }
+        }
+        else { -> false }
+    }
+}

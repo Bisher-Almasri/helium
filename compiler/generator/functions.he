@@ -1,0 +1,100 @@
+// Generates functions, and the ones that call C.
+
+use <std.map>
+use <std.string>
+use "../tree/tree.he"
+use "generator.he"
+use "instructions.he"
+use "statements.he"
+use "strings.he"
+use "types.he"
+
+fn gen_function(g: *Generator, function: *Function) {
+    start_function(g)
+    let i = 0
+    while (i < function.params.len) {
+        create_variable(g, function.params[i].variable, "%arg." + string(i))
+        i = i + 1
+    }
+
+    if (function.body_expr) {
+        gen_return(g, function.body_expr)
+    } else {
+        gen_stmts(g, function.body.stmts)
+    }
+
+    if (!g.is_ended) {
+        if (function.ret.kind == TypeKind.Void) {
+            end_block(g, "ret void")
+        } else {
+            end_block(g, "unreachable") // the checker made sure we can't get here
+        }
+    }
+    finish_function(g, helium_signature(function))
+}
+
+// The prefix keeps Helium functions from clashing with C ones, such as `main`.
+fn helium_signature(function: *Function) -> string {
+    let params: list<string> = []
+    let types = function.type.params
+    let i = 0
+    while (i < types.len) {
+        params.push(llvm_type(types[i]) + " %arg." + string(i))
+        i = i + 1
+    }
+    -> "define internal " + llvm_type(function.type.ret) + " @he." + function.name.value + "(" + join(params, ", ") + ")"
+}
+
+// Generates a Helium function that calls the C one, so that the rest of the generator can treat both kinds
+// the same.
+fn gen_extern_function(g: *Generator, function: *Function) {
+    start_function(g)
+    let args: list<string> = []
+    let types: list<string> = []
+    let i = 0
+    while (i < function.params.len) {
+        let type = function.params[i].type
+        let arg = "%arg." + string(i)
+        if (type.kind == TypeKind.CInt) { arg = emit_value(g, "trunc i64 " + arg + " to i32") }
+        if (type.kind == TypeKind.String) { arg = gen_c_string(g, arg) }
+        args.push(c_type(type) + c_extension(type) + " " + arg)
+        types.push(c_type(type))
+        i = i + 1
+    }
+
+    let ret = function.ret
+    let name = function.name.value
+    let signature = c_type(ret) + " (" + join(types, ", ") + ")"
+    declare_c(g, name, c_type(ret), join(types, ", "))
+    // The attribute comes before the type here, but after it in the arguments.
+    let call = "call" + c_extension(ret) + " " + signature + " @" + name + "(" + join(args, ", ") + ")"
+
+    if (ret.kind == TypeKind.Void) {
+        emit(g, call)
+        end_block(g, "ret void")
+    } else {
+        let result = emit_value(g, call)
+        if (ret.kind == TypeKind.CInt) { result = emit_value(g, "sext i32 " + result + " to i64") }
+        if (ret.kind == TypeKind.String) { result = gen_string_from_c(g, result) }
+        end_block(g, "ret " + llvm_type(function.type.ret) + " " + result)
+    }
+    finish_function(g, helium_signature(function))
+}
+
+fn c_type(type: *Type) -> string {
+    if (type.kind == TypeKind.String) { -> "ptr" }
+    -> llvm_type(type)
+}
+
+// C expects whoever passes a small integer to extend it to a full register.
+fn c_extension(type: *Type) -> string {
+    if (type.kind == TypeKind.CInt) { -> " signext" }
+    if (type.kind == TypeKind.Bool || type.kind == TypeKind.Byte) { -> " zeroext" }
+    -> ""
+}
+
+// Declares a C function, unless that was already done. Another type is fine then, since every call says which
+// one it uses.
+fn declare_c(g: *Generator, name: string, ret: string, params: string) {
+    if (string_set_add(g.declared, name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
+}

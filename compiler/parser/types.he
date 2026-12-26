@@ -1,0 +1,62 @@
+// Parses types.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "parser.he"
+
+fn parse_type(p: *Parser, in_extern: bool) -> *Type {
+    let token = peek(p, 0)
+    if (accept(p, Tok.IntType)) { -> new_type(TypeKind.Int) }
+    if (accept(p, Tok.ByteType)) { -> new_type(TypeKind.Byte) }
+    if (accept(p, Tok.StringType)) { -> new_type(TypeKind.String) }
+    if (accept(p, Tok.BoolType)) { -> new_type(TypeKind.Bool) }
+    if (accept(p, Tok.Star)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
+
+    if (accept(p, Tok.CIntType)) {
+        if (!in_extern) { fail(token.loc, "`c_int` is only allowed in an `extern fn`") }
+        -> new_type(TypeKind.CInt)
+    }
+
+    if (accept(p, Tok.Ident)) {
+        if (token.value != "list" || !accept(p, Tok.Less)) { -> new_named_type(p, token) }
+
+        let type = new_type_of(TypeKind.List, parse_type(p, false))
+        // In `let x: list<int>= y`, the tokenizer reads `>=`. Leave the `=` for our caller.
+        if (at(p, Tok.GreaterEqual)) {
+            p.tokens[p.index].kind = Tok.Assign
+        } else {
+            expect(p, Tok.Greater)
+        }
+        -> type
+    }
+
+    if (accept(p, Tok.FuncType)) {
+        let type = new_type(TypeKind.Func)
+        expect(p, Tok.OpenParen)
+        while (!at(p, Tok.CloseParen)) {
+            type.params.push(parse_type(p, false))
+            if (!accept(p, Tok.Comma)) { break }
+        }
+        expect(p, Tok.CloseParen)
+        type.ret = new_type(TypeKind.Void)
+        if (accept(p, Tok.Arrow)) { type.ret = parse_return_type(p, false) }
+        -> type
+    }
+
+    fail_expected(p, "a type")
+    exit(1)
+}
+
+fn parse_return_type(p: *Parser, in_extern: bool) -> *Type {
+    if (accept(p, Tok.VoidType)) { -> new_type(TypeKind.Void) }
+    -> parse_type(p, in_extern)
+}
+
+fn new_named_type(p: *Parser, name: Token) -> *Type {
+    let type = new_type(TypeKind.Named)
+    type.name = name.value
+    type.loc = name.loc
+    p.program.named_types.push(type)
+    -> type
+}
