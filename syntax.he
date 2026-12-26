@@ -6,7 +6,7 @@
 // THIS IS HOW I WANT THE SYNTAX TO LOOK
 
 use <std.io>
-use <math.utils>
+use <std.math>
 
 fn greet() = print("Hello, ")
 
@@ -19,7 +19,7 @@ fn compare(a: int, b: int) -> int {
     -> a + b
 }
 
-fn idk(f: func<int>, v: int) -> void {
+fn idk(f: func(int) -> void, v: int) -> void {
     -> f(v)
 }
 
@@ -30,4 +30,5 @@ let z = compare(x, y)
 
 let message: auto = "Done"
 
-println("z = {z}, message = {message}")
+// Not supported yet: println("z = {z}, message = {message}")
+println("z = " + string(z) + ", message = " + message)
