@@ -101,6 +101,8 @@ fn complete(c: *Completer) {
         ->
     }
     for (keyword in keywords()) { add_word(c, tok_text(keyword)) }
+    // This is only a keyword at the top level, which is where lines aren't indented.
+    if (c.start == 0 || text[c.start - 1] == '\n') { add_word(c, "test") }
     for (function in builtins()) {
         let insert = function.name + "($0)"
         if (c.has_call) { insert = function.name }

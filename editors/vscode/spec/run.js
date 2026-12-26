@@ -204,6 +204,12 @@ test('offers the names in scope', async () => {
     assert((await labels('print("{|}")')).includes('println'));
 });
 
+test('offers `test` where a test can start', async () => {
+    for (const [source, expected] of [['|', true], ['fn f() {}\nte|', true], ['fn f() {\n    te|\n}', false], ['let x = te|', false]]) {
+        assert.strictEqual((await labels(source)).includes('test'), expected, source);
+    }
+});
+
 test('offers members after a dot', async () => {
     const types = 'enum E { A, B(n: int) }\nstruct P { x: int, y: int }\n';
     assert.deepStrictEqual(await labels(types + 'let e = E.|\nlet z = 1'), ['A', 'B']);
