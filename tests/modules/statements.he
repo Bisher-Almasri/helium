@@ -1,0 +1,2 @@
+//! error: lib/statements.he:1:1: a file that is loaded with `use` can only contain declarations, not statements
+use "lib/statements.he"

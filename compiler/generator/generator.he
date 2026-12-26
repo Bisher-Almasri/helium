@@ -1,0 +1,83 @@
+// Turns a checked tree into LLVM IR, as text. A port of src/generation.hpp. The IR isn't the same, since that
+// one uses LLVM's own library to write it, but the programs behave the same.
+//
+// See https://llvm.org/docs/LangRef.html for what the instructions mean.
+
+use <std.map>
+use <std.os>
+use <std.string>
+use "../tree/tree.he"
+use "functions.he"
+use "instructions.he"
+use "runtime.he"
+use "statements.he"
+use "strings.he"
+use "types.he"
+
+struct Generator {
+    program: *Program
+    out: list<byte>       // the finished part of the output
+    declared: StringSet   // the C functions that are already declared
+    constants: KeyIndex   // the text of every string constant; @str.0 is the first
+    is_mac: bool
+
+    // The function that is being generated. Its variables have to be allocated at its start: in a loop, they
+    // would take up more of the stack each time.
+    allocations: list<byte>
+    body: list<byte>
+    next_value: int
+    next_label: int
+    block: string      // the label of the current block
+    is_ended: bool     // whether the current block already ended, e.g. with a return
+    loops: list<Loop>  // innermost last
+}
+
+// The labels to jump to
+struct Loop {
+    cond: string
+    end: string
+}
+
+fn generate(program: *Program) -> string {
+    let g = new Generator {
+        program: program
+        out: []
+        declared: string_set()
+        constants: key_index()
+        is_mac: platform() == "macos"
+        allocations: []
+        body: []
+        next_value: 0
+        next_label: 0
+        block: ""
+        is_ended: false
+        loops: []
+    }
+
+    gen_type_decls(g)
+    append(g.out, runtime())
+    string_set_add(g.declared, "helium_arg_count")
+    string_set_add(g.declared, "helium_arg")
+
+    let i = 0
+    while (i < program.functions.len) {
+        let function = program.functions[i]
+        if (function.is_extern) {
+            if (!function.is_repeated) { gen_extern_function(g, function) }
+        } else {
+            gen_function(g, function)
+        }
+        i = i + 1
+    }
+
+    start_function(g)
+    emit(g, "%argc.int = sext i32 %argc to i64")
+    emit(g, "store i64 %argc.int, ptr @helium.argc")
+    emit(g, "store ptr %argv, ptr @helium.argv")
+    gen_stmts(g, program.stmts)
+    if (!g.is_ended) { end_block(g, "ret i32 0") }
+    finish_function(g, "define i32 @main(i32 %argc, ptr %argv)")
+
+    gen_constants(g)
+    -> string(g.out)
+}

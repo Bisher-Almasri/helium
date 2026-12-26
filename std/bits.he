@@ -1,0 +1,78 @@
+// Bitwise operations on ints, as 64-bit two's complement numbers. Helium has no operators for these,
+// so they are computed with arithmetic: fine for flags and hashes, slow for heavy number crunching.
+
+fn bit_and(a: int, b: int) -> int {
+    let result = 0
+    let place = 1
+    // Shifting right turns any number into 0 or -1 (all ones) within 63 steps.
+    while (true) {
+        if (a == 0 || b == 0) { -> result }
+        if (a == -1) { -> result + place * b }
+        if (b == -1) { -> result + place * a }
+        let a_bit = a % 2 != 0
+        let b_bit = b % 2 != 0
+        if (a_bit && b_bit) { result = result + place }
+        if (a < 0 && a_bit) { a = a - 1 }
+        if (b < 0 && b_bit) { b = b - 1 }
+        a = a / 2
+        b = b / 2
+        place = place * 2
+    }
+}
+
+fn bit_or(a: int, b: int) -> int = a + b - bit_and(a, b)
+
+fn bit_xor(a: int, b: int) -> int = a + b - 2 * bit_and(a, b)
+
+fn bit_not(a: int) -> int = -a - 1
+
+// 2 to the power of `count`, which is 0 to 63. For 63, that is the sign bit.
+fn power_of_two(count: int) -> int {
+    let result = 1
+    while (count > 0) {
+        result = result * 2
+        count = count - 1
+    }
+    -> result
+}
+
+// Shifting by 64 or more leaves nothing. A negative count shifts by nothing.
+fn shift_left(a: int, count: int) -> int {
+    if (count >= 64) { -> 0 }
+    -> a * power_of_two(count)
+}
+
+// Fills the top with copies of the sign bit, so this divides by a power of two, rounding down.
+fn shift_right(a: int, count: int) -> int {
+    if (count <= 0) { -> a }
+    if (count >= 63) { -> -int(a < 0) }
+    if (a >= 0) { -> a / power_of_two(count) }
+    -> (a + 1) / power_of_two(count) - 1
+}
+
+// Fills the top with zeros.
+fn shift_right_unsigned(a: int, count: int) -> int {
+    if (count <= 0) { -> a }
+    if (count >= 64) { -> 0 }
+    if (a >= 0) { -> shift_right(a, count) }
+    -> shift_right(a, count) + power_of_two(64 - count)
+}
+
+// Bits are numbered from 0, the lowest, to 63.
+fn has_bit(a: int, index: int) -> bool = shift_right(a, index) % 2 != 0
+
+fn set_bit(a: int, index: int) -> int = bit_or(a, shift_left(1, index))
+
+fn clear_bit(a: int, index: int) -> int = bit_and(a, bit_not(shift_left(1, index)))
+
+// How many bits are 1.
+fn count_bits(a: int) -> int {
+    let count = 0
+    let i = 0
+    while (i < 64) {
+        if (a % 2 != 0) { count = count + 1 }
+        a = shift_right(a, 1)
+        i = i + 1
+    }
+    -> count
+}

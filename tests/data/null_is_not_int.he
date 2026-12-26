@@ -1,0 +1,2 @@
+//! error: 2:14: expected int, found null
+let p: int = null

@@ -1,0 +1,11 @@
+//! exit: 9
+// With the variables allocated on every iteration, this would use 320 MB of stack.
+let i = 0
+let last = 0
+while (i < 10000000) {
+    let a = i
+    let b = a % 10
+    last = b
+    i = i + 1
+}
+exit(last)

@@ -1,0 +1,46 @@
+//! out: 1000
+//! out: 999000
+//! out: 999
+//! out: 999
+//! out: -5
+//! out: 4
+//! out: c
+//! out: 6
+//! out: 5
+//! out: hi
+let xs: list<int> = []
+let i = 0
+while (i < 1000) {
+    xs.push(i * 2)
+    i = i + 1
+}
+println(xs.len)
+let sum = 0
+i = 0
+while (i < xs.len) {
+    sum = sum + xs[i]
+    i = i + 1
+}
+println(sum)
+let same = xs
+println(same.pop() / 2)
+println(xs.len)
+xs[0] = -5
+println(same[0])
+
+let names = ["a", "b", "c"]
+fn add(to: list<string>) = to.push("d")
+add(names)
+println(names.len)
+println(names[2])
+
+struct Item { count: int, tags: list<byte> }
+let items: list<Item>= [Item { count: 5, tags: [] }]
+items[0].count = items[0].count + 1
+println(items[0].count)
+let nested: list<list<int>> = [[], [1, 2]]
+nested[0].push(3)
+println(nested[0].len + nested[1].len + nested[1][0] + 1)
+items[0].tags.push('h')
+items[0].tags.push('i')
+println(string(items[0].tags))

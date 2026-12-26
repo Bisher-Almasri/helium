@@ -1,0 +1,42 @@
+//! out: 1
+//! out: two 2
+//! out: point 3
+//! out: other
+//! out: true
+//! out: first
+//! out: changed
+struct Point { x: int, y: int }
+enum Value {
+    Nothing
+    Small(b: byte, flag: bool)
+    Pair(name: string, count: int)
+    Where(at: Point)
+    Items(items: list<Value>)
+}
+fn show(v: Value) {
+    match (v) {
+        Nothing { println(1) }
+        Pair(name, count) { println(name + " " + string(count)) }
+        Where(at) { println("point " + string(at.x)) }
+        else { println("other") }
+    }
+}
+show(Value.Nothing)
+show(Value.Pair("two", 2))
+show(Value.Where(Point { x: 3, y: 4 }))
+show(Value.Items([Value.Nothing]))
+let small = Value.Small('z', true)
+match (small) {
+    Small(_, flag) { println(flag) }
+    else {}
+}
+// A match works on a copy
+let v = Value.Pair("first", 1)
+match (v) {
+    Pair(name, _) {
+        v = Value.Pair("changed", 2)
+        println(name)
+    }
+    else {}
+}
+match (v) { Pair(name, _) { println(name) } else {} }

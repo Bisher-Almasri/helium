@@ -1,0 +1,74 @@
+// The Helium compiler, written in Helium. It works just like hlc, the one in src/ that is written in C++:
+//
+//     helium program.he                          writes program.ll and the program itself
+//     helium --dump tokens|tree|types program.he shows what a stage makes of it
+
+use <std.fs>
+use <std.io>
+use <std.os>
+use <std.path>
+use "checker/checker.he"
+use "dump.he"
+use "errors.he"
+use "generator/generator.he"
+use "loader.he"
+
+// On macOS, go through xcrun: it picks Apple's clang, which knows where the system libraries are. The first
+// clang on the PATH may be another one that doesn't, such as Homebrew's.
+fn clang() -> string {
+    if (platform() == "macos") { -> "xcrun clang" }
+    -> "clang"
+}
+
+fn compile(path: string) {
+    let program = load_program(path)
+    check_program(program)
+    let ir = generate(program)
+
+    let exe_path = stem(path)
+    let ir_path = exe_path + ".ll"
+    if (!write_file(ir_path, ir)) {
+        eprintln("Error: Could not create " + ir_path)
+        exit(1)
+    }
+
+    // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
+    let command = clang() + " -Wno-override-module -o " + shell_quote(exe_path) + " " + shell_quote(ir_path)
+    println("Executing: " + command)
+    let code = run(command)
+    if (code != 0) {
+        eprintln("clang failed with error " + string(code))
+        exit(1)
+    }
+}
+
+fn dump(path: string, stage: string) {
+    if (stage == "tokens") {
+        print(dump_tokens(read_tokens(path, no_loc())))
+        ->
+    }
+    let program = load_program(path)
+    if (stage == "types") { check_program(program) }
+    print(dump_program(program, stage == "types"))
+}
+
+let options = args()
+let stage = ""
+if (options.len == 4) {
+    if (options[1] == "--dump") { stage = options[2] }
+}
+if (options.len != 2 && stage != "tokens" && stage != "tree" && stage != "types") {
+    eprintln("Usage: " + options[0] + " [--dump tokens|tree|types] <filename>")
+    exit(1)
+}
+
+let path = options[options.len - 1]
+if (!is_file(path)) {
+    eprintln("Error: Could not open file " + path)
+    exit(1)
+}
+if (stage == "") {
+    compile(path)
+} else {
+    dump(path, stage)
+}

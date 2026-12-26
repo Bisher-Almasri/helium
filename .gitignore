@@ -1,4 +1,5 @@
 hlc
+/helium
 main
 cmake-*/
 build/
@@ -10,5 +11,8 @@ build/
 *.s
 *.S
 test*
+!tests/
 
 .cache
+__pycache__/
+.claude/worktrees/

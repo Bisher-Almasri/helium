@@ -1,0 +1,4 @@
+//! err: panic: random_int: can't choose from 5 up to 5
+//! exit: 1
+use <std.random>
+random_int(random_from_seed(1), 5, 5)

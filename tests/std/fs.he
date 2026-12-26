@@ -1,0 +1,44 @@
+//! out: a.txt|b.txt|dir|link
+//! out: root/a.txt|root/b.txt|root/dir/deep/c.txt|root/link
+use <std.assert>
+use <std.fs>
+assert_bool(make_dir("root"), true)
+assert_bool(make_dir("root"), false)
+assert_bool(make_dirs("root/dir/deep"), true)
+assert_bool(make_dirs("root/dir/deep"), true)
+write_file("root/a.txt", "12345")
+assert_bool(make_dirs("root/a.txt/x"), false)
+assert_bool(copy_file("root/a.txt", "root/b.txt"), true)
+assert_bool(copy_file("root/missing", "root/x"), false)
+write_file("c.txt", "")
+assert_bool(move_file("c.txt", "root/dir/deep/c.txt"), true)
+assert_bool(exists("c.txt"), false)
+run("ln -s dir root/link")
+
+assert_bool(is_dir("root") && !is_file("root") && is_dir("root/link"), true)
+assert_bool(is_file("root/a.txt") && !is_dir("root/a.txt"), true)
+assert_bool(is_link("root/link") && !is_link("root") && !is_link("missing"), true)
+assert_bool(is_dir("") || is_file("missing"), false)
+assert_int(file_size("root/a.txt"), 5)
+assert_int(file_size("root"), -1)
+assert_int(file_size("missing"), -1)
+
+match (list_dir("root")) {
+    Ok(names) { println(join(names, "|")) }
+    Failed { println("failed") }
+}
+match (list_dir("missing")) { Ok(_) { println("found") } Failed {} }
+println(join(list_files("root"), "|"))
+
+// The longest name that is allowed
+let long = repeat("x", 255)
+make_dir("long")
+write_file("long/" + long, "")
+assert_string(list_files("long")[0], "long/" + long)
+
+assert_bool(delete_dir("root"), false)
+assert_bool(delete_file("root/link"), true)
+assert_bool(exists("root/dir/deep/c.txt"), true)
+assert_bool(delete_file("root/dir/deep/c.txt"), true)
+assert_bool(delete_dir("root/dir/deep"), true)
+assert_bool(delete_file("root/missing"), false)

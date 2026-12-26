@@ -1,0 +1,3 @@
+//! out: everything fits together
+use <std.all>
+println("everything fits together")

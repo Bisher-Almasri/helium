@@ -1,0 +1,16 @@
+//! out: 0
+//! out: 1
+//! out: 3
+//! out: done
+let i = 0
+while (true) {
+    if (i == 2) {
+        i = i + 1
+        continue
+    }
+    if (i > 3) { break }
+    println(i)
+    i = i + 1
+    while (true) { break }
+}
+println("done")

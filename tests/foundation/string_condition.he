@@ -1,0 +1,3 @@
+//! out: yes
+if ("a") { println("yes") }
+if ("") { println("no") }

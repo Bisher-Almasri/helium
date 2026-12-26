@@ -1,0 +1,38 @@
+//! out: true
+//! out: 12
+//! out: a b
+//! out: true
+//! out: false
+//! out: 3000000
+//! err: missing
+//! err: a directory
+use <std.io>
+use <std.string>
+
+println(write_file("out.txt", "a\0b\nsecond\n"))
+match (read_file("out.txt")) {
+    Ok(text) {
+        println(text.len + 1)
+        println(text[:1] + " " + text[2:3])
+        println(text == "a\0b\nsecond\n")
+    }
+    Failed { eprintln("can't read it") }
+}
+println(write_file("no/such/directory", ""))
+
+let big: list<byte> = []
+let i = 0
+while (i < 3000000) {
+    big.push(byte(i % 251))
+    i = i + 1
+}
+write_file("big.bin", string(big))
+match (read_file("big.bin")) {
+    Ok(text) {
+        if (text == string(big)) { println(text.len) }
+    }
+    Failed {}
+}
+
+match (read_file("missing")) { Ok(_) {} Failed { eprintln("missing") } }
+match (read_file(".")) { Ok(_) {} Failed { eprintln("a directory") } }

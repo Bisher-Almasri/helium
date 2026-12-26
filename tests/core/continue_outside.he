@@ -1,0 +1,2 @@
+//! error: 2:13: `continue` can only be used in a loop
+if (true) { continue }

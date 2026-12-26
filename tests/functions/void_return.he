@@ -1,0 +1,9 @@
+//! out: small
+fn f(x: int) {
+    if (x < 10) {
+        println("small")
+        ->
+    }
+    println("big")
+}
+f(1)

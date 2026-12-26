@@ -1,0 +1,5 @@
+//! exit: 123
+fn a(x: int) -> int { if (x) { -> 1 } else { -> 2 } }
+fn b(x: int) -> int { while (true) { x = x + 1 if (x == 20) { -> x } } }
+fn c() -> int { exit(a(1) * 100 + b(3) + a(0) + 1) }
+c()

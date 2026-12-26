@@ -1,0 +1,2 @@
+//! error: 2:14: `a` is already declared in this scope
+fn f(a: int, a: int) {}

@@ -1,0 +1,77 @@
+//! out: one two three
+//! out: three two
+use <std.assert>
+use <std.map>
+use <std.string>
+let names = string_map()
+string_map_set(names, "a", "one")
+string_map_set(names, "b", "2")
+string_map_set(names, "c", "three")
+string_map_set(names, "b", "two")
+assert_int(string_map_len(names), 3)
+println(join(string_map_values(names), " "))
+assert_bool(string_map_remove(names, "a"), true)
+assert_bool(string_map_remove(names, "a"), false)
+println(join(string_map_values(names), " "))
+assert_string(join(string_map_keys(names), ""), "cb")
+assert_string(string_or(string_map_get(names, "b"), "none"), "two")
+assert_string(string_or(string_map_get(names, "a"), "none"), "none")
+assert_string(string_map_get_or(names, "a", "?"), "?")
+assert_bool(string_map_has(names, "c"), true)
+string_map_clear(names)
+assert_int(string_map_len(names), 0)
+assert_bool(string_map_has(names, "c"), false)
+string_map_set(names, "", "empty key")
+assert_string(string_map_get_or(names, "", ""), "empty key")
+
+let counts = int_map()
+assert_int(int_map_add(counts, "x", 2), 2)
+assert_int(int_map_add(counts, "x", 3), 5)
+
+// Compare a map with a plain list while adding and removing in a scrambled order.
+let map = int_map()
+let expected: list<int> = []
+while (expected.len < 500) { expected.push(-1) }
+let state = 1
+let count = 0
+let step = 0
+while (step < 20000) {
+    state = (state * 48271) % 2147483647
+    let key = state % 500
+    if (state / 500 % 2 == 0) {
+        int_map_set(map, string(key), step)
+        if (expected[key] == -1) { count = count + 1 }
+        expected[key] = step
+    } else {
+        assert_bool(int_map_remove(map, string(key)), expected[key] != -1)
+        if (expected[key] != -1) { count = count - 1 }
+        expected[key] = -1
+    }
+    assert_int(int_map_len(map), count)
+    if (step % 1000 == 0) {
+        let i = 0
+        while (i < 500) {
+            assert_int(int_map_get_or(map, string(i), -1), expected[i])
+            i = i + 1
+        }
+    }
+    step = step + 1
+}
+let i = 0
+while (i < 500) {
+    assert_int(int_map_get_or(map, string(i), -1), expected[i])
+    i = i + 1
+}
+
+let a = string_set_of(["x", "y", "x"])
+let b = string_set_of(["y", "z"])
+assert_int(string_set_len(a), 2)
+assert_bool(string_set_add(a, "x"), false)
+assert_bool(string_set_add(a, "w"), true)
+assert_bool(string_set_remove(a, "w"), true)
+assert_bool(string_set_has(a, "w"), false)
+assert_string(join(string_set_items(string_set_union(a, b)), ""), "xyz")
+assert_string(join(string_set_items(string_set_intersection(a, b)), ""), "y")
+assert_string(join(string_set_items(string_set_difference(a, b)), ""), "x")
+string_set_clear(a)
+assert_int(string_set_len(a), 0)

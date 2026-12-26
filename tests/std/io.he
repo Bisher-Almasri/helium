@@ -1,0 +1,28 @@
+//! in: first
+//! in: 
+//! in: third
+//! in: the
+//! in: rest
+//! out: first
+//! out: 
+//! out: name? third
+//! out: 9
+//! out: true
+//! out: a|b|c
+use <std.io>
+println(string_or(read_line(), "none"))
+println(string_or(read_line(), "none"))
+println(string_or(prompt("name? "), "none"))
+println(read_input().len)
+match (read_line()) {
+    Some(_) { println("more?") }
+    None { println(write_lines("a.txt", ["a", "b"])) }
+}
+append_file("a.txt", "c")
+match (read_lines("a.txt")) {
+    Ok(lines) { println(join(lines, "|")) }
+    Failed { println("failed") }
+}
+write_lines("empty.txt", [])
+match (read_lines("empty.txt")) { Ok(lines) { if (lines.len) { println("not empty") } } Failed { println("failed") } }
+match (read_lines("missing.txt")) { Ok(_) { println("found") } Failed {} }

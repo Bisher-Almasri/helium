@@ -1,0 +1,103 @@
+// Generates strings and constants.
+
+use <std.map>
+use <std.string>
+use "functions.he"
+use "generator.he"
+use "instructions.he"
+use "memory.he"
+use "types.he"
+
+fn make_string(g: *Generator, data: string, length: string) -> string {
+    let type = string_type()
+    let half = emit_value(g, "insertvalue " + type + " zeroinitializer, ptr " + data + ", 0")
+    -> emit_value(g, "insertvalue " + type + " " + half + ", i64 " + length + ", 1")
+}
+
+fn gen_concat(g: *Generator, a: string, b: string) -> string {
+    let a_length = extract(g, string_type(), a, 1)
+    let b_length = extract(g, string_type(), b, 1)
+    let length = emit_value(g, "add i64 " + a_length + ", " + b_length)
+    let data = gen_alloc(g, length)
+    gen_copy(g, data, extract(g, string_type(), a, 0), a_length)
+    gen_copy(g, item_address(g, "i8", data, a_length), extract(g, string_type(), b, 0), b_length)
+    -> make_string(g, data, length)
+}
+
+fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
+    let length = extract(g, string_type(), a, 1)
+    let same_length = emit_value(g, "icmp eq i64 " + length + ", " + extract(g, string_type(), b, 1))
+    let start = g.block
+    let compare_label = new_label(g, "str.compare")
+    let end_label = new_label(g, "str.end")
+    branch(g, same_length, compare_label, end_label)
+
+    start_block(g, compare_label)
+    declare_c(g, "memcmp", "i32", "ptr, ptr, i64")
+    let a_data = extract(g, string_type(), a, 0)
+    let b_data = extract(g, string_type(), b, 0)
+    let args = "ptr " + a_data + ", ptr " + b_data + ", i64 " + length
+    let difference = emit_value(g, "call i32 (ptr, ptr, i64) @memcmp(" + args + ")")
+    let same_bytes = emit_value(g, "icmp eq i32 " + difference + ", 0")
+    jump(g, end_label)
+
+    start_block(g, end_label)
+    -> emit_value(g, "phi i1 [ false, %" + start + " ], [ " + same_bytes + ", %" + compare_label + " ]")
+}
+
+// Copies a string to add the '\0' that C expects.
+fn gen_c_string(g: *Generator, value: string) -> string {
+    let length = extract(g, string_type(), value, 1)
+    let data = gen_alloc(g, emit_value(g, "add i64 " + length + ", 1"))
+    gen_copy(g, data, extract(g, string_type(), value, 0), length)
+    store(g, "i8", "0", item_address(g, "i8", data, length))
+    -> data
+}
+
+// Null becomes an empty string.
+fn gen_string_from_c(g: *Generator, pointer: string) -> string {
+    let is_null = emit_value(g, "icmp eq ptr " + pointer + ", null")
+    let data = emit_value(g, "select i1 " + is_null + ", ptr " + gen_constant(g, "") + ", ptr " + pointer)
+    declare_c(g, "strlen", "i64", "ptr")
+    -> make_string(g, data, emit_value(g, "call i64 (ptr) @strlen(ptr " + data + ")"))
+}
+
+fn gen_string(g: *Generator, value: string) -> string =
+    "{ ptr " + gen_constant(g, value) + ", i64 " + string(value.len) + " }"
+
+// A pointer to a constant that ends with a '\0'
+fn gen_constant(g: *Generator, value: string) -> string = "@str." + string(key_add(g.constants, value))
+
+fn gen_constants(g: *Generator) {
+    // The runtime calls these too. Declare them last, in case the program declares them itself.
+    declare_c(g, "malloc", "ptr", "i64")
+    declare_c(g, "exit", "void", "i32")
+    declare_c(g, "perror", "void", "ptr")
+
+    let i = 0
+    while (i < g.constants.keys.len) {
+        let value = g.constants.keys[i]
+        append(g.out, "@str." + string(i) + " = private unnamed_addr constant [" + string(value.len + 1) + " x i8] c\"")
+        append(g.out, escape_constant(value))
+        append(g.out, "\\00\"\n")
+        i = i + 1
+    }
+}
+
+fn escape_constant(text: string) -> string {
+    let hex = "0123456789ABCDEF"
+    let out: list<byte> = []
+    let i = 0
+    while (i < text.len) {
+        let c = text[i]
+        if (c < 32 || c > 126 || c == '"' || c == '\\') {
+            out.push('\\')
+            out.push(hex[c / 16])
+            out.push(hex[c % 16])
+        } else {
+            out.push(c)
+        }
+        i = i + 1
+    }
+    -> string(out)
+}

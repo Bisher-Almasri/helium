@@ -1,0 +1,2 @@
+//! error: 3:1: expected `}` to close the `{` at 2:8, found end of file
+if (1) { exit(1)

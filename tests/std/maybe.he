@@ -1,0 +1,9 @@
+//! out: 3
+//! out: 9
+//! out: a
+//! out: b
+use <std.maybe>
+println(int_or(MaybeInt.Some(3), 9))
+println(int_or(MaybeInt.None, 9))
+println(string_or(MaybeString.Some("a"), "b"))
+println(string_or(MaybeString.None, "b"))

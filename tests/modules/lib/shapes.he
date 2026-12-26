@@ -1,0 +1,6 @@
+struct Rect {
+    width: int
+    height: int
+}
+
+fn area(rect: Rect) -> int = rect.width * rect.height

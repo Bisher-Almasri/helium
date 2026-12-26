@@ -1,0 +1,430 @@
+// Working with lists. Without generics, a function can only take one type of list, so there is one of
+// each for ints and one for strings.
+//
+// Lists are shared when they are passed, so functions that say so change the caller's list.
+
+use <std.assert>
+use <std.string>
+
+fn smaller_length(a: int, b: int) -> int {
+    if (a < b) { -> a }
+    -> b
+}
+
+// The numbers from `from` up to, but not including, `to`.
+fn range(from: int, to: int) -> list<int> {
+    let result: list<int> = []
+    while (from < to) {
+        result.push(from)
+        from = from + 1
+    }
+    -> result
+}
+
+fn sum(xs: list<int>) -> int {
+    let total = 0
+    let i = 0
+    while (i < xs.len) {
+        total = total + xs[i]
+        i = i + 1
+    }
+    -> total
+}
+
+fn smallest(xs: list<int>) -> int {
+    if (xs.len == 0) { panic("smallest: the list is empty") }
+    let result = xs[0]
+    let i = 1
+    while (i < xs.len) {
+        if (xs[i] < result) { result = xs[i] }
+        i = i + 1
+    }
+    -> result
+}
+
+fn largest(xs: list<int>) -> int {
+    if (xs.len == 0) { panic("largest: the list is empty") }
+    let result = xs[0]
+    let i = 1
+    while (i < xs.len) {
+        if (xs[i] > result) { result = xs[i] }
+        i = i + 1
+    }
+    -> result
+}
+
+fn ints_to_strings(xs: list<int>) -> list<string> {
+    let result: list<string> = []
+    let i = 0
+    while (i < xs.len) {
+        result.push(string(xs[i]))
+        i = i + 1
+    }
+    -> result
+}
+
+fn join_ints(xs: list<int>, separator: string) -> string = join(ints_to_strings(xs), separator)
+
+// --- Lists of ints ---
+
+fn copy_ints(xs: list<int>) -> list<int> = slice_ints(xs, 0, xs.len)
+
+// The items from `from` up to, but not including, `to`, as a new list.
+fn slice_ints(xs: list<int>, from: int, to: int) -> list<int> {
+    let result: list<int> = []
+    let i = from
+    while (i < to) {
+        result.push(xs[i])
+        i = i + 1
+    }
+    -> result
+}
+
+// Adds every item of `more` to the end of `xs`.
+fn extend_ints(xs: list<int>, more: list<int>) {
+    let i = 0
+    let count = more.len // in case they are the same list
+    while (i < count) {
+        xs.push(more[i])
+        i = i + 1
+    }
+}
+
+fn clear_ints(xs: list<int>) {
+    while (xs.len > 0) { xs.pop() }
+}
+
+fn equal_ints(a: list<int>, b: list<int>) -> bool {
+    if (a.len != b.len) { -> false }
+    let i = 0
+    while (i < a.len) {
+        if (a[i] != b[i]) { -> false }
+        i = i + 1
+    }
+    -> true
+}
+
+// Where the first `x` is, or -1.
+fn index_of_int(xs: list<int>, x: int) -> int {
+    let i = 0
+    while (i < xs.len) {
+        if (xs[i] == x) { -> i }
+        i = i + 1
+    }
+    -> -1
+}
+
+fn contains_int(xs: list<int>, x: int) -> bool = index_of_int(xs, x) != -1
+
+// Puts `x` at `index`, and moves the items from there on one place up. The index can be the length.
+fn insert_int(xs: list<int>, index: int, x: int) {
+    if (index < 0 || index > xs.len) {
+        panic("insert_int: index " + string(index) + " is out of range (the length is " + string(xs.len) + ")")
+    }
+    xs.push(x)
+    let i = xs.len - 1
+    while (i > index) {
+        xs[i] = xs[i - 1]
+        i = i - 1
+    }
+    xs[index] = x
+}
+
+// Takes out the item at `index`, moves the ones after it one place down, and returns it.
+fn remove_int_at(xs: list<int>, index: int) -> int {
+    let removed = xs[index]
+    let i = index + 1
+    while (i < xs.len) {
+        xs[i - 1] = xs[i]
+        i = i + 1
+    }
+    xs.pop()
+    -> removed
+}
+
+// Reverses the list itself.
+fn reverse_ints(xs: list<int>) {
+    let i = 0
+    while (i < xs.len / 2) {
+        let other = xs.len - 1 - i
+        let x = xs[i]
+        xs[i] = xs[other]
+        xs[other] = x
+        i = i + 1
+    }
+}
+
+// Calls `f` on every item, and returns a list of the results.
+fn map_ints(xs: list<int>, f: func(int) -> int) -> list<int> {
+    let result: list<int> = []
+    let i = 0
+    while (i < xs.len) {
+        result.push(f(xs[i]))
+        i = i + 1
+    }
+    -> result
+}
+
+// Returns a list of the items that `keep` is true for.
+fn filter_ints(xs: list<int>, keep: func(int) -> bool) -> list<int> {
+    let result: list<int> = []
+    let i = 0
+    while (i < xs.len) {
+        if (keep(xs[i])) { result.push(xs[i]) }
+        i = i + 1
+    }
+    -> result
+}
+
+// Combines the items one by one, from the left: f(f(f(start, xs[0]), xs[1]), xs[2]), and so on.
+fn reduce_ints(xs: list<int>, start: int, f: func(int, int) -> int) -> int {
+    let i = 0
+    while (i < xs.len) {
+        start = f(start, xs[i])
+        i = i + 1
+    }
+    -> start
+}
+
+// Sorts the list itself, from the smallest item to the largest.
+fn sort_ints(xs: list<int>) = sort_ints_by(xs, int_is_less)
+
+fn int_is_less(a: int, b: int) -> bool = a < b
+
+// Sorts the list itself. `is_less` says whether its first argument has to come before the second. Equal
+// items stay in the order they were in.
+fn sort_ints_by(xs: list<int>, is_less: func(int, int) -> bool) {
+    // Merge sorted runs of 1 item into runs of 2, then 4, and so on.
+    let from = copy_ints(xs)
+    let to = copy_ints(xs)
+    let size = 1
+    while (size < xs.len) {
+        let start = 0
+        while (start < xs.len) {
+            let middle = smaller_length(start + size, xs.len)
+            let end = smaller_length(start + 2 * size, xs.len)
+            let a = start
+            let b = middle
+            let i = start
+            while (i < end) {
+                if (a < middle && (b == end || !is_less(from[b], from[a]))) {
+                    to[i] = from[a]
+                    a = a + 1
+                } else {
+                    to[i] = from[b]
+                    b = b + 1
+                }
+                i = i + 1
+            }
+            start = end
+        }
+        let merged = to
+        to = from
+        from = merged
+        size = size * 2
+    }
+
+    let i = 0
+    while (i < xs.len) {
+        xs[i] = from[i]
+        i = i + 1
+    }
+}
+
+// Where `x` is in a sorted list, or -1. Much faster than index_of_int for long lists.
+fn binary_search_ints(xs: list<int>, x: int) -> int {
+    let low = 0
+    let high = xs.len
+    while (low < high) {
+        let middle = (low + high) / 2
+        if (int_is_less(xs[middle], x)) {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    if (low < xs.len && xs[low] == x) { -> low }
+    -> -1
+}
+
+// --- Lists of strings ---
+
+fn copy_strings(xs: list<string>) -> list<string> = slice_strings(xs, 0, xs.len)
+
+// The items from `from` up to, but not including, `to`, as a new list.
+fn slice_strings(xs: list<string>, from: int, to: int) -> list<string> {
+    let result: list<string> = []
+    let i = from
+    while (i < to) {
+        result.push(xs[i])
+        i = i + 1
+    }
+    -> result
+}
+
+// Adds every item of `more` to the end of `xs`.
+fn extend_strings(xs: list<string>, more: list<string>) {
+    let i = 0
+    let count = more.len // in case they are the same list
+    while (i < count) {
+        xs.push(more[i])
+        i = i + 1
+    }
+}
+
+fn clear_strings(xs: list<string>) {
+    while (xs.len > 0) { xs.pop() }
+}
+
+fn equal_strings(a: list<string>, b: list<string>) -> bool {
+    if (a.len != b.len) { -> false }
+    let i = 0
+    while (i < a.len) {
+        if (a[i] != b[i]) { -> false }
+        i = i + 1
+    }
+    -> true
+}
+
+// Where the first `x` is, or -1.
+fn index_of_string(xs: list<string>, x: string) -> int {
+    let i = 0
+    while (i < xs.len) {
+        if (xs[i] == x) { -> i }
+        i = i + 1
+    }
+    -> -1
+}
+
+fn contains_string(xs: list<string>, x: string) -> bool = index_of_string(xs, x) != -1
+
+// Puts `x` at `index`, and moves the items from there on one place up. The index can be the length.
+fn insert_string(xs: list<string>, index: int, x: string) {
+    if (index < 0 || index > xs.len) {
+        panic("insert_string: index " + string(index) + " is out of range (the length is " + string(xs.len) + ")")
+    }
+    xs.push(x)
+    let i = xs.len - 1
+    while (i > index) {
+        xs[i] = xs[i - 1]
+        i = i - 1
+    }
+    xs[index] = x
+}
+
+// Takes out the item at `index`, moves the ones after it one place down, and returns it.
+fn remove_string_at(xs: list<string>, index: int) -> string {
+    let removed = xs[index]
+    let i = index + 1
+    while (i < xs.len) {
+        xs[i - 1] = xs[i]
+        i = i + 1
+    }
+    xs.pop()
+    -> removed
+}
+
+// Reverses the list itself.
+fn reverse_strings(xs: list<string>) {
+    let i = 0
+    while (i < xs.len / 2) {
+        let other = xs.len - 1 - i
+        let x = xs[i]
+        xs[i] = xs[other]
+        xs[other] = x
+        i = i + 1
+    }
+}
+
+// Calls `f` on every item, and returns a list of the results.
+fn map_strings(xs: list<string>, f: func(string) -> string) -> list<string> {
+    let result: list<string> = []
+    let i = 0
+    while (i < xs.len) {
+        result.push(f(xs[i]))
+        i = i + 1
+    }
+    -> result
+}
+
+// Returns a list of the items that `keep` is true for.
+fn filter_strings(xs: list<string>, keep: func(string) -> bool) -> list<string> {
+    let result: list<string> = []
+    let i = 0
+    while (i < xs.len) {
+        if (keep(xs[i])) { result.push(xs[i]) }
+        i = i + 1
+    }
+    -> result
+}
+
+// Combines the items one by one, from the left: f(f(f(start, xs[0]), xs[1]), xs[2]), and so on.
+fn reduce_strings(xs: list<string>, start: string, f: func(string, string) -> string) -> string {
+    let i = 0
+    while (i < xs.len) {
+        start = f(start, xs[i])
+        i = i + 1
+    }
+    -> start
+}
+
+// Sorts the list itself, from the smallest item to the largest.
+fn sort_strings(xs: list<string>) = sort_strings_by(xs, string_is_less)
+
+fn string_is_less(a: string, b: string) -> bool = compare_strings(a, b) < 0
+
+// Sorts the list itself. `is_less` says whether its first argument has to come before the second. Equal
+// items stay in the order they were in.
+fn sort_strings_by(xs: list<string>, is_less: func(string, string) -> bool) {
+    // Merge sorted runs of 1 item into runs of 2, then 4, and so on.
+    let from = copy_strings(xs)
+    let to = copy_strings(xs)
+    let size = 1
+    while (size < xs.len) {
+        let start = 0
+        while (start < xs.len) {
+            let middle = smaller_length(start + size, xs.len)
+            let end = smaller_length(start + 2 * size, xs.len)
+            let a = start
+            let b = middle
+            let i = start
+            while (i < end) {
+                if (a < middle && (b == end || !is_less(from[b], from[a]))) {
+                    to[i] = from[a]
+                    a = a + 1
+                } else {
+                    to[i] = from[b]
+                    b = b + 1
+                }
+                i = i + 1
+            }
+            start = end
+        }
+        let merged = to
+        to = from
+        from = merged
+        size = size * 2
+    }
+
+    let i = 0
+    while (i < xs.len) {
+        xs[i] = from[i]
+        i = i + 1
+    }
+}
+
+// Where `x` is in a sorted list, or -1. Much faster than index_of_string for long lists.
+fn binary_search_strings(xs: list<string>, x: string) -> int {
+    let low = 0
+    let high = xs.len
+    while (low < high) {
+        let middle = (low + high) / 2
+        if (string_is_less(xs[middle], x)) {
+            low = middle + 1
+        } else {
+            high = middle
+        }
+    }
+    if (low < xs.len && xs[low] == x) { -> low }
+    -> -1
+}

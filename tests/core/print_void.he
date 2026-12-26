@@ -1,0 +1,2 @@
+//! error: 2:9: can't print void
+println(print(1))

@@ -1,0 +1,36 @@
+//! out: 1
+//! out: 2
+//! out: 5
+//! out: true
+//! out: false
+//! out: 1 2 3 
+//! out: end
+struct Node {
+    value: int
+    next: *Node
+}
+
+let p = new 1
+let q = p
+println(*p)
+*q = 2
+println(*p)
+let pp = new p
+**pp = 5
+println(*p)
+println(p == q)
+println(p == new 5)
+
+let list: *Node = null
+let i = 3
+while (i > 0) {
+    list = new Node { value: i, next: list }
+    i = i - 1
+}
+while (list) {
+    print(list.value)
+    print(" ")
+    list = list.next
+}
+println("")
+if (list == null && null == list) { println("end") }

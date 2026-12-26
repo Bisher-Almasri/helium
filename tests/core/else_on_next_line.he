@@ -1,0 +1,3 @@
+//! exit: 2
+if (false) { exit(1) }
+else { exit(2) }

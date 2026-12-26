@@ -1,0 +1,18 @@
+//! out: true
+//! out: false
+//! out: true
+//! out: rhs
+//! out: true
+//! out: true
+//! out: false
+fn rhs() -> bool {
+    println("rhs")
+    -> true
+}
+
+println(true || rhs())
+println(false && rhs())
+println(true || false && false)
+println(true && rhs())
+println(2 && "x")
+println(!true)

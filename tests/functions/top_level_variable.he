@@ -1,0 +1,3 @@
+//! error: 3:17: `x` is a top-level variable, which functions can't use; pass it as a parameter
+let x = 1
+fn f() -> int = x

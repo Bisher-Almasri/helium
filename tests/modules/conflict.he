@@ -1,0 +1,3 @@
+//! error: lib/shapes.he:6:4: function `area` is already declared at program.he:3:4
+use "lib/shapes.he"
+fn area() {}

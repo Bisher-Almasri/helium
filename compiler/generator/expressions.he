@@ -1,0 +1,269 @@
+// Generates expressions. Most functions in here return the result as an operand: the name of a value, or a
+// constant. It is empty for expressions of type void.
+
+use <std.string>
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "builtins.he"
+use "checks.he"
+use "functions.he"
+use "generator.he"
+use "instructions.he"
+use "memory.he"
+use "operators.he"
+use "strings.he"
+use "types.he"
+
+fn gen_expr(g: *Generator, expr: *Expr) -> string {
+    match (expr.kind) {
+        Int(value) { -> string(value) }
+        Byte(value) { -> string(int(value)) }
+        Bool(value) { -> string(value) }
+        String(value) { -> gen_string(g, value) }
+        Null { -> "null" }
+        Name(node) {
+            if (node.function) { -> "@he." + node.name }
+            -> load(g, llvm_type(node.variable.type), node.variable.slot)
+        }
+        Field(node) { -> gen_field(g, expr, node) }
+        Index(base, index) {
+            if (base.type.kind == TypeKind.List) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            let text = gen_expr(g, base)
+            let i = gen_expr(g, index)
+            check_index(g, i, extract(g, string_type(), text, 1), index.loc)
+            -> load(g, "i8", item_address(g, "i8", extract(g, string_type(), text, 0), i))
+        }
+        Slice(base, from, to) { -> gen_slice(g, expr.loc, base, from, to) }
+        Call(node) { -> gen_call(g, expr, node) }
+        Builtin(function, arg) {
+            if (function == Tok.Exit) {
+                gen_exit(g, gen_expr(g, arg))
+            } else {
+                gen_print(g, arg, function == Tok.Println)
+            }
+            -> ""
+        }
+        Cast(type, args) { -> gen_cast(g, type, args) }
+        List(items) {
+            let list_value = gen_alloc(g, size_of("%helium.list"))
+            store(g, "%helium.list", "zeroinitializer", list_value)
+            let i = 0
+            while (i < items.len) {
+                gen_push(g, list_value, llvm_type(items[i].type), gen_expr(g, items[i]))
+                i = i + 1
+            }
+            -> list_value
+        }
+        Struct(node) {
+            let type = llvm_type(expr.type)
+            let value = "zeroinitializer"
+            let i = 0
+            while (i < node.fields.len) {
+                let field = node.fields[i]
+                let field_value = llvm_type(field.value.type) + " " + gen_expr(g, field.value)
+                value = emit_value(g, "insertvalue " + type + " " + value + ", " + field_value + ", " + string(field.index))
+                i = i + 1
+            }
+            -> value
+        }
+        New(value) {
+            let type = llvm_type(value.type)
+            let result = gen_expr(g, value)
+            let pointer = gen_alloc(g, size_of(type))
+            store(g, type, result, pointer)
+            -> pointer
+        }
+        Unary(op, operand) {
+            if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
+            if (op == Tok.Star) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            -> emit_value(g, "sub i64 0, " + gen_expr(g, operand))
+        }
+        Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
+    }
+}
+
+// Where the value of an expression is stored. It has to be one that is_addressable accepts.
+fn gen_address(g: *Generator, expr: *Expr) -> string {
+    match (expr.kind) {
+        Name(node) { -> node.variable.slot }
+        Unary(_, operand) {
+            let pointer = gen_expr(g, operand)
+            check_not_null(g, pointer, expr.loc)
+            -> pointer
+        }
+        Index(base, index) {
+            let list_value = gen_expr(g, base)
+            let i = gen_expr(g, index)
+            let header = load(g, "%helium.list", list_value)
+            check_index(g, i, extract(g, "%helium.list", header, 1), index.loc)
+            -> item_address(g, llvm_type(expr.type), extract(g, "%helium.list", header, 0), i)
+        }
+        Field(node) {
+            let type = node.base.type
+            let base = ""
+            if (type.kind == TypeKind.Pointer) {
+                type = type.elem
+                base = gen_expr(g, node.base)
+                check_not_null(g, base, node.name.loc)
+            } else {
+                base = gen_address(g, node.base)
+            }
+            match (node.kind) {
+                StructField(index) { -> field_address(g, llvm_type(type), base, index) }
+                else {}
+            }
+        }
+        else {}
+    }
+    internal_error("this expression has no address")
+    exit(1)
+}
+
+fn gen_field(g: *Generator, expr: *Expr, node: *FieldExpr) -> string {
+    match (node.kind) {
+        Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, []) }
+        Data { -> extract(g, string_type(), gen_expr(g, node.base), 0) }
+        Length {
+            let base = gen_expr(g, node.base)
+            if (node.base.type.kind == TypeKind.String) { -> extract(g, string_type(), base, 1) }
+            -> load(g, "i64", field_address(g, "%helium.list", base, 1))
+        }
+        StructField(index) {
+            if (is_addressable(expr)) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            -> extract(g, llvm_type(node.base.type), gen_expr(g, node.base), index)
+        }
+    }
+}
+
+// The result shares its bytes with the original, which is safe since strings can't change.
+fn gen_slice(g: *Generator, loc: Loc, base: *Expr, from: *Expr, to: *Expr) -> string {
+    let text = gen_expr(g, base)
+    let length = extract(g, string_type(), text, 1)
+    let start = "0"
+    if (from) { start = gen_expr(g, from) }
+    let end = length
+    if (to) { end = gen_expr(g, to) }
+
+    // As unsigned numbers, negative ones are larger than any length.
+    let in_order = emit_value(g, "icmp ule i64 " + start + ", " + end)
+    let in_range = emit_value(g, "icmp ule i64 " + end + ", " + length)
+    let ok = emit_value(g, "and i1 " + in_order + ", " + in_range)
+    check(g, ok, loc, "slice %lld:%lld is out of range (the length is %lld)", [start, end, length])
+
+    let data = item_address(g, "i8", extract(g, string_type(), text, 0), start)
+    -> make_string(g, data, emit_value(g, "sub i64 " + end + ", " + start))
+}
+
+fn gen_args(g: *Generator, args: list<*Expr>) -> list<string> {
+    let values: list<string> = []
+    let i = 0
+    while (i < args.len) {
+        values.push(gen_expr(g, args[i]))
+        i = i + 1
+    }
+    -> values
+}
+
+fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
+    match (node.kind) {
+        Function { -> gen_function_call(g, node) }
+        else {}
+    }
+
+    // The others are calls to a field.
+    match (node.callee.kind) {
+        Field(field) {
+            match (field.kind) {
+                Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, gen_args(g, node.args)) }
+                else {}
+            }
+            let list_value = gen_expr(g, field.base)
+            if (node.args.len == 1) {
+                gen_push(g, list_value, llvm_type(node.args[0].type), gen_expr(g, node.args[0]))
+                -> ""
+            }
+            -> gen_pop(g, list_value, llvm_type(expr.type), field.name.loc)
+        }
+        else {}
+    }
+    internal_error("expected a call to a field")
+    exit(1)
+}
+
+fn gen_function_call(g: *Generator, node: *CallExpr) -> string {
+    let type = node.callee.type
+    let callee = gen_expr(g, node.callee)
+    let values = gen_args(g, node.args)
+    let args: list<string> = []
+    let i = 0
+    while (i < values.len) {
+        args.push(llvm_type(type.params[i]) + " " + values[i])
+        i = i + 1
+    }
+    let call = "call " + llvm_type(type.ret) + " " + callee + "(" + join(args, ", ") + ")"
+    if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
+    emit(g, call)
+    -> ""
+}
+
+fn gen_variant(g: *Generator, type: string, variant: *Variant, values: list<string>) -> string {
+    let tag = string(variant.index)
+    if (values.len == 0) { -> emit_value(g, "insertvalue " + type + " zeroinitializer, i64 " + tag + ", 0") }
+
+    // Build it in memory, where the values can be written over the untyped space. Clear that first, so that no
+    // part of it is uninitialized.
+    let memory = allocate(g, type)
+    store(g, type, "zeroinitializer", memory)
+    store(g, "i64", tag, memory)
+    let values_type = fields_type(variant.fields)
+    let space = field_address(g, type, memory, 1)
+    let i = 0
+    while (i < values.len) {
+        store(g, llvm_type(variant.fields[i].type), values[i], field_address(g, values_type, space, i))
+        i = i + 1
+    }
+    -> load(g, type, memory)
+}
+
+fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
+    let value = gen_expr(g, args[0])
+    let from = args[0].type.kind
+    let from_type = llvm_type(args[0].type)
+
+    if (type.kind == TypeKind.Int) {
+        if (from == TypeKind.Int) { -> value }
+        -> emit_value(g, "zext " + from_type + " " + value + " to i64")
+    }
+    if (type.kind == TypeKind.Byte) {
+        if (from == TypeKind.Byte) { -> value }
+        -> emit_value(g, "trunc i64 " + value + " to i8")
+    }
+
+    // The rest convert to a string.
+    if (args.len == 2) { -> make_string(g, value, gen_expr(g, args[1])) }
+    if (from == TypeKind.Bool) {
+        let choices = string_type() + " " + gen_string(g, "true") + ", " + string_type() + " " + gen_string(g, "false")
+        -> emit_value(g, "select i1 " + value + ", " + choices)
+    }
+    if (from == TypeKind.Byte) {
+        let data = gen_alloc(g, "1")
+        store(g, "i8", value, data)
+        -> make_string(g, data, "1")
+    }
+    if (from == TypeKind.List) {
+        // Copy the bytes, since the list can still change.
+        let header = load(g, "%helium.list", value)
+        let length = extract(g, "%helium.list", header, 1)
+        let data = gen_alloc(g, length)
+        gen_copy(g, data, extract(g, "%helium.list", header, 0), length)
+        -> make_string(g, data, length)
+    }
+
+    let max_size = "21" // "-9223372036854775808" and a '\0'
+    let data = gen_alloc(g, max_size)
+    declare_c(g, "snprintf", "i32", "ptr, i64, ptr, ...")
+    let snprintf_args = "ptr " + data + ", i64 " + max_size + ", ptr " + gen_constant(g, "%lld") + ", i64 " + value
+    let length = emit_value(g, "call i32 (ptr, i64, ptr, ...) @snprintf(" + snprintf_args + ")")
+    -> make_string(g, data, emit_value(g, "sext i32 " + length + " to i64"))
+}

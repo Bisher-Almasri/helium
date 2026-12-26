@@ -1,0 +1,135 @@
+// Files and directories. To read and write files, see <std.io>. Functions that return a bool return
+// whether they worked, unless they say otherwise.
+
+use <std.io>
+use <std.list>
+use <std.os>
+use <std.path>
+
+extern fn access(path: string, mode: c_int) -> c_int
+extern fn mkdir(path: string, mode: c_int) -> c_int
+extern fn rmdir(path: string) -> c_int
+extern fn unlink(path: string) -> c_int
+extern fn rename(from: string, to: string) -> c_int
+extern fn readlink(path: string, buffer: *byte, size: int) -> int
+extern fn fseek(file: *byte, offset: int, origin: c_int) -> c_int
+extern fn ftell(file: *byte) -> int
+extern fn opendir(path: string) -> *byte
+extern fn readdir(dir: *byte) -> *byte
+extern fn closedir(dir: *byte) -> c_int
+
+// Whether there is anything at `path`. For a link, that means what it leads to.
+fn exists(path: string) -> bool = access(path, 0) == 0
+
+fn is_dir(path: string) -> bool = path != "" && exists(path + "/.")
+
+// Whether there is something other than a directory at `path`.
+fn is_file(path: string) -> bool = exists(path) && !is_dir(path)
+
+fn is_link(path: string) -> bool {
+    let buffer = calloc(1, 1)
+    -> buffer != null && readlink(path, buffer, 1) != -1
+}
+
+// In bytes, or -1 if it isn't a file that can be read.
+fn file_size(path: string) -> int {
+    if (!is_file(path)) { -> -1 }
+    let file = fopen(path, "rb")
+    if (file == null) { -> -1 }
+    let from_end = 2
+    let size = -1
+    if (fseek(file, 0, from_end) == 0) { size = ftell(file) }
+    fclose(file)
+    -> size
+}
+
+// Deletes a file, or a link, but not what the link leads to.
+fn delete_file(path: string) -> bool = unlink(path) == 0
+
+// Deletes a directory, which has to be empty.
+fn delete_dir(path: string) -> bool = rmdir(path) == 0
+
+// Renames or moves a file or directory. This replaces a file that is already at `to`. It can't move
+// anything to another disk.
+fn move_file(from: string, to: string) -> bool = rename(from, to) == 0
+
+// Copies the contents of a file, replacing a file that is already at `to`. Its permissions aren't copied.
+fn copy_file(from: string, to: string) -> bool {
+    match (read_file(from)) {
+        Ok(text) { -> write_file(to, text) }
+        Failed { -> false }
+    }
+}
+
+fn make_dir(path: string) -> bool {
+    let everyone = 511 // rwxrwxrwx, which the system then limits to what the user allows
+    -> mkdir(path, everyone) == 0
+}
+
+// Also makes the directories that `path` is in, if needed. It is fine if they all exist already.
+fn make_dirs(path: string) -> bool {
+    if (is_dir(path)) { -> true }
+    let parent = dir_name(path)
+    if (parent != path && !make_dirs(parent)) { -> false }
+    -> make_dir(path) || is_dir(path)
+}
+
+enum DirNames {
+    Ok(names: list<string>)
+    Failed
+}
+
+// The names of everything in a directory, sorted. `.` and `..` aren't included.
+fn list_dir(path: string) -> DirNames {
+    let dir = opendir(path)
+    if (dir == null) { -> DirNames.Failed }
+
+    // Where the name is in a C `struct dirent`. This is for 64-bit systems. On Intel Macs, plain `readdir`
+    // is still the version from before inodes had 64 bits.
+    let name_offset = 19
+    if (platform() == "macos") {
+        name_offset = 21
+        if (architecture() == "x86_64") { name_offset = 8 }
+    }
+
+    let names: list<string> = []
+    while (true) {
+        let entry = readdir(dir)
+        if (entry == null) { break }
+        // This only makes room for the longest possible name. Nothing after the NUL is read.
+        let bytes = string(entry, name_offset + 1024)[name_offset:]
+        let length = strlen(bytes.ptr)
+        // Copy it, since the next readdir reuses the memory.
+        let name = "" + bytes[:length]
+        if (name != "." && name != "..") { names.push(name) }
+    }
+    closedir(dir)
+    sort_strings(names)
+    -> DirNames.Ok(names)
+}
+
+// The paths of all files in a directory and the directories in it. Links are listed, but not followed.
+// Directories that can't be read are left out.
+fn list_files(path: string) -> list<string> {
+    let files: list<string> = []
+    add_files(path, files)
+    -> files
+}
+
+fn add_files(path: string, files: list<string>) {
+    match (list_dir(path)) {
+        Ok(names) {
+            let i = 0
+            while (i < names.len) {
+                let child = join_path(path, names[i])
+                if (is_dir(child) && !is_link(child)) {
+                    add_files(child, files)
+                } else {
+                    files.push(child)
+                }
+                i = i + 1
+            }
+        }
+        Failed {}
+    }
+}

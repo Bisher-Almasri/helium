@@ -1,0 +1,38 @@
+//! out: 3 4
+//! out: 10 4
+//! out: 3
+//! out: 20
+//! out: name
+//! out: 7
+struct Point {
+    x: int
+    y: int
+}
+
+struct Line { from: Point, to: Point, name: string }
+
+fn make(x: int, y: int) -> Point = Point { x: x, y: y }
+
+fn show(p: Point) {
+    print(p.x)
+    print(" ")
+    println(p.y)
+    p.x = 99 // only changes the copy
+}
+
+let a = Point { y: 4, x: 3 }
+let b = a
+b.x = 10
+show(a)
+show(b)
+println(a.x)
+
+let line = Line {
+    from: a
+    to: make(5, 6),
+    name: "name"
+}
+line.to.x = 20
+println(line.to.x)
+println(line.name)
+println(make(7, 8).x)

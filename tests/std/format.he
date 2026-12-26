@@ -1,0 +1,44 @@
+//! out: name  size
+//! out: café  12
+//! out: a     1234
+//! out: ff ff
+//! err: panic: format: more `{}` than values in "{} {}"
+//! exit: 1
+use <std.format>
+assert_string(format("{} is {}", ["x", string(42)]), "x is 42")
+assert_string(format("{{{}}}", ["a"]), "{a}")
+assert_string(format("{}", ["{}"]), "{}")
+assert_string(format("", []), "")
+assert_string(group_digits(1234567), "1,234,567")
+assert_string(group_digits(-123), "-123")
+assert_string(group_digits(min_int()), "-9,223,372,036,854,775,808")
+assert_string(format_fixed(1234, 2), "12.34")
+assert_string(format_fixed(-5, 2), "-0.05")
+assert_string(format_fixed(5, 0), "5")
+assert_string(format_count(1, "file", "files") + ", " + format_count(0, "file", "files"), "1 file, 0 files")
+assert_string(format_size(999), "999 B")
+assert_string(format_size(1500), "1.5 kB")
+assert_string(format_size(999999), "999.9 kB")
+assert_string(format_size(1000000), "1.0 MB")
+assert_string(format_size(max_int()), "9.2 EB")
+print(format_table([["name", "size"], ["café", "12"], ["a", "1234"]]))
+
+assert_string(to_hex(255) + " " + to_binary(-5) + " " + to_base(35, 36) + " " + to_hex(0), "ff -101 z 0")
+assert_string(to_hex(min_int()), "-8000000000000000")
+fn parsed(text: string, base: int) -> int {
+    match (parse_base(text, base)) {
+        Ok(value) { -> value }
+        Invalid { -> -999 }
+    }
+}
+assert_int(parsed("fF", 16), 255)
+assert_int(parsed("-101", 2), -5)
+assert_int(parsed("102", 2), -999)
+assert_int(parsed("", 10), -999)
+assert_int(parsed("-", 10), -999)
+assert_int(parsed("7fffffffffffffff", 16), max_int())
+assert_int(parsed("-8000000000000000", 16), min_int())
+assert_int(parsed("8000000000000000", 16), -999)
+assert_int(parsed("-8000000000000001", 16), -999)
+println(format("{} {}", ["ff", "ff"]))
+format("{} {}", ["a"])

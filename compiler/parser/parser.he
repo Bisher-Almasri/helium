@@ -1,0 +1,69 @@
+// Turns tokens into a tree. A port of the Parser class in src/parser.hpp.
+//
+// This file has the start, and what the rest of the parser reads tokens with.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "declarations.he"
+use "statements.he"
+
+struct Parser {
+    tokens: list<Token>
+    index: int
+    bracket_depth: int // of parentheses and square brackets
+    program: *Program
+}
+
+// Adds everything in a file to `program`, and returns the files that it uses.
+fn parse_file(tokens: list<Token>, program: *Program, is_main: bool) -> list<FileUse> {
+    let p = new Parser { tokens: tokens, index: 0, bracket_depth: 0, program: program }
+    let uses: list<FileUse> = []
+    while (!at(p, Tok.EndOfFile)) {
+        if (at(p, Tok.Fn) || at(p, Tok.Extern)) {
+            program.functions.push(parse_function(p))
+        } elif (at(p, Tok.Struct)) {
+            program.structs.push(parse_struct(p))
+        } elif (at(p, Tok.Enum)) {
+            program.enums.push(parse_enum(p))
+        } elif (at(p, Tok.Use)) {
+            uses.push(parse_use(p))
+        } else {
+            if (!is_main) {
+                fail(peek(p, 0).loc, "a file that is loaded with `use` can only contain declarations, not statements")
+            }
+            program.stmts.push(parse_stmt(p))
+        }
+    }
+    -> uses
+}
+
+fn peek(p: *Parser, offset: int) -> Token {
+    // The last token is always EndOfFile.
+    if (p.index + offset >= p.tokens.len) { -> p.tokens[p.tokens.len - 1] }
+    -> p.tokens[p.index + offset]
+}
+
+fn at(p: *Parser, kind: Tok) -> bool = peek(p, 0).kind == kind
+
+fn advance(p: *Parser) -> Token {
+    let token = peek(p, 0)
+    p.index = p.index + 1
+    -> token
+}
+
+// Reads a token if it is of this kind, and returns whether it was.
+fn accept(p: *Parser, kind: Tok) -> bool {
+    if (!at(p, kind)) { -> false }
+    p.index = p.index + 1
+    -> true
+}
+
+fn expect(p: *Parser, kind: Tok) -> Token {
+    if (!at(p, kind)) { fail_expected(p, show_tok(kind)) }
+    -> advance(p)
+}
+
+fn fail_expected(p: *Parser, what: string) {
+    fail(peek(p, 0).loc, "expected " + what + ", found " + show_tok(peek(p, 0).kind))
+}

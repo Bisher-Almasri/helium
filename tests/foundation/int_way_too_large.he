@@ -1,0 +1,2 @@
+//! error: 2:9: number doesn't fit in an int (64 bits)
+println(99999999999999999999999999)

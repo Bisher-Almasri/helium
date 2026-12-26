@@ -1,0 +1,129 @@
+// Parses statements.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "expressions.he"
+use "parser.he"
+use "types.he"
+
+fn parse_scope(p: *Parser) -> *Scope {
+    let open = expect(p, Tok.OpenBrace).loc
+    let stmts: list<*Stmt> = []
+    while (!at(p, Tok.CloseBrace)) {
+        if (at(p, Tok.EndOfFile)) {
+            fail_expected(p, "`}` to close the `{` at " + string(open.line) + ":" + string(open.col))
+        }
+        stmts.push(parse_stmt(p))
+    }
+    advance(p)
+    -> new Scope { stmts: stmts }
+}
+
+fn parse_stmt(p: *Parser) -> *Stmt {
+    let token = peek(p, 0)
+    let loc = token.loc
+    match (token.kind) {
+        Let { -> parse_let(p) }
+        If { -> parse_if(p) }
+        While {
+            advance(p)
+            let cond = parse_parenthesized(p)
+            -> new_stmt(loc, StmtKind.While(cond, parse_scope(p)))
+        }
+        Break {
+            advance(p)
+            -> new_stmt(loc, StmtKind.Break)
+        }
+        Continue {
+            advance(p)
+            -> new_stmt(loc, StmtKind.Continue)
+        }
+        OpenBrace { -> new_stmt(loc, StmtKind.Block(parse_scope(p))) }
+        Arrow {
+            advance(p)
+            // The value has to start on the same line; otherwise this is a bare `->`.
+            if (peek(p, 0).newline_before || at(p, Tok.CloseBrace) || at(p, Tok.EndOfFile)) {
+                -> new_stmt(loc, StmtKind.Return(null))
+            }
+            -> new_stmt(loc, StmtKind.Return(parse_expr(p)))
+        }
+        Match { -> parse_match(p) }
+        Fn { fail(loc, "functions can only be declared at the top level") }
+        Extern { fail(loc, "functions can only be declared at the top level") }
+        Struct { fail(loc, "types can only be declared at the top level") }
+        Enum { fail(loc, "types can only be declared at the top level") }
+        Use { fail(loc, "`use` is only allowed at the top level") }
+        else {}
+    }
+
+    if (!starts_expr(token.kind)) { fail_expected(p, "a statement") }
+    let expr = parse_expr(p)
+    if (accept(p, Tok.Assign)) { -> new_stmt(loc, StmtKind.Assign(expr, parse_expr(p))) }
+    -> new_stmt(loc, StmtKind.Expression(expr))
+}
+
+fn starts_expr(kind: Tok) -> bool {
+    let starts = [
+        Tok.Ident, Tok.IntLit, Tok.StringLit, Tok.CharLit, Tok.True, Tok.False, Tok.Null, Tok.New,
+        Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.IntType, Tok.ByteType,
+        Tok.StringType, Tok.Exit, Tok.Print, Tok.Println
+    ]
+    let i = 0
+    while (i < starts.len) {
+        if (starts[i] == kind) { -> true }
+        i = i + 1
+    }
+    -> false
+}
+
+fn parse_let(p: *Parser) -> *Stmt {
+    let loc = expect(p, Tok.Let).loc
+    let name = expect(p, Tok.Ident)
+    let type: *Type = null
+    if (accept(p, Tok.Colon) && !accept(p, Tok.AutoType)) { type = parse_type(p, false) }
+    expect(p, Tok.Assign)
+    let node = new LetStmt { name: name, type: type, value: parse_expr(p), variable: null }
+    -> new_stmt(loc, StmtKind.Let(node))
+}
+
+// Handles both `if` and `elif`
+fn parse_if(p: *Parser) -> *Stmt {
+    let loc = advance(p).loc
+    let cond = parse_parenthesized(p)
+    let scope = parse_scope(p)
+
+    let else_stmt: *Stmt = null
+    if (at(p, Tok.Elif)) {
+        else_stmt = parse_if(p)
+    } elif (at(p, Tok.Else)) {
+        let else_loc = advance(p).loc
+        else_stmt = new_stmt(else_loc, StmtKind.Block(parse_scope(p)))
+    }
+    -> new_stmt(loc, StmtKind.If(cond, scope, else_stmt))
+}
+
+fn parse_match(p: *Parser) -> *Stmt {
+    let loc = expect(p, Tok.Match).loc
+    let node = new MatchStmt { value: parse_parenthesized(p), arms: [], else_scope: null }
+    expect(p, Tok.OpenBrace)
+    while (!accept(p, Tok.CloseBrace)) {
+        if (accept(p, Tok.Else)) {
+            node.else_scope = parse_scope(p)
+            expect(p, Tok.CloseBrace) // `else` comes last
+            break
+        }
+
+        if (!at(p, Tok.Ident)) { fail_expected(p, "a variant, `else` or `}`") }
+        let name = advance(p)
+        let bindings: list<Token> = []
+        if (accept(p, Tok.OpenParen)) {
+            bindings.push(expect(p, Tok.Ident))
+            while (accept(p, Tok.Comma)) { bindings.push(expect(p, Tok.Ident)) }
+            expect(p, Tok.CloseParen)
+        }
+        let scope = parse_scope(p)
+        node.arms.push(new MatchArm { name: name, bindings: bindings, scope: scope, variant: null, variables: [] })
+    }
+    -> new_stmt(loc, StmtKind.Match(node))
+}

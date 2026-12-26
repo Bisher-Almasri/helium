@@ -1,0 +1,2 @@
+//! error: 2:9: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+let p = null

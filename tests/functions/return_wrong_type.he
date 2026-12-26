@@ -1,0 +1,2 @@
+//! error: 2:20: expected int, found bool
+fn f() -> int { -> true }

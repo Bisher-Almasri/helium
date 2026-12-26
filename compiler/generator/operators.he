@@ -1,0 +1,91 @@
+// Generates operators and conditions.
+
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "checks.he"
+use "expressions.he"
+use "generator.he"
+use "instructions.he"
+use "strings.he"
+use "types.he"
+
+fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
+    if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
+
+    let a = gen_expr(g, lhs)
+    let b = gen_expr(g, rhs)
+    let kind = lhs.type.kind
+    if (kind == TypeKind.String) {
+        if (op.kind == Tok.Plus) { -> gen_concat(g, a, b) }
+        let equal = gen_strings_equal(g, a, b)
+        if (op.kind == Tok.Equal) { -> equal }
+        -> emit_value(g, "xor i1 " + equal + ", true")
+    }
+
+    let type = llvm_type(lhs.type)
+    if (kind == TypeKind.Enum) {
+        a = extract(g, type, a, 0)
+        b = extract(g, type, b, 0)
+        type = "i64"
+    }
+    // In arithmetic and comparisons, a byte counts as an int.
+    if (kind == TypeKind.Byte) {
+        a = emit_value(g, "zext i8 " + a + " to i64")
+        type = "i64"
+    }
+    if (rhs.type.kind == TypeKind.Byte) { b = emit_value(g, "zext i8 " + b + " to i64") }
+
+    if (op.kind == Tok.Slash || op.kind == Tok.Percent) {
+        check(g, emit_value(g, "icmp ne i64 " + b + ", 0"), op.loc, "division by zero", [])
+    }
+    -> emit_value(g, instruction_for(op.kind) + " " + type + " " + a + ", " + b)
+}
+
+fn instruction_for(op: Tok) -> string {
+    match (op) {
+        Plus { -> "add" }
+        Minus { -> "sub" }
+        Star { -> "mul" }
+        Slash { -> "sdiv" }
+        Percent { -> "srem" }
+        Equal { -> "icmp eq" }
+        NotEqual { -> "icmp ne" }
+        Less { -> "icmp slt" }
+        Greater { -> "icmp sgt" }
+        LessEqual { -> "icmp sle" }
+        GreaterEqual { -> "icmp sge" }
+        else {
+            internal_error("unknown binary operator " + show_tok(op))
+            exit(1)
+        }
+    }
+}
+
+// `&&` and `||`, which only evaluate the right side if the left one doesn't decide the result
+fn gen_logical(g: *Generator, is_and: bool, lhs: *Expr, rhs: *Expr) -> string {
+    let a = gen_condition(g, lhs)
+    let a_block = g.block
+    let rhs_label = new_label(g, "logic.rhs")
+    let end_label = new_label(g, "logic.end")
+    if (is_and) { branch(g, a, rhs_label, end_label) } else { branch(g, a, end_label, rhs_label) }
+
+    start_block(g, rhs_label)
+    let b = gen_condition(g, rhs)
+    let b_block = g.block // the right side may have added blocks
+    jump(g, end_label)
+
+    start_block(g, end_label)
+    -> emit_value(g, "phi i1 [ " + string(!is_and) + ", %" + a_block + " ], [ " + b + ", %" + b_block + " ]")
+}
+
+// Generates an expression and converts it to an i1.
+fn gen_condition(g: *Generator, expr: *Expr) -> string {
+    let value = gen_expr(g, expr)
+    match (expr.type.kind) {
+        Bool { -> value }
+        Pointer { -> emit_value(g, "icmp ne ptr " + value + ", null") }
+        String { -> emit_value(g, "icmp ne i64 " + extract(g, string_type(), value, 1) + ", 0") }
+        else { -> emit_value(g, "icmp ne " + llvm_type(expr.type) + " " + value + ", 0") }
+    }
+}

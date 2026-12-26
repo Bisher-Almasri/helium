@@ -1,0 +1,37 @@
+//! out: x = 42
+//! out: 42
+//! out: -7
+//! out: 9223372036854775807
+//! out: -9223372036854775808
+//! out: invalid
+//! out: invalid
+//! out: invalid
+//! out: invalid
+//! out: invalid
+//! out: invalid
+//! out: true
+//! out: false
+use <std.string>
+let out: list<byte> = []
+append(out, "x = ")
+append(out, string(42))
+println(string(out))
+
+fn show(text: string) {
+    match (parse_int(text)) {
+        Ok(value) { println(value) }
+        Invalid { println("invalid") }
+    }
+}
+show("42")
+show("-7")
+show("9223372036854775807")
+show("-9223372036854775808")
+show("9223372036854775808")
+show("-9223372036854775809")
+show("")
+show("-")
+show("1x")
+show("99999999999999999999")
+println(is_space('\n') && is_letter('Z') && is_digit('0'))
+println(is_space('a') || is_letter('[') || is_digit('a'))

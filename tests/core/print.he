@@ -1,0 +1,9 @@
+//! out: a1true-2
+//! out: false
+//! out: 100% %s
+print("a")
+print(1)
+print(true)
+println(-2)
+println(false)
+println("100% %s")

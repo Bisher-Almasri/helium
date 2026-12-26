@@ -1,0 +1,4 @@
+//! err: program.he:4:4: runtime error: index 1 is out of range (the length is 1)
+//! exit: 1
+let xs = [1]
+xs[1] = 2

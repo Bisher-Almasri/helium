@@ -1,0 +1,2 @@
+//! error: lib/broken.he:2:21: expected int, found bool
+use "lib/broken.he"

@@ -1,0 +1,5 @@
+//! err: program.he:5:4: runtime error: pop from an empty list
+//! exit: 1
+let xs = [1]
+xs.pop()
+xs.pop()

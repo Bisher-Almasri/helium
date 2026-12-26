@@ -1,0 +1,40 @@
+//! out: ((2 + 3) * -4)
+//! out: -20
+// The test for milestone 3: a tree of tagged unions, built and evaluated.
+enum Expr {
+    Num(value: int)
+    Neg(operand: *Expr)
+    Binary(op: Op, lhs: *Expr, rhs: *Expr)
+}
+
+enum Op { Add, Mul }
+
+fn eval(expr: *Expr) -> int {
+    match (expr) {
+        Num(value) { -> value }
+        Neg(operand) { -> -eval(operand) }
+        Binary(op, lhs, rhs) {
+            match (op) {
+                Add { -> eval(lhs) + eval(rhs) }
+                Mul { -> eval(lhs) * eval(rhs) }
+            }
+        }
+    }
+}
+
+fn show(expr: *Expr) -> string {
+    match (expr) {
+        Num(value) { -> string(value) }
+        Neg(operand) { -> "-" + show(operand) }
+        Binary(op, lhs, rhs) {
+            let sign = " * "
+            if (op == Op.Add) { sign = " + " }
+            -> "(" + show(lhs) + sign + show(rhs) + ")"
+        }
+    }
+}
+
+let sum = new Expr.Binary(Op.Add, new Expr.Num(2), new Expr.Num(3))
+let tree = new Expr.Binary(Op.Mul, sum, new Expr.Neg(new Expr.Num(4)))
+println(show(tree))
+println(eval(tree))

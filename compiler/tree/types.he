@@ -1,0 +1,103 @@
+// The types that a program uses.
+
+use <std.string>
+use "../errors.he"
+use "declarations.he"
+
+enum TypeKind {
+    Void
+    Int
+    Byte
+    Bool
+    String
+    Func
+    Pointer
+    List
+    Struct
+    Enum
+    // The name of a struct or enum. The checker turns these into Struct or Enum before it does anything
+    // else.
+    Named
+    // C's 32-bit int. Only allowed in `extern fn` signatures, where it converts to and from Int, so no
+    // expression ever has this type.
+    CInt
+}
+
+struct Type {
+    kind: TypeKind
+    // Only used by Func
+    params: list<*Type>
+    ret: *Type
+    // What a Pointer points to, or what a List contains
+    elem: *Type
+    // Only used by Named, Struct and Enum
+    name: string
+    loc: Loc
+    struct_decl: *StructDecl
+    enum_decl: *EnumDecl
+}
+
+fn new_type(kind: TypeKind) -> *Type = new Type {
+    kind: kind
+    params: []
+    ret: null
+    elem: null
+    name: ""
+    loc: no_loc()
+    struct_decl: null
+    enum_decl: null
+}
+
+// A Pointer or List
+fn new_type_of(kind: TypeKind, elem: *Type) -> *Type {
+    let type = new_type(kind)
+    type.elem = elem
+    -> type
+}
+
+fn same_type(a: *Type, b: *Type) -> bool {
+    if (a.kind != b.kind) { -> false }
+    match (a.kind) {
+        Pointer { -> same_type(a.elem, b.elem) }
+        List { -> same_type(a.elem, b.elem) }
+        Struct { -> a.struct_decl == b.struct_decl }
+        Enum { -> a.enum_decl == b.enum_decl }
+        Func { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
+        else { -> true }
+    }
+}
+
+fn same_types(a: list<*Type>, b: list<*Type>) -> bool {
+    if (a.len != b.len) { -> false }
+    let i = 0
+    while (i < a.len) {
+        if (!same_type(a[i], b[i])) { -> false }
+        i = i + 1
+    }
+    -> true
+}
+
+fn show_type(type: *Type) -> string {
+    match (type.kind) {
+        Void { -> "void" }
+        Int { -> "int" }
+        Byte { -> "byte" }
+        Bool { -> "bool" }
+        String { -> "string" }
+        CInt { -> "c_int" }
+        Pointer { -> "*" + show_type(type.elem) }
+        List { -> "list<" + show_type(type.elem) + ">" }
+        Struct { -> type.name }
+        Enum { -> type.name }
+        Named { -> type.name }
+        Func {
+            let params: list<string> = []
+            let i = 0
+            while (i < type.params.len) {
+                params.push(show_type(type.params[i]))
+                i = i + 1
+            }
+            -> "func(" + join(params, ", ") + ") -> " + show_type(type.ret)
+        }
+    }
+}

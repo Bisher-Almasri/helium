@@ -1,0 +1,62 @@
+// Functions, structs and enums, and the program that they make up.
+
+use "../tokens/token.he"
+use "expressions.he"
+use "statements.he"
+use "types.he"
+
+struct Param {
+    name: Token
+    type: *Type
+    variable: *Variable // filled in by the checker
+}
+
+struct Function {
+    name: Token
+    params: list<*Param>
+    ret: *Type
+    // The Func type that callers see. In an extern function, the params and ret may say `c_int` where this
+    // says `int`.
+    type: *Type
+    is_extern: bool
+    // Exactly one is set, or neither for an extern function.
+    body: *Scope
+    body_expr: *Expr // fn f() -> int = expr
+    // Whether this repeats an earlier `extern fn`; filled in by the checker
+    is_repeated: bool
+}
+
+struct FieldDecl {
+    name: Token
+    type: *Type
+}
+
+struct StructDecl {
+    name: Token
+    fields: list<FieldDecl>
+    size_check: SizeCheck
+}
+
+struct EnumDecl {
+    name: Token
+    variants: list<*Variant>
+    size_check: SizeCheck
+}
+
+// How far the checker is with making sure that a type doesn't contain itself
+enum SizeCheck { Todo, Busy, Done }
+
+struct Variant {
+    name: Token
+    fields: list<FieldDecl>
+    index: int
+}
+
+// The whole program: the declarations of every file, and the statements of the main one
+struct Program {
+    structs: list<*StructDecl>
+    enums: list<*EnumDecl>
+    named_types: list<*Type> // every Named type, for the checker to resolve
+    functions: list<*Function>
+    stmts: list<*Stmt>
+}

@@ -1,0 +1,13 @@
+//! out: 2
+//! out: inner
+//! out: 1
+let x = 1
+{
+    let x = x + 1
+    println(x)
+    {
+        let x = "inner"
+        println(x)
+    }
+}
+println(x)

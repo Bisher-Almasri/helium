@@ -1,0 +1,69 @@
+//! out: {
+//! out:   "name": "helium",
+//! out:   "tags": [
+//! out:     1,
+//! out:     {}
+//! out:   ],
+//! out:   "none": []
+//! out: }
+use <std.assert>
+use <std.json>
+fn round_trip(text: string) -> string {
+    match (parse_json(text)) {
+        Ok(value) { -> json_to_string(value) }
+        Invalid(message, position) { -> string(position) + ": " + message }
+    }
+}
+fn same(text: string) = assert_string(round_trip(text), text)
+
+same("null")
+same("[true,false,-12,\"x\"]")
+same("[1.5,-0.25e+10,1E5,-0,9223372036854775808,-9223372036854775808]")
+same("{\"a\":{\"b\":[[],{}]},\"\":null}")
+same("\"\\\"\\\\\\n\\t\\r\\u0001 é😀\"")
+assert_string(round_trip(" [ 1 , 2 ] \n"), "[1,2]")
+assert_string(round_trip("\"\\u00e9\\u20AC\\ud83d\\ude00\\/\\b\""), "\"é€😀/\\u0008\"")
+assert_string(round_trip("\"\\ud83dx\\ude00\\ud83d\\u0041\""), "\"�x��A\"")
+
+assert_string(round_trip(""), "0: expected a value")
+assert_string(round_trip("nul"), "0: expected a value")
+assert_string(round_trip("1 2"), "2: expected the end")
+assert_string(round_trip("012"), "1: expected the end")
+assert_string(round_trip("-"), "1: expected a digit")
+assert_string(round_trip("1."), "2: expected a digit")
+assert_string(round_trip("1e+"), "3: expected a digit")
+assert_string(round_trip("[1,]"), "3: expected a value")
+assert_string(round_trip("[1 2]"), "3: expected `,` or `]`")
+assert_string(round_trip("{\"a\" 1}"), "5: expected `:`")
+assert_string(round_trip("{\"a\":1,}"), "7: expected a key in quotes")
+assert_string(round_trip("{\"a\":1"), "6: expected `,` or `}`")
+assert_string(round_trip("\"abc"), "4: unterminated string")
+assert_string(round_trip("\"a\nb\""), "2: control characters in a string have to be escaped")
+assert_string(round_trip("\"\\x\""), "1: unknown escape")
+assert_string(round_trip("\"\\u12g4\""), "5: expected four hexadecimal digits")
+assert_string(round_trip("1\0"), "1: expected the end")
+same(repeat("[", 1000) + repeat("]", 1000))
+assert_string(round_trip(repeat("[", 100000)), "1000: nested too deeply")
+
+match (parse_json("{\"name\":\"helium\",\"n\":1,\"n\":2,\"ok\":true,\"list\":[1,2,3]}")) {
+    Ok(json) {
+        assert_string(json_string_or(json_get(json, "name"), ""), "helium")
+        assert_int(json_int_or(json_get(json, "n"), 0), 2)
+        assert_int(json_int_or(json_get(json, "name"), -1), -1)
+        assert_bool(json_bool_or(json_get(json, "ok"), false), true)
+        assert_int(json_items(json_get(json, "list")).len, 3)
+        assert_int(json_items(json).len, 0)
+        assert_bool(json_has(json, "ok") && !json_has(json, "no"), true)
+        assert_bool(json_is_null(json_get(json, "no")), true)
+        assert_bool(json_is_null(json_get(Json.Int(1), "no")), true)
+    }
+    Invalid(message, _) { panic(message) }
+}
+
+let tags = Json.Array([Json.Int(1), Json.Object([])])
+println(json_to_pretty_string(Json.Object([
+    JsonEntry { key: "name", value: Json.String("helium") },
+    JsonEntry { key: "tags", value: tags },
+    JsonEntry { key: "none", value: Json.Array([]) }
+])))
+assert_string(json_quote("a\"b"), "\"a\\\"b\"")

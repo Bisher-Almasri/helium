@@ -1,0 +1,2 @@
+// The error has to name this file.
+fn broken() -> int =true

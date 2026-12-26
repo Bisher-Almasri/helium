@@ -4,82 +4,256 @@
 # Helium
 </div>
 
-A lightweight compiler that translates a simple programming language into x86-64 assembly code.
+A small programming language that compiles to native programs through [LLVM](https://llvm.org).
+See the [roadmap](ROADMAP.md) for where it is going.
 
-## Features
-
-- Simple syntax with basic programming constructs
-- Support for integer literals and variables
-- Variable declaration and assignment
-- Program exit with return values
-- Direct compilation to x86-64 assembly
-
-## Language Syntax
-
-The Helium language supports the following features:
+## Example
 
 ```he
-// Variable declaration and assignment
-let x = 42;
+fn fib(n: int) -> int {
+    if (n < 2) {
+        -> n
+    }
+    -> fib(n - 1) + fib(n - 2)
+}
 
-// Program exit with return value
-exit(x);
+let i = 0
+while (i < 10) {
+    println(fib(i))
+    i = i + 1
+}
 ```
-
-## Requirements
-
-- C++17 or later
-- NASM (Netwide Assembler)
-- GNU Linker (ld)
-- CMake 3.10 or later
 
 ## Building
 
+You need CMake 3.20 or later, a C++20 compiler, LLVM (tested with 22.1), and `clang`, which `hlc`
+runs to produce the final program. On macOS, `hlc` uses the `clang` from Xcode or its command line
+tools.
+
 ```bash
-mkdir build
-cd build
-cmake ..
-make
+cmake -S . -B build
+cmake --build build
 ```
 
 ## Usage
 
-1. Write your Helium code in a file with `.he` extension
-2. Compile using the Helium compiler:
-   ```bash
-   ./hlc your_program.he
-   ```
-3. The compiler will generate an executable with the same name as your input file
-
-## Example
-
-Input file (`example.he`):
-```he
-let x = 42
-let y = x+3
-
-{
-    let xy = 5
-    logln((xy*x)-5*x)
-}
-
-log(x)
-logln(y)
-logln(y+x)
-
-exit(x)
-```
-
-Compile and run:
 ```bash
-./hlc example.he
+./build/hlc example.he   # writes example.ll (LLVM IR) and the program itself, example
 ./example
 ```
 
-## Project Structure
+This also builds `build/helium`, the same compiler [written in Helium](compiler). You can use it in place
+of `hlc`. With `--dump tokens`, `--dump tree` or `--dump types` before the file name, both show what a
+stage makes of a program instead of compiling it.
 
-- `src/` - Source code
-  - `main.cpp` - Main compiler driver
-  - `tokenization.hpp` - Lexical analysis
-  - `parser.hpp` - Syntax analysis
-  - `generation.hpp` - Code generation
+There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
+`top_words.he` finds the most common ones.
+
+## Language
+
+**Variables** get their type from their value, or from an annotation. An inner scope can reuse a name
+from an outer one.
+
+```he
+let x = 42
+let name: string = "helium"
+x = x + 1
+```
+
+**Types**
+
+| Type | Values |
+|---|---|
+| `int` | 64-bit whole numbers |
+| `byte` | 0 to 255, or a character such as `'a'`; counts as an `int` in arithmetic and comparisons |
+| `bool` | `true` and `false` |
+| `string` | text, which can't be changed |
+| `list<T>` | a list that can grow; copies share their contents |
+| `*T` | a pointer to a `T`, or `null` |
+| `func(int, int) -> bool` | a function |
+| structs and enums | see below |
+
+**Operators**, from loosest to tightest:
+
+| Operators | Works on |
+|---|---|
+| `\|\|` | conditions |
+| `&&` | conditions |
+| `==` `!=` | numbers, `bool`s, `string`s, pointers, and enums without values |
+| `<` `>` `<=` `>=` | `int` |
+| `+` `-` | `int`; `+` also joins two `string`s |
+| `*` `/` `%` | `int` |
+| `-x` `!x` `*x` | `int`, conditions, pointers |
+
+A **condition** is a `bool`, a number (true unless it is 0), a `string` (true unless it is empty) or a
+pointer (true unless it is `null`).
+
+**Control flow** is `if`/`elif`/`else`, `while`, `break` and `continue`.
+
+**Functions** return a value with `->`, or are written as a single expression. They can be called
+before they are declared, but can't use top-level variables.
+
+```he
+fn max(a: int, b: int) -> int {
+    if (a > b) { -> a }
+    -> b
+}
+
+fn square(x: int) -> int = x * x
+fn greet() = println("Hello!")
+```
+
+**Strings and lists** are indexed from 0. Going out of range stops the program with an error that
+says where, and so do using a null pointer and dividing by zero.
+
+```he
+let s = "hello"
+println(s.len)         // 5
+println(s[0])          // h
+println(s[1:3] + "!")  // el!  (`s[:3]` and `s[1:]` work too)
+
+let xs = [1, 2]
+let empty: list<string> = []
+xs.push(3)
+xs[0] = xs.pop()
+println(xs.len)        // 2
+```
+
+**Conversions** are written `int(x)`, `byte(x)` and `string(x)`. `string` takes a number, `bool` or
+`list<byte>`. `byte` keeps only the lowest 8 bits.
+
+**Structs** are copied when you assign or pass them. `new` puts a copy of a value on the heap and
+returns a pointer to it. Nothing is ever freed.
+
+```he
+struct Node {
+    value: int
+    next: *Node
+}
+
+let last = new Node { value: 2, next: null }
+let first = Node { value: 1, next: last }
+first.next.value = 3   // `.` also works through a pointer
+println(last.value)    // 3
+```
+
+**Enums** are one of several variants, which can have values. `match` takes them apart, and has to
+handle every variant or have an `else`. It works on pointers to enums too.
+
+```he
+enum Shape {
+    Circle(radius: int)
+    Rect(width: int, height: int)
+    Empty
+}
+
+fn area(shape: Shape) -> int {
+    match (shape) {
+        Rect(width, height) { -> width * height }
+        Circle(r) { -> 3 * r * r }
+        Empty { -> 0 }
+    }
+}
+
+println(area(Shape.Rect(2, 5)))
+```
+
+**Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and
+`use <std.io>` is part of the standard library. They can only contain declarations. All files share
+one namespace.
+
+| Library | Contains |
+|---|---|
+| `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
+| `<std.bits>` | `bit_and`, `bit_or`, `bit_xor`, `bit_not`, `shift_left`, `shift_right`, single bits |
+| `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
+| `<std.csv>` | `parse_csv`, `to_csv` |
+| `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
+| `<std.flags>` | `parse_flags` for command-line options, `has_flag`, `flag_or` |
+| `<std.format>` | `format("{} is {}", [...])`, `format_table`, `format_size`, `group_digits`, `to_hex`, `parse_base` |
+| `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy_file`, `move_file`, `delete_file` |
+| `<std.hash>` | `hash_string`, `crc32`, `sha256` |
+| `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
+| `<std.json>` | `parse_json`, `json_to_string`, `json_to_pretty_string`, `json_get` |
+| `<std.list>` | `sort_ints`, `map_ints`, `filter_ints`, `index_of_int`, ..., the same for strings, `range`, `sum` |
+| `<std.map>` | `StringMap`, `IntMap` and `StringSet`: hash tables with strings as keys |
+| `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
+| `<std.maybe>` | `MaybeInt`, `MaybeString`, `int_or`, `string_or` |
+| `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
+| `<std.path>` | `join_path`, `base_name`, `dir_name`, `extension`, `normalize_path` |
+| `<std.queue>` | `IntQueue`, `StringQueue` and `PriorityQueue` |
+| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle_ints` |
+| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `to_upper`, `pad_left`, `parse_int`, ... |
+| `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
+| `<std.all>` | all of the above |
+
+Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
+program uses `<std.math>`, or another library that does, it can't declare its own `max`.
+
+`hlc` finds the library in the directory it was built from. Set `HELIUM_HOME` to use another one.
+
+**C functions** can be declared with `extern fn`. Write C's `int` as `c_int`; it converts to and from
+`int` automatically. A `string` is passed as a NUL-terminated copy.
+
+```he
+extern fn system(command: string) -> c_int
+system("date")
+```
+
+**Built-in functions** are `print(x)`, `println(x)` and `exit(code)`.
+
+**Escapes** in strings and characters are `\n`, `\t`, `\r`, `\0`, `\"`, `\'` and `\\`.
+
+**Newlines** end a statement, unless they are inside parentheses or square brackets, or follow an operator.
+
+## Tests
+
+```bash
+python3 tests/run.py build/hlc         # everything
+python3 tests/run.py build/hlc core    # only tests with "core" in their name
+python3 tests/run.py build/helium      # the compiler written in Helium
+python3 tests/compare.py build/hlc build/helium   # whether the two agree on every stage
+```
+
+Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments.
+
+`ctest --test-dir build -j3` runs all of these.
+
+### Bootstrapping
+
+```bash
+./bootstrap.sh
+```
+
+This builds the Helium compiler with the C++ one, and then twice more with itself. It checks that the last
+two come out identical, and runs the tests on the result: `build/bootstrap/stage2/helium`. The git tag
+`bootstrap` marks the first version where this works, to start from if all you have is a C++ compiler.
+
+## Project structure
+
+The compiler in `src/` is written in C++:
+
+- `src/main.cpp` runs the stages below, then `clang`
+- `src/tokenization.hpp` turns source text into tokens
+- `src/loader.hpp` finds the files that a program uses
+- `src/parser.hpp` turns tokens into a tree
+- `src/checker.hpp` resolves names and checks types
+- `src/generation.hpp` turns the tree into LLVM IR
+- `src/dump.hpp` shows the tokens or the tree as text, for `--dump`
+
+The one in `compiler/` is written in Helium. A change to the language has to be made in both.
+
+- `compiler/helium.he` runs the stages below, then `clang`
+- `compiler/errors.he` reports errors, with their place in the source
+- `compiler/loader.he` finds the files that a program uses
+- `compiler/tokens/` turns source text into tokens
+- `compiler/parser/` turns tokens into a tree
+- `compiler/tree/` is that tree: types, expressions, statements and declarations
+- `compiler/checker/` resolves names and checks types
+- `compiler/generator/` turns the tree into LLVM IR
+- `compiler/dump.he` shows the tokens or the tree as text, for `--dump`
+
+The rest:
+
+- `std/` is the standard library, written in Helium
+- `editors/vscode/` is the extension for VS Code

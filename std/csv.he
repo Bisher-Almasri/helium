@@ -1,0 +1,68 @@
+// Tables as comma-separated values (RFC 4180), as spreadsheets use them.
+
+use <std.string>
+
+// The rows, each a list of cells. This accepts any text: a quote in the wrong place counts as itself.
+fn parse_csv(text: string) -> list<list<string>> {
+    let rows: list<list<string>> = []
+    let row: list<string> = []
+    let cell: list<byte> = []
+    let quoted = false
+    let i = 0
+    while (i < text.len) {
+        let c = text[i]
+        let next = '\0'
+        if (i + 1 < text.len) { next = text[i + 1] }
+
+        if (quoted) {
+            if (c == '"' && next == '"') {
+                cell.push('"') // two quotes stand for one
+                i = i + 1
+            } elif (c == '"') {
+                quoted = false
+            } else {
+                cell.push(c)
+            }
+        } elif (c == '"' && cell.len == 0) {
+            quoted = true
+        } elif (c == ',') {
+            row.push(string(cell))
+            cell = []
+        } elif (c == '\n') {
+            row.push(string(cell))
+            rows.push(row)
+            cell = []
+            row = []
+        } elif (c != '\r' || next != '\n') {
+            cell.push(c)
+        }
+        i = i + 1
+    }
+
+    // The last line may not end in a newline.
+    if (text != "" && !ends_with(text, "\n") || quoted) {
+        row.push(string(cell))
+        rows.push(row)
+    }
+    -> rows
+}
+
+fn to_csv(rows: list<list<string>>) -> string {
+    let out: list<byte> = []
+    let i = 0
+    while (i < rows.len) {
+        let column = 0
+        while (column < rows[i].len) {
+            let cell = rows[i][column]
+            if (column > 0) { out.push(',') }
+            if (contains(cell, ",") || contains(cell, "\"") || contains(cell, "\n") || contains(cell, "\r")) {
+                cell = "\"" + replace(cell, "\"", "\"\"") + "\""
+            }
+            append(out, cell)
+            column = column + 1
+        }
+        out.push('\n')
+        i = i + 1
+    }
+    -> string(out)
+}

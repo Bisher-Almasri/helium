@@ -1,0 +1,4 @@
+//! err: program.he:4:9: runtime error: division by zero
+//! exit: 1
+let z = 0
+print(1 / z)

@@ -1,0 +1,27 @@
+// Positions in source files, and errors that point at them.
+
+use <std.io>
+
+// A position in a source file. Line and column start at 1.
+struct Loc {
+    file: string
+    line: int
+    col: int
+}
+
+fn no_loc() -> Loc = Loc { file: "", line: 1, col: 1 }
+
+fn show_loc(loc: Loc) -> string = loc.file + ":" + string(loc.line) + ":" + string(loc.col)
+
+// Reports an error in the program that is being compiled, and stops. In a function that returns a value,
+// follow it with `exit(1)`, since the checker doesn't know that this never returns.
+fn fail(loc: Loc, message: string) {
+    eprintln(show_loc(loc) + ": error: " + message)
+    exit(1)
+}
+
+// Reports a mistake in the compiler itself, and stops.
+fn internal_error(message: string) {
+    eprintln("Internal compiler error: " + message)
+    exit(1)
+}

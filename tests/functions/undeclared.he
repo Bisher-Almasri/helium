@@ -1,0 +1,2 @@
+//! error: 2:1: `f` is not declared
+f()

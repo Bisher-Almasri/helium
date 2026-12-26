@@ -1,0 +1,14 @@
+//! out: true
+//! out: false
+println(is_even(10))
+println(is_even(7))
+
+fn is_even(n: int) -> bool {
+    if (n == 0) { -> true }
+    -> is_odd(n - 1)
+}
+
+fn is_odd(n: int) -> bool {
+    if (n == 0) { -> false }
+    -> is_even(n - 1)
+}

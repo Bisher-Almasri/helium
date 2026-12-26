@@ -1,0 +1,7 @@
+//! out: before
+//! err: program.he:7:9: runtime error: null pointer
+//! exit: 1
+struct P { x: int }
+let p: *P = null
+println("before") let q = p
+print(q.x)

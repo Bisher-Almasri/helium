@@ -1,0 +1,143 @@
+// Whole-number math. Results that don't fit in an int wrap around, like `+` and `*` do.
+
+use <std.assert>
+
+fn max_int() -> int = 9223372036854775807
+fn min_int() -> int = -9223372036854775808
+
+fn abs(x: int) -> int {
+    if (x < 0) { -> -x }
+    -> x
+}
+
+// -1, 0 or 1
+fn sign(x: int) -> int = int(x > 0) - int(x < 0)
+
+fn min(a: int, b: int) -> int {
+    if (b < a) { -> b }
+    -> a
+}
+
+fn max(a: int, b: int) -> int {
+    if (b > a) { -> b }
+    -> a
+}
+
+// The closest number to `x` that is between `low` and `high`.
+fn clamp(x: int, low: int, high: int) -> int = max(low, min(x, high))
+
+fn is_even(x: int) -> bool = x % 2 == 0
+fn is_odd(x: int) -> bool = x % 2 != 0
+
+// `/` rounds towards zero. This rounds down: floor_div(-7, 2) is -4.
+fn floor_div(a: int, b: int) -> int {
+    let remainder = a % b
+    if (remainder != 0 && (remainder < 0) != (b < 0)) { -> a / b - 1 }
+    -> a / b
+}
+
+// The remainder for floor_div. It has the sign of `b`, so modulo(-1, 7) is 6.
+fn modulo(a: int, b: int) -> int {
+    let remainder = a % b
+    if (remainder != 0 && (remainder < 0) != (b < 0)) { -> remainder + b }
+    -> remainder
+}
+
+// Rounds up: ceil_div(7, 2) is 4.
+fn ceil_div(a: int, b: int) -> int {
+    if (a % b != 0) { -> floor_div(a, b) + 1 }
+    -> a / b
+}
+
+fn pow(base: int, exponent: int) -> int {
+    if (exponent < 0) { panic("pow: the exponent is negative") }
+    let result = 1
+    while (exponent > 0) {
+        if (is_odd(exponent)) { result = result * base }
+        base = base * base
+        exponent = exponent / 2
+    }
+    -> result
+}
+
+// base^exponent % modulus, without wrapping around. The modulus can be up to 3037000500.
+fn pow_mod(base: int, exponent: int, modulus: int) -> int {
+    if (exponent < 0) { panic("pow_mod: the exponent is negative") }
+    if (modulus < 1 || modulus > 3037000500) { panic("pow_mod: the modulus is out of range") }
+    let result = 1 % modulus
+    base = modulo(base, modulus)
+    while (exponent > 0) {
+        if (is_odd(exponent)) { result = result * base % modulus }
+        base = base * base % modulus
+        exponent = exponent / 2
+    }
+    -> result
+}
+
+// The square root, rounded down.
+fn sqrt(x: int) -> int {
+    if (x < 0) { panic("sqrt: the number is negative") }
+    let low = 0
+    let high = min(x, 3037000499) // the largest number whose square fits in an int
+    while (low < high) {
+        let middle = (low + high + 1) / 2
+        if (middle * middle <= x) {
+            low = middle
+        } else {
+            high = middle - 1
+        }
+    }
+    -> low
+}
+
+// The logarithm, rounded down.
+fn log(x: int, base: int) -> int {
+    if (x < 1) { panic("log: the number isn't positive") }
+    if (base < 2) { panic("log: the base is less than 2") }
+    let result = 0
+    while (x >= base) {
+        x = x / base
+        result = result + 1
+    }
+    -> result
+}
+
+// The greatest common divisor.
+fn gcd(a: int, b: int) -> int {
+    while (b != 0) {
+        // Dividing the smallest int by -1 doesn't fit in an int.
+        if (b == -1) { -> 1 }
+        let rest = a % b
+        a = b
+        b = rest
+    }
+    -> abs(a)
+}
+
+// The least common multiple.
+fn lcm(a: int, b: int) -> int {
+    if (a == 0 || b == 0) { -> 0 }
+    -> abs(a / gcd(a, b) * b)
+}
+
+fn factorial(n: int) -> int {
+    if (n < 0) { panic("factorial: the number is negative") }
+    let result = 1
+    while (n > 1) {
+        result = result * n
+        n = n - 1
+    }
+    -> result
+}
+
+fn is_prime(n: int) -> bool {
+    if (n < 4) { -> n > 1 }
+    if (n % 2 == 0 || n % 3 == 0) { -> false }
+    // Every other prime is one more or less than a multiple of 6.
+    let i = 5
+    while (i <= n / i) {
+        if (n % i == 0 || n % (i + 2) == 0) { -> false }
+        i = i + 6
+    }
+    -> true
+}

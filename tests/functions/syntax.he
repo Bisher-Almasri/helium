@@ -1,0 +1,29 @@
+//! out: Hello, 
+//! out: 49
+//! out: 0
+//! out: 8
+//! out: 9
+// The functions from syntax.he, with a full type for `f`.
+fn greet() = print("Hello, ")
+
+fn square(x: int) -> int = x * x
+
+fn compare(a: int, b: int) -> int {
+    if (a == 0 || b == 0 || (a < b && a != 0)) {
+        -> 0
+    }
+    -> a + b
+}
+
+fn show_square(x: int) -> void = println(square(x))
+
+fn idk(f: func(int) -> void, v: int) -> void {
+    -> f(v)
+}
+
+greet()
+println("")
+println(square(7))
+println(compare(3, 5))
+println(compare(5, 3))
+idk(show_square, 3)

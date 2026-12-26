@@ -1,0 +1,39 @@
+// Generates checks that stop the program with an error while it runs.
+
+use "../errors.he"
+use "builtins.he"
+use "functions.he"
+use "generator.he"
+use "instructions.he"
+use "strings.he"
+
+// Stops the program with an error if `ok` is false. `message` is a printf format for `args`, which are ints.
+fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string>) {
+    let fail_label = new_label(g, "fail")
+    let ok_label = new_label(g, "ok")
+    branch(g, ok, ok_label, fail_label)
+
+    start_block(g, fail_label)
+    declare_c(g, "dprintf", "i32", "i32, ptr, ...")
+    let format = gen_constant(g, "%s: runtime error: " + message + "\n")
+    let call = "call i32 (i32, ptr, ...) @dprintf(i32 2, ptr " + format + ", ptr " + gen_constant(g, show_loc(loc))
+    let i = 0
+    while (i < args.len) {
+        call = call + ", i64 " + args[i]
+        i = i + 1
+    }
+    emit(g, call + ")")
+    gen_exit(g, "1")
+
+    start_block(g, ok_label)
+}
+
+fn check_not_null(g: *Generator, pointer: string, loc: Loc) {
+    check(g, emit_value(g, "icmp ne ptr " + pointer + ", null"), loc, "null pointer", [])
+}
+
+fn check_index(g: *Generator, index: string, length: string, loc: Loc) {
+    // As an unsigned number, a negative index is larger than any length.
+    let ok = emit_value(g, "icmp ult i64 " + index + ", " + length)
+    check(g, ok, loc, "index %lld is out of range (the length is %lld)", [index, length])
+}

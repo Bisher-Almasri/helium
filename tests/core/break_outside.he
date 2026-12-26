@@ -1,0 +1,2 @@
+//! error: 2:1: `break` can only be used in a loop
+break

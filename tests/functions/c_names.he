@@ -1,0 +1,6 @@
+//! out: 1
+//! out: 2
+fn main() = println(1)
+fn printf(x: int) = println(x)
+main()
+printf(2)

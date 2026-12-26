@@ -1,0 +1,178 @@
+// Checks statements. These functions return whether execution can continue past the end of the statement.
+
+use <std.string>
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "calls.he"
+use "checker.he"
+use "expressions.he"
+use "names.he"
+
+fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
+    let falls_through = true
+    let i = 0
+    while (i < stmts.len) {
+        if (!check_stmt(c, stmts[i])) { falls_through = false }
+        i = i + 1
+    }
+    -> falls_through
+}
+
+fn check_scope(c: *Checker, scope: *Scope) -> bool {
+    push_scope(c)
+    let falls_through = check_stmts(c, scope.stmts)
+    pop_scope(c)
+    -> falls_through
+}
+
+fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
+    match (stmt.kind) {
+        Let(node) {
+            // Check the value first: in `let x = x + 1`, it refers to an outer `x`.
+            let type = check_expr(c, node.value, node.type)
+            if (node.type) {
+                expect_type(node.value, node.type)
+            } elif (type.kind == TypeKind.Void) {
+                fail(node.value.loc, "this has no value to store")
+            }
+            node.variable = declare(c, node.name, type)
+            -> true
+        }
+        Assign(target, value) {
+            check_target(c, target)
+            check_expecting(c, value, target.type)
+            -> true
+        }
+        Expression(expr) {
+            check_expr(c, expr, null)
+            match (expr.kind) {
+                Builtin(function, _) { -> function != Tok.Exit }
+                Call(_) { -> true }
+                else { fail(stmt.loc, "the value of this expression is not used") }
+            }
+            -> true
+        }
+        Return(value) {
+            if (!c.function) { fail(stmt.loc, "`->` can only be used in a function") }
+            if (value) {
+                check_return_value(c, value)
+            } elif (c.function.ret.kind != TypeKind.Void) {
+                fail(stmt.loc, "expected a value of type " + show_type(c.function.ret) + " after `->`")
+            }
+            -> false
+        }
+        Break {
+            if (c.loop_has_break.len == 0) { fail(stmt.loc, "`break` can only be used in a loop") }
+            c.loop_has_break[c.loop_has_break.len - 1] = true
+            -> false
+        }
+        Continue {
+            if (c.loop_has_break.len == 0) { fail(stmt.loc, "`continue` can only be used in a loop") }
+            -> false
+        }
+        Block(scope) { -> check_scope(c, scope) }
+        If(cond, scope, else_stmt) {
+            check_condition(c, cond)
+            let then_falls = check_scope(c, scope)
+            let else_falls = true
+            if (else_stmt) { else_falls = check_stmt(c, else_stmt) }
+            -> then_falls || else_falls
+        }
+        While(cond, scope) {
+            check_condition(c, cond)
+            c.loop_has_break.push(false)
+            check_scope(c, scope)
+            let has_break = c.loop_has_break.pop()
+
+            // `while (true)` only ends through a break.
+            match (cond.kind) {
+                Bool(value) { -> has_break || !value }
+                else { -> true }
+            }
+        }
+        Match(node) { -> check_match(c, stmt.loc, node) }
+    }
+}
+
+fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
+    let type = check_expr(c, node.value, null)
+    if (type.kind == TypeKind.Pointer) { type = type.elem }
+    if (type.kind != TypeKind.Enum) { fail(node.value.loc, "can't match on " + show_type(type)) }
+    let decl = type.enum_decl
+
+    let falls_through = false
+    let covered: list<bool> = []
+    while (covered.len < decl.variants.len) { covered.push(false) }
+
+    let i = 0
+    while (i < node.arms.len) {
+        let arm = node.arms[i]
+        let name = arm.name.value
+        arm.variant = find_variant(decl, arm.name)
+        if (covered[arm.variant.index]) { fail(arm.name.loc, "`" + name + "` is already handled above") }
+        covered[arm.variant.index] = true
+
+        let fields = arm.variant.fields
+        if (arm.bindings.len > 0 && arm.bindings.len != fields.len) {
+            fail(arm.name.loc, "`" + name + "` has " + show_count(fields.len, "value") + ", not " + string(arm.bindings.len))
+        }
+
+        // The body shares a scope with the bindings.
+        push_scope(c)
+        let k = 0
+        while (k < arm.bindings.len) {
+            let variable: *Variable = null
+            if (arm.bindings[k].value != "_") { variable = declare(c, arm.bindings[k], fields[k].type) }
+            arm.variables.push(variable)
+            k = k + 1
+        }
+        if (check_stmts(c, arm.scope.stmts)) { falls_through = true }
+        pop_scope(c)
+        i = i + 1
+    }
+
+    if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
+
+    let missing: list<string> = []
+    i = 0
+    while (i < covered.len) {
+        if (!covered[i]) { missing.push("`" + decl.variants[i].name.value + "`") }
+        i = i + 1
+    }
+    if (missing.len > 0) { fail(loc, "this match doesn't handle " + join(missing, ", ")) }
+    -> falls_through
+}
+
+// The left side of an assignment
+fn check_target(c: *Checker, target: *Expr) {
+    match (target.kind) {
+        Name(node) {
+            if (!find_variable(c, node.name) && find_function(c, node.name)) {
+                fail(target.loc, "can't assign to the function `" + node.name + "`")
+            }
+        }
+        else {}
+    }
+
+    check_expr(c, target, null)
+    match (target.kind) {
+        Index(base, _) {
+            if (base.type.kind == TypeKind.String) {
+                fail(target.loc, "strings can't be changed; build a new one, or use a list<byte>")
+            }
+        }
+        else {}
+    }
+    if (!is_addressable(target)) { fail(target.loc, "can't assign to this") }
+}
+
+fn check_return_value(c: *Checker, expr: *Expr) {
+    let function = c.function
+    let type = check_expr(c, expr, function.ret)
+    if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void) {
+        let name = show_type(type)
+        fail(expr.loc, "`" + function.name.value + "` has no return type, but this is " + name + "; add `-> " + name + "` to its signature")
+    }
+    expect_type(expr, function.ret)
+}

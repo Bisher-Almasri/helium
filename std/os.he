@@ -1,0 +1,125 @@
+// The command line, the environment and other programs. To end the program, use the built-in exit.
+
+use <std.maybe>
+use <std.string>
+
+// The compiler defines these two in every program.
+extern fn helium_arg_count() -> int
+extern fn helium_arg(index: int) -> string
+
+extern fn system(command: string) -> c_int
+extern fn fflush(file: *byte) -> c_int
+extern fn popen(command: string, mode: string) -> *byte
+extern fn pclose(file: *byte) -> c_int
+extern fn fread(data: *byte, size: int, count: int, file: *byte) -> int
+extern fn realloc(data: *byte, size: int) -> *byte
+extern fn calloc(count: int, size: int) -> *byte
+extern fn strlen(text: *byte) -> int
+extern fn getenv(name: string) -> *byte
+extern fn setenv(name: string, value: string, overwrite: c_int) -> c_int
+extern fn unsetenv(name: string) -> c_int
+extern fn getcwd(buffer: *byte, size: int) -> string
+extern fn chdir(path: string) -> c_int
+extern fn getpid() -> c_int
+extern fn uname(info: *byte) -> c_int
+
+// The command line. The first item is the program itself.
+fn args() -> list<string> {
+    let result: list<string> = []
+    let i = 0
+    while (i < helium_arg_count()) {
+        result.push(helium_arg(i))
+        i = i + 1
+    }
+    -> result
+}
+
+// Runs a shell command, waits for it, and returns its exit code. As in a shell, that is 128 plus the
+// signal if one killed it. If the shell couldn't be started, it is -1.
+fn run(command: string) -> int {
+    fflush(null) // so that our output so far comes before the command's
+    -> exit_code(system(command))
+}
+
+fn exit_code(status: int) -> int {
+    if (status == -1) { -> -1 }
+    let signal = status % 128
+    if (signal != 0) { -> 128 + signal }
+    -> status / 256 % 256
+}
+
+struct CommandResult {
+    code: int      // as in run
+    output: string // what it wrote to stdout
+}
+
+// Runs a shell command and collects its output. Its stderr isn't included; add `2>&1` to the command if
+// you want that too.
+fn capture(command: string) -> CommandResult {
+    fflush(null)
+    let file = popen(command, "r")
+    if (file == null) { -> CommandResult { code: -1, output: "" } }
+
+    let output = ""
+    let size = 4096
+    while (true) {
+        let chunk = realloc(null, size)
+        if (chunk == null) { break }
+        let count = fread(chunk, 1, size, file)
+        if (count == 0) { break }
+        output = output + string(chunk, count)
+        size = size * 2
+    }
+    -> CommandResult { code: exit_code(pclose(file)), output: output }
+}
+
+// Makes any text safe to put in a command, as a single argument: run("rm " + shell_quote(path)).
+fn shell_quote(text: string) -> string = "'" + replace(text, "'", "'\\''") + "'"
+
+// The value of an environment variable.
+fn env(name: string) -> MaybeString {
+    let value = getenv(name)
+    if (value == null) { -> MaybeString.None }
+    // Copy it, since changing the variable may reuse its memory.
+    -> MaybeString.Some("" + string(value, strlen(value)))
+}
+
+fn env_or(name: string, fallback: string) -> string = string_or(env(name), fallback)
+
+// Changes the environment of this program and the commands it runs. Returns whether that worked.
+fn set_env(name: string, value: string) -> bool = setenv(name, value, 1) == 0
+
+fn remove_env(name: string) -> bool = unsetenv(name) == 0
+
+fn current_dir() -> string = getcwd(null, 0)
+
+// Returns whether that worked.
+fn change_dir(path: string) -> bool = chdir(path) == 0
+
+fn process_id() -> int = getpid()
+
+// "macos", "linux", or another system's own name in lowercase.
+fn platform() -> string {
+    let name = to_lower(system_info(0))
+    if (name == "darwin") { -> "macos" }
+    -> name
+}
+
+// The kind of processor: "arm64", "x86_64", or another system's own name for it.
+fn architecture() -> string {
+    let name = system_info(4)
+    if (name == "aarch64") { -> "arm64" }
+    -> name
+}
+
+// One of the texts in C's `struct utsname`. Each takes up 256 bytes on macOS, and 65 on Linux.
+fn system_info(index: int) -> string {
+    let size = 4096 // more than enough on either
+    let info = calloc(1, size)
+    if (info == null || uname(info) < 0) { -> "unknown" }
+    let all = string(info, size)
+    let field = 65
+    if (all[:7] == "Darwin\0") { field = 256 }
+    let text = all[index * field:]
+    -> text[:strlen(text.ptr)]
+}

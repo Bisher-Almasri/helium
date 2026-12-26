@@ -1,0 +1,2 @@
+//! error: 2:9: `+` doesn't work on string and int
+exit("a"+1)

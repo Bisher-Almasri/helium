@@ -1,0 +1,7 @@
+//! out: 6765
+fn fib(n: int) -> int {
+    if (n < 2) { -> n }
+    -> fib(n - 1) + fib(n - 2)
+}
+
+println(fib(20))

@@ -1,0 +1,40 @@
+use <std.assert>
+use <std.list>
+use <std.random>
+let a = random_from_seed(42)
+let b = random_from_seed(42)
+let c = random_from_seed(43)
+assert_int(random_bits(a), random_bits(b))
+assert_bool(random_bits(a) == random_bits(c), false)
+assert_bool(random_int(random_new(), 0, 4611686018427387904) == random_int(random_new(), 0, 4611686018427387904), false)
+
+// Each result should come up about 1000 times.
+let counts = [0, 0, 0, 0, 0, 0]
+let i = 0
+while (i < 6000) {
+    let x = random_int(a, -3, 3) + 3
+    counts[x] = counts[x] + 1
+    i = i + 1
+}
+assert(smallest(counts) > 850 && largest(counts) < 1150, join_ints(counts, " "))
+
+let heads = 0
+let chances = 0
+i = 0
+while (i < 10000) {
+    heads = heads + int(random_bool(a))
+    chances = chances + int(random_chance(a, 10))
+    i = i + 1
+}
+assert(heads > 4700 && heads < 5300, string(heads))
+assert(chances > 850 && chances < 1150, string(chances))
+
+let xs = range(0, 100)
+shuffle_ints(a, xs)
+assert_bool(equal_ints(xs, range(0, 100)), false)
+sort_ints(xs)
+assert_bool(equal_ints(xs, range(0, 100)), true)
+let words = ["a", "b", "c"]
+shuffle_strings(a, words)
+sort_strings(words)
+assert_string(join(words, ""), "abc")
