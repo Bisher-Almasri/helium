@@ -1,0 +1,24 @@
+=== tokens
+duplicate_param.he:2:1 `fn` newline
+duplicate_param.he:2:4 identifier "pair"
+duplicate_param.he:2:8 `<`
+duplicate_param.he:2:9 identifier "T"
+duplicate_param.he:2:10 `,`
+duplicate_param.he:2:12 identifier "T"
+duplicate_param.he:2:13 `>`
+duplicate_param.he:2:14 `(`
+duplicate_param.he:2:15 identifier "x"
+duplicate_param.he:2:16 `:`
+duplicate_param.he:2:18 identifier "T"
+duplicate_param.he:2:19 `)`
+duplicate_param.he:2:21 `{`
+duplicate_param.he:2:22 `}`
+duplicate_param.he:3:1 end of file newline
+=== tree
+duplicate_param.he:2:12: error: `T` is already declared
+  2 | fn pair<T, T>(x: T) {}
+    |            ^
+=== types
+duplicate_param.he:2:12: error: `T` is already declared
+  2 | fn pair<T, T>(x: T) {}
+    |            ^

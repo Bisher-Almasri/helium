@@ -137,3 +137,5 @@ struct Token {
     value: string // only set for names, literals and the parts of a string
     newline_before: bool
 }
+
+fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }

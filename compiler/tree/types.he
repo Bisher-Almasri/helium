@@ -2,6 +2,7 @@
 
 use <std.string>
 use "../errors.he"
+use "../tokens/token.he"
 use "declarations.he"
 
 enum TypeKind {
@@ -15,6 +16,9 @@ enum TypeKind {
     List
     Struct
     Enum
+    // A type parameter of the generic function, struct or enum that this is in. The checker knows nothing more
+    // about it. The generator replaces it, and makes a copy of the function or type for each type it stands for.
+    Param
     // The name of a struct or enum. The checker turns these into Struct or Enum before it does anything
     // else.
     Named
@@ -26,6 +30,11 @@ enum TypeKind {
     Unknown
 }
 
+// The `T` in `fn first<T>(xs: list<T>) -> T`
+struct TypeParam {
+    name: Token
+}
+
 struct Type {
     kind: TypeKind
     // Only used by Func
@@ -33,11 +42,14 @@ struct Type {
     ret: *Type
     // What a Pointer points to, or what a List contains
     elem: *Type
-    // Only used by Named, Struct and Enum
+    // Only used by Named, Struct, Enum and Param
     name: string
     loc: Loc
+    args: list<*Type> // what the type parameters of the declaration stand for
     struct_decl: *StructDecl
     enum_decl: *EnumDecl
+    // Only used by Param
+    param: *TypeParam
 }
 
 fn new_type(kind: TypeKind) -> *Type = new Type {
@@ -47,8 +59,17 @@ fn new_type(kind: TypeKind) -> *Type = new Type {
     elem: null
     name: ""
     loc: no_loc()
+    args: []
     struct_decl: null
     enum_decl: null
+    param: null
+}
+
+fn type_of_param(param: *TypeParam) -> *Type {
+    let type = new_type(TypeKind.Param)
+    type.name = param.name.value
+    type.param = param
+    -> type
 }
 
 // A Pointer or List
@@ -66,8 +87,9 @@ fn same_type(a: *Type, b: *Type) -> bool {
     match (a.kind) {
         Pointer { -> same_type(a.elem, b.elem) }
         List { -> same_type(a.elem, b.elem) }
-        Struct { -> a.struct_decl == b.struct_decl }
-        Enum { -> a.enum_decl == b.enum_decl }
+        Struct { -> a.struct_decl == b.struct_decl && same_types(a.args, b.args) }
+        Enum { -> a.enum_decl == b.enum_decl && same_types(a.args, b.args) }
+        Param { -> a.param == b.param }
         Func { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
         else { -> true }
     }
@@ -81,6 +103,88 @@ fn same_types(a: list<*Type>, b: list<*Type>) -> bool {
     -> true
 }
 
+// Whether a type is larger than anyone would write
+fn is_huge(type: *Type) -> bool = count_types(type, 0) > 100
+
+// Adds the number of types that one is made of to `count`, but soon gives up above 100: the size can double
+// with each level.
+fn count_types(type: *Type, count: int) -> int {
+    count += 1
+    if (count > 100) { -> count }
+    if (type.elem) { count = count_types(type.elem, count) }
+    if (type.ret) { count = count_types(type.ret, count) }
+    for (param in type.params) { count = count_types(param, count) }
+    for (arg in type.args) { count = count_types(arg, count) }
+    -> count
+}
+
+// What type parameters stand for: `types[i]` is for `params[i]`, and is null if that isn't known yet.
+struct Bindings {
+    params: list<*TypeParam>
+    types: list<*Type>
+}
+
+fn no_bindings() -> Bindings = Bindings { params: [], types: [] }
+
+// Those of a Struct or Enum
+fn bindings_of(type: *Type) -> Bindings {
+    let params: list<*TypeParam> = []
+    if (type.struct_decl) { params = type.struct_decl.type_params }
+    if (type.enum_decl) { params = type.enum_decl.type_params }
+    -> Bindings { params: params, types: type.args }
+}
+
+// Where a type parameter is in `bindings`, or -1.
+fn find_param(bindings: Bindings, param: *TypeParam) -> int {
+    for (i, other in bindings.params) {
+        if (other == param) { -> i }
+    }
+    -> -1
+}
+
+// Replaces the type parameters in a type. Returns `type` itself if there are none.
+fn substitute(type: *Type, bindings: Bindings) -> *Type {
+    if (bindings.params.len == 0) { -> type }
+    match (type.kind) {
+        Param {
+            let i = find_param(bindings, type.param)
+            if (i == -1) { -> type }
+            if (!bindings.types[i]) { -> type }
+            -> bindings.types[i]
+        }
+        Pointer { -> substitute_elem(type, bindings) }
+        List { -> substitute_elem(type, bindings) }
+        Struct { -> substitute_args(type, bindings) }
+        Enum { -> substitute_args(type, bindings) }
+        Func {
+            let result = new_type(TypeKind.Func)
+            result.params = substitute_all(type.params, bindings)
+            result.ret = substitute(type.ret, bindings)
+            -> result
+        }
+        else { -> type }
+    }
+}
+
+fn substitute_all(types: list<*Type>, bindings: Bindings) -> list<*Type> {
+    let result: list<*Type> = []
+    for (type in types) { result.push(substitute(type, bindings)) }
+    -> result
+}
+
+fn substitute_elem(type: *Type, bindings: Bindings) -> *Type {
+    let elem = substitute(type.elem, bindings)
+    if (elem == type.elem) { -> type }
+    -> new_type_of(type.kind, elem)
+}
+
+fn substitute_args(type: *Type, bindings: Bindings) -> *Type {
+    if (type.args.len == 0) { -> type }
+    let result = new *type
+    result.args = substitute_all(type.args, bindings)
+    -> result
+}
+
 fn show_type(type: *Type) -> string {
     match (type.kind) {
         Void { -> "void" }
@@ -92,15 +196,24 @@ fn show_type(type: *Type) -> string {
         Unknown { -> "?" }
         Pointer { -> "*" + show_type(type.elem) }
         List { -> "list<" + show_type(type.elem) + ">" }
-        Struct { -> type.name }
-        Enum { -> type.name }
-        Named { -> type.name }
-        Func {
-            let params: list<string> = []
-            for (param in type.params) {
-                params.push(show_type(param))
-            }
-            -> "func(" + join(params, ", ") + ") -> " + show_type(type.ret)
+        Func { -> "func(" + show_types(type.params) + ") -> " + show_type(type.ret) }
+        else {
+            if (type.args.len == 0) { -> type.name }
+            -> type.name + "<" + show_types(type.args) + ">"
         }
     }
+}
+
+fn show_types(types: list<*Type>) -> string {
+    let shown: list<string> = []
+    for (type in types) { shown.push(show_type(type)) }
+    -> join(shown, ", ")
+}
+
+// `<A, B>`, or nothing if there are none
+fn show_type_params(params: list<*TypeParam>) -> string {
+    if (params.len == 0) { -> "" }
+    let names: list<string> = []
+    for (param in params) { names.push(param.name.value) }
+    -> "<" + join(names, ", ") + ">"
 }

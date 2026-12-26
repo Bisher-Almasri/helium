@@ -23,12 +23,12 @@ fn gen_stmt(g: *Generator, stmt: *Stmt) {
         Assign(target, value) {
             // The value comes first: it may push to the list that the target is in, which can move its items.
             let result = gen_expr(g, value)
-            store(g, llvm_type(target.type), result, gen_address(g, target))
+            store(g, llvm_type(g, target.type), result, gen_address(g, target))
         }
         Update(op, target, value) {
             // As above. Working out the address only once matters if that calls functions.
             let operand = gen_expr(g, value)
-            let type = llvm_type(target.type)
+            let type = llvm_type(g, target.type)
             let address = gen_address(g, target)
             let result = gen_operator(g, op, load(g, type, address), target.type, operand, value.type)
             store(g, type, result, address)
@@ -65,7 +65,7 @@ fn gen_return(g: *Generator, expr: *Expr) {
     if (is_void) {
         end_block(g, "ret void")
     } else {
-        end_block(g, "ret " + llvm_type(expr.type) + " " + value)
+        end_block(g, "ret " + llvm_type(g, expr.type) + " " + value)
     }
 }
 
@@ -125,7 +125,7 @@ fn gen_for(g: *Generator, node: *ForStmt) {
         store(g, "i64", items, counter)
     } else {
         store(g, "i64", "0", counter)
-        if (is_list) { item_type = llvm_type(node.items.type.elem) } else { end = extract(g, string_type(), items, 1) }
+        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else { end = extract(g, string_type(), items, 1) }
     }
 
     let cond_label = new_label(g, "for.cond")
@@ -167,7 +167,8 @@ fn gen_for(g: *Generator, node: *ForStmt) {
 fn gen_value_match(g: *Generator, node: *MatchStmt) {
     let type = node.value.type
     let value = gen_expr(g, node.value)
-    let equal = Token { kind: Tok.Equal, loc: node.value.loc, value: "", newline_before: false }
+    let equal = no_token()
+    equal.kind = Tok.Equal
     let end_label = new_label(g, "match.end")
     let reaches_end = false
     for (arm in node.arms) {
@@ -196,9 +197,9 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     if (type.kind == TypeKind.Pointer) {
         type = type.elem
         check_not_null(g, value, node.value.loc)
-        value = load(g, llvm_type(type), value)
+        value = load(g, llvm_type(g, type), value)
     }
-    let enum_type = llvm_type(type)
+    let enum_type = llvm_type(g, type)
     let copy = allocate(g, enum_type)
     store(g, enum_type, value, copy)
 
@@ -217,7 +218,7 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     let reaches_end = false
     for (i, arm in node.arms) {
         start_block(g, labels[i])
-        gen_bindings(g, arm, enum_type, copy)
+        gen_bindings(g, arm, type, copy)
         gen_stmts(g, arm.scope.stmts)
         if (jump(g, end_label)) { reaches_end = true }
     }
@@ -234,13 +235,13 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     if (reaches_end) { start_block(g, end_label) }
 }
 
-fn gen_bindings(g: *Generator, arm: *MatchArm, enum_type: string, address: string) {
+fn gen_bindings(g: *Generator, arm: *MatchArm, type: *Type, address: string) {
     if (arm.variables.len == 0) { -> }
-    let values = field_address(g, enum_type, address, 1)
-    let values_type = fields_type(arm.variant.fields)
+    let values = field_address(g, llvm_type(g, type), address, 1)
+    let values_type = fields_type(g, field_types(arm.variant.fields, bindings_of(concrete(g, type))))
     for (i, variable in arm.variables) {
         if (variable) {
-            create_variable(g, variable, load(g, llvm_type(variable.type), field_address(g, values_type, values, i)))
+            create_variable(g, variable, load(g, llvm_type(g, variable.type), field_address(g, values_type, values, i)))
         }
     }
 }

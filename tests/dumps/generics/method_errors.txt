@@ -1,0 +1,326 @@
+=== tokens
+method_errors.he:14:1 `struct` newline
+method_errors.he:14:8 identifier "Point"
+method_errors.he:14:14 `{`
+method_errors.he:14:16 identifier "x"
+method_errors.he:14:17 `:`
+method_errors.he:14:19 `int`
+method_errors.he:14:22 `,`
+method_errors.he:14:24 identifier "on_click"
+method_errors.he:14:32 `:`
+method_errors.he:14:34 `func`
+method_errors.he:14:38 `(`
+method_errors.he:14:39 `)`
+method_errors.he:14:41 `}`
+method_errors.he:15:1 `struct` newline
+method_errors.he:15:8 identifier "Box"
+method_errors.he:15:11 `<`
+method_errors.he:15:12 identifier "T"
+method_errors.he:15:13 `>`
+method_errors.he:15:15 `{`
+method_errors.he:15:17 identifier "value"
+method_errors.he:15:22 `:`
+method_errors.he:15:24 identifier "T"
+method_errors.he:15:26 `}`
+method_errors.he:17:1 `fn` newline
+method_errors.he:17:4 identifier "Point"
+method_errors.he:17:9 `.`
+method_errors.he:17:10 identifier "x"
+method_errors.he:17:11 `(`
+method_errors.he:17:12 identifier "self"
+method_errors.he:17:16 `:`
+method_errors.he:17:18 `*`
+method_errors.he:17:19 identifier "Point"
+method_errors.he:17:24 `)`
+method_errors.he:17:26 `{`
+method_errors.he:17:27 `}`
+method_errors.he:18:1 `fn` newline
+method_errors.he:18:4 identifier "Point"
+method_errors.he:18:9 `.`
+method_errors.he:18:10 identifier "no_self"
+method_errors.he:18:17 `(`
+method_errors.he:18:18 `)`
+method_errors.he:18:20 `{`
+method_errors.he:18:21 `}`
+method_errors.he:19:1 `fn` newline
+method_errors.he:19:4 identifier "Point"
+method_errors.he:19:9 `.`
+method_errors.he:19:10 identifier "wrong"
+method_errors.he:19:15 `(`
+method_errors.he:19:16 identifier "self"
+method_errors.he:19:20 `:`
+method_errors.he:19:22 `int`
+method_errors.he:19:25 `)`
+method_errors.he:19:27 `{`
+method_errors.he:19:28 `}`
+method_errors.he:20:1 `fn` newline
+method_errors.he:20:4 identifier "Missing"
+method_errors.he:20:11 `.`
+method_errors.he:20:12 identifier "f"
+method_errors.he:20:13 `(`
+method_errors.he:20:14 identifier "self"
+method_errors.he:20:18 `:`
+method_errors.he:20:20 `int`
+method_errors.he:20:23 `)`
+method_errors.he:20:25 `{`
+method_errors.he:20:26 `}`
+method_errors.he:21:1 `fn` newline
+method_errors.he:21:4 identifier "Point"
+method_errors.he:21:9 `.`
+method_errors.he:21:10 identifier "get"
+method_errors.he:21:13 `(`
+method_errors.he:21:14 identifier "self"
+method_errors.he:21:18 `:`
+method_errors.he:21:20 `*`
+method_errors.he:21:21 identifier "Point"
+method_errors.he:21:26 `)`
+method_errors.he:21:28 `->`
+method_errors.he:21:31 `int`
+method_errors.he:21:35 `=`
+method_errors.he:21:37 identifier "self"
+method_errors.he:21:41 `.`
+method_errors.he:21:42 identifier "x"
+method_errors.he:22:1 `fn` newline
+method_errors.he:22:4 identifier "Point"
+method_errors.he:22:9 `.`
+method_errors.he:22:10 identifier "get"
+method_errors.he:22:13 `(`
+method_errors.he:22:14 identifier "self"
+method_errors.he:22:18 `:`
+method_errors.he:22:20 identifier "Point"
+method_errors.he:22:25 `)`
+method_errors.he:22:27 `->`
+method_errors.he:22:30 `int`
+method_errors.he:22:34 `=`
+method_errors.he:22:36 identifier "self"
+method_errors.he:22:40 `.`
+method_errors.he:22:41 identifier "x"
+method_errors.he:23:1 `fn` newline
+method_errors.he:23:4 identifier "Box"
+method_errors.he:23:7 `.`
+method_errors.he:23:8 identifier "sum"
+method_errors.he:23:11 `(`
+method_errors.he:23:12 identifier "self"
+method_errors.he:23:16 `:`
+method_errors.he:23:18 identifier "Box"
+method_errors.he:23:21 `<`
+method_errors.he:23:22 `int`
+method_errors.he:23:25 `>`
+method_errors.he:23:26 `)`
+method_errors.he:23:28 `->`
+method_errors.he:23:31 `int`
+method_errors.he:23:35 `=`
+method_errors.he:23:37 identifier "self"
+method_errors.he:23:41 `.`
+method_errors.he:23:42 identifier "value"
+method_errors.he:24:1 `fn` newline
+method_errors.he:24:4 identifier "get"
+method_errors.he:24:7 `(`
+method_errors.he:24:8 identifier "x"
+method_errors.he:24:9 `:`
+method_errors.he:24:11 `int`
+method_errors.he:24:14 `)`
+method_errors.he:24:16 `->`
+method_errors.he:24:19 `int`
+method_errors.he:24:23 `=`
+method_errors.he:24:25 identifier "x"
+method_errors.he:26:1 `fn` newline
+method_errors.he:26:4 identifier "nothing"
+method_errors.he:26:11 `(`
+method_errors.he:26:12 `)`
+method_errors.he:26:14 `{`
+method_errors.he:26:15 `}`
+method_errors.he:27:1 `let` newline
+method_errors.he:27:5 identifier "p"
+method_errors.he:27:7 `=`
+method_errors.he:27:9 identifier "Point"
+method_errors.he:27:15 `{`
+method_errors.he:27:17 identifier "x"
+method_errors.he:27:18 `:`
+method_errors.he:27:20 int literal "1"
+method_errors.he:27:21 `,`
+method_errors.he:27:23 identifier "on_click"
+method_errors.he:27:31 `:`
+method_errors.he:27:33 identifier "nothing"
+method_errors.he:27:41 `}`
+method_errors.he:28:1 identifier "p" newline
+method_errors.he:28:2 `.`
+method_errors.he:28:3 identifier "get"
+method_errors.he:29:1 identifier "p" newline
+method_errors.he:29:2 `.`
+method_errors.he:29:3 identifier "get"
+method_errors.he:29:6 `(`
+method_errors.he:29:7 int literal "1"
+method_errors.he:29:8 `)`
+method_errors.he:30:1 identifier "p" newline
+method_errors.he:30:2 `.`
+method_errors.he:30:3 identifier "oops"
+method_errors.he:30:7 `(`
+method_errors.he:30:8 `)`
+method_errors.he:31:1 identifier "p" newline
+method_errors.he:31:2 `.`
+method_errors.he:31:3 identifier "x"
+method_errors.he:31:4 `(`
+method_errors.he:31:5 `)`
+method_errors.he:32:1 int literal "5" newline
+method_errors.he:32:2 `.`
+method_errors.he:32:3 identifier "get"
+method_errors.he:32:6 `(`
+method_errors.he:32:7 `)`
+method_errors.he:33:1 identifier "Box" newline
+method_errors.he:33:5 `{`
+method_errors.he:33:7 identifier "value"
+method_errors.he:33:12 `:`
+method_errors.he:33:14 string literal "a"
+method_errors.he:33:18 `}`
+method_errors.he:33:19 `.`
+method_errors.he:33:20 identifier "sum"
+method_errors.he:33:23 `(`
+method_errors.he:33:24 `)`
+method_errors.he:34:1 `let` newline
+method_errors.he:34:5 identifier "q"
+method_errors.he:34:6 `:`
+method_errors.he:34:8 `string`
+method_errors.he:34:15 `=`
+method_errors.he:34:17 identifier "p"
+method_errors.he:34:18 `.`
+method_errors.he:34:19 identifier "get"
+method_errors.he:34:22 `(`
+method_errors.he:34:23 `)`
+method_errors.he:35:1 identifier "p" newline
+method_errors.he:35:2 `.`
+method_errors.he:35:3 identifier "on_click"
+method_errors.he:35:11 `(`
+method_errors.he:35:12 int literal "1"
+method_errors.he:35:13 `)`
+method_errors.he:36:1 identifier "Point" newline
+method_errors.he:36:6 `.`
+method_errors.he:36:7 identifier "get"
+method_errors.he:36:10 `(`
+method_errors.he:36:11 identifier "p"
+method_errors.he:36:12 `)`
+method_errors.he:37:1 end of file newline
+=== tree
+method_errors.he:14:8 struct Point
+  method_errors.he:14:16 field x: int
+  method_errors.he:14:24 field on_click: func() -> void
+method_errors.he:15:8 struct Box<T>
+  method_errors.he:15:17 field value: T
+method_errors.he:17:10 fn Point.x
+  method_errors.he:17:12 param self: *Point
+  method_errors.he:17:10 returns void
+method_errors.he:18:10 fn Point.no_self
+  method_errors.he:18:10 returns void
+method_errors.he:19:10 fn Point.wrong
+  method_errors.he:19:16 param self: int
+  method_errors.he:19:10 returns void
+method_errors.he:20:12 fn Missing.f
+  method_errors.he:20:14 param self: int
+  method_errors.he:20:12 returns void
+method_errors.he:21:10 fn Point.get
+  method_errors.he:21:14 param self: *Point
+  method_errors.he:21:10 returns int
+  method_errors.he:21:37 field x
+    method_errors.he:21:37 name self
+method_errors.he:22:10 fn Point.get
+  method_errors.he:22:14 param self: Point
+  method_errors.he:22:10 returns int
+  method_errors.he:22:36 field x
+    method_errors.he:22:36 name self
+method_errors.he:23:8 fn Box.sum
+  method_errors.he:23:12 param self: Box<int>
+  method_errors.he:23:8 returns int
+  method_errors.he:23:37 field value
+    method_errors.he:23:37 name self
+method_errors.he:24:4 fn get
+  method_errors.he:24:8 param x: int
+  method_errors.he:24:4 returns int
+  method_errors.he:24:25 name x
+method_errors.he:26:4 fn nothing
+  method_errors.he:26:4 returns void
+method_errors.he:27:5 let p: auto
+  method_errors.he:27:9 struct Point
+    method_errors.he:27:17 set x
+      method_errors.he:27:20 int 1
+    method_errors.he:27:23 set on_click
+      method_errors.he:27:33 name nothing
+method_errors.he:28:1 expression
+  method_errors.he:28:1 field get
+    method_errors.he:28:1 name p
+method_errors.he:29:1 expression
+  method_errors.he:29:1 call
+    method_errors.he:29:1 field get
+      method_errors.he:29:1 name p
+    method_errors.he:29:7 int 1
+method_errors.he:30:1 expression
+  method_errors.he:30:1 call
+    method_errors.he:30:1 field oops
+      method_errors.he:30:1 name p
+method_errors.he:31:1 expression
+  method_errors.he:31:1 call
+    method_errors.he:31:1 field x
+      method_errors.he:31:1 name p
+method_errors.he:32:1 expression
+  method_errors.he:32:1 call
+    method_errors.he:32:1 field get
+      method_errors.he:32:1 int 5
+method_errors.he:33:1 expression
+  method_errors.he:33:1 call
+    method_errors.he:33:1 field sum
+      method_errors.he:33:1 struct Box
+        method_errors.he:33:7 set value
+          method_errors.he:33:14 string "a"
+method_errors.he:34:5 let q: string
+  method_errors.he:34:17 call
+    method_errors.he:34:17 field get
+      method_errors.he:34:17 name p
+method_errors.he:35:1 expression
+  method_errors.he:35:1 call
+    method_errors.he:35:1 field on_click
+      method_errors.he:35:1 name p
+    method_errors.he:35:12 int 1
+method_errors.he:36:1 expression
+  method_errors.he:36:1 call
+    method_errors.he:36:1 field get
+      method_errors.he:36:1 name Point
+    method_errors.he:36:11 name p
+=== types
+method_errors.he:17:10: error: field `x` is already declared at method_errors.he:14:16
+  17 | fn Point.x(self: *Point) {}
+     |          ^
+method_errors.he:18:10: error: the first parameter of a method has to be the value it is called on, as in `self: *Point`
+  18 | fn Point.no_self() {}
+     |          ^
+method_errors.he:19:10: error: the first parameter of a method has to be the value it is called on, as in `self: *Point`
+  19 | fn Point.wrong(self: int) {}
+     |          ^
+method_errors.he:20:4: error: there is no struct or enum named `Missing`
+  20 | fn Missing.f(self: int) {}
+     |    ^
+method_errors.he:22:10: error: function `get` is already declared at method_errors.he:21:10
+  22 | fn Point.get(self: Point) -> int = self.x
+     |          ^
+method_errors.he:28:3: error: `get` is a method, which has to be called: `get(...)`
+  28 | p.get
+     |   ^
+method_errors.he:29:1: error: expected 0 arguments, found 1
+  29 | p.get(1)
+     | ^
+method_errors.he:30:3: error: Point has no field `oops`
+  30 | p.oops()
+     |   ^
+method_errors.he:32:3: error: int has no field `get`
+  32 | 5.get()
+     |   ^
+method_errors.he:33:20: error: `sum` is a method of Box<int>, and this is Box<string>
+  33 | Box { value: "a" }.sum()
+     |                    ^
+method_errors.he:34:17: error: expected string, found int
+  34 | let q: string = p.get()
+     |                 ^
+method_errors.he:35:1: error: expected 0 arguments, found 1
+  35 | p.on_click(1)
+     | ^
+method_errors.he:36:1: error: `Point` is not declared
+  36 | Point.get(p)
+     | ^

@@ -1,0 +1,937 @@
+=== tokens
+structs.he:14:1 `struct` newline
+structs.he:14:8 identifier "Pair"
+structs.he:14:12 `<`
+structs.he:14:13 identifier "A"
+structs.he:14:14 `,`
+structs.he:14:16 identifier "B"
+structs.he:14:17 `>`
+structs.he:14:19 `{`
+structs.he:15:5 identifier "first" newline
+structs.he:15:10 `:`
+structs.he:15:12 identifier "A"
+structs.he:16:5 identifier "second" newline
+structs.he:16:11 `:`
+structs.he:16:13 identifier "B"
+structs.he:17:1 `}` newline
+structs.he:19:1 `struct` newline
+structs.he:19:8 identifier "Node"
+structs.he:19:12 `<`
+structs.he:19:13 identifier "T"
+structs.he:19:14 `>`
+structs.he:19:16 `{`
+structs.he:20:5 identifier "value" newline
+structs.he:20:10 `:`
+structs.he:20:12 identifier "T"
+structs.he:21:5 identifier "next" newline
+structs.he:21:9 `:`
+structs.he:21:11 `*`
+structs.he:21:12 identifier "Node"
+structs.he:21:16 `<`
+structs.he:21:17 identifier "T"
+structs.he:21:18 `>`
+structs.he:22:1 `}` newline
+structs.he:24:1 `struct` newline
+structs.he:24:8 identifier "Nested"
+structs.he:24:14 `<`
+structs.he:24:15 identifier "T"
+structs.he:24:16 `>`
+structs.he:24:18 `{`
+structs.he:25:5 identifier "pairs" newline
+structs.he:25:10 `:`
+structs.he:25:12 identifier "list"
+structs.he:25:16 `<`
+structs.he:25:17 identifier "Pair"
+structs.he:25:21 `<`
+structs.he:25:22 identifier "T"
+structs.he:25:23 `,`
+structs.he:25:25 identifier "T"
+structs.he:25:26 `>`
+structs.he:25:27 `>`
+structs.he:26:5 identifier "best" newline
+structs.he:26:9 `:`
+structs.he:26:11 identifier "Pair"
+structs.he:26:15 `<`
+structs.he:26:16 identifier "T"
+structs.he:26:17 `,`
+structs.he:26:19 identifier "Pair"
+structs.he:26:23 `<`
+structs.he:26:24 `int`
+structs.he:26:27 `,`
+structs.he:26:29 identifier "T"
+structs.he:26:30 `>`
+structs.he:26:31 `>`
+structs.he:27:1 `}` newline
+structs.he:29:1 `fn` newline
+structs.he:29:4 identifier "pair"
+structs.he:29:8 `<`
+structs.he:29:9 identifier "A"
+structs.he:29:10 `,`
+structs.he:29:12 identifier "B"
+structs.he:29:13 `>`
+structs.he:29:14 `(`
+structs.he:29:15 identifier "first"
+structs.he:29:20 `:`
+structs.he:29:22 identifier "A"
+structs.he:29:23 `,`
+structs.he:29:25 identifier "second"
+structs.he:29:31 `:`
+structs.he:29:33 identifier "B"
+structs.he:29:34 `)`
+structs.he:29:36 `->`
+structs.he:29:39 identifier "Pair"
+structs.he:29:43 `<`
+structs.he:29:44 identifier "A"
+structs.he:29:45 `,`
+structs.he:29:47 identifier "B"
+structs.he:29:48 `>`
+structs.he:29:50 `=`
+structs.he:29:52 identifier "Pair"
+structs.he:29:57 `{`
+structs.he:29:59 identifier "first"
+structs.he:29:64 `:`
+structs.he:29:66 identifier "first"
+structs.he:29:71 `,`
+structs.he:29:73 identifier "second"
+structs.he:29:79 `:`
+structs.he:29:81 identifier "second"
+structs.he:29:88 `}`
+structs.he:31:1 `fn` newline
+structs.he:31:4 identifier "flip"
+structs.he:31:8 `<`
+structs.he:31:9 identifier "A"
+structs.he:31:10 `,`
+structs.he:31:12 identifier "B"
+structs.he:31:13 `>`
+structs.he:31:14 `(`
+structs.he:31:15 identifier "p"
+structs.he:31:16 `:`
+structs.he:31:18 identifier "Pair"
+structs.he:31:22 `<`
+structs.he:31:23 identifier "A"
+structs.he:31:24 `,`
+structs.he:31:26 identifier "B"
+structs.he:31:27 `>`
+structs.he:31:28 `)`
+structs.he:31:30 `->`
+structs.he:31:33 identifier "Pair"
+structs.he:31:37 `<`
+structs.he:31:38 identifier "B"
+structs.he:31:39 `,`
+structs.he:31:41 identifier "A"
+structs.he:31:42 `>`
+structs.he:31:44 `=`
+structs.he:31:46 identifier "Pair"
+structs.he:31:51 `{`
+structs.he:31:53 identifier "first"
+structs.he:31:58 `:`
+structs.he:31:60 identifier "p"
+structs.he:31:61 `.`
+structs.he:31:62 identifier "second"
+structs.he:31:68 `,`
+structs.he:31:70 identifier "second"
+structs.he:31:76 `:`
+structs.he:31:78 identifier "p"
+structs.he:31:79 `.`
+structs.he:31:80 identifier "first"
+structs.he:31:86 `}`
+structs.he:33:1 `fn` newline
+structs.he:33:4 identifier "prepend"
+structs.he:33:11 `<`
+structs.he:33:12 identifier "T"
+structs.he:33:13 `>`
+structs.he:33:14 `(`
+structs.he:33:15 identifier "list_"
+structs.he:33:20 `:`
+structs.he:33:22 `*`
+structs.he:33:23 identifier "Node"
+structs.he:33:27 `<`
+structs.he:33:28 identifier "T"
+structs.he:33:29 `>`
+structs.he:33:30 `,`
+structs.he:33:32 identifier "value"
+structs.he:33:37 `:`
+structs.he:33:39 identifier "T"
+structs.he:33:40 `)`
+structs.he:33:42 `->`
+structs.he:33:45 `*`
+structs.he:33:46 identifier "Node"
+structs.he:33:50 `<`
+structs.he:33:51 identifier "T"
+structs.he:33:52 `>`
+structs.he:33:54 `=`
+structs.he:33:56 `new`
+structs.he:33:60 identifier "Node"
+structs.he:33:65 `{`
+structs.he:33:67 identifier "value"
+structs.he:33:72 `:`
+structs.he:33:74 identifier "value"
+structs.he:33:79 `,`
+structs.he:33:81 identifier "next"
+structs.he:33:85 `:`
+structs.he:33:87 identifier "list_"
+structs.he:33:93 `}`
+structs.he:35:1 `let` newline
+structs.he:35:5 identifier "p"
+structs.he:35:7 `=`
+structs.he:35:9 identifier "pair"
+structs.he:35:13 `(`
+structs.he:35:14 int literal "1"
+structs.he:35:15 `,`
+structs.he:35:17 string literal "one"
+structs.he:35:22 `)`
+structs.he:36:1 `println` newline
+structs.he:36:8 `(`
+structs.he:36:9 string literal
+structs.he:36:11 identifier "p"
+structs.he:36:12 `.`
+structs.he:36:13 identifier "first"
+structs.he:36:18 `}` in a string " "
+structs.he:36:21 identifier "p"
+structs.he:36:22 `.`
+structs.he:36:23 identifier "second"
+structs.he:36:29 `}` in a string
+structs.he:36:31 `)`
+structs.he:37:1 `let` newline
+structs.he:37:5 identifier "q"
+structs.he:37:7 `=`
+structs.he:37:9 identifier "flip"
+structs.he:37:13 `(`
+structs.he:37:14 identifier "p"
+structs.he:37:15 `)`
+structs.he:38:1 `println` newline
+structs.he:38:8 `(`
+structs.he:38:9 string literal
+structs.he:38:11 identifier "q"
+structs.he:38:12 `.`
+structs.he:38:13 identifier "first"
+structs.he:38:18 `}` in a string " "
+structs.he:38:21 identifier "q"
+structs.he:38:22 `.`
+structs.he:38:23 identifier "second"
+structs.he:38:29 `}` in a string
+structs.he:38:31 `)`
+structs.he:39:1 identifier "q" newline
+structs.he:39:2 `.`
+structs.he:39:3 identifier "first"
+structs.he:39:9 `+=`
+structs.he:39:12 string literal "!"
+structs.he:40:1 `println` newline
+structs.he:40:8 `(`
+structs.he:40:9 identifier "q"
+structs.he:40:10 `.`
+structs.he:40:11 identifier "first"
+structs.he:40:17 `+`
+structs.he:40:19 identifier "p"
+structs.he:40:20 `.`
+structs.he:40:21 identifier "second"
+structs.he:40:27 `)`
+structs.he:43:1 `let` newline
+structs.he:43:5 identifier "node"
+structs.he:43:10 `=`
+structs.he:43:12 `new`
+structs.he:43:16 identifier "Node"
+structs.he:43:21 `{`
+structs.he:43:23 identifier "value"
+structs.he:43:28 `:`
+structs.he:43:30 character literal "a"
+structs.he:43:33 `,`
+structs.he:43:35 identifier "next"
+structs.he:43:39 `:`
+structs.he:43:41 `null`
+structs.he:43:46 `}`
+structs.he:44:1 `let` newline
+structs.he:44:5 identifier "empty"
+structs.he:44:10 `:`
+structs.he:44:12 identifier "Pair"
+structs.he:44:16 `<`
+structs.he:44:17 identifier "list"
+structs.he:44:21 `<`
+structs.he:44:22 `int`
+structs.he:44:25 `>`
+structs.he:44:26 `,`
+structs.he:44:28 `*`
+structs.he:44:29 `int`
+structs.he:44:32 `>`
+structs.he:44:34 `=`
+structs.he:44:36 identifier "Pair"
+structs.he:44:41 `{`
+structs.he:44:43 identifier "first"
+structs.he:44:48 `:`
+structs.he:44:50 `[`
+structs.he:44:51 `]`
+structs.he:44:52 `,`
+structs.he:44:54 identifier "second"
+structs.he:44:60 `:`
+structs.he:44:62 `null`
+structs.he:44:67 `}`
+structs.he:45:1 identifier "empty" newline
+structs.he:45:6 `.`
+structs.he:45:7 identifier "first"
+structs.he:45:12 `.`
+structs.he:45:13 identifier "push"
+structs.he:45:17 `(`
+structs.he:45:18 int literal "3"
+structs.he:45:19 `)`
+structs.he:46:1 `println` newline
+structs.he:46:8 `(`
+structs.he:46:9 identifier "empty"
+structs.he:46:14 `.`
+structs.he:46:15 identifier "first"
+structs.he:46:20 `.`
+structs.he:46:21 identifier "len"
+structs.he:46:24 `)`
+structs.he:47:1 `println` newline
+structs.he:47:8 `(`
+structs.he:47:9 identifier "empty"
+structs.he:47:14 `.`
+structs.he:47:15 identifier "second"
+structs.he:47:22 `==`
+structs.he:47:25 `null`
+structs.he:47:29 `)`
+structs.he:49:1 `let` newline
+structs.he:49:5 identifier "words"
+structs.he:49:10 `:`
+structs.he:49:12 `*`
+structs.he:49:13 identifier "Node"
+structs.he:49:17 `<`
+structs.he:49:18 `string`
+structs.he:49:24 `>`
+structs.he:49:26 `=`
+structs.he:49:28 `null`
+structs.he:50:1 `for` newline
+structs.he:50:5 `(`
+structs.he:50:6 identifier "word"
+structs.he:50:11 identifier "in"
+structs.he:50:14 `[`
+structs.he:50:15 string literal "a"
+structs.he:50:18 `,`
+structs.he:50:20 string literal "b"
+structs.he:50:23 `,`
+structs.he:50:25 string literal "c"
+structs.he:50:28 `]`
+structs.he:50:29 `)`
+structs.he:50:31 `{`
+structs.he:50:33 identifier "words"
+structs.he:50:39 `=`
+structs.he:50:41 identifier "prepend"
+structs.he:50:48 `(`
+structs.he:50:49 identifier "words"
+structs.he:50:54 `,`
+structs.he:50:56 identifier "word"
+structs.he:50:60 `)`
+structs.he:50:62 `}`
+structs.he:51:1 `while` newline
+structs.he:51:7 `(`
+structs.he:51:8 identifier "words"
+structs.he:51:13 `)`
+structs.he:51:15 `{`
+structs.he:52:5 `print` newline
+structs.he:52:10 `(`
+structs.he:52:11 identifier "words"
+structs.he:52:16 `.`
+structs.he:52:17 identifier "value"
+structs.he:52:22 `)`
+structs.he:53:5 identifier "words" newline
+structs.he:53:11 `=`
+structs.he:53:13 identifier "words"
+structs.he:53:18 `.`
+structs.he:53:19 identifier "next"
+structs.he:54:1 `}` newline
+structs.he:55:1 `println` newline
+structs.he:55:8 `(`
+structs.he:55:9 `string`
+structs.he:55:15 `(`
+structs.he:55:16 identifier "node"
+structs.he:55:20 `.`
+structs.he:55:21 identifier "value"
+structs.he:55:26 `)`
+structs.he:55:27 `)`
+structs.he:57:1 `let` newline
+structs.he:57:5 identifier "nested"
+structs.he:57:12 `=`
+structs.he:57:14 identifier "Nested"
+structs.he:57:21 `{`
+structs.he:57:23 identifier "pairs"
+structs.he:57:28 `:`
+structs.he:57:30 `[`
+structs.he:57:31 identifier "pair"
+structs.he:57:35 `(`
+structs.he:57:36 `true`
+structs.he:57:40 `,`
+structs.he:57:42 `false`
+structs.he:57:47 `)`
+structs.he:57:48 `]`
+structs.he:57:49 `,`
+structs.he:57:51 identifier "best"
+structs.he:57:55 `:`
+structs.he:57:57 identifier "pair"
+structs.he:57:61 `(`
+structs.he:57:62 `true`
+structs.he:57:66 `,`
+structs.he:57:68 identifier "pair"
+structs.he:57:72 `(`
+structs.he:57:73 int literal "3"
+structs.he:57:74 `,`
+structs.he:57:76 `false`
+structs.he:57:81 `)`
+structs.he:57:82 `)`
+structs.he:57:84 `}`
+structs.he:58:1 `println` newline
+structs.he:58:8 `(`
+structs.he:58:9 identifier "nested"
+structs.he:58:15 `.`
+structs.he:58:16 identifier "best"
+structs.he:58:20 `.`
+structs.he:58:21 identifier "second"
+structs.he:58:27 `.`
+structs.he:58:28 identifier "first"
+structs.he:58:33 `)`
+structs.he:59:1 `println` newline
+structs.he:59:8 `(`
+structs.he:59:9 identifier "nested"
+structs.he:59:15 `.`
+structs.he:59:16 identifier "pairs"
+structs.he:59:21 `[`
+structs.he:59:22 int literal "0"
+structs.he:59:23 `]`
+structs.he:59:24 `.`
+structs.he:59:25 identifier "first"
+structs.he:59:30 `)`
+structs.he:61:1 `println` newline
+structs.he:61:8 `(`
+structs.he:61:9 identifier "pair"
+structs.he:61:13 `(`
+structs.he:61:14 int literal "1"
+structs.he:61:15 `,`
+structs.he:61:17 string literal "a"
+structs.he:61:20 `)`
+structs.he:61:22 `==`
+structs.he:61:25 identifier "pair"
+structs.he:61:29 `(`
+structs.he:61:30 int literal "1"
+structs.he:61:31 `,`
+structs.he:61:33 string literal "a"
+structs.he:61:36 `)`
+structs.he:61:37 `)`
+structs.he:62:1 `println` newline
+structs.he:62:8 `(`
+structs.he:62:9 identifier "pair"
+structs.he:62:13 `(`
+structs.he:62:14 int literal "1"
+structs.he:62:15 `,`
+structs.he:62:17 string literal "a"
+structs.he:62:20 `)`
+structs.he:62:22 `==`
+structs.he:62:25 identifier "pair"
+structs.he:62:29 `(`
+structs.he:62:30 int literal "1"
+structs.he:62:31 `,`
+structs.he:62:33 string literal "b"
+structs.he:62:36 `)`
+structs.he:62:37 `)`
+structs.he:63:1 `println` newline
+structs.he:63:8 `(`
+structs.he:63:9 identifier "pair"
+structs.he:63:13 `(`
+structs.he:63:14 identifier "pair"
+structs.he:63:18 `(`
+structs.he:63:19 int literal "1"
+structs.he:63:20 `,`
+structs.he:63:22 int literal "2"
+structs.he:63:23 `)`
+structs.he:63:24 `,`
+structs.he:63:26 string literal "x"
+structs.he:63:29 `)`
+structs.he:63:31 `!=`
+structs.he:63:34 identifier "pair"
+structs.he:63:38 `(`
+structs.he:63:39 identifier "pair"
+structs.he:63:43 `(`
+structs.he:63:44 int literal "1"
+structs.he:63:45 `,`
+structs.he:63:47 int literal "3"
+structs.he:63:48 `)`
+structs.he:63:49 `,`
+structs.he:63:51 string literal "x"
+structs.he:63:54 `)`
+structs.he:63:55 `)`
+structs.he:65:1 `let` newline
+structs.he:65:5 identifier "grid"
+structs.he:65:9 `:`
+structs.he:65:11 identifier "list"
+structs.he:65:15 `<`
+structs.he:65:16 identifier "list"
+structs.he:65:20 `<`
+structs.he:65:21 identifier "Pair"
+structs.he:65:25 `<`
+structs.he:65:26 `int`
+structs.he:65:29 `,`
+structs.he:65:31 `byte`
+structs.he:65:35 `>`
+structs.he:65:36 `>`
+structs.he:65:37 `>=`
+structs.he:65:40 `[`
+structs.he:65:41 `[`
+structs.he:65:42 identifier "pair"
+structs.he:65:46 `(`
+structs.he:65:47 int literal "1"
+structs.he:65:48 `,`
+structs.he:65:50 character literal "x"
+structs.he:65:53 `)`
+structs.he:65:54 `]`
+structs.he:65:55 `,`
+structs.he:65:57 `[`
+structs.he:65:58 `]`
+structs.he:65:59 `]`
+structs.he:66:1 `println` newline
+structs.he:66:8 `(`
+structs.he:66:9 identifier "grid"
+structs.he:66:13 `[`
+structs.he:66:14 int literal "0"
+structs.he:66:15 `]`
+structs.he:66:16 `[`
+structs.he:66:17 int literal "0"
+structs.he:66:18 `]`
+structs.he:66:19 `.`
+structs.he:66:20 identifier "second"
+structs.he:66:26 `)`
+structs.he:67:1 end of file newline
+=== tree
+structs.he:14:8 struct Pair<A, B>
+  structs.he:15:5 field first: A
+  structs.he:16:5 field second: B
+structs.he:19:8 struct Node<T>
+  structs.he:20:5 field value: T
+  structs.he:21:5 field next: *Node<T>
+structs.he:24:8 struct Nested<T>
+  structs.he:25:5 field pairs: list<Pair<T, T>>
+  structs.he:26:5 field best: Pair<T, Pair<int, T>>
+structs.he:29:4 fn pair<A, B>
+  structs.he:29:15 param first: A
+  structs.he:29:25 param second: B
+  structs.he:29:4 returns Pair<A, B>
+  structs.he:29:52 struct Pair
+    structs.he:29:59 set first
+      structs.he:29:66 name first
+    structs.he:29:73 set second
+      structs.he:29:81 name second
+structs.he:31:4 fn flip<A, B>
+  structs.he:31:15 param p: Pair<A, B>
+  structs.he:31:4 returns Pair<B, A>
+  structs.he:31:46 struct Pair
+    structs.he:31:53 set first
+      structs.he:31:60 field second
+        structs.he:31:60 name p
+    structs.he:31:70 set second
+      structs.he:31:78 field first
+        structs.he:31:78 name p
+structs.he:33:4 fn prepend<T>
+  structs.he:33:15 param list_: *Node<T>
+  structs.he:33:32 param value: T
+  structs.he:33:4 returns *Node<T>
+  structs.he:33:56 new
+    structs.he:33:60 struct Node
+      structs.he:33:67 set value
+        structs.he:33:74 name value
+      structs.he:33:81 set next
+        structs.he:33:87 name list_
+structs.he:35:5 let p: auto
+  structs.he:35:9 call
+    structs.he:35:9 name pair
+    structs.he:35:14 int 1
+    structs.he:35:17 string "one"
+structs.he:36:1 expression
+  structs.he:36:1 builtin `println`
+    structs.he:36:9 text
+      structs.he:36:11 field first
+        structs.he:36:11 name p
+      structs.he:36:18 string " "
+      structs.he:36:21 field second
+        structs.he:36:21 name p
+structs.he:37:5 let q: auto
+  structs.he:37:9 call
+    structs.he:37:9 name flip
+    structs.he:37:14 name p
+structs.he:38:1 expression
+  structs.he:38:1 builtin `println`
+    structs.he:38:9 text
+      structs.he:38:11 field first
+        structs.he:38:11 name q
+      structs.he:38:18 string " "
+      structs.he:38:21 field second
+        structs.he:38:21 name q
+structs.he:39:1 update `+` at structs.he:39:9
+  structs.he:39:1 field first
+    structs.he:39:1 name q
+  structs.he:39:12 string "!"
+structs.he:40:1 expression
+  structs.he:40:1 builtin `println`
+    structs.he:40:9 binary `+` at structs.he:40:17
+      structs.he:40:9 field first
+        structs.he:40:9 name q
+      structs.he:40:19 field second
+        structs.he:40:19 name p
+structs.he:43:5 let node: auto
+  structs.he:43:12 new
+    structs.he:43:16 struct Node
+      structs.he:43:23 set value
+        structs.he:43:30 byte 97
+      structs.he:43:35 set next
+        structs.he:43:41 null
+structs.he:44:5 let empty: Pair<list<int>, *int>
+  structs.he:44:36 struct Pair
+    structs.he:44:43 set first
+      structs.he:44:50 list
+    structs.he:44:54 set second
+      structs.he:44:62 null
+structs.he:45:1 expression
+  structs.he:45:1 call
+    structs.he:45:1 field push
+      structs.he:45:1 field first
+        structs.he:45:1 name empty
+    structs.he:45:18 int 3
+structs.he:46:1 expression
+  structs.he:46:1 builtin `println`
+    structs.he:46:9 field len
+      structs.he:46:9 field first
+        structs.he:46:9 name empty
+structs.he:47:1 expression
+  structs.he:47:1 builtin `println`
+    structs.he:47:9 binary `==` at structs.he:47:22
+      structs.he:47:9 field second
+        structs.he:47:9 name empty
+      structs.he:47:25 null
+structs.he:49:5 let words: *Node<string>
+  structs.he:49:28 null
+structs.he:50:1 for word
+  structs.he:50:14 list
+    structs.he:50:15 string "a"
+    structs.he:50:20 string "b"
+    structs.he:50:25 string "c"
+structs.he:50:1 do
+  structs.he:50:33 assign
+    structs.he:50:33 name words
+    structs.he:50:41 call
+      structs.he:50:41 name prepend
+      structs.he:50:49 name words
+      structs.he:50:56 name word
+structs.he:51:1 while
+  structs.he:51:8 name words
+structs.he:51:1 do
+  structs.he:52:5 expression
+    structs.he:52:5 builtin `print`
+      structs.he:52:11 field value
+        structs.he:52:11 name words
+  structs.he:53:5 assign
+    structs.he:53:5 name words
+    structs.he:53:13 field next
+      structs.he:53:13 name words
+structs.he:55:1 expression
+  structs.he:55:1 builtin `println`
+    structs.he:55:9 cast string
+      structs.he:55:16 field value
+        structs.he:55:16 name node
+structs.he:57:5 let nested: auto
+  structs.he:57:14 struct Nested
+    structs.he:57:23 set pairs
+      structs.he:57:30 list
+        structs.he:57:31 call
+          structs.he:57:31 name pair
+          structs.he:57:36 bool true
+          structs.he:57:42 bool false
+    structs.he:57:51 set best
+      structs.he:57:57 call
+        structs.he:57:57 name pair
+        structs.he:57:62 bool true
+        structs.he:57:68 call
+          structs.he:57:68 name pair
+          structs.he:57:73 int 3
+          structs.he:57:76 bool false
+structs.he:58:1 expression
+  structs.he:58:1 builtin `println`
+    structs.he:58:9 field first
+      structs.he:58:9 field second
+        structs.he:58:9 field best
+          structs.he:58:9 name nested
+structs.he:59:1 expression
+  structs.he:59:1 builtin `println`
+    structs.he:59:9 field first
+      structs.he:59:9 index
+        structs.he:59:9 field pairs
+          structs.he:59:9 name nested
+        structs.he:59:22 int 0
+structs.he:61:1 expression
+  structs.he:61:1 builtin `println`
+    structs.he:61:9 binary `==` at structs.he:61:22
+      structs.he:61:9 call
+        structs.he:61:9 name pair
+        structs.he:61:14 int 1
+        structs.he:61:17 string "a"
+      structs.he:61:25 call
+        structs.he:61:25 name pair
+        structs.he:61:30 int 1
+        structs.he:61:33 string "a"
+structs.he:62:1 expression
+  structs.he:62:1 builtin `println`
+    structs.he:62:9 binary `==` at structs.he:62:22
+      structs.he:62:9 call
+        structs.he:62:9 name pair
+        structs.he:62:14 int 1
+        structs.he:62:17 string "a"
+      structs.he:62:25 call
+        structs.he:62:25 name pair
+        structs.he:62:30 int 1
+        structs.he:62:33 string "b"
+structs.he:63:1 expression
+  structs.he:63:1 builtin `println`
+    structs.he:63:9 binary `!=` at structs.he:63:31
+      structs.he:63:9 call
+        structs.he:63:9 name pair
+        structs.he:63:14 call
+          structs.he:63:14 name pair
+          structs.he:63:19 int 1
+          structs.he:63:22 int 2
+        structs.he:63:26 string "x"
+      structs.he:63:34 call
+        structs.he:63:34 name pair
+        structs.he:63:39 call
+          structs.he:63:39 name pair
+          structs.he:63:44 int 1
+          structs.he:63:47 int 3
+        structs.he:63:51 string "x"
+structs.he:65:5 let grid: list<list<Pair<int, byte>>>
+  structs.he:65:40 list
+    structs.he:65:41 list
+      structs.he:65:42 call
+        structs.he:65:42 name pair
+        structs.he:65:47 int 1
+        structs.he:65:50 byte 120
+    structs.he:65:57 list
+structs.he:66:1 expression
+  structs.he:66:1 builtin `println`
+    structs.he:66:9 field second
+      structs.he:66:9 index
+        structs.he:66:9 index
+          structs.he:66:9 name grid
+          structs.he:66:14 int 0
+        structs.he:66:17 int 0
+=== types
+structs.he:14:8 struct Pair<A, B>
+  structs.he:15:5 field first: A
+  structs.he:16:5 field second: B
+structs.he:19:8 struct Node<T>
+  structs.he:20:5 field value: T
+  structs.he:21:5 field next: *Node<T>
+structs.he:24:8 struct Nested<T>
+  structs.he:25:5 field pairs: list<Pair<T, T>>
+  structs.he:26:5 field best: Pair<T, Pair<int, T>>
+structs.he:29:4 fn pair<A, B>
+  structs.he:29:15 param first: A
+  structs.he:29:25 param second: B
+  structs.he:29:4 returns Pair<A, B>
+  structs.he:29:52 struct Pair : Pair<A, B>
+    structs.he:29:59 set first (0)
+      structs.he:29:66 name first (variable) : A
+    structs.he:29:73 set second (1)
+      structs.he:29:81 name second (variable) : B
+structs.he:31:4 fn flip<A, B>
+  structs.he:31:15 param p: Pair<A, B>
+  structs.he:31:4 returns Pair<B, A>
+  structs.he:31:46 struct Pair : Pair<B, A>
+    structs.he:31:53 set first (0)
+      structs.he:31:60 field second (field 1) : B
+        structs.he:31:60 name p (variable) : Pair<A, B>
+    structs.he:31:70 set second (1)
+      structs.he:31:78 field first (field 0) : A
+        structs.he:31:78 name p (variable) : Pair<A, B>
+structs.he:33:4 fn prepend<T>
+  structs.he:33:15 param list_: *Node<T>
+  structs.he:33:32 param value: T
+  structs.he:33:4 returns *Node<T>
+  structs.he:33:56 new : *Node<T>
+    structs.he:33:60 struct Node : Node<T>
+      structs.he:33:67 set value (0)
+        structs.he:33:74 name value (variable) : T
+      structs.he:33:81 set next (1)
+        structs.he:33:87 name list_ (variable) : *Node<T>
+structs.he:35:5 let p: auto
+  structs.he:35:9 call (function) : Pair<int, string>
+    structs.he:35:9 name pair (function<int, string>) : func(int, string) -> Pair<int, string>
+    structs.he:35:14 int 1 : int
+    structs.he:35:17 string "one" : string
+structs.he:36:1 expression
+  structs.he:36:1 builtin `println` : void
+    structs.he:36:9 text : string
+      structs.he:36:11 field first (field 0) : int
+        structs.he:36:11 name p (variable) : Pair<int, string>
+      structs.he:36:18 string " " : string
+      structs.he:36:21 field second (field 1) : string
+        structs.he:36:21 name p (variable) : Pair<int, string>
+structs.he:37:5 let q: auto
+  structs.he:37:9 call (function) : Pair<string, int>
+    structs.he:37:9 name flip (function<int, string>) : func(Pair<int, string>) -> Pair<string, int>
+    structs.he:37:14 name p (variable) : Pair<int, string>
+structs.he:38:1 expression
+  structs.he:38:1 builtin `println` : void
+    structs.he:38:9 text : string
+      structs.he:38:11 field first (field 0) : string
+        structs.he:38:11 name q (variable) : Pair<string, int>
+      structs.he:38:18 string " " : string
+      structs.he:38:21 field second (field 1) : int
+        structs.he:38:21 name q (variable) : Pair<string, int>
+structs.he:39:1 update `+` at structs.he:39:9
+  structs.he:39:1 field first (field 0) : string
+    structs.he:39:1 name q (variable) : Pair<string, int>
+  structs.he:39:12 string "!" : string
+structs.he:40:1 expression
+  structs.he:40:1 builtin `println` : void
+    structs.he:40:9 binary `+` at structs.he:40:17 : string
+      structs.he:40:9 field first (field 0) : string
+        structs.he:40:9 name q (variable) : Pair<string, int>
+      structs.he:40:19 field second (field 1) : string
+        structs.he:40:19 name p (variable) : Pair<int, string>
+structs.he:43:5 let node: auto
+  structs.he:43:12 new : *Node<byte>
+    structs.he:43:16 struct Node : Node<byte>
+      structs.he:43:23 set value (0)
+        structs.he:43:30 byte 97 : byte
+      structs.he:43:35 set next (1)
+        structs.he:43:41 null : *Node<byte>
+structs.he:44:5 let empty: Pair<list<int>, *int>
+  structs.he:44:36 struct Pair : Pair<list<int>, *int>
+    structs.he:44:43 set first (0)
+      structs.he:44:50 list : list<int>
+    structs.he:44:54 set second (1)
+      structs.he:44:62 null : *int
+structs.he:45:1 expression
+  structs.he:45:1 call (push) : void
+    structs.he:45:1 field push (field 0) : none
+      structs.he:45:1 field first (field 0) : list<int>
+        structs.he:45:1 name empty (variable) : Pair<list<int>, *int>
+    structs.he:45:18 int 3 : int
+structs.he:46:1 expression
+  structs.he:46:1 builtin `println` : void
+    structs.he:46:9 field len (length) : int
+      structs.he:46:9 field first (field 0) : list<int>
+        structs.he:46:9 name empty (variable) : Pair<list<int>, *int>
+structs.he:47:1 expression
+  structs.he:47:1 builtin `println` : void
+    structs.he:47:9 binary `==` at structs.he:47:22 : bool
+      structs.he:47:9 field second (field 1) : *int
+        structs.he:47:9 name empty (variable) : Pair<list<int>, *int>
+      structs.he:47:25 null : *int
+structs.he:49:5 let words: *Node<string>
+  structs.he:49:28 null : *Node<string>
+structs.he:50:1 for word
+  structs.he:50:14 list : list<string>
+    structs.he:50:15 string "a" : string
+    structs.he:50:20 string "b" : string
+    structs.he:50:25 string "c" : string
+structs.he:50:1 do
+  structs.he:50:33 assign
+    structs.he:50:33 name words (variable) : *Node<string>
+    structs.he:50:41 call (function) : *Node<string>
+      structs.he:50:41 name prepend (function<string>) : func(*Node<string>, string) -> *Node<string>
+      structs.he:50:49 name words (variable) : *Node<string>
+      structs.he:50:56 name word (variable) : string
+structs.he:51:1 while
+  structs.he:51:8 name words (variable) : *Node<string>
+structs.he:51:1 do
+  structs.he:52:5 expression
+    structs.he:52:5 builtin `print` : void
+      structs.he:52:11 field value (field 0) : string
+        structs.he:52:11 name words (variable) : *Node<string>
+  structs.he:53:5 assign
+    structs.he:53:5 name words (variable) : *Node<string>
+    structs.he:53:13 field next (field 1) : *Node<string>
+      structs.he:53:13 name words (variable) : *Node<string>
+structs.he:55:1 expression
+  structs.he:55:1 builtin `println` : void
+    structs.he:55:9 cast string : string
+      structs.he:55:16 field value (field 0) : byte
+        structs.he:55:16 name node (variable) : *Node<byte>
+structs.he:57:5 let nested: auto
+  structs.he:57:14 struct Nested : Nested<bool>
+    structs.he:57:23 set pairs (0)
+      structs.he:57:30 list : list<Pair<bool, bool>>
+        structs.he:57:31 call (function) : Pair<bool, bool>
+          structs.he:57:31 name pair (function<bool, bool>) : func(bool, bool) -> Pair<bool, bool>
+          structs.he:57:36 bool true : bool
+          structs.he:57:42 bool false : bool
+    structs.he:57:51 set best (1)
+      structs.he:57:57 call (function) : Pair<bool, Pair<int, bool>>
+        structs.he:57:57 name pair (function<bool, Pair<int, bool>>) : func(bool, Pair<int, bool>) -> Pair<bool, Pair<int, bool>>
+        structs.he:57:62 bool true : bool
+        structs.he:57:68 call (function) : Pair<int, bool>
+          structs.he:57:68 name pair (function<int, bool>) : func(int, bool) -> Pair<int, bool>
+          structs.he:57:73 int 3 : int
+          structs.he:57:76 bool false : bool
+structs.he:58:1 expression
+  structs.he:58:1 builtin `println` : void
+    structs.he:58:9 field first (field 0) : int
+      structs.he:58:9 field second (field 1) : Pair<int, bool>
+        structs.he:58:9 field best (field 1) : Pair<bool, Pair<int, bool>>
+          structs.he:58:9 name nested (variable) : Nested<bool>
+structs.he:59:1 expression
+  structs.he:59:1 builtin `println` : void
+    structs.he:59:9 field first (field 0) : bool
+      structs.he:59:9 index : Pair<bool, bool>
+        structs.he:59:9 field pairs (field 0) : list<Pair<bool, bool>>
+          structs.he:59:9 name nested (variable) : Nested<bool>
+        structs.he:59:22 int 0 : int
+structs.he:61:1 expression
+  structs.he:61:1 builtin `println` : void
+    structs.he:61:9 binary `==` at structs.he:61:22 : bool
+      structs.he:61:9 call (function) : Pair<int, string>
+        structs.he:61:9 name pair (function<int, string>) : func(int, string) -> Pair<int, string>
+        structs.he:61:14 int 1 : int
+        structs.he:61:17 string "a" : string
+      structs.he:61:25 call (function) : Pair<int, string>
+        structs.he:61:25 name pair (function<int, string>) : func(int, string) -> Pair<int, string>
+        structs.he:61:30 int 1 : int
+        structs.he:61:33 string "a" : string
+structs.he:62:1 expression
+  structs.he:62:1 builtin `println` : void
+    structs.he:62:9 binary `==` at structs.he:62:22 : bool
+      structs.he:62:9 call (function) : Pair<int, string>
+        structs.he:62:9 name pair (function<int, string>) : func(int, string) -> Pair<int, string>
+        structs.he:62:14 int 1 : int
+        structs.he:62:17 string "a" : string
+      structs.he:62:25 call (function) : Pair<int, string>
+        structs.he:62:25 name pair (function<int, string>) : func(int, string) -> Pair<int, string>
+        structs.he:62:30 int 1 : int
+        structs.he:62:33 string "b" : string
+structs.he:63:1 expression
+  structs.he:63:1 builtin `println` : void
+    structs.he:63:9 binary `!=` at structs.he:63:31 : bool
+      structs.he:63:9 call (function) : Pair<Pair<int, int>, string>
+        structs.he:63:9 name pair (function<Pair<int, int>, string>) : func(Pair<int, int>, string) -> Pair<Pair<int, int>, string>
+        structs.he:63:14 call (function) : Pair<int, int>
+          structs.he:63:14 name pair (function<int, int>) : func(int, int) -> Pair<int, int>
+          structs.he:63:19 int 1 : int
+          structs.he:63:22 int 2 : int
+        structs.he:63:26 string "x" : string
+      structs.he:63:34 call (function) : Pair<Pair<int, int>, string>
+        structs.he:63:34 name pair (function<Pair<int, int>, string>) : func(Pair<int, int>, string) -> Pair<Pair<int, int>, string>
+        structs.he:63:39 call (function) : Pair<int, int>
+          structs.he:63:39 name pair (function<int, int>) : func(int, int) -> Pair<int, int>
+          structs.he:63:44 int 1 : int
+          structs.he:63:47 int 3 : int
+        structs.he:63:51 string "x" : string
+structs.he:65:5 let grid: list<list<Pair<int, byte>>>
+  structs.he:65:40 list : list<list<Pair<int, byte>>>
+    structs.he:65:41 list : list<Pair<int, byte>>
+      structs.he:65:42 call (function) : Pair<int, byte>
+        structs.he:65:42 name pair (function<int, byte>) : func(int, byte) -> Pair<int, byte>
+        structs.he:65:47 int 1 : int
+        structs.he:65:50 byte 120 : byte
+    structs.he:65:57 list : list<Pair<int, byte>>
+structs.he:66:1 expression
+  structs.he:66:1 builtin `println` : void
+    structs.he:66:9 field second (field 1) : byte
+      structs.he:66:9 index : Pair<int, byte>
+        structs.he:66:9 index : list<Pair<int, byte>>
+          structs.he:66:9 name grid (variable) : list<list<Pair<int, byte>>>
+          structs.he:66:14 int 0 : int
+        structs.he:66:17 int 0 : int

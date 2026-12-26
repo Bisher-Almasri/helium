@@ -1,0 +1,1254 @@
+=== tokens
+methods.he:20:1 `struct` newline
+methods.he:20:8 identifier "Point"
+methods.he:20:14 `{`
+methods.he:21:5 identifier "x" newline
+methods.he:21:6 `:`
+methods.he:21:8 `int`
+methods.he:22:5 identifier "y" newline
+methods.he:22:6 `:`
+methods.he:22:8 `int`
+methods.he:23:1 `}` newline
+methods.he:25:1 `fn` newline
+methods.he:25:4 identifier "Point"
+methods.he:25:9 `.`
+methods.he:25:10 identifier "length"
+methods.he:25:16 `(`
+methods.he:25:17 identifier "self"
+methods.he:25:21 `:`
+methods.he:25:23 `*`
+methods.he:25:24 identifier "Point"
+methods.he:25:29 `)`
+methods.he:25:31 `->`
+methods.he:25:34 `int`
+methods.he:25:38 `=`
+methods.he:25:40 identifier "self"
+methods.he:25:44 `.`
+methods.he:25:45 identifier "x"
+methods.he:25:47 `*`
+methods.he:25:49 identifier "self"
+methods.he:25:53 `.`
+methods.he:25:54 identifier "x"
+methods.he:25:56 `+`
+methods.he:25:58 identifier "self"
+methods.he:25:62 `.`
+methods.he:25:63 identifier "y"
+methods.he:25:65 `*`
+methods.he:25:67 identifier "self"
+methods.he:25:71 `.`
+methods.he:25:72 identifier "y"
+methods.he:26:1 `fn` newline
+methods.he:26:4 identifier "Point"
+methods.he:26:9 `.`
+methods.he:26:10 identifier "move"
+methods.he:26:14 `(`
+methods.he:26:15 identifier "self"
+methods.he:26:19 `:`
+methods.he:26:21 `*`
+methods.he:26:22 identifier "Point"
+methods.he:26:27 `,`
+methods.he:26:29 identifier "dx"
+methods.he:26:31 `:`
+methods.he:26:33 `int`
+methods.he:26:36 `,`
+methods.he:26:38 identifier "dy"
+methods.he:26:40 `:`
+methods.he:26:42 `int`
+methods.he:26:45 `)`
+methods.he:26:47 `{`
+methods.he:27:5 identifier "self" newline
+methods.he:27:9 `.`
+methods.he:27:10 identifier "x"
+methods.he:27:12 `+=`
+methods.he:27:15 identifier "dx"
+methods.he:28:5 identifier "self" newline
+methods.he:28:9 `.`
+methods.he:28:10 identifier "y"
+methods.he:28:12 `+=`
+methods.he:28:15 identifier "dy"
+methods.he:29:1 `}` newline
+methods.he:30:1 `fn` newline
+methods.he:30:4 identifier "Point"
+methods.he:30:9 `.`
+methods.he:30:10 identifier "moved"
+methods.he:30:15 `(`
+methods.he:30:16 identifier "self"
+methods.he:30:20 `:`
+methods.he:30:22 identifier "Point"
+methods.he:30:27 `,`
+methods.he:30:29 identifier "dx"
+methods.he:30:31 `:`
+methods.he:30:33 `int`
+methods.he:30:36 `)`
+methods.he:30:38 `->`
+methods.he:30:41 identifier "Point"
+methods.he:30:47 `{`
+methods.he:31:5 identifier "self" newline
+methods.he:31:9 `.`
+methods.he:31:10 identifier "x"
+methods.he:31:12 `+=`
+methods.he:31:15 identifier "dx"
+methods.he:32:5 `->` newline
+methods.he:32:8 identifier "self"
+methods.he:33:1 `}` newline
+methods.he:36:1 `enum` newline
+methods.he:36:6 identifier "Shape"
+methods.he:36:12 `{`
+methods.he:37:5 identifier "Dot" newline
+methods.he:38:5 identifier "Line" newline
+methods.he:38:9 `(`
+methods.he:38:10 identifier "from"
+methods.he:38:14 `:`
+methods.he:38:16 identifier "Point"
+methods.he:38:21 `,`
+methods.he:38:23 identifier "to"
+methods.he:38:25 `:`
+methods.he:38:27 identifier "Point"
+methods.he:38:32 `)`
+methods.he:39:1 `}` newline
+methods.he:40:1 `fn` newline
+methods.he:40:4 identifier "Shape"
+methods.he:40:9 `.`
+methods.he:40:10 identifier "length"
+methods.he:40:16 `(`
+methods.he:40:17 identifier "self"
+methods.he:40:21 `:`
+methods.he:40:23 identifier "Shape"
+methods.he:40:28 `)`
+methods.he:40:30 `->`
+methods.he:40:33 `int`
+methods.he:40:37 `{`
+methods.he:41:5 `match` newline
+methods.he:41:11 `(`
+methods.he:41:12 identifier "self"
+methods.he:41:16 `)`
+methods.he:41:18 `{`
+methods.he:42:9 identifier "Dot" newline
+methods.he:42:13 `{`
+methods.he:42:15 `->`
+methods.he:42:18 int literal "0"
+methods.he:42:20 `}`
+methods.he:43:9 identifier "Line" newline
+methods.he:43:13 `(`
+methods.he:43:14 identifier "from"
+methods.he:43:18 `,`
+methods.he:43:20 identifier "to"
+methods.he:43:22 `)`
+methods.he:43:24 `{`
+methods.he:43:26 `->`
+methods.he:43:29 identifier "to"
+methods.he:43:31 `.`
+methods.he:43:32 identifier "x"
+methods.he:43:34 `-`
+methods.he:43:36 identifier "from"
+methods.he:43:40 `.`
+methods.he:43:41 identifier "x"
+methods.he:43:43 `}`
+methods.he:44:5 `}` newline
+methods.he:45:1 `}` newline
+methods.he:46:1 `fn` newline
+methods.he:46:4 identifier "length"
+methods.he:46:10 `(`
+methods.he:46:11 identifier "text"
+methods.he:46:15 `:`
+methods.he:46:17 `string`
+methods.he:46:23 `)`
+methods.he:46:25 `->`
+methods.he:46:28 `int`
+methods.he:46:32 `=`
+methods.he:46:34 identifier "text"
+methods.he:46:38 `.`
+methods.he:46:39 identifier "len"
+methods.he:48:1 `struct` newline
+methods.he:48:8 identifier "Stack"
+methods.he:48:13 `<`
+methods.he:48:14 identifier "T"
+methods.he:48:15 `>`
+methods.he:48:17 `{`
+methods.he:48:19 identifier "items"
+methods.he:48:24 `:`
+methods.he:48:26 identifier "list"
+methods.he:48:30 `<`
+methods.he:48:31 identifier "T"
+methods.he:48:32 `>`
+methods.he:48:34 `}`
+methods.he:50:1 `fn` newline
+methods.he:50:4 identifier "new_stack"
+methods.he:50:13 `<`
+methods.he:50:14 identifier "T"
+methods.he:50:15 `>`
+methods.he:50:16 `(`
+methods.he:50:17 `)`
+methods.he:50:19 `->`
+methods.he:50:22 `*`
+methods.he:50:23 identifier "Stack"
+methods.he:50:28 `<`
+methods.he:50:29 identifier "T"
+methods.he:50:30 `>`
+methods.he:50:32 `=`
+methods.he:50:34 `new`
+methods.he:50:38 identifier "Stack"
+methods.he:50:44 `{`
+methods.he:50:46 identifier "items"
+methods.he:50:51 `:`
+methods.he:50:53 `[`
+methods.he:50:54 `]`
+methods.he:50:56 `}`
+methods.he:51:1 `fn` newline
+methods.he:51:4 identifier "Stack"
+methods.he:51:9 `.`
+methods.he:51:10 identifier "add"
+methods.he:51:13 `<`
+methods.he:51:14 identifier "T"
+methods.he:51:15 `>`
+methods.he:51:16 `(`
+methods.he:51:17 identifier "self"
+methods.he:51:21 `:`
+methods.he:51:23 `*`
+methods.he:51:24 identifier "Stack"
+methods.he:51:29 `<`
+methods.he:51:30 identifier "T"
+methods.he:51:31 `>`
+methods.he:51:32 `,`
+methods.he:51:34 identifier "item"
+methods.he:51:38 `:`
+methods.he:51:40 identifier "T"
+methods.he:51:41 `)`
+methods.he:51:43 `->`
+methods.he:51:46 `*`
+methods.he:51:47 identifier "Stack"
+methods.he:51:52 `<`
+methods.he:51:53 identifier "T"
+methods.he:51:54 `>`
+methods.he:51:56 `{`
+methods.he:52:5 identifier "self" newline
+methods.he:52:9 `.`
+methods.he:52:10 identifier "items"
+methods.he:52:15 `.`
+methods.he:52:16 identifier "push"
+methods.he:52:20 `(`
+methods.he:52:21 identifier "item"
+methods.he:52:25 `)`
+methods.he:53:5 `->` newline
+methods.he:53:8 identifier "self"
+methods.he:54:1 `}` newline
+methods.he:55:1 `fn` newline
+methods.he:55:4 identifier "Stack"
+methods.he:55:9 `.`
+methods.he:55:10 identifier "top"
+methods.he:55:13 `<`
+methods.he:55:14 identifier "T"
+methods.he:55:15 `>`
+methods.he:55:16 `(`
+methods.he:55:17 identifier "self"
+methods.he:55:21 `:`
+methods.he:55:23 `*`
+methods.he:55:24 identifier "Stack"
+methods.he:55:29 `<`
+methods.he:55:30 identifier "T"
+methods.he:55:31 `>`
+methods.he:55:32 `,`
+methods.he:55:34 identifier "fallback"
+methods.he:55:42 `:`
+methods.he:55:44 identifier "T"
+methods.he:55:45 `)`
+methods.he:55:47 `->`
+methods.he:55:50 identifier "T"
+methods.he:55:52 `{`
+methods.he:56:5 `if` newline
+methods.he:56:8 `(`
+methods.he:56:9 identifier "self"
+methods.he:56:13 `.`
+methods.he:56:14 identifier "items"
+methods.he:56:19 `.`
+methods.he:56:20 identifier "len"
+methods.he:56:24 `==`
+methods.he:56:27 int literal "0"
+methods.he:56:28 `)`
+methods.he:56:30 `{`
+methods.he:56:32 `->`
+methods.he:56:35 identifier "fallback"
+methods.he:56:44 `}`
+methods.he:57:5 `->` newline
+methods.he:57:8 identifier "self"
+methods.he:57:12 `.`
+methods.he:57:13 identifier "items"
+methods.he:57:18 `[`
+methods.he:57:19 identifier "self"
+methods.he:57:23 `.`
+methods.he:57:24 identifier "items"
+methods.he:57:29 `.`
+methods.he:57:30 identifier "len"
+methods.he:57:34 `-`
+methods.he:57:36 int literal "1"
+methods.he:57:37 `]`
+methods.he:58:1 `}` newline
+methods.he:59:1 `fn` newline
+methods.he:59:4 identifier "Stack"
+methods.he:59:9 `.`
+methods.he:59:10 identifier "map"
+methods.he:59:13 `<`
+methods.he:59:14 identifier "T"
+methods.he:59:15 `,`
+methods.he:59:17 identifier "U"
+methods.he:59:18 `>`
+methods.he:59:19 `(`
+methods.he:59:20 identifier "self"
+methods.he:59:24 `:`
+methods.he:59:26 identifier "Stack"
+methods.he:59:31 `<`
+methods.he:59:32 identifier "T"
+methods.he:59:33 `>`
+methods.he:59:34 `,`
+methods.he:59:36 identifier "f"
+methods.he:59:37 `:`
+methods.he:59:39 `func`
+methods.he:59:43 `(`
+methods.he:59:44 identifier "T"
+methods.he:59:45 `)`
+methods.he:59:47 `->`
+methods.he:59:50 identifier "U"
+methods.he:59:51 `)`
+methods.he:59:53 `->`
+methods.he:59:56 identifier "Stack"
+methods.he:59:61 `<`
+methods.he:59:62 identifier "U"
+methods.he:59:63 `>`
+methods.he:59:65 `{`
+methods.he:60:5 `let` newline
+methods.he:60:9 identifier "result"
+methods.he:60:15 `:`
+methods.he:60:17 identifier "Stack"
+methods.he:60:22 `<`
+methods.he:60:23 identifier "U"
+methods.he:60:24 `>`
+methods.he:60:26 `=`
+methods.he:60:28 identifier "Stack"
+methods.he:60:34 `{`
+methods.he:60:36 identifier "items"
+methods.he:60:41 `:`
+methods.he:60:43 `[`
+methods.he:60:44 `]`
+methods.he:60:46 `}`
+methods.he:61:5 `for` newline
+methods.he:61:9 `(`
+methods.he:61:10 identifier "item"
+methods.he:61:15 identifier "in"
+methods.he:61:18 identifier "self"
+methods.he:61:22 `.`
+methods.he:61:23 identifier "items"
+methods.he:61:28 `)`
+methods.he:61:30 `{`
+methods.he:61:32 identifier "result"
+methods.he:61:38 `.`
+methods.he:61:39 identifier "add"
+methods.he:61:42 `(`
+methods.he:61:43 identifier "f"
+methods.he:61:44 `(`
+methods.he:61:45 identifier "item"
+methods.he:61:49 `)`
+methods.he:61:50 `)`
+methods.he:61:52 `}`
+methods.he:62:5 `->` newline
+methods.he:62:8 identifier "result"
+methods.he:63:1 `}` newline
+methods.he:65:1 `fn` newline
+methods.he:65:4 identifier "Stack"
+methods.he:65:9 `.`
+methods.he:65:10 identifier "sum"
+methods.he:65:13 `(`
+methods.he:65:14 identifier "self"
+methods.he:65:18 `:`
+methods.he:65:20 identifier "Stack"
+methods.he:65:25 `<`
+methods.he:65:26 `int`
+methods.he:65:29 `>`
+methods.he:65:30 `)`
+methods.he:65:32 `->`
+methods.he:65:35 `int`
+methods.he:65:39 `{`
+methods.he:66:5 `let` newline
+methods.he:66:9 identifier "sum"
+methods.he:66:13 `=`
+methods.he:66:15 int literal "0"
+methods.he:67:5 `for` newline
+methods.he:67:9 `(`
+methods.he:67:10 identifier "item"
+methods.he:67:15 identifier "in"
+methods.he:67:18 identifier "self"
+methods.he:67:22 `.`
+methods.he:67:23 identifier "items"
+methods.he:67:28 `)`
+methods.he:67:30 `{`
+methods.he:67:32 identifier "sum"
+methods.he:67:36 `+=`
+methods.he:67:39 identifier "item"
+methods.he:67:44 `}`
+methods.he:68:5 `->` newline
+methods.he:68:8 identifier "sum"
+methods.he:69:1 `}` newline
+methods.he:71:1 `let` newline
+methods.he:71:5 identifier "p"
+methods.he:71:7 `=`
+methods.he:71:9 identifier "Point"
+methods.he:71:15 `{`
+methods.he:71:17 identifier "x"
+methods.he:71:18 `:`
+methods.he:71:20 int literal "3"
+methods.he:71:21 `,`
+methods.he:71:23 identifier "y"
+methods.he:71:24 `:`
+methods.he:71:26 int literal "4"
+methods.he:71:28 `}`
+methods.he:72:1 `println` newline
+methods.he:72:8 `(`
+methods.he:72:9 identifier "p"
+methods.he:72:10 `.`
+methods.he:72:11 identifier "length"
+methods.he:72:17 `(`
+methods.he:72:18 `)`
+methods.he:72:19 `)`
+methods.he:73:1 identifier "p" newline
+methods.he:73:2 `.`
+methods.he:73:3 identifier "move"
+methods.he:73:7 `(`
+methods.he:73:8 int literal "1"
+methods.he:73:9 `,`
+methods.he:73:11 int literal "0"
+methods.he:73:12 `)`
+methods.he:74:1 `println` newline
+methods.he:74:8 `(`
+methods.he:74:9 identifier "p"
+methods.he:74:10 `.`
+methods.he:74:11 identifier "x"
+methods.he:74:12 `)`
+methods.he:75:1 `println` newline
+methods.he:75:8 `(`
+methods.he:75:9 identifier "p"
+methods.he:75:10 `.`
+methods.he:75:11 identifier "moved"
+methods.he:75:16 `(`
+methods.he:75:17 int literal "10"
+methods.he:75:19 `)`
+methods.he:75:20 `.`
+methods.he:75:21 identifier "x"
+methods.he:75:22 `)`
+methods.he:76:1 `println` newline
+methods.he:76:8 `(`
+methods.he:76:9 identifier "p"
+methods.he:76:10 `.`
+methods.he:76:11 identifier "x"
+methods.he:76:12 `)`
+methods.he:78:1 `let` newline
+methods.he:78:5 identifier "q"
+methods.he:78:7 `=`
+methods.he:78:9 `new`
+methods.he:78:13 identifier "p"
+methods.he:79:1 `println` newline
+methods.he:79:8 `(`
+methods.he:79:9 identifier "q"
+methods.he:79:10 `.`
+methods.he:79:11 identifier "length"
+methods.he:79:17 `(`
+methods.he:79:18 `)`
+methods.he:79:19 `)`
+methods.he:80:1 identifier "q" newline
+methods.he:80:2 `.`
+methods.he:80:3 identifier "move"
+methods.he:80:7 `(`
+methods.he:80:8 int literal "1"
+methods.he:80:9 `,`
+methods.he:80:11 int literal "1"
+methods.he:80:12 `)`
+methods.he:81:1 `println` newline
+methods.he:81:8 `(`
+methods.he:81:9 string literal
+methods.he:81:11 identifier "q"
+methods.he:81:12 `.`
+methods.he:81:13 identifier "x"
+methods.he:81:14 `}` in a string " "
+methods.he:81:17 identifier "p"
+methods.he:81:18 `.`
+methods.he:81:19 identifier "x"
+methods.he:81:20 `}` in a string
+methods.he:81:22 `)`
+methods.he:82:1 `println` newline
+methods.he:82:8 `(`
+methods.he:82:9 identifier "q"
+methods.he:82:10 `.`
+methods.he:82:11 identifier "moved"
+methods.he:82:16 `(`
+methods.he:82:17 int literal "1"
+methods.he:82:18 `)`
+methods.he:82:19 `.`
+methods.he:82:20 identifier "length"
+methods.he:82:26 `(`
+methods.he:82:27 `)`
+methods.he:82:28 `)`
+methods.he:83:1 `println` newline
+methods.he:83:8 `(`
+methods.he:83:9 identifier "Point"
+methods.he:83:15 `{`
+methods.he:83:17 identifier "x"
+methods.he:83:18 `:`
+methods.he:83:20 int literal "1"
+methods.he:83:21 `,`
+methods.he:83:23 identifier "y"
+methods.he:83:24 `:`
+methods.he:83:26 int literal "1"
+methods.he:83:28 `}`
+methods.he:83:29 `.`
+methods.he:83:30 identifier "length"
+methods.he:83:36 `(`
+methods.he:83:37 `)`
+methods.he:83:38 `)`
+methods.he:85:1 `let` newline
+methods.he:85:5 identifier "points"
+methods.he:85:12 `=`
+methods.he:85:14 `[`
+methods.he:85:15 identifier "p"
+methods.he:85:16 `,`
+methods.he:85:18 `*`
+methods.he:85:19 identifier "q"
+methods.he:85:20 `]`
+methods.he:86:1 identifier "points" newline
+methods.he:86:7 `[`
+methods.he:86:8 int literal "1"
+methods.he:86:9 `]`
+methods.he:86:10 `.`
+methods.he:86:11 identifier "move"
+methods.he:86:15 `(`
+methods.he:86:16 int literal "100"
+methods.he:86:19 `,`
+methods.he:86:21 int literal "0"
+methods.he:86:22 `)`
+methods.he:87:1 `println` newline
+methods.he:87:8 `(`
+methods.he:87:9 identifier "points"
+methods.he:87:15 `[`
+methods.he:87:16 int literal "1"
+methods.he:87:17 `]`
+methods.he:87:18 `.`
+methods.he:87:19 identifier "x"
+methods.he:87:20 `)`
+methods.he:88:1 `println` newline
+methods.he:88:8 `(`
+methods.he:88:9 identifier "q"
+methods.he:88:10 `.`
+methods.he:88:11 identifier "x"
+methods.he:88:12 `)`
+methods.he:90:1 `println` newline
+methods.he:90:8 `(`
+methods.he:90:9 identifier "Shape"
+methods.he:90:14 `.`
+methods.he:90:15 identifier "Line"
+methods.he:90:19 `(`
+methods.he:90:20 identifier "p"
+methods.he:90:21 `,`
+methods.he:90:23 `*`
+methods.he:90:24 identifier "q"
+methods.he:90:25 `)`
+methods.he:90:26 `.`
+methods.he:90:27 identifier "length"
+methods.he:90:33 `(`
+methods.he:90:34 `)`
+methods.he:90:35 `)`
+methods.he:91:1 `println` newline
+methods.he:91:8 `(`
+methods.he:91:9 identifier "length"
+methods.he:91:15 `(`
+methods.he:91:16 string literal "four"
+methods.he:91:22 `)`
+methods.he:91:23 `)`
+methods.he:93:1 `let` newline
+methods.he:93:5 identifier "stack"
+methods.he:93:10 `:`
+methods.he:93:12 `*`
+methods.he:93:13 identifier "Stack"
+methods.he:93:18 `<`
+methods.he:93:19 `string`
+methods.he:93:25 `>`
+methods.he:93:27 `=`
+methods.he:93:29 identifier "new_stack"
+methods.he:93:38 `(`
+methods.he:93:39 `)`
+methods.he:94:1 `println` newline
+methods.he:94:8 `(`
+methods.he:94:9 identifier "stack"
+methods.he:94:14 `.`
+methods.he:94:15 identifier "top"
+methods.he:94:18 `(`
+methods.he:94:19 string literal "empty"
+methods.he:94:26 `)`
+methods.he:94:27 `)`
+methods.he:95:1 identifier "stack" newline
+methods.he:95:6 `.`
+methods.he:95:7 identifier "add"
+methods.he:95:10 `(`
+methods.he:95:11 string literal "a"
+methods.he:95:14 `)`
+methods.he:95:15 `.`
+methods.he:95:16 identifier "add"
+methods.he:95:19 `(`
+methods.he:95:20 string literal "bc"
+methods.he:95:24 `)`
+methods.he:96:1 `println` newline
+methods.he:96:8 `(`
+methods.he:96:9 identifier "stack"
+methods.he:96:14 `.`
+methods.he:96:15 identifier "top"
+methods.he:96:18 `(`
+methods.he:96:19 string literal "empty"
+methods.he:96:26 `)`
+methods.he:96:27 `)`
+methods.he:97:1 `println` newline
+methods.he:97:8 `(`
+methods.he:97:9 identifier "stack"
+methods.he:97:14 `.`
+methods.he:97:15 identifier "map"
+methods.he:97:18 `(`
+methods.he:97:19 identifier "length"
+methods.he:97:25 `)`
+methods.he:97:26 `.`
+methods.he:97:27 identifier "sum"
+methods.he:97:30 `(`
+methods.he:97:31 `)`
+methods.he:97:32 `)`
+methods.he:100:1 `struct` newline
+methods.he:100:8 identifier "Button"
+methods.he:100:15 `{`
+methods.he:100:17 identifier "on_click"
+methods.he:100:25 `:`
+methods.he:100:27 `func`
+methods.he:100:31 `(`
+methods.he:100:32 `int`
+methods.he:100:35 `)`
+methods.he:100:37 `->`
+methods.he:100:40 `int`
+methods.he:100:44 `}`
+methods.he:101:1 `fn` newline
+methods.he:101:4 identifier "double"
+methods.he:101:10 `(`
+methods.he:101:11 identifier "x"
+methods.he:101:12 `:`
+methods.he:101:14 `int`
+methods.he:101:17 `)`
+methods.he:101:19 `->`
+methods.he:101:22 `int`
+methods.he:101:26 `=`
+methods.he:101:28 identifier "x"
+methods.he:101:30 `*`
+methods.he:101:32 int literal "2"
+methods.he:102:1 `println` newline
+methods.he:102:8 `(`
+methods.he:102:9 identifier "Button"
+methods.he:102:16 `{`
+methods.he:102:18 identifier "on_click"
+methods.he:102:26 `:`
+methods.he:102:28 identifier "double"
+methods.he:102:35 `}`
+methods.he:102:36 `.`
+methods.he:102:37 identifier "on_click"
+methods.he:102:45 `(`
+methods.he:102:46 int literal "4"
+methods.he:102:47 `)`
+methods.he:102:48 `)`
+methods.he:103:1 end of file newline
+=== tree
+methods.he:20:8 struct Point
+  methods.he:21:5 field x: int
+  methods.he:22:5 field y: int
+methods.he:48:8 struct Stack<T>
+  methods.he:48:19 field items: list<T>
+methods.he:100:8 struct Button
+  methods.he:100:17 field on_click: func(int) -> int
+methods.he:36:6 enum Shape
+  methods.he:37:5 variant Dot
+  methods.he:38:5 variant Line
+    methods.he:38:10 field from: Point
+    methods.he:38:23 field to: Point
+methods.he:25:10 fn Point.length
+  methods.he:25:17 param self: *Point
+  methods.he:25:10 returns int
+  methods.he:25:40 binary `+` at methods.he:25:56
+    methods.he:25:40 binary `*` at methods.he:25:47
+      methods.he:25:40 field x
+        methods.he:25:40 name self
+      methods.he:25:49 field x
+        methods.he:25:49 name self
+    methods.he:25:58 binary `*` at methods.he:25:65
+      methods.he:25:58 field y
+        methods.he:25:58 name self
+      methods.he:25:67 field y
+        methods.he:25:67 name self
+methods.he:26:10 fn Point.move
+  methods.he:26:15 param self: *Point
+  methods.he:26:29 param dx: int
+  methods.he:26:38 param dy: int
+  methods.he:26:10 returns void
+  methods.he:27:5 update `+` at methods.he:27:12
+    methods.he:27:5 field x
+      methods.he:27:5 name self
+    methods.he:27:15 name dx
+  methods.he:28:5 update `+` at methods.he:28:12
+    methods.he:28:5 field y
+      methods.he:28:5 name self
+    methods.he:28:15 name dy
+methods.he:30:10 fn Point.moved
+  methods.he:30:16 param self: Point
+  methods.he:30:29 param dx: int
+  methods.he:30:10 returns Point
+  methods.he:31:5 update `+` at methods.he:31:12
+    methods.he:31:5 field x
+      methods.he:31:5 name self
+    methods.he:31:15 name dx
+  methods.he:32:5 return
+    methods.he:32:8 name self
+methods.he:40:10 fn Shape.length
+  methods.he:40:17 param self: Shape
+  methods.he:40:10 returns int
+  methods.he:41:5 match
+    methods.he:41:12 name self
+  methods.he:42:9 arm Dot
+    methods.he:42:15 return
+      methods.he:42:18 int 0
+  methods.he:43:9 arm Line from to
+    methods.he:43:26 return
+      methods.he:43:29 binary `-` at methods.he:43:34
+        methods.he:43:29 field x
+          methods.he:43:29 name to
+        methods.he:43:36 field x
+          methods.he:43:36 name from
+methods.he:46:4 fn length
+  methods.he:46:11 param text: string
+  methods.he:46:4 returns int
+  methods.he:46:34 field len
+    methods.he:46:34 name text
+methods.he:50:4 fn new_stack<T>
+  methods.he:50:4 returns *Stack<T>
+  methods.he:50:34 new
+    methods.he:50:38 struct Stack
+      methods.he:50:46 set items
+        methods.he:50:53 list
+methods.he:51:10 fn Stack.add<T>
+  methods.he:51:17 param self: *Stack<T>
+  methods.he:51:34 param item: T
+  methods.he:51:10 returns *Stack<T>
+  methods.he:52:5 expression
+    methods.he:52:5 call
+      methods.he:52:5 field push
+        methods.he:52:5 field items
+          methods.he:52:5 name self
+      methods.he:52:21 name item
+  methods.he:53:5 return
+    methods.he:53:8 name self
+methods.he:55:10 fn Stack.top<T>
+  methods.he:55:17 param self: *Stack<T>
+  methods.he:55:34 param fallback: T
+  methods.he:55:10 returns T
+  methods.he:56:5 if
+    methods.he:56:9 binary `==` at methods.he:56:24
+      methods.he:56:9 field len
+        methods.he:56:9 field items
+          methods.he:56:9 name self
+      methods.he:56:27 int 0
+  methods.he:56:5 then
+    methods.he:56:32 return
+      methods.he:56:35 name fallback
+  methods.he:57:5 return
+    methods.he:57:8 index
+      methods.he:57:8 field items
+        methods.he:57:8 name self
+      methods.he:57:19 binary `-` at methods.he:57:34
+        methods.he:57:19 field len
+          methods.he:57:19 field items
+            methods.he:57:19 name self
+        methods.he:57:36 int 1
+methods.he:59:10 fn Stack.map<T, U>
+  methods.he:59:20 param self: Stack<T>
+  methods.he:59:36 param f: func(T) -> U
+  methods.he:59:10 returns Stack<U>
+  methods.he:60:9 let result: Stack<U>
+    methods.he:60:28 struct Stack
+      methods.he:60:36 set items
+        methods.he:60:43 list
+  methods.he:61:5 for item
+    methods.he:61:18 field items
+      methods.he:61:18 name self
+  methods.he:61:5 do
+    methods.he:61:32 expression
+      methods.he:61:32 call
+        methods.he:61:32 field add
+          methods.he:61:32 name result
+        methods.he:61:43 call
+          methods.he:61:43 name f
+          methods.he:61:45 name item
+  methods.he:62:5 return
+    methods.he:62:8 name result
+methods.he:65:10 fn Stack.sum
+  methods.he:65:14 param self: Stack<int>
+  methods.he:65:10 returns int
+  methods.he:66:9 let sum: auto
+    methods.he:66:15 int 0
+  methods.he:67:5 for item
+    methods.he:67:18 field items
+      methods.he:67:18 name self
+  methods.he:67:5 do
+    methods.he:67:32 update `+` at methods.he:67:36
+      methods.he:67:32 name sum
+      methods.he:67:39 name item
+  methods.he:68:5 return
+    methods.he:68:8 name sum
+methods.he:101:4 fn double
+  methods.he:101:11 param x: int
+  methods.he:101:4 returns int
+  methods.he:101:28 binary `*` at methods.he:101:30
+    methods.he:101:28 name x
+    methods.he:101:32 int 2
+methods.he:71:5 let p: auto
+  methods.he:71:9 struct Point
+    methods.he:71:17 set x
+      methods.he:71:20 int 3
+    methods.he:71:23 set y
+      methods.he:71:26 int 4
+methods.he:72:1 expression
+  methods.he:72:1 builtin `println`
+    methods.he:72:9 call
+      methods.he:72:9 field length
+        methods.he:72:9 name p
+methods.he:73:1 expression
+  methods.he:73:1 call
+    methods.he:73:1 field move
+      methods.he:73:1 name p
+    methods.he:73:8 int 1
+    methods.he:73:11 int 0
+methods.he:74:1 expression
+  methods.he:74:1 builtin `println`
+    methods.he:74:9 field x
+      methods.he:74:9 name p
+methods.he:75:1 expression
+  methods.he:75:1 builtin `println`
+    methods.he:75:9 field x
+      methods.he:75:9 call
+        methods.he:75:9 field moved
+          methods.he:75:9 name p
+        methods.he:75:17 int 10
+methods.he:76:1 expression
+  methods.he:76:1 builtin `println`
+    methods.he:76:9 field x
+      methods.he:76:9 name p
+methods.he:78:5 let q: auto
+  methods.he:78:9 new
+    methods.he:78:13 name p
+methods.he:79:1 expression
+  methods.he:79:1 builtin `println`
+    methods.he:79:9 call
+      methods.he:79:9 field length
+        methods.he:79:9 name q
+methods.he:80:1 expression
+  methods.he:80:1 call
+    methods.he:80:1 field move
+      methods.he:80:1 name q
+    methods.he:80:8 int 1
+    methods.he:80:11 int 1
+methods.he:81:1 expression
+  methods.he:81:1 builtin `println`
+    methods.he:81:9 text
+      methods.he:81:11 field x
+        methods.he:81:11 name q
+      methods.he:81:14 string " "
+      methods.he:81:17 field x
+        methods.he:81:17 name p
+methods.he:82:1 expression
+  methods.he:82:1 builtin `println`
+    methods.he:82:9 call
+      methods.he:82:9 field length
+        methods.he:82:9 call
+          methods.he:82:9 field moved
+            methods.he:82:9 name q
+          methods.he:82:17 int 1
+methods.he:83:1 expression
+  methods.he:83:1 builtin `println`
+    methods.he:83:9 call
+      methods.he:83:9 field length
+        methods.he:83:9 struct Point
+          methods.he:83:17 set x
+            methods.he:83:20 int 1
+          methods.he:83:23 set y
+            methods.he:83:26 int 1
+methods.he:85:5 let points: auto
+  methods.he:85:14 list
+    methods.he:85:15 name p
+    methods.he:85:18 unary `*`
+      methods.he:85:19 name q
+methods.he:86:1 expression
+  methods.he:86:1 call
+    methods.he:86:1 field move
+      methods.he:86:1 index
+        methods.he:86:1 name points
+        methods.he:86:8 int 1
+    methods.he:86:16 int 100
+    methods.he:86:21 int 0
+methods.he:87:1 expression
+  methods.he:87:1 builtin `println`
+    methods.he:87:9 field x
+      methods.he:87:9 index
+        methods.he:87:9 name points
+        methods.he:87:16 int 1
+methods.he:88:1 expression
+  methods.he:88:1 builtin `println`
+    methods.he:88:9 field x
+      methods.he:88:9 name q
+methods.he:90:1 expression
+  methods.he:90:1 builtin `println`
+    methods.he:90:9 call
+      methods.he:90:9 field length
+        methods.he:90:9 call
+          methods.he:90:9 field Line
+            methods.he:90:9 name Shape
+          methods.he:90:20 name p
+          methods.he:90:23 unary `*`
+            methods.he:90:24 name q
+methods.he:91:1 expression
+  methods.he:91:1 builtin `println`
+    methods.he:91:9 call
+      methods.he:91:9 name length
+      methods.he:91:16 string "four"
+methods.he:93:5 let stack: *Stack<string>
+  methods.he:93:29 call
+    methods.he:93:29 name new_stack
+methods.he:94:1 expression
+  methods.he:94:1 builtin `println`
+    methods.he:94:9 call
+      methods.he:94:9 field top
+        methods.he:94:9 name stack
+      methods.he:94:19 string "empty"
+methods.he:95:1 expression
+  methods.he:95:1 call
+    methods.he:95:1 field add
+      methods.he:95:1 call
+        methods.he:95:1 field add
+          methods.he:95:1 name stack
+        methods.he:95:11 string "a"
+    methods.he:95:20 string "bc"
+methods.he:96:1 expression
+  methods.he:96:1 builtin `println`
+    methods.he:96:9 call
+      methods.he:96:9 field top
+        methods.he:96:9 name stack
+      methods.he:96:19 string "empty"
+methods.he:97:1 expression
+  methods.he:97:1 builtin `println`
+    methods.he:97:9 call
+      methods.he:97:9 field sum
+        methods.he:97:9 call
+          methods.he:97:9 field map
+            methods.he:97:9 name stack
+          methods.he:97:19 name length
+methods.he:102:1 expression
+  methods.he:102:1 builtin `println`
+    methods.he:102:9 call
+      methods.he:102:9 field on_click
+        methods.he:102:9 struct Button
+          methods.he:102:18 set on_click
+            methods.he:102:28 name double
+      methods.he:102:46 int 4
+=== types
+methods.he:20:8 struct Point
+  methods.he:21:5 field x: int
+  methods.he:22:5 field y: int
+methods.he:48:8 struct Stack<T>
+  methods.he:48:19 field items: list<T>
+methods.he:100:8 struct Button
+  methods.he:100:17 field on_click: func(int) -> int
+methods.he:36:6 enum Shape
+  methods.he:37:5 variant Dot
+  methods.he:38:5 variant Line
+    methods.he:38:10 field from: Point
+    methods.he:38:23 field to: Point
+methods.he:25:10 fn Point.length
+  methods.he:25:17 param self: *Point
+  methods.he:25:10 returns int
+  methods.he:25:40 binary `+` at methods.he:25:56 : int
+    methods.he:25:40 binary `*` at methods.he:25:47 : int
+      methods.he:25:40 field x (field 0) : int
+        methods.he:25:40 name self (variable) : *Point
+      methods.he:25:49 field x (field 0) : int
+        methods.he:25:49 name self (variable) : *Point
+    methods.he:25:58 binary `*` at methods.he:25:65 : int
+      methods.he:25:58 field y (field 1) : int
+        methods.he:25:58 name self (variable) : *Point
+      methods.he:25:67 field y (field 1) : int
+        methods.he:25:67 name self (variable) : *Point
+methods.he:26:10 fn Point.move
+  methods.he:26:15 param self: *Point
+  methods.he:26:29 param dx: int
+  methods.he:26:38 param dy: int
+  methods.he:26:10 returns void
+  methods.he:27:5 update `+` at methods.he:27:12
+    methods.he:27:5 field x (field 0) : int
+      methods.he:27:5 name self (variable) : *Point
+    methods.he:27:15 name dx (variable) : int
+  methods.he:28:5 update `+` at methods.he:28:12
+    methods.he:28:5 field y (field 1) : int
+      methods.he:28:5 name self (variable) : *Point
+    methods.he:28:15 name dy (variable) : int
+methods.he:30:10 fn Point.moved
+  methods.he:30:16 param self: Point
+  methods.he:30:29 param dx: int
+  methods.he:30:10 returns Point
+  methods.he:31:5 update `+` at methods.he:31:12
+    methods.he:31:5 field x (field 0) : int
+      methods.he:31:5 name self (variable) : Point
+    methods.he:31:15 name dx (variable) : int
+  methods.he:32:5 return
+    methods.he:32:8 name self (variable) : Point
+methods.he:40:10 fn Shape.length
+  methods.he:40:17 param self: Shape
+  methods.he:40:10 returns int
+  methods.he:41:5 match
+    methods.he:41:12 name self (variable) : Shape
+  methods.he:42:9 arm Dot (variant 0)
+    methods.he:42:15 return
+      methods.he:42:18 int 0 : int
+  methods.he:43:9 arm Line from to (variant 1)
+    methods.he:43:26 return
+      methods.he:43:29 binary `-` at methods.he:43:34 : int
+        methods.he:43:29 field x (field 0) : int
+          methods.he:43:29 name to (variable) : Point
+        methods.he:43:36 field x (field 0) : int
+          methods.he:43:36 name from (variable) : Point
+methods.he:46:4 fn length
+  methods.he:46:11 param text: string
+  methods.he:46:4 returns int
+  methods.he:46:34 field len (length) : int
+    methods.he:46:34 name text (variable) : string
+methods.he:50:4 fn new_stack<T>
+  methods.he:50:4 returns *Stack<T>
+  methods.he:50:34 new : *Stack<T>
+    methods.he:50:38 struct Stack : Stack<T>
+      methods.he:50:46 set items (0)
+        methods.he:50:53 list : list<T>
+methods.he:51:10 fn Stack.add<T>
+  methods.he:51:17 param self: *Stack<T>
+  methods.he:51:34 param item: T
+  methods.he:51:10 returns *Stack<T>
+  methods.he:52:5 expression
+    methods.he:52:5 call (push) : void
+      methods.he:52:5 field push (field 0) : none
+        methods.he:52:5 field items (field 0) : list<T>
+          methods.he:52:5 name self (variable) : *Stack<T>
+      methods.he:52:21 name item (variable) : T
+  methods.he:53:5 return
+    methods.he:53:8 name self (variable) : *Stack<T>
+methods.he:55:10 fn Stack.top<T>
+  methods.he:55:17 param self: *Stack<T>
+  methods.he:55:34 param fallback: T
+  methods.he:55:10 returns T
+  methods.he:56:5 if
+    methods.he:56:9 binary `==` at methods.he:56:24 : bool
+      methods.he:56:9 field len (length) : int
+        methods.he:56:9 field items (field 0) : list<T>
+          methods.he:56:9 name self (variable) : *Stack<T>
+      methods.he:56:27 int 0 : int
+  methods.he:56:5 then
+    methods.he:56:32 return
+      methods.he:56:35 name fallback (variable) : T
+  methods.he:57:5 return
+    methods.he:57:8 index : T
+      methods.he:57:8 field items (field 0) : list<T>
+        methods.he:57:8 name self (variable) : *Stack<T>
+      methods.he:57:19 binary `-` at methods.he:57:34 : int
+        methods.he:57:19 field len (length) : int
+          methods.he:57:19 field items (field 0) : list<T>
+            methods.he:57:19 name self (variable) : *Stack<T>
+        methods.he:57:36 int 1 : int
+methods.he:59:10 fn Stack.map<T, U>
+  methods.he:59:20 param self: Stack<T>
+  methods.he:59:36 param f: func(T) -> U
+  methods.he:59:10 returns Stack<U>
+  methods.he:60:9 let result: Stack<U>
+    methods.he:60:28 struct Stack : Stack<U>
+      methods.he:60:36 set items (0)
+        methods.he:60:43 list : list<U>
+  methods.he:61:5 for item
+    methods.he:61:18 field items (field 0) : list<T>
+      methods.he:61:18 name self (variable) : Stack<T>
+  methods.he:61:5 do
+    methods.he:61:32 expression
+      methods.he:61:32 call (method<U>) : *Stack<U>
+        methods.he:61:32 field add (method) : func(*Stack<U>, U) -> *Stack<U>
+          methods.he:61:32 name result (variable) : Stack<U>
+        methods.he:61:43 call (function) : U
+          methods.he:61:43 name f (variable) : func(T) -> U
+          methods.he:61:45 name item (variable) : T
+  methods.he:62:5 return
+    methods.he:62:8 name result (variable) : Stack<U>
+methods.he:65:10 fn Stack.sum
+  methods.he:65:14 param self: Stack<int>
+  methods.he:65:10 returns int
+  methods.he:66:9 let sum: auto
+    methods.he:66:15 int 0 : int
+  methods.he:67:5 for item
+    methods.he:67:18 field items (field 0) : list<int>
+      methods.he:67:18 name self (variable) : Stack<int>
+  methods.he:67:5 do
+    methods.he:67:32 update `+` at methods.he:67:36
+      methods.he:67:32 name sum (variable) : int
+      methods.he:67:39 name item (variable) : int
+  methods.he:68:5 return
+    methods.he:68:8 name sum (variable) : int
+methods.he:101:4 fn double
+  methods.he:101:11 param x: int
+  methods.he:101:4 returns int
+  methods.he:101:28 binary `*` at methods.he:101:30 : int
+    methods.he:101:28 name x (variable) : int
+    methods.he:101:32 int 2 : int
+methods.he:71:5 let p: auto
+  methods.he:71:9 struct Point : Point
+    methods.he:71:17 set x (0)
+      methods.he:71:20 int 3 : int
+    methods.he:71:23 set y (1)
+      methods.he:71:26 int 4 : int
+methods.he:72:1 expression
+  methods.he:72:1 builtin `println` : void
+    methods.he:72:9 call (method) : int
+      methods.he:72:9 field length (method) : func(*Point) -> int
+        methods.he:72:9 name p (variable) : Point
+methods.he:73:1 expression
+  methods.he:73:1 call (method) : void
+    methods.he:73:1 field move (method) : func(*Point, int, int) -> void
+      methods.he:73:1 name p (variable) : Point
+    methods.he:73:8 int 1 : int
+    methods.he:73:11 int 0 : int
+methods.he:74:1 expression
+  methods.he:74:1 builtin `println` : void
+    methods.he:74:9 field x (field 0) : int
+      methods.he:74:9 name p (variable) : Point
+methods.he:75:1 expression
+  methods.he:75:1 builtin `println` : void
+    methods.he:75:9 field x (field 0) : int
+      methods.he:75:9 call (method) : Point
+        methods.he:75:9 field moved (method) : func(Point, int) -> Point
+          methods.he:75:9 name p (variable) : Point
+        methods.he:75:17 int 10 : int
+methods.he:76:1 expression
+  methods.he:76:1 builtin `println` : void
+    methods.he:76:9 field x (field 0) : int
+      methods.he:76:9 name p (variable) : Point
+methods.he:78:5 let q: auto
+  methods.he:78:9 new : *Point
+    methods.he:78:13 name p (variable) : Point
+methods.he:79:1 expression
+  methods.he:79:1 builtin `println` : void
+    methods.he:79:9 call (method) : int
+      methods.he:79:9 field length (method) : func(*Point) -> int
+        methods.he:79:9 name q (variable) : *Point
+methods.he:80:1 expression
+  methods.he:80:1 call (method) : void
+    methods.he:80:1 field move (method) : func(*Point, int, int) -> void
+      methods.he:80:1 name q (variable) : *Point
+    methods.he:80:8 int 1 : int
+    methods.he:80:11 int 1 : int
+methods.he:81:1 expression
+  methods.he:81:1 builtin `println` : void
+    methods.he:81:9 text : string
+      methods.he:81:11 field x (field 0) : int
+        methods.he:81:11 name q (variable) : *Point
+      methods.he:81:14 string " " : string
+      methods.he:81:17 field x (field 0) : int
+        methods.he:81:17 name p (variable) : Point
+methods.he:82:1 expression
+  methods.he:82:1 builtin `println` : void
+    methods.he:82:9 call (method) : int
+      methods.he:82:9 field length (method) : func(*Point) -> int
+        methods.he:82:9 call (method) : Point
+          methods.he:82:9 field moved (method) : func(Point, int) -> Point
+            methods.he:82:9 name q (variable) : *Point
+          methods.he:82:17 int 1 : int
+methods.he:83:1 expression
+  methods.he:83:1 builtin `println` : void
+    methods.he:83:9 call (method) : int
+      methods.he:83:9 field length (method) : func(*Point) -> int
+        methods.he:83:9 struct Point : Point
+          methods.he:83:17 set x (0)
+            methods.he:83:20 int 1 : int
+          methods.he:83:23 set y (1)
+            methods.he:83:26 int 1 : int
+methods.he:85:5 let points: auto
+  methods.he:85:14 list : list<Point>
+    methods.he:85:15 name p (variable) : Point
+    methods.he:85:18 unary `*` : Point
+      methods.he:85:19 name q (variable) : *Point
+methods.he:86:1 expression
+  methods.he:86:1 call (method) : void
+    methods.he:86:1 field move (method) : func(*Point, int, int) -> void
+      methods.he:86:1 index : Point
+        methods.he:86:1 name points (variable) : list<Point>
+        methods.he:86:8 int 1 : int
+    methods.he:86:16 int 100 : int
+    methods.he:86:21 int 0 : int
+methods.he:87:1 expression
+  methods.he:87:1 builtin `println` : void
+    methods.he:87:9 field x (field 0) : int
+      methods.he:87:9 index : Point
+        methods.he:87:9 name points (variable) : list<Point>
+        methods.he:87:16 int 1 : int
+methods.he:88:1 expression
+  methods.he:88:1 builtin `println` : void
+    methods.he:88:9 field x (field 0) : int
+      methods.he:88:9 name q (variable) : *Point
+methods.he:90:1 expression
+  methods.he:90:1 builtin `println` : void
+    methods.he:90:9 call (method) : int
+      methods.he:90:9 field length (method) : func(Shape) -> int
+        methods.he:90:9 call (variant) : Shape
+          methods.he:90:9 field Line (variant 1) : Shape
+            methods.he:90:9 name Shape (type) : none
+          methods.he:90:20 name p (variable) : Point
+          methods.he:90:23 unary `*` : Point
+            methods.he:90:24 name q (variable) : *Point
+methods.he:91:1 expression
+  methods.he:91:1 builtin `println` : void
+    methods.he:91:9 call (function) : int
+      methods.he:91:9 name length (function) : func(string) -> int
+      methods.he:91:16 string "four" : string
+methods.he:93:5 let stack: *Stack<string>
+  methods.he:93:29 call (function) : *Stack<string>
+    methods.he:93:29 name new_stack (function<string>) : func() -> *Stack<string>
+methods.he:94:1 expression
+  methods.he:94:1 builtin `println` : void
+    methods.he:94:9 call (method<string>) : string
+      methods.he:94:9 field top (method) : func(*Stack<string>, string) -> string
+        methods.he:94:9 name stack (variable) : *Stack<string>
+      methods.he:94:19 string "empty" : string
+methods.he:95:1 expression
+  methods.he:95:1 call (method<string>) : *Stack<string>
+    methods.he:95:1 field add (method) : func(*Stack<string>, string) -> *Stack<string>
+      methods.he:95:1 call (method<string>) : *Stack<string>
+        methods.he:95:1 field add (method) : func(*Stack<string>, string) -> *Stack<string>
+          methods.he:95:1 name stack (variable) : *Stack<string>
+        methods.he:95:11 string "a" : string
+    methods.he:95:20 string "bc" : string
+methods.he:96:1 expression
+  methods.he:96:1 builtin `println` : void
+    methods.he:96:9 call (method<string>) : string
+      methods.he:96:9 field top (method) : func(*Stack<string>, string) -> string
+        methods.he:96:9 name stack (variable) : *Stack<string>
+      methods.he:96:19 string "empty" : string
+methods.he:97:1 expression
+  methods.he:97:1 builtin `println` : void
+    methods.he:97:9 call (method) : int
+      methods.he:97:9 field sum (method) : func(Stack<int>) -> int
+        methods.he:97:9 call (method<string, int>) : Stack<int>
+          methods.he:97:9 field map (method) : func(Stack<string>, func(string) -> int) -> Stack<int>
+            methods.he:97:9 name stack (variable) : *Stack<string>
+          methods.he:97:19 name length (function) : func(string) -> int
+methods.he:102:1 expression
+  methods.he:102:1 builtin `println` : void
+    methods.he:102:9 call (function) : int
+      methods.he:102:9 field on_click (field 0) : func(int) -> int
+        methods.he:102:9 struct Button : Button
+          methods.he:102:18 set on_click (0)
+            methods.he:102:28 name double (function) : func(int) -> int
+      methods.he:102:46 int 4 : int

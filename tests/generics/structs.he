@@ -1,0 +1,66 @@
+//! out: 1 one
+//! out: one 1
+//! out: one!one
+//! out: 1
+//! out: true
+//! out: cbaa
+//! out: 3
+//! out: true
+//! out: true
+//! out: false
+//! out: true
+//! out: x
+
+struct Pair<A, B> {
+    first: A
+    second: B
+}
+
+struct Node<T> {
+    value: T
+    next: *Node<T>
+}
+
+struct Nested<T> {
+    pairs: list<Pair<T, T>>
+    best: Pair<T, Pair<int, T>>
+}
+
+fn pair<A, B>(first: A, second: B) -> Pair<A, B> = Pair { first: first, second: second }
+
+fn flip<A, B>(p: Pair<A, B>) -> Pair<B, A> = Pair { first: p.second, second: p.first }
+
+fn prepend<T>(list_: *Node<T>, value: T) -> *Node<T> = new Node { value: value, next: list_ }
+
+let p = pair(1, "one")
+println("{p.first} {p.second}")
+let q = flip(p)
+println("{q.first} {q.second}")
+q.first += "!"
+println(q.first + p.second)
+
+// The expected type decides what the fields don't.
+let node = new Node { value: 'a', next: null }
+let empty: Pair<list<int>, *int> = Pair { first: [], second: null }
+empty.first.push(3)
+println(empty.first.len)
+println(empty.second == null)
+
+let words: *Node<string> = null
+for (word in ["a", "b", "c"]) { words = prepend(words, word) }
+while (words) {
+    print(words.value)
+    words = words.next
+}
+println(string(node.value))
+
+let nested = Nested { pairs: [pair(true, false)], best: pair(true, pair(3, false)) }
+println(nested.best.second.first)
+println(nested.pairs[0].first)
+
+println(pair(1, "a") == pair(1, "a"))
+println(pair(1, "a") == pair(1, "b"))
+println(pair(pair(1, 2), "x") != pair(pair(1, 3), "x"))
+
+let grid: list<list<Pair<int, byte>>>= [[pair(1, 'x')], []]
+println(grid[0][0].second)

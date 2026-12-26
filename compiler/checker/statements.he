@@ -57,7 +57,7 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             -> true
         }
         Expression(expr) {
-            check_expr(c, expr, null)
+            if (is_unknown(check_expr(c, expr, null))) { -> true }
             match (expr.kind) {
                 Builtin(function, _) { -> function != Tok.Exit }
                 Call(_) { -> true }
@@ -156,7 +156,7 @@ fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
     if (type.kind == TypeKind.Pointer) {
         if (type.elem.kind == TypeKind.Enum) { type = type.elem }
     }
-    if (type.kind == TypeKind.Enum) { -> check_variant_match(c, loc, node, type.enum_decl) }
+    if (type.kind == TypeKind.Enum) { -> check_variant_match(c, loc, node, type) }
 
     if (is_number(type) || type.kind == TypeKind.String) { -> check_value_match(c, loc, node, type) }
     if (!is_unknown(type)) { fail(c, node.value.loc, "can't match on " + show_type(type)) }
@@ -184,7 +184,8 @@ fn check_arm(c: *Checker, arm: *MatchArm, types: list<*Type>) -> bool {
     -> falls_through
 }
 
-fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, decl: *EnumDecl) -> bool {
+fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
+    let decl = type.enum_decl
     let falls_through = false
     let is_known = true // whether every arm has a variant that exists
     let covered: list<bool> = []
@@ -206,7 +207,7 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, decl: *EnumDecl)
         if (arm.variant) {
             if (covered[arm.variant.index]) { fail(c, arm.name.loc, "`" + name + "` is already handled above") }
             covered[arm.variant.index] = true
-            types = field_types(arm.variant.fields)
+            types = field_types(arm.variant.fields, bindings_of(type))
             if (arm.bindings.len > 0 && arm.bindings.len != types.len) {
                 fail(c, arm.name.loc, "`" + name + "` has " + show_count(types.len, "value") + ", not " + string(arm.bindings.len))
             }

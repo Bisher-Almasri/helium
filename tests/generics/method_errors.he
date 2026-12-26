@@ -1,0 +1,36 @@
+//! error: 17:10: field `x` is already declared at program.he:14:16
+//! error: 18:10: the first parameter of a method has to be the value it is called on, as in `self: *Point`
+//! error: 19:10: the first parameter of a method has to be the value it is called on, as in `self: *Point`
+//! error: 20:4: there is no struct or enum named `Missing`
+//! error: 22:10: function `get` is already declared at program.he:21:10
+//! error: 28:3: `get` is a method, which has to be called: `get(...)`
+//! error: 29:1: expected 0 arguments, found 1
+//! error: 30:3: Point has no field `oops`
+//! error: 32:3: int has no field `get`
+//! error: 33:20: `sum` is a method of Box<int>, and this is Box<string>
+//! error: 34:17: expected string, found int
+//! error: 35:1: expected 0 arguments, found 1
+//! error: 36:1: `Point` is not declared
+struct Point { x: int, on_click: func() }
+struct Box<T> { value: T }
+
+fn Point.x(self: *Point) {}
+fn Point.no_self() {}
+fn Point.wrong(self: int) {}
+fn Missing.f(self: int) {}
+fn Point.get(self: *Point) -> int = self.x
+fn Point.get(self: Point) -> int = self.x
+fn Box.sum(self: Box<int>) -> int = self.value
+fn get(x: int) -> int = x
+
+fn nothing() {}
+let p = Point { x: 1, on_click: nothing }
+p.get
+p.get(1)
+p.oops()
+p.x()
+5.get()
+Box { value: "a" }.sum()
+let q: string = p.get()
+p.on_click(1)
+Point.get(p)

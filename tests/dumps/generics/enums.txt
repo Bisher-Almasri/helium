@@ -1,0 +1,1279 @@
+=== tokens
+enums.he:15:1 `enum` newline
+enums.he:15:6 identifier "Maybe"
+enums.he:15:11 `<`
+enums.he:15:12 identifier "T"
+enums.he:15:13 `>`
+enums.he:15:15 `{`
+enums.he:16:5 identifier "None" newline
+enums.he:17:5 identifier "Some" newline
+enums.he:17:9 `(`
+enums.he:17:10 identifier "value"
+enums.he:17:15 `:`
+enums.he:17:17 identifier "T"
+enums.he:17:18 `)`
+enums.he:18:1 `}` newline
+enums.he:20:1 `enum` newline
+enums.he:20:6 identifier "Result"
+enums.he:20:12 `<`
+enums.he:20:13 identifier "T"
+enums.he:20:14 `,`
+enums.he:20:16 identifier "E"
+enums.he:20:17 `>`
+enums.he:20:19 `{`
+enums.he:21:5 identifier "Ok" newline
+enums.he:21:7 `(`
+enums.he:21:8 identifier "value"
+enums.he:21:13 `:`
+enums.he:21:15 identifier "T"
+enums.he:21:16 `)`
+enums.he:22:5 identifier "Failed" newline
+enums.he:22:11 `(`
+enums.he:22:12 identifier "error"
+enums.he:22:17 `:`
+enums.he:22:19 identifier "E"
+enums.he:22:20 `)`
+enums.he:23:1 `}` newline
+enums.he:25:1 `enum` newline
+enums.he:25:6 identifier "Tree"
+enums.he:25:10 `<`
+enums.he:25:11 identifier "T"
+enums.he:25:12 `>`
+enums.he:25:14 `{`
+enums.he:26:5 identifier "Leaf" newline
+enums.he:27:5 identifier "Branch" newline
+enums.he:27:11 `(`
+enums.he:27:12 identifier "left"
+enums.he:27:16 `:`
+enums.he:27:18 `*`
+enums.he:27:19 identifier "Tree"
+enums.he:27:23 `<`
+enums.he:27:24 identifier "T"
+enums.he:27:25 `>`
+enums.he:27:26 `,`
+enums.he:27:28 identifier "value"
+enums.he:27:33 `:`
+enums.he:27:35 identifier "T"
+enums.he:27:36 `,`
+enums.he:27:38 identifier "right"
+enums.he:27:43 `:`
+enums.he:27:45 `*`
+enums.he:27:46 identifier "Tree"
+enums.he:27:50 `<`
+enums.he:27:51 identifier "T"
+enums.he:27:52 `>`
+enums.he:27:53 `)`
+enums.he:28:1 `}` newline
+enums.he:30:1 `fn` newline
+enums.he:30:4 identifier "find"
+enums.he:30:8 `(`
+enums.he:30:9 identifier "xs"
+enums.he:30:11 `:`
+enums.he:30:13 identifier "list"
+enums.he:30:17 `<`
+enums.he:30:18 `string`
+enums.he:30:24 `>`
+enums.he:30:25 `,`
+enums.he:30:27 identifier "x"
+enums.he:30:28 `:`
+enums.he:30:30 `string`
+enums.he:30:36 `)`
+enums.he:30:38 `->`
+enums.he:30:41 identifier "Maybe"
+enums.he:30:46 `<`
+enums.he:30:47 `int`
+enums.he:30:50 `>`
+enums.he:30:52 `{`
+enums.he:31:5 `for` newline
+enums.he:31:9 `(`
+enums.he:31:10 identifier "i"
+enums.he:31:11 `,`
+enums.he:31:13 identifier "other"
+enums.he:31:19 identifier "in"
+enums.he:31:22 identifier "xs"
+enums.he:31:24 `)`
+enums.he:31:26 `{`
+enums.he:32:9 `if` newline
+enums.he:32:12 `(`
+enums.he:32:13 identifier "other"
+enums.he:32:19 `==`
+enums.he:32:22 identifier "x"
+enums.he:32:23 `)`
+enums.he:32:25 `{`
+enums.he:32:27 `->`
+enums.he:32:30 identifier "Maybe"
+enums.he:32:35 `.`
+enums.he:32:36 identifier "Some"
+enums.he:32:40 `(`
+enums.he:32:41 identifier "i"
+enums.he:32:42 `)`
+enums.he:32:44 `}`
+enums.he:33:5 `}` newline
+enums.he:34:5 `->` newline
+enums.he:34:8 identifier "Maybe"
+enums.he:34:13 `.`
+enums.he:34:14 identifier "None"
+enums.he:35:1 `}` newline
+enums.he:37:1 `fn` newline
+enums.he:37:4 identifier "or"
+enums.he:37:6 `<`
+enums.he:37:7 identifier "T"
+enums.he:37:8 `>`
+enums.he:37:9 `(`
+enums.he:37:10 identifier "maybe"
+enums.he:37:15 `:`
+enums.he:37:17 identifier "Maybe"
+enums.he:37:22 `<`
+enums.he:37:23 identifier "T"
+enums.he:37:24 `>`
+enums.he:37:25 `,`
+enums.he:37:27 identifier "fallback"
+enums.he:37:35 `:`
+enums.he:37:37 identifier "T"
+enums.he:37:38 `)`
+enums.he:37:40 `->`
+enums.he:37:43 identifier "T"
+enums.he:37:45 `{`
+enums.he:38:5 `match` newline
+enums.he:38:11 `(`
+enums.he:38:12 identifier "maybe"
+enums.he:38:17 `)`
+enums.he:38:19 `{`
+enums.he:39:9 identifier "Some" newline
+enums.he:39:13 `(`
+enums.he:39:14 identifier "value"
+enums.he:39:19 `)`
+enums.he:39:21 `{`
+enums.he:39:23 `->`
+enums.he:39:26 identifier "value"
+enums.he:39:32 `}`
+enums.he:40:9 identifier "None" newline
+enums.he:40:14 `{`
+enums.he:40:16 `->`
+enums.he:40:19 identifier "fallback"
+enums.he:40:28 `}`
+enums.he:41:5 `}` newline
+enums.he:42:1 `}` newline
+enums.he:44:1 `fn` newline
+enums.he:44:4 identifier "divide"
+enums.he:44:10 `(`
+enums.he:44:11 identifier "a"
+enums.he:44:12 `:`
+enums.he:44:14 `int`
+enums.he:44:17 `,`
+enums.he:44:19 identifier "b"
+enums.he:44:20 `:`
+enums.he:44:22 `int`
+enums.he:44:25 `)`
+enums.he:44:27 `->`
+enums.he:44:30 identifier "Result"
+enums.he:44:36 `<`
+enums.he:44:37 `int`
+enums.he:44:40 `,`
+enums.he:44:42 `string`
+enums.he:44:48 `>`
+enums.he:44:50 `{`
+enums.he:45:5 `if` newline
+enums.he:45:8 `(`
+enums.he:45:9 identifier "b"
+enums.he:45:11 `==`
+enums.he:45:14 int literal "0"
+enums.he:45:15 `)`
+enums.he:45:17 `{`
+enums.he:45:19 `->`
+enums.he:45:22 identifier "Result"
+enums.he:45:28 `.`
+enums.he:45:29 identifier "Failed"
+enums.he:45:35 `(`
+enums.he:45:36 string literal "can't divide by zero"
+enums.he:45:58 `)`
+enums.he:45:60 `}`
+enums.he:46:5 `->` newline
+enums.he:46:8 identifier "Result"
+enums.he:46:14 `.`
+enums.he:46:15 identifier "Ok"
+enums.he:46:17 `(`
+enums.he:46:18 identifier "a"
+enums.he:46:20 `/`
+enums.he:46:22 identifier "b"
+enums.he:46:23 `)`
+enums.he:47:1 `}` newline
+enums.he:49:1 `fn` newline
+enums.he:49:4 identifier "show"
+enums.he:49:8 `(`
+enums.he:49:9 identifier "result"
+enums.he:49:15 `:`
+enums.he:49:17 identifier "Result"
+enums.he:49:23 `<`
+enums.he:49:24 `int`
+enums.he:49:27 `,`
+enums.he:49:29 `string`
+enums.he:49:35 `>`
+enums.he:49:36 `)`
+enums.he:49:38 `->`
+enums.he:49:41 `string`
+enums.he:49:48 `{`
+enums.he:50:5 `match` newline
+enums.he:50:11 `(`
+enums.he:50:12 identifier "result"
+enums.he:50:18 `)`
+enums.he:50:20 `{`
+enums.he:51:9 identifier "Ok" newline
+enums.he:51:11 `(`
+enums.he:51:12 identifier "value"
+enums.he:51:17 `)`
+enums.he:51:19 `{`
+enums.he:51:21 `->`
+enums.he:51:24 string literal "ok "
+enums.he:51:29 identifier "value"
+enums.he:51:34 `}` in a string
+enums.he:51:37 `}`
+enums.he:52:9 identifier "Failed" newline
+enums.he:52:15 `(`
+enums.he:52:16 identifier "error"
+enums.he:52:21 `)`
+enums.he:52:23 `{`
+enums.he:52:25 `->`
+enums.he:52:28 string literal "failed: "
+enums.he:52:38 identifier "error"
+enums.he:52:43 `}` in a string
+enums.he:52:46 `}`
+enums.he:53:5 `}` newline
+enums.he:54:1 `}` newline
+enums.he:56:1 `fn` newline
+enums.he:56:4 identifier "insert"
+enums.he:56:10 `<`
+enums.he:56:11 identifier "T"
+enums.he:56:12 `>`
+enums.he:56:13 `(`
+enums.he:56:14 identifier "tree"
+enums.he:56:18 `:`
+enums.he:56:20 `*`
+enums.he:56:21 identifier "Tree"
+enums.he:56:25 `<`
+enums.he:56:26 identifier "T"
+enums.he:56:27 `>`
+enums.he:56:28 `,`
+enums.he:56:30 identifier "value"
+enums.he:56:35 `:`
+enums.he:56:37 identifier "T"
+enums.he:56:38 `,`
+enums.he:56:40 identifier "is_less"
+enums.he:56:47 `:`
+enums.he:56:49 `func`
+enums.he:56:53 `(`
+enums.he:56:54 identifier "T"
+enums.he:56:55 `,`
+enums.he:56:57 identifier "T"
+enums.he:56:58 `)`
+enums.he:56:60 `->`
+enums.he:56:63 `bool`
+enums.he:56:67 `)`
+enums.he:56:69 `{`
+enums.he:57:5 `match` newline
+enums.he:57:11 `(`
+enums.he:57:12 identifier "tree"
+enums.he:57:16 `)`
+enums.he:57:18 `{`
+enums.he:58:9 identifier "Leaf" newline
+enums.he:58:14 `{`
+enums.he:58:16 `*`
+enums.he:58:17 identifier "tree"
+enums.he:58:22 `=`
+enums.he:58:24 identifier "Tree"
+enums.he:58:28 `.`
+enums.he:58:29 identifier "Branch"
+enums.he:58:35 `(`
+enums.he:58:36 `new`
+enums.he:58:40 identifier "Tree"
+enums.he:58:44 `.`
+enums.he:58:45 identifier "Leaf"
+enums.he:58:49 `,`
+enums.he:58:51 identifier "value"
+enums.he:58:56 `,`
+enums.he:58:58 `new`
+enums.he:58:62 identifier "Tree"
+enums.he:58:66 `.`
+enums.he:58:67 identifier "Leaf"
+enums.he:58:71 `)`
+enums.he:58:73 `}`
+enums.he:59:9 identifier "Branch" newline
+enums.he:59:15 `(`
+enums.he:59:16 identifier "left"
+enums.he:59:20 `,`
+enums.he:59:22 identifier "other"
+enums.he:59:27 `,`
+enums.he:59:29 identifier "right"
+enums.he:59:34 `)`
+enums.he:59:36 `{`
+enums.he:60:13 `if` newline
+enums.he:60:16 `(`
+enums.he:60:17 identifier "is_less"
+enums.he:60:24 `(`
+enums.he:60:25 identifier "value"
+enums.he:60:30 `,`
+enums.he:60:32 identifier "other"
+enums.he:60:37 `)`
+enums.he:60:38 `)`
+enums.he:60:40 `{`
+enums.he:60:42 identifier "insert"
+enums.he:60:48 `(`
+enums.he:60:49 identifier "left"
+enums.he:60:53 `,`
+enums.he:60:55 identifier "value"
+enums.he:60:60 `,`
+enums.he:60:62 identifier "is_less"
+enums.he:60:69 `)`
+enums.he:60:71 `}`
+enums.he:60:73 `else`
+enums.he:60:78 `{`
+enums.he:60:80 identifier "insert"
+enums.he:60:86 `(`
+enums.he:60:87 identifier "right"
+enums.he:60:92 `,`
+enums.he:60:94 identifier "value"
+enums.he:60:99 `,`
+enums.he:60:101 identifier "is_less"
+enums.he:60:108 `)`
+enums.he:60:110 `}`
+enums.he:61:9 `}` newline
+enums.he:62:5 `}` newline
+enums.he:63:1 `}` newline
+enums.he:65:1 `fn` newline
+enums.he:65:4 identifier "walk"
+enums.he:65:8 `<`
+enums.he:65:9 identifier "T"
+enums.he:65:10 `>`
+enums.he:65:11 `(`
+enums.he:65:12 identifier "tree"
+enums.he:65:16 `:`
+enums.he:65:18 `*`
+enums.he:65:19 identifier "Tree"
+enums.he:65:23 `<`
+enums.he:65:24 identifier "T"
+enums.he:65:25 `>`
+enums.he:65:26 `,`
+enums.he:65:28 identifier "visit"
+enums.he:65:33 `:`
+enums.he:65:35 `func`
+enums.he:65:39 `(`
+enums.he:65:40 identifier "T"
+enums.he:65:41 `)`
+enums.he:65:42 `)`
+enums.he:65:44 `{`
+enums.he:66:5 `match` newline
+enums.he:66:11 `(`
+enums.he:66:12 identifier "tree"
+enums.he:66:16 `)`
+enums.he:66:18 `{`
+enums.he:67:9 identifier "Branch" newline
+enums.he:67:15 `(`
+enums.he:67:16 identifier "left"
+enums.he:67:20 `,`
+enums.he:67:22 identifier "value"
+enums.he:67:27 `,`
+enums.he:67:29 identifier "right"
+enums.he:67:34 `)`
+enums.he:67:36 `{`
+enums.he:68:13 identifier "walk" newline
+enums.he:68:17 `(`
+enums.he:68:18 identifier "left"
+enums.he:68:22 `,`
+enums.he:68:24 identifier "visit"
+enums.he:68:29 `)`
+enums.he:69:13 identifier "visit" newline
+enums.he:69:18 `(`
+enums.he:69:19 identifier "value"
+enums.he:69:24 `)`
+enums.he:70:13 identifier "walk" newline
+enums.he:70:17 `(`
+enums.he:70:18 identifier "right"
+enums.he:70:23 `,`
+enums.he:70:25 identifier "visit"
+enums.he:70:30 `)`
+enums.he:71:9 `}` newline
+enums.he:72:9 identifier "Leaf" newline
+enums.he:72:14 `{`
+enums.he:72:15 `}`
+enums.he:73:5 `}` newline
+enums.he:74:1 `}` newline
+enums.he:76:1 `let` newline
+enums.he:76:5 identifier "words"
+enums.he:76:11 `=`
+enums.he:76:13 `[`
+enums.he:76:14 string literal "a"
+enums.he:76:17 `,`
+enums.he:76:19 string literal "b"
+enums.he:76:22 `]`
+enums.he:77:1 `println` newline
+enums.he:77:8 `(`
+enums.he:77:9 identifier "or"
+enums.he:77:11 `(`
+enums.he:77:12 identifier "find"
+enums.he:77:16 `(`
+enums.he:77:17 identifier "words"
+enums.he:77:22 `,`
+enums.he:77:24 string literal "b"
+enums.he:77:27 `)`
+enums.he:77:28 `,`
+enums.he:77:30 `-`
+enums.he:77:31 int literal "1"
+enums.he:77:32 `)`
+enums.he:77:33 `)`
+enums.he:78:1 `println` newline
+enums.he:78:8 `(`
+enums.he:78:9 identifier "or"
+enums.he:78:11 `(`
+enums.he:78:12 identifier "find"
+enums.he:78:16 `(`
+enums.he:78:17 identifier "words"
+enums.he:78:22 `,`
+enums.he:78:24 string literal "c"
+enums.he:78:27 `)`
+enums.he:78:28 `,`
+enums.he:78:30 `-`
+enums.he:78:31 int literal "1"
+enums.he:78:32 `)`
+enums.he:78:33 `)`
+enums.he:79:1 `println` newline
+enums.he:79:8 `(`
+enums.he:79:9 identifier "or"
+enums.he:79:11 `(`
+enums.he:79:12 identifier "Maybe"
+enums.he:79:17 `.`
+enums.he:79:18 identifier "None"
+enums.he:79:22 `,`
+enums.he:79:24 string literal "nothing"
+enums.he:79:33 `)`
+enums.he:79:34 `)`
+enums.he:80:1 `println` newline
+enums.he:80:8 `(`
+enums.he:80:9 identifier "or"
+enums.he:80:11 `(`
+enums.he:80:12 identifier "Maybe"
+enums.he:80:17 `.`
+enums.he:80:18 identifier "Some"
+enums.he:80:22 `(`
+enums.he:80:23 string literal "something"
+enums.he:80:34 `)`
+enums.he:80:35 `,`
+enums.he:80:37 string literal ""
+enums.he:80:39 `)`
+enums.he:80:40 `)`
+enums.he:81:1 `println` newline
+enums.he:81:8 `(`
+enums.he:81:9 identifier "show"
+enums.he:81:13 `(`
+enums.he:81:14 identifier "divide"
+enums.he:81:20 `(`
+enums.he:81:21 int literal "7"
+enums.he:81:22 `,`
+enums.he:81:24 int literal "2"
+enums.he:81:25 `)`
+enums.he:81:26 `)`
+enums.he:81:27 `)`
+enums.he:82:1 `println` newline
+enums.he:82:8 `(`
+enums.he:82:9 identifier "show"
+enums.he:82:13 `(`
+enums.he:82:14 identifier "divide"
+enums.he:82:20 `(`
+enums.he:82:21 int literal "7"
+enums.he:82:22 `,`
+enums.he:82:24 int literal "0"
+enums.he:82:25 `)`
+enums.he:82:26 `)`
+enums.he:82:27 `)`
+enums.he:85:1 `println` newline
+enums.he:85:8 `(`
+enums.he:85:9 identifier "find"
+enums.he:85:13 `(`
+enums.he:85:14 identifier "words"
+enums.he:85:19 `,`
+enums.he:85:21 string literal "a"
+enums.he:85:24 `)`
+enums.he:85:26 `==`
+enums.he:85:29 identifier "Maybe"
+enums.he:85:34 `.`
+enums.he:85:35 identifier "Some"
+enums.he:85:39 `(`
+enums.he:85:40 int literal "0"
+enums.he:85:41 `)`
+enums.he:85:42 `)`
+enums.he:86:1 `println` newline
+enums.he:86:8 `(`
+enums.he:86:9 identifier "Maybe"
+enums.he:86:14 `.`
+enums.he:86:15 identifier "None"
+enums.he:86:20 `==`
+enums.he:86:23 identifier "find"
+enums.he:86:27 `(`
+enums.he:86:28 identifier "words"
+enums.he:86:33 `,`
+enums.he:86:35 string literal "a"
+enums.he:86:38 `)`
+enums.he:86:39 `)`
+enums.he:87:1 `println` newline
+enums.he:87:8 `(`
+enums.he:87:9 identifier "find"
+enums.he:87:13 `(`
+enums.he:87:14 identifier "words"
+enums.he:87:19 `,`
+enums.he:87:21 string literal "x"
+enums.he:87:24 `)`
+enums.he:87:26 `==`
+enums.he:87:29 identifier "Maybe"
+enums.he:87:34 `.`
+enums.he:87:35 identifier "None"
+enums.he:87:39 `)`
+enums.he:89:1 `fn` newline
+enums.he:89:4 identifier "is_less"
+enums.he:89:11 `(`
+enums.he:89:12 identifier "a"
+enums.he:89:13 `:`
+enums.he:89:15 `int`
+enums.he:89:18 `,`
+enums.he:89:20 identifier "b"
+enums.he:89:21 `:`
+enums.he:89:23 `int`
+enums.he:89:26 `)`
+enums.he:89:28 `->`
+enums.he:89:31 `bool`
+enums.he:89:36 `=`
+enums.he:89:38 identifier "a"
+enums.he:89:40 `<`
+enums.he:89:42 identifier "b"
+enums.he:90:1 `fn` newline
+enums.he:90:4 identifier "show_int"
+enums.he:90:12 `(`
+enums.he:90:13 identifier "x"
+enums.he:90:14 `:`
+enums.he:90:16 `int`
+enums.he:90:19 `)`
+enums.he:90:21 `{`
+enums.he:90:23 `print`
+enums.he:90:28 `(`
+enums.he:90:29 string literal
+enums.he:90:31 identifier "x"
+enums.he:90:32 `}` in a string " "
+enums.he:90:35 `)`
+enums.he:90:37 `}`
+enums.he:91:1 `let` newline
+enums.he:91:5 identifier "tree"
+enums.he:91:9 `:`
+enums.he:91:11 `*`
+enums.he:91:12 identifier "Tree"
+enums.he:91:16 `<`
+enums.he:91:17 `int`
+enums.he:91:20 `>`
+enums.he:91:22 `=`
+enums.he:91:24 `new`
+enums.he:91:28 identifier "Tree"
+enums.he:91:32 `.`
+enums.he:91:33 identifier "Leaf"
+enums.he:92:1 `for` newline
+enums.he:92:5 `(`
+enums.he:92:6 identifier "x"
+enums.he:92:8 identifier "in"
+enums.he:92:11 `[`
+enums.he:92:12 int literal "5"
+enums.he:92:13 `,`
+enums.he:92:15 int literal "2"
+enums.he:92:16 `,`
+enums.he:92:18 int literal "8"
+enums.he:92:19 `,`
+enums.he:92:21 int literal "1"
+enums.he:92:22 `]`
+enums.he:92:23 `)`
+enums.he:92:25 `{`
+enums.he:92:27 identifier "insert"
+enums.he:92:33 `(`
+enums.he:92:34 identifier "tree"
+enums.he:92:38 `,`
+enums.he:92:40 identifier "x"
+enums.he:92:41 `,`
+enums.he:92:43 identifier "is_less"
+enums.he:92:50 `)`
+enums.he:92:52 `}`
+enums.he:93:1 identifier "walk" newline
+enums.he:93:5 `(`
+enums.he:93:6 identifier "tree"
+enums.he:93:10 `,`
+enums.he:93:12 identifier "show_int"
+enums.he:93:20 `)`
+enums.he:94:1 `println` newline
+enums.he:94:8 `(`
+enums.he:94:9 string literal "end"
+enums.he:94:14 `)`
+enums.he:97:1 `let` newline
+enums.he:97:5 identifier "maybes"
+enums.he:97:11 `:`
+enums.he:97:13 identifier "list"
+enums.he:97:17 `<`
+enums.he:97:18 identifier "Maybe"
+enums.he:97:23 `<`
+enums.he:97:24 identifier "Maybe"
+enums.he:97:29 `<`
+enums.he:97:30 `string`
+enums.he:97:36 `>`
+enums.he:97:37 `>`
+enums.he:97:38 `>`
+enums.he:97:40 `=`
+enums.he:97:42 `[`
+enums.he:97:43 identifier "Maybe"
+enums.he:97:48 `.`
+enums.he:97:49 identifier "None"
+enums.he:97:53 `,`
+enums.he:97:55 identifier "Maybe"
+enums.he:97:60 `.`
+enums.he:97:61 identifier "Some"
+enums.he:97:65 `(`
+enums.he:97:66 identifier "Maybe"
+enums.he:97:71 `.`
+enums.he:97:72 identifier "None"
+enums.he:97:76 `)`
+enums.he:97:77 `,`
+enums.he:97:79 identifier "Maybe"
+enums.he:97:84 `.`
+enums.he:97:85 identifier "Some"
+enums.he:97:89 `(`
+enums.he:97:90 identifier "Maybe"
+enums.he:97:95 `.`
+enums.he:97:96 identifier "Some"
+enums.he:97:100 `(`
+enums.he:97:101 string literal "deep"
+enums.he:97:107 `)`
+enums.he:97:108 `)`
+enums.he:97:109 `]`
+enums.he:98:1 `for` newline
+enums.he:98:5 `(`
+enums.he:98:6 identifier "maybe"
+enums.he:98:12 identifier "in"
+enums.he:98:15 identifier "maybes"
+enums.he:98:21 `)`
+enums.he:98:23 `{`
+enums.he:98:25 `println`
+enums.he:98:32 `(`
+enums.he:98:33 identifier "or"
+enums.he:98:35 `(`
+enums.he:98:36 identifier "or"
+enums.he:98:38 `(`
+enums.he:98:39 identifier "maybe"
+enums.he:98:44 `,`
+enums.he:98:46 identifier "Maybe"
+enums.he:98:51 `.`
+enums.he:98:52 identifier "Some"
+enums.he:98:56 `(`
+enums.he:98:57 string literal "outer"
+enums.he:98:64 `)`
+enums.he:98:65 `)`
+enums.he:98:66 `,`
+enums.he:98:68 string literal "inner"
+enums.he:98:75 `)`
+enums.he:98:76 `)`
+enums.he:98:78 `}`
+enums.he:99:1 end of file newline
+=== tree
+enums.he:15:6 enum Maybe<T>
+  enums.he:16:5 variant None
+  enums.he:17:5 variant Some
+    enums.he:17:10 field value: T
+enums.he:20:6 enum Result<T, E>
+  enums.he:21:5 variant Ok
+    enums.he:21:8 field value: T
+  enums.he:22:5 variant Failed
+    enums.he:22:12 field error: E
+enums.he:25:6 enum Tree<T>
+  enums.he:26:5 variant Leaf
+  enums.he:27:5 variant Branch
+    enums.he:27:12 field left: *Tree<T>
+    enums.he:27:28 field value: T
+    enums.he:27:38 field right: *Tree<T>
+enums.he:30:4 fn find
+  enums.he:30:9 param xs: list<string>
+  enums.he:30:27 param x: string
+  enums.he:30:4 returns Maybe<int>
+  enums.he:31:5 for i other
+    enums.he:31:22 name xs
+  enums.he:31:5 do
+    enums.he:32:9 if
+      enums.he:32:13 binary `==` at enums.he:32:19
+        enums.he:32:13 name other
+        enums.he:32:22 name x
+    enums.he:32:9 then
+      enums.he:32:27 return
+        enums.he:32:30 call
+          enums.he:32:30 field Some
+            enums.he:32:30 name Maybe
+          enums.he:32:41 name i
+  enums.he:34:5 return
+    enums.he:34:8 field None
+      enums.he:34:8 name Maybe
+enums.he:37:4 fn or<T>
+  enums.he:37:10 param maybe: Maybe<T>
+  enums.he:37:27 param fallback: T
+  enums.he:37:4 returns T
+  enums.he:38:5 match
+    enums.he:38:12 name maybe
+  enums.he:39:9 arm Some value
+    enums.he:39:23 return
+      enums.he:39:26 name value
+  enums.he:40:9 arm None
+    enums.he:40:16 return
+      enums.he:40:19 name fallback
+enums.he:44:4 fn divide
+  enums.he:44:11 param a: int
+  enums.he:44:19 param b: int
+  enums.he:44:4 returns Result<int, string>
+  enums.he:45:5 if
+    enums.he:45:9 binary `==` at enums.he:45:11
+      enums.he:45:9 name b
+      enums.he:45:14 int 0
+  enums.he:45:5 then
+    enums.he:45:19 return
+      enums.he:45:22 call
+        enums.he:45:22 field Failed
+          enums.he:45:22 name Result
+        enums.he:45:36 string "can't divide by zero"
+  enums.he:46:5 return
+    enums.he:46:8 call
+      enums.he:46:8 field Ok
+        enums.he:46:8 name Result
+      enums.he:46:18 binary `/` at enums.he:46:20
+        enums.he:46:18 name a
+        enums.he:46:22 name b
+enums.he:49:4 fn show
+  enums.he:49:9 param result: Result<int, string>
+  enums.he:49:4 returns string
+  enums.he:50:5 match
+    enums.he:50:12 name result
+  enums.he:51:9 arm Ok value
+    enums.he:51:21 return
+      enums.he:51:24 text
+        enums.he:51:24 string "ok "
+        enums.he:51:29 name value
+  enums.he:52:9 arm Failed error
+    enums.he:52:25 return
+      enums.he:52:28 text
+        enums.he:52:28 string "failed: "
+        enums.he:52:38 name error
+enums.he:56:4 fn insert<T>
+  enums.he:56:14 param tree: *Tree<T>
+  enums.he:56:30 param value: T
+  enums.he:56:40 param is_less: func(T, T) -> bool
+  enums.he:56:4 returns void
+  enums.he:57:5 match
+    enums.he:57:12 name tree
+  enums.he:58:9 arm Leaf
+    enums.he:58:16 assign
+      enums.he:58:16 unary `*`
+        enums.he:58:17 name tree
+      enums.he:58:24 call
+        enums.he:58:24 field Branch
+          enums.he:58:24 name Tree
+        enums.he:58:36 new
+          enums.he:58:40 field Leaf
+            enums.he:58:40 name Tree
+        enums.he:58:51 name value
+        enums.he:58:58 new
+          enums.he:58:62 field Leaf
+            enums.he:58:62 name Tree
+  enums.he:59:9 arm Branch left other right
+    enums.he:60:13 if
+      enums.he:60:17 call
+        enums.he:60:17 name is_less
+        enums.he:60:25 name value
+        enums.he:60:32 name other
+    enums.he:60:13 then
+      enums.he:60:42 expression
+        enums.he:60:42 call
+          enums.he:60:42 name insert
+          enums.he:60:49 name left
+          enums.he:60:55 name value
+          enums.he:60:62 name is_less
+    enums.he:60:13 else
+      enums.he:60:73 scope
+        enums.he:60:80 expression
+          enums.he:60:80 call
+            enums.he:60:80 name insert
+            enums.he:60:87 name right
+            enums.he:60:94 name value
+            enums.he:60:101 name is_less
+enums.he:65:4 fn walk<T>
+  enums.he:65:12 param tree: *Tree<T>
+  enums.he:65:28 param visit: func(T) -> void
+  enums.he:65:4 returns void
+  enums.he:66:5 match
+    enums.he:66:12 name tree
+  enums.he:67:9 arm Branch left value right
+    enums.he:68:13 expression
+      enums.he:68:13 call
+        enums.he:68:13 name walk
+        enums.he:68:18 name left
+        enums.he:68:24 name visit
+    enums.he:69:13 expression
+      enums.he:69:13 call
+        enums.he:69:13 name visit
+        enums.he:69:19 name value
+    enums.he:70:13 expression
+      enums.he:70:13 call
+        enums.he:70:13 name walk
+        enums.he:70:18 name right
+        enums.he:70:25 name visit
+  enums.he:72:9 arm Leaf
+enums.he:89:4 fn is_less
+  enums.he:89:12 param a: int
+  enums.he:89:20 param b: int
+  enums.he:89:4 returns bool
+  enums.he:89:38 binary `<` at enums.he:89:40
+    enums.he:89:38 name a
+    enums.he:89:42 name b
+enums.he:90:4 fn show_int
+  enums.he:90:13 param x: int
+  enums.he:90:4 returns void
+  enums.he:90:23 expression
+    enums.he:90:23 builtin `print`
+      enums.he:90:29 text
+        enums.he:90:31 name x
+        enums.he:90:32 string " "
+enums.he:76:5 let words: auto
+  enums.he:76:13 list
+    enums.he:76:14 string "a"
+    enums.he:76:19 string "b"
+enums.he:77:1 expression
+  enums.he:77:1 builtin `println`
+    enums.he:77:9 call
+      enums.he:77:9 name or
+      enums.he:77:12 call
+        enums.he:77:12 name find
+        enums.he:77:17 name words
+        enums.he:77:24 string "b"
+      enums.he:77:30 int -1
+enums.he:78:1 expression
+  enums.he:78:1 builtin `println`
+    enums.he:78:9 call
+      enums.he:78:9 name or
+      enums.he:78:12 call
+        enums.he:78:12 name find
+        enums.he:78:17 name words
+        enums.he:78:24 string "c"
+      enums.he:78:30 int -1
+enums.he:79:1 expression
+  enums.he:79:1 builtin `println`
+    enums.he:79:9 call
+      enums.he:79:9 name or
+      enums.he:79:12 field None
+        enums.he:79:12 name Maybe
+      enums.he:79:24 string "nothing"
+enums.he:80:1 expression
+  enums.he:80:1 builtin `println`
+    enums.he:80:9 call
+      enums.he:80:9 name or
+      enums.he:80:12 call
+        enums.he:80:12 field Some
+          enums.he:80:12 name Maybe
+        enums.he:80:23 string "something"
+      enums.he:80:37 string ""
+enums.he:81:1 expression
+  enums.he:81:1 builtin `println`
+    enums.he:81:9 call
+      enums.he:81:9 name show
+      enums.he:81:14 call
+        enums.he:81:14 name divide
+        enums.he:81:21 int 7
+        enums.he:81:24 int 2
+enums.he:82:1 expression
+  enums.he:82:1 builtin `println`
+    enums.he:82:9 call
+      enums.he:82:9 name show
+      enums.he:82:14 call
+        enums.he:82:14 name divide
+        enums.he:82:21 int 7
+        enums.he:82:24 int 0
+enums.he:85:1 expression
+  enums.he:85:1 builtin `println`
+    enums.he:85:9 binary `==` at enums.he:85:26
+      enums.he:85:9 call
+        enums.he:85:9 name find
+        enums.he:85:14 name words
+        enums.he:85:21 string "a"
+      enums.he:85:29 call
+        enums.he:85:29 field Some
+          enums.he:85:29 name Maybe
+        enums.he:85:40 int 0
+enums.he:86:1 expression
+  enums.he:86:1 builtin `println`
+    enums.he:86:9 binary `==` at enums.he:86:20
+      enums.he:86:9 field None
+        enums.he:86:9 name Maybe
+      enums.he:86:23 call
+        enums.he:86:23 name find
+        enums.he:86:28 name words
+        enums.he:86:35 string "a"
+enums.he:87:1 expression
+  enums.he:87:1 builtin `println`
+    enums.he:87:9 binary `==` at enums.he:87:26
+      enums.he:87:9 call
+        enums.he:87:9 name find
+        enums.he:87:14 name words
+        enums.he:87:21 string "x"
+      enums.he:87:29 field None
+        enums.he:87:29 name Maybe
+enums.he:91:5 let tree: *Tree<int>
+  enums.he:91:24 new
+    enums.he:91:28 field Leaf
+      enums.he:91:28 name Tree
+enums.he:92:1 for x
+  enums.he:92:11 list
+    enums.he:92:12 int 5
+    enums.he:92:15 int 2
+    enums.he:92:18 int 8
+    enums.he:92:21 int 1
+enums.he:92:1 do
+  enums.he:92:27 expression
+    enums.he:92:27 call
+      enums.he:92:27 name insert
+      enums.he:92:34 name tree
+      enums.he:92:40 name x
+      enums.he:92:43 name is_less
+enums.he:93:1 expression
+  enums.he:93:1 call
+    enums.he:93:1 name walk
+    enums.he:93:6 name tree
+    enums.he:93:12 name show_int
+enums.he:94:1 expression
+  enums.he:94:1 builtin `println`
+    enums.he:94:9 string "end"
+enums.he:97:5 let maybes: list<Maybe<Maybe<string>>>
+  enums.he:97:42 list
+    enums.he:97:43 field None
+      enums.he:97:43 name Maybe
+    enums.he:97:55 call
+      enums.he:97:55 field Some
+        enums.he:97:55 name Maybe
+      enums.he:97:66 field None
+        enums.he:97:66 name Maybe
+    enums.he:97:79 call
+      enums.he:97:79 field Some
+        enums.he:97:79 name Maybe
+      enums.he:97:90 call
+        enums.he:97:90 field Some
+          enums.he:97:90 name Maybe
+        enums.he:97:101 string "deep"
+enums.he:98:1 for maybe
+  enums.he:98:15 name maybes
+enums.he:98:1 do
+  enums.he:98:25 expression
+    enums.he:98:25 builtin `println`
+      enums.he:98:33 call
+        enums.he:98:33 name or
+        enums.he:98:36 call
+          enums.he:98:36 name or
+          enums.he:98:39 name maybe
+          enums.he:98:46 call
+            enums.he:98:46 field Some
+              enums.he:98:46 name Maybe
+            enums.he:98:57 string "outer"
+        enums.he:98:68 string "inner"
+=== types
+enums.he:15:6 enum Maybe<T>
+  enums.he:16:5 variant None
+  enums.he:17:5 variant Some
+    enums.he:17:10 field value: T
+enums.he:20:6 enum Result<T, E>
+  enums.he:21:5 variant Ok
+    enums.he:21:8 field value: T
+  enums.he:22:5 variant Failed
+    enums.he:22:12 field error: E
+enums.he:25:6 enum Tree<T>
+  enums.he:26:5 variant Leaf
+  enums.he:27:5 variant Branch
+    enums.he:27:12 field left: *Tree<T>
+    enums.he:27:28 field value: T
+    enums.he:27:38 field right: *Tree<T>
+enums.he:30:4 fn find
+  enums.he:30:9 param xs: list<string>
+  enums.he:30:27 param x: string
+  enums.he:30:4 returns Maybe<int>
+  enums.he:31:5 for i other
+    enums.he:31:22 name xs (variable) : list<string>
+  enums.he:31:5 do
+    enums.he:32:9 if
+      enums.he:32:13 binary `==` at enums.he:32:19 : bool
+        enums.he:32:13 name other (variable) : string
+        enums.he:32:22 name x (variable) : string
+    enums.he:32:9 then
+      enums.he:32:27 return
+        enums.he:32:30 call (variant) : Maybe<int>
+          enums.he:32:30 field Some (variant 1) : Maybe<int>
+            enums.he:32:30 name Maybe (type) : none
+          enums.he:32:41 name i (variable) : int
+  enums.he:34:5 return
+    enums.he:34:8 field None (variant 0) : Maybe<int>
+      enums.he:34:8 name Maybe (type) : none
+enums.he:37:4 fn or<T>
+  enums.he:37:10 param maybe: Maybe<T>
+  enums.he:37:27 param fallback: T
+  enums.he:37:4 returns T
+  enums.he:38:5 match
+    enums.he:38:12 name maybe (variable) : Maybe<T>
+  enums.he:39:9 arm Some value (variant 1)
+    enums.he:39:23 return
+      enums.he:39:26 name value (variable) : T
+  enums.he:40:9 arm None (variant 0)
+    enums.he:40:16 return
+      enums.he:40:19 name fallback (variable) : T
+enums.he:44:4 fn divide
+  enums.he:44:11 param a: int
+  enums.he:44:19 param b: int
+  enums.he:44:4 returns Result<int, string>
+  enums.he:45:5 if
+    enums.he:45:9 binary `==` at enums.he:45:11 : bool
+      enums.he:45:9 name b (variable) : int
+      enums.he:45:14 int 0 : int
+  enums.he:45:5 then
+    enums.he:45:19 return
+      enums.he:45:22 call (variant) : Result<int, string>
+        enums.he:45:22 field Failed (variant 1) : Result<int, string>
+          enums.he:45:22 name Result (type) : none
+        enums.he:45:36 string "can't divide by zero" : string
+  enums.he:46:5 return
+    enums.he:46:8 call (variant) : Result<int, string>
+      enums.he:46:8 field Ok (variant 0) : Result<int, string>
+        enums.he:46:8 name Result (type) : none
+      enums.he:46:18 binary `/` at enums.he:46:20 : int
+        enums.he:46:18 name a (variable) : int
+        enums.he:46:22 name b (variable) : int
+enums.he:49:4 fn show
+  enums.he:49:9 param result: Result<int, string>
+  enums.he:49:4 returns string
+  enums.he:50:5 match
+    enums.he:50:12 name result (variable) : Result<int, string>
+  enums.he:51:9 arm Ok value (variant 0)
+    enums.he:51:21 return
+      enums.he:51:24 text : string
+        enums.he:51:24 string "ok " : string
+        enums.he:51:29 name value (variable) : int
+  enums.he:52:9 arm Failed error (variant 1)
+    enums.he:52:25 return
+      enums.he:52:28 text : string
+        enums.he:52:28 string "failed: " : string
+        enums.he:52:38 name error (variable) : string
+enums.he:56:4 fn insert<T>
+  enums.he:56:14 param tree: *Tree<T>
+  enums.he:56:30 param value: T
+  enums.he:56:40 param is_less: func(T, T) -> bool
+  enums.he:56:4 returns void
+  enums.he:57:5 match
+    enums.he:57:12 name tree (variable) : *Tree<T>
+  enums.he:58:9 arm Leaf (variant 0)
+    enums.he:58:16 assign
+      enums.he:58:16 unary `*` : Tree<T>
+        enums.he:58:17 name tree (variable) : *Tree<T>
+      enums.he:58:24 call (variant) : Tree<T>
+        enums.he:58:24 field Branch (variant 1) : Tree<T>
+          enums.he:58:24 name Tree (type) : none
+        enums.he:58:36 new : *Tree<T>
+          enums.he:58:40 field Leaf (variant 0) : Tree<T>
+            enums.he:58:40 name Tree (type) : none
+        enums.he:58:51 name value (variable) : T
+        enums.he:58:58 new : *Tree<T>
+          enums.he:58:62 field Leaf (variant 0) : Tree<T>
+            enums.he:58:62 name Tree (type) : none
+  enums.he:59:9 arm Branch left other right (variant 1)
+    enums.he:60:13 if
+      enums.he:60:17 call (function) : bool
+        enums.he:60:17 name is_less (variable) : func(T, T) -> bool
+        enums.he:60:25 name value (variable) : T
+        enums.he:60:32 name other (variable) : T
+    enums.he:60:13 then
+      enums.he:60:42 expression
+        enums.he:60:42 call (function) : void
+          enums.he:60:42 name insert (function<T>) : func(*Tree<T>, T, func(T, T) -> bool) -> void
+          enums.he:60:49 name left (variable) : *Tree<T>
+          enums.he:60:55 name value (variable) : T
+          enums.he:60:62 name is_less (variable) : func(T, T) -> bool
+    enums.he:60:13 else
+      enums.he:60:73 scope
+        enums.he:60:80 expression
+          enums.he:60:80 call (function) : void
+            enums.he:60:80 name insert (function<T>) : func(*Tree<T>, T, func(T, T) -> bool) -> void
+            enums.he:60:87 name right (variable) : *Tree<T>
+            enums.he:60:94 name value (variable) : T
+            enums.he:60:101 name is_less (variable) : func(T, T) -> bool
+enums.he:65:4 fn walk<T>
+  enums.he:65:12 param tree: *Tree<T>
+  enums.he:65:28 param visit: func(T) -> void
+  enums.he:65:4 returns void
+  enums.he:66:5 match
+    enums.he:66:12 name tree (variable) : *Tree<T>
+  enums.he:67:9 arm Branch left value right (variant 1)
+    enums.he:68:13 expression
+      enums.he:68:13 call (function) : void
+        enums.he:68:13 name walk (function<T>) : func(*Tree<T>, func(T) -> void) -> void
+        enums.he:68:18 name left (variable) : *Tree<T>
+        enums.he:68:24 name visit (variable) : func(T) -> void
+    enums.he:69:13 expression
+      enums.he:69:13 call (function) : void
+        enums.he:69:13 name visit (variable) : func(T) -> void
+        enums.he:69:19 name value (variable) : T
+    enums.he:70:13 expression
+      enums.he:70:13 call (function) : void
+        enums.he:70:13 name walk (function<T>) : func(*Tree<T>, func(T) -> void) -> void
+        enums.he:70:18 name right (variable) : *Tree<T>
+        enums.he:70:25 name visit (variable) : func(T) -> void
+  enums.he:72:9 arm Leaf (variant 0)
+enums.he:89:4 fn is_less
+  enums.he:89:12 param a: int
+  enums.he:89:20 param b: int
+  enums.he:89:4 returns bool
+  enums.he:89:38 binary `<` at enums.he:89:40 : bool
+    enums.he:89:38 name a (variable) : int
+    enums.he:89:42 name b (variable) : int
+enums.he:90:4 fn show_int
+  enums.he:90:13 param x: int
+  enums.he:90:4 returns void
+  enums.he:90:23 expression
+    enums.he:90:23 builtin `print` : void
+      enums.he:90:29 text : string
+        enums.he:90:31 name x (variable) : int
+        enums.he:90:32 string " " : string
+enums.he:76:5 let words: auto
+  enums.he:76:13 list : list<string>
+    enums.he:76:14 string "a" : string
+    enums.he:76:19 string "b" : string
+enums.he:77:1 expression
+  enums.he:77:1 builtin `println` : void
+    enums.he:77:9 call (function) : int
+      enums.he:77:9 name or (function<int>) : func(Maybe<int>, int) -> int
+      enums.he:77:12 call (function) : Maybe<int>
+        enums.he:77:12 name find (function) : func(list<string>, string) -> Maybe<int>
+        enums.he:77:17 name words (variable) : list<string>
+        enums.he:77:24 string "b" : string
+      enums.he:77:30 int -1 : int
+enums.he:78:1 expression
+  enums.he:78:1 builtin `println` : void
+    enums.he:78:9 call (function) : int
+      enums.he:78:9 name or (function<int>) : func(Maybe<int>, int) -> int
+      enums.he:78:12 call (function) : Maybe<int>
+        enums.he:78:12 name find (function) : func(list<string>, string) -> Maybe<int>
+        enums.he:78:17 name words (variable) : list<string>
+        enums.he:78:24 string "c" : string
+      enums.he:78:30 int -1 : int
+enums.he:79:1 expression
+  enums.he:79:1 builtin `println` : void
+    enums.he:79:9 call (function) : string
+      enums.he:79:9 name or (function<string>) : func(Maybe<string>, string) -> string
+      enums.he:79:12 field None (variant 0) : Maybe<string>
+        enums.he:79:12 name Maybe (type) : none
+      enums.he:79:24 string "nothing" : string
+enums.he:80:1 expression
+  enums.he:80:1 builtin `println` : void
+    enums.he:80:9 call (function) : string
+      enums.he:80:9 name or (function<string>) : func(Maybe<string>, string) -> string
+      enums.he:80:12 call (variant) : Maybe<string>
+        enums.he:80:12 field Some (variant 1) : Maybe<string>
+          enums.he:80:12 name Maybe (type) : none
+        enums.he:80:23 string "something" : string
+      enums.he:80:37 string "" : string
+enums.he:81:1 expression
+  enums.he:81:1 builtin `println` : void
+    enums.he:81:9 call (function) : string
+      enums.he:81:9 name show (function) : func(Result<int, string>) -> string
+      enums.he:81:14 call (function) : Result<int, string>
+        enums.he:81:14 name divide (function) : func(int, int) -> Result<int, string>
+        enums.he:81:21 int 7 : int
+        enums.he:81:24 int 2 : int
+enums.he:82:1 expression
+  enums.he:82:1 builtin `println` : void
+    enums.he:82:9 call (function) : string
+      enums.he:82:9 name show (function) : func(Result<int, string>) -> string
+      enums.he:82:14 call (function) : Result<int, string>
+        enums.he:82:14 name divide (function) : func(int, int) -> Result<int, string>
+        enums.he:82:21 int 7 : int
+        enums.he:82:24 int 0 : int
+enums.he:85:1 expression
+  enums.he:85:1 builtin `println` : void
+    enums.he:85:9 binary `==` at enums.he:85:26 : bool
+      enums.he:85:9 call (function) : Maybe<int>
+        enums.he:85:9 name find (function) : func(list<string>, string) -> Maybe<int>
+        enums.he:85:14 name words (variable) : list<string>
+        enums.he:85:21 string "a" : string
+      enums.he:85:29 call (variant) : Maybe<int>
+        enums.he:85:29 field Some (variant 1) : Maybe<int>
+          enums.he:85:29 name Maybe (type) : none
+        enums.he:85:40 int 0 : int
+enums.he:86:1 expression
+  enums.he:86:1 builtin `println` : void
+    enums.he:86:9 binary `==` at enums.he:86:20 : bool
+      enums.he:86:9 field None (variant 0) : Maybe<int>
+        enums.he:86:9 name Maybe (type) : none
+      enums.he:86:23 call (function) : Maybe<int>
+        enums.he:86:23 name find (function) : func(list<string>, string) -> Maybe<int>
+        enums.he:86:28 name words (variable) : list<string>
+        enums.he:86:35 string "a" : string
+enums.he:87:1 expression
+  enums.he:87:1 builtin `println` : void
+    enums.he:87:9 binary `==` at enums.he:87:26 : bool
+      enums.he:87:9 call (function) : Maybe<int>
+        enums.he:87:9 name find (function) : func(list<string>, string) -> Maybe<int>
+        enums.he:87:14 name words (variable) : list<string>
+        enums.he:87:21 string "x" : string
+      enums.he:87:29 field None (variant 0) : Maybe<int>
+        enums.he:87:29 name Maybe (type) : none
+enums.he:91:5 let tree: *Tree<int>
+  enums.he:91:24 new : *Tree<int>
+    enums.he:91:28 field Leaf (variant 0) : Tree<int>
+      enums.he:91:28 name Tree (type) : none
+enums.he:92:1 for x
+  enums.he:92:11 list : list<int>
+    enums.he:92:12 int 5 : int
+    enums.he:92:15 int 2 : int
+    enums.he:92:18 int 8 : int
+    enums.he:92:21 int 1 : int
+enums.he:92:1 do
+  enums.he:92:27 expression
+    enums.he:92:27 call (function) : void
+      enums.he:92:27 name insert (function<int>) : func(*Tree<int>, int, func(int, int) -> bool) -> void
+      enums.he:92:34 name tree (variable) : *Tree<int>
+      enums.he:92:40 name x (variable) : int
+      enums.he:92:43 name is_less (function) : func(int, int) -> bool
+enums.he:93:1 expression
+  enums.he:93:1 call (function) : void
+    enums.he:93:1 name walk (function<int>) : func(*Tree<int>, func(int) -> void) -> void
+    enums.he:93:6 name tree (variable) : *Tree<int>
+    enums.he:93:12 name show_int (function) : func(int) -> void
+enums.he:94:1 expression
+  enums.he:94:1 builtin `println` : void
+    enums.he:94:9 string "end" : string
+enums.he:97:5 let maybes: list<Maybe<Maybe<string>>>
+  enums.he:97:42 list : list<Maybe<Maybe<string>>>
+    enums.he:97:43 field None (variant 0) : Maybe<Maybe<string>>
+      enums.he:97:43 name Maybe (type) : none
+    enums.he:97:55 call (variant) : Maybe<Maybe<string>>
+      enums.he:97:55 field Some (variant 1) : Maybe<Maybe<string>>
+        enums.he:97:55 name Maybe (type) : none
+      enums.he:97:66 field None (variant 0) : Maybe<string>
+        enums.he:97:66 name Maybe (type) : none
+    enums.he:97:79 call (variant) : Maybe<Maybe<string>>
+      enums.he:97:79 field Some (variant 1) : Maybe<Maybe<string>>
+        enums.he:97:79 name Maybe (type) : none
+      enums.he:97:90 call (variant) : Maybe<string>
+        enums.he:97:90 field Some (variant 1) : Maybe<string>
+          enums.he:97:90 name Maybe (type) : none
+        enums.he:97:101 string "deep" : string
+enums.he:98:1 for maybe
+  enums.he:98:15 name maybes (variable) : list<Maybe<Maybe<string>>>
+enums.he:98:1 do
+  enums.he:98:25 expression
+    enums.he:98:25 builtin `println` : void
+      enums.he:98:33 call (function) : string
+        enums.he:98:33 name or (function<string>) : func(Maybe<string>, string) -> string
+        enums.he:98:36 call (function) : Maybe<string>
+          enums.he:98:36 name or (function<Maybe<string>>) : func(Maybe<Maybe<string>>, Maybe<string>) -> Maybe<string>
+          enums.he:98:39 name maybe (variable) : Maybe<Maybe<string>>
+          enums.he:98:46 call (variant) : Maybe<string>
+            enums.he:98:46 field Some (variant 1) : Maybe<string>
+              enums.he:98:46 name Maybe (type) : none
+            enums.he:98:57 string "outer" : string
+        enums.he:98:68 string "inner" : string

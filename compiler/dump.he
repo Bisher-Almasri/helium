@@ -43,12 +43,12 @@ fn dump_program(program: *Program, types: bool) -> string {
     let d = Dumper { out: [], types: types }
 
     for (decl in program.structs) {
-        dump_line(d, 0, decl.name.loc, "struct " + decl.name.value)
+        dump_line(d, 0, decl.name.loc, "struct " + decl.name.value + show_type_params(decl.type_params))
         dump_fields(d, 1, decl.fields)
     }
 
     for (decl in program.enums) {
-        dump_line(d, 0, decl.name.loc, "enum " + decl.name.value)
+        dump_line(d, 0, decl.name.loc, "enum " + decl.name.value + show_type_params(decl.type_params))
         for (variant in decl.variants) {
             dump_line(d, 1, variant.name.loc, "variant " + variant.name.value)
             dump_fields(d, 2, variant.fields)
@@ -93,7 +93,7 @@ fn dump_fields(d: Dumper, depth: int, fields: list<FieldDecl>) {
 fn dump_function(d: Dumper, function: *Function) {
     let start = "fn "
     if (function.is_extern) { start = "extern fn " }
-    dump_line(d, 0, function.name.loc, start + function.name.value)
+    dump_line(d, 0, function.name.loc, start + full_name(function) + show_type_params(function.type_params))
     for (param in function.params) {
         dump_line(d, 1, param.name.loc, "param " + param.name.value + ": " + show_type(param.type))
     }
@@ -238,6 +238,11 @@ fn dump_expr(d: Dumper, depth: int, expr: *Expr) {
     }
 }
 
+fn type_args(types: list<*Type>) -> string {
+    if (types.len == 0) { -> "" }
+    -> "<" + show_types(types) + ">"
+}
+
 // The expression without its type and the expressions in it
 fn describe_expr(d: Dumper, expr: *Expr) -> string {
     match (expr.kind) {
@@ -250,7 +255,7 @@ fn describe_expr(d: Dumper, expr: *Expr) -> string {
         Name(node) {
             let kind = "type"
             if (node.variable) { kind = "variable" } elif (node.constant) { kind = "constant" } elif (node.function) { kind = "function" }
-            -> "name " + node.name + note(d, kind)
+            -> "name " + node.name + note(d, kind + type_args(node.type_args))
         }
         Field(node) {
             let kind = ""
@@ -258,6 +263,7 @@ fn describe_expr(d: Dumper, expr: *Expr) -> string {
                 StructField(index) { kind = "field " + string(index) }
                 Length { kind = "length" }
                 Data { kind = "data" }
+                Method { kind = "method" }
                 Variant(variant) { kind = "variant " + string(variant.index) }
             }
             -> "field " + node.name.value + note(d, kind)
@@ -276,6 +282,7 @@ fn describe_expr(d: Dumper, expr: *Expr) -> string {
                 Variant { kind = "variant" }
                 Push { kind = "push" }
                 Pop { kind = "pop" }
+                Method { kind = "method" + type_args(node.type_args) }
             }
             -> "call" + note(d, kind)
         }

@@ -7,8 +7,8 @@
 const path = require('path');
 const he = require('./analyzer');
 
-const isMember = (symbol) => symbol.kind === 'field' || symbol.kind === 'variant';
-const isLocal = (symbol) => symbol.kind === 'variable' || symbol.kind === 'parameter';
+const isMember = (symbol) => ['field', 'variant', 'method'].includes(symbol.kind);
+const isLocal = (symbol) => ['variable', 'parameter', 'typeParameter'].includes(symbol.kind);
 
 // Lives as long as no file changes. `read(file)` returns a file's text, or null. `home` is the
 // directory that `use <...>` starts from, or null if it isn't known.
@@ -52,7 +52,7 @@ class Project {
 
     imports(file) {
         return this.files(file).slice(1).flatMap((other) =>
-            this.analyzeAlone(other).symbols.filter((s) => ['function', 'constant', 'struct', 'enum'].includes(s.kind)));
+            this.analyzeAlone(other).symbols.filter((s) => ['function', 'method', 'constant', 'struct', 'enum'].includes(s.kind)));
     }
 
     analyze(file) {
@@ -116,7 +116,7 @@ class Project {
         const others = [...analysis.symbols, ...this.imports(symbol.file)];
         return others.some((s) => {
             if (s.name !== name || isSame(s, symbol) || isMember(s) !== isMember(symbol) || isType(s) !== isType(symbol)) return false;
-            if (isMember(s)) return isSame(s.container, symbol.container);
+            if (isMember(s)) return !!s.container && !!symbol.container && isSame(s.container, symbol.container);
             return s.scopeEnd === symbol.scopeEnd || (!isLocal(s) && !isLocal(symbol));
         });
     }

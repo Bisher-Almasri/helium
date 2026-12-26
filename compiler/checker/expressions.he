@@ -6,6 +6,7 @@ use "../tree/tree.he"
 use "calls.he"
 use "checker.he"
 use "constants.he"
+use "generics.he"
 use "names.he"
 use "operators.he"
 
@@ -74,9 +75,10 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             if (node.constant) { -> check_const(c, node.constant) }
             node.function = find_function(c, node.name)
             if (!node.function) { -> fail_undeclared(c, loc, node.name) }
+            if (node.function.type_params.len > 0) { -> check_generic_value(c, loc, node, expected) }
             -> node.function.type
         }
-        Field(node) { -> check_field(c, loc, node, false) }
+        Field(node) { -> check_field(c, loc, node, expected) }
         Index(base, index) {
             let type = check_expr(c, base, null)
             check_expecting(c, index, new_type(TypeKind.Int))
@@ -94,7 +96,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             if (to) { check_expecting(c, to, new_type(TypeKind.Int)) }
             -> new_type(TypeKind.String)
         }
-        Call(node) { -> check_call(c, loc, node) }
+        Call(node) { -> check_call(c, loc, node, expected) }
         Builtin(function, arg) {
             let type = check_expr(c, arg, null)
             if (function == Tok.Exit) {
@@ -110,7 +112,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
         }
         List(items) { -> check_list(c, loc, items, expected) }
         Struct(node) {
-            check_struct_expr(c, loc, node)
+            node.type = check_struct_expr(c, loc, node, expected)
             -> node.type
         }
         New(value) {
@@ -167,38 +169,45 @@ fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Ty
     -> new_type_of(TypeKind.List, elem)
 }
 
-fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr) {
-    let type = node.type
-    if (type.kind != TypeKind.Struct) {
-        if (!is_unknown(type)) { fail(c, loc, "`" + type.name + "` is not a struct") }
-        for (field in node.fields) {
-            check_expr(c, field.value, new_type(TypeKind.Unknown))
+fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr, expected: *Type) -> *Type {
+    let name = node.type.name
+    let decl = find_struct(c, name)
+    if (!decl) {
+        if (find_enum(c, name)) {
+            fail(c, loc, "`{name}` is not a struct")
+        } else {
+            fail(c, loc, "there is no type named `{name}`")
         }
-        ->
+        for (field in node.fields) { check_expr(c, field.value, new_type(TypeKind.Unknown)) }
+        -> new_type(TypeKind.Unknown)
     }
 
-    let fields = type.struct_decl.fields
     let is_set: list<bool> = []
-    while (is_set.len < fields.len) { is_set.push(false) }
-
-    for (i in 0..node.fields.len) {
-        let name = node.fields[i].name
+    for (_ in decl.fields) { is_set.push(false) }
+    let values: list<*Expr> = []
+    let types: list<*Type> = []
+    for (i, field in node.fields) {
         let index = 0
-        while (index < fields.len && fields[index].name.value != name.value) { index += 1 }
-        if (index == fields.len) {
-            fail(c, name.loc, type.name + " has no field `" + name.value + "`")
-            check_expr(c, node.fields[i].value, new_type(TypeKind.Unknown))
+        while (index < decl.fields.len && decl.fields[index].name.value != field.name.value) { index += 1 }
+        if (index == decl.fields.len) {
+            fail(c, field.name.loc, "{name} has no field `{field.name.value}`")
+            check_expr(c, field.value, new_type(TypeKind.Unknown))
         } else {
-            if (is_set[index]) { fail(c, name.loc, "`" + name.value + "` is already set") }
+            if (is_set[index]) { fail(c, field.name.loc, "`{field.name.value}` is already set") }
             is_set[index] = true
             node.fields[i].index = index
-            check_expecting(c, node.fields[i].value, fields[index].type)
+            values.push(field.value)
+            types.push(decl.fields[index].type)
         }
     }
 
-    for (i, field in fields) {
-        if (!is_set[i]) { fail(c, loc, "missing the field `" + field.name.value + "`") }
+    let own_type = type_of_struct(decl)
+    let bindings = new_bindings(decl.type_params)
+    infer(c, loc, name, values, types, bindings, own_type, expected)
+    for (i, field in decl.fields) {
+        if (!is_set[i]) { fail(c, loc, "missing the field `{field.name.value}`") }
     }
+    -> substitute(own_type, bindings)
 }
 
 fn check_cast(c: *Checker, loc: Loc, type: *Type, args: list<*Expr>) {

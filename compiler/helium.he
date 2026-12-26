@@ -90,10 +90,12 @@ fn parse_options(words: list<string>) -> Options {
 }
 
 // Reads and checks a program, and returns its IR. Stops if it has errors.
-fn compile(path: string) -> string = generate(read_program(path))
-
-fn read_program(path: string) -> *Program {
+fn compile(path: string) -> string {
     let errors = new_errors()
+    -> generate(read_program(path, errors), errors)
+}
+
+fn read_program(path: string, errors: Errors) -> *Program {
     let program = load_program(path, errors)
     check_program(program, errors)
     -> program
@@ -166,7 +168,8 @@ if (!is_file(options.path)) {
 if (options.command == "run") {
     exit(build_and_run(options))
 } elif (options.command == "check") {
-    read_program(options.path)
+    // Some errors in generic code only show up when making the copies of it.
+    compile(options.path)
 } elif (options.command == "dump") {
     dump(options.path, options.stage)
 } else {

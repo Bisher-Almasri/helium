@@ -4,7 +4,9 @@ use <std.map>
 use "../errors.he"
 use "../tokens/token.he"
 use "../tree/tree.he"
+use "calls.he"
 use "checker.he"
+use "expressions.he"
 use "names.he"
 
 fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
@@ -41,20 +43,36 @@ fn check_type_decls(c: *Checker) {
         type.enum_decl = find_enum(c, type.name)
         if (type.struct_decl) {
             type.kind = TypeKind.Struct
+            check_type_args(c, type, type.struct_decl.type_params)
         } elif (type.enum_decl) {
             type.kind = TypeKind.Enum
+            check_type_args(c, type, type.enum_decl.type_params)
         } else {
             type.kind = TypeKind.Unknown
             fail(c, type.loc, "there is no type named `" + type.name + "`")
         }
     }
 
-    for (decl in program.structs) {
-        check_struct_size(c, decl)
+    let finite = string_set()
+    for (decl in program.structs) { check_size(c, with_marked_params(type_of_struct(decl)), finite, []) }
+    for (decl in program.enums) { check_size(c, with_marked_params(type_of_enum(decl)), finite, []) }
+}
+
+// check_size compares types by name, so a type parameter `T` mustn't look like a struct called `T`.
+fn with_marked_params(type: *Type) -> *Type {
+    for (arg in type.args) { arg.name = "?" + arg.name }
+    -> type
+}
+
+// Checks that a type has as many arguments as its declaration has type parameters.
+fn check_type_args(c: *Checker, type: *Type, params: list<*TypeParam>) {
+    if (type.args.len == params.len) { -> }
+    if (params.len == 0) {
+        fail(c, type.loc, "`{type.name}` isn't generic, so it can't have types in `<>`")
+    } else {
+        fail(c, type.loc, "`{type.name}` needs {show_count(params.len, "type")}, as in `{type.name}{show_type_params(params)}`")
     }
-    for (decl in program.enums) {
-        check_enum_size(c, decl)
-    }
+    type.kind = TypeKind.Unknown
 }
 
 // Adds a name to a set of declarations of some kind, or reports an error if it is already there.
@@ -73,48 +91,59 @@ fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
     }
 }
 
-// These reject types that contain themselves. Going through a pointer or a list is fine.
-fn check_struct_size(c: *Checker, decl: *StructDecl) {
-    if (decl.size_check == Progress.Done) { -> }
-    if (decl.size_check == Progress.Busy) {
-        fail_infinite(c, decl.name)
+// Reports a struct or enum that contains itself. Going through a pointer or a list is fine. `finite` are the
+// types that are known to be, and `outer` are the ones that this one is in.
+fn check_size(c: *Checker, type: *Type, finite: StringSet, outer: list<string>) {
+    if (type.kind != TypeKind.Struct && type.kind != TypeKind.Enum) { -> }
+    if (is_infinite(type)) { -> }
+    // A generic type can contain itself with ever larger arguments, and never come back to the same type.
+    if (is_huge(type)) {
+        fail_infinite(c, type)
         ->
     }
-    decl.size_check = Progress.Busy
-    check_field_sizes(c, decl.fields)
-    decl.size_check = Progress.Done
-}
+    let name = show_type(type)
+    if (string_set_has(finite, name)) { -> }
 
-fn check_enum_size(c: *Checker, decl: *EnumDecl) {
-    if (decl.size_check == Progress.Done) { -> }
-    if (decl.size_check == Progress.Busy) {
-        fail_infinite(c, decl.name)
+    let is_repeated = false
+    for (other in outer) { is_repeated = is_repeated || other == name }
+    if (is_repeated) {
+        fail_infinite(c, type)
         ->
     }
-    decl.size_check = Progress.Busy
-    for (variant in decl.variants) {
-        check_field_sizes(c, variant.fields)
-    }
-    decl.size_check = Progress.Done
-}
 
-fn fail_infinite(c: *Checker, name: Token) {
-    let quoted = "`" + name.value + "`"
-    fail(c, name.loc, quoted + " contains itself, so it would be infinitely large; use a pointer (`*" + name.value + "`)")
-}
-
-fn check_field_sizes(c: *Checker, fields: list<FieldDecl>) {
-    for (field in fields) {
-        let type = field.type
-        if (type.kind == TypeKind.Struct) {
-            check_struct_size(c, type.struct_decl)
-        } elif (type.kind == TypeKind.Enum) {
-            check_enum_size(c, type.enum_decl)
+    outer.push(name)
+    let bindings = bindings_of(type)
+    if (type.kind == TypeKind.Struct) {
+        for (field in type.struct_decl.fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
+    } else {
+        for (variant in type.enum_decl.variants) {
+            for (field in variant.fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
         }
     }
+    outer.pop()
+    string_set_add(finite, name)
+}
+
+fn is_infinite(type: *Type) -> bool {
+    if (type.kind == TypeKind.Struct) { -> type.struct_decl.is_infinite }
+    -> type.enum_decl.is_infinite
+}
+
+fn fail_infinite(c: *Checker, type: *Type) {
+    let name = no_token()
+    if (type.kind == TypeKind.Struct) {
+        type.struct_decl.is_infinite = true
+        name = type.struct_decl.name
+    } else {
+        type.enum_decl.is_infinite = true
+        name = type.enum_decl.name
+    }
+    c.has_infinite_type = true
+    fail(c, name.loc, "`{name.value}` contains itself, so it would be infinitely large; use a pointer (`*{name.value}`)")
 }
 
 fn check_signature(c: *Checker, function: *Function) {
+    if (function.receiver.value != "") { check_method(c, function) }
     if (!function.is_extern) { -> }
     for (param in function.params) {
         check_c_type(c, param.name.loc, param.type)
@@ -135,4 +164,30 @@ fn is_same_extern(a: *Function, b: *Function) -> bool {
         if (!same_type(param.type, b.params[i].type)) { -> false }
     }
     -> true
+}
+
+// Checks that a method belongs to a type, and takes a value of it.
+fn check_method(c: *Checker, function: *Function) {
+    let receiver = function.receiver
+    let name = function.name
+    let struct_decl = find_struct(c, receiver.value)
+    if (!struct_decl && !find_enum(c, receiver.value)) {
+        fail(c, receiver.loc, "there is no struct or enum named `{receiver.value}`")
+        ->
+    }
+    if (struct_decl) {
+        for (field in struct_decl.fields) {
+            if (field.name.value == name.value) { fail_declared_twice(c, "field", name, field.name) }
+        }
+    }
+
+    let has_self = false
+    if (function.params.len > 0) {
+        let self_type = pointee(function.params[0].type)
+        let is_declared = self_type.kind == TypeKind.Struct || self_type.kind == TypeKind.Enum
+        has_self = is_declared && self_type.name == receiver.value || is_unknown(self_type)
+    }
+    if (!has_self) {
+        fail(c, name.loc, "the first parameter of a method has to be the value it is called on, as in `self: *{receiver.value}`")
+    }
 }

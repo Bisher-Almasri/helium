@@ -199,6 +199,59 @@ match (2 + 2) {
 }
 ```
 
+**Methods** are functions that belong to a struct or enum. The value before the dot becomes the first parameter:
+a pointer to it or a copy of it, whichever the method asks for. If it is a pointer, the method can change the
+original.
+
+```he
+struct Point {
+    x: int
+    y: int
+}
+
+fn Point.move(self: *Point, dx: int) { self.x += dx }
+fn Point.is_origin(self: Point) -> bool = self.x == 0 && self.y == 0
+
+let p = Point { x: -1, y: 0 }
+p.move(1)
+println(p.is_origin())  // true
+```
+
+Don't keep such a pointer after the method returns, unless the value was made with `new`: a variable is gone when
+its function ends.
+
+**Generics** work with any type. In a declaration, the names in `<>` stand for types; where it is used, Helium
+works out which ones from the arguments, or from the type that the result should have.
+
+```he
+struct Pair<A, B> {
+    first: A
+    second: B
+}
+
+enum Maybe<T> {
+    None
+    Some(value: T)
+}
+
+fn find<T>(xs: list<T>, matches: func(T) -> bool) -> Maybe<T> {
+    for (x in xs) {
+        if (matches(x)) { -> Maybe.Some(x) }
+    }
+    -> Maybe.None
+}
+
+fn Pair.flip<A, B>(self: Pair<A, B>) -> Pair<B, A> = Pair { first: self.second, second: self.first }
+
+fn is_big(x: int) -> bool = x > 10
+let found = find([5, 20], is_big)            // a Maybe<int>
+let nothing: Maybe<string> = Maybe.None      // only the annotation says which type
+println(Pair { first: 1, second: "a" }.flip().first)  // a
+```
+
+Generic code can't assume anything about a `T`: it can store, pass and return one, but not add, compare or print
+it. Pass a function for that, like `matches` above.
+
 **Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and
 `use <std.io>` is part of the standard library. They can only contain declarations. All files share
 one namespace.

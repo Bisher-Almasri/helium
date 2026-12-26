@@ -20,6 +20,7 @@ struct Checker {
     scopes: list<VariableTable> // innermost last
     function: *Function         // null in top-level code
     loop_has_break: list<bool>  // one item per enclosing loop
+    has_infinite_type: bool
 }
 
 // Reports an error. The result is for expressions that can't have any other type because of it.
@@ -41,19 +42,22 @@ fn check_program(program: *Program, errors: Errors) {
         scopes: []
         function: null
         loop_has_break: []
+        has_infinite_type: false
     }
     check_type_decls(c)
+    // The rest looks through all fields of a type, which would never end.
+    if (c.has_infinite_type) { stop_if_errors(errors) }
 
     // Collect every function first, so that they can be called before they are declared.
     for (function in program.functions) {
-        let name = function.name
+        let name = full_name(function)
         check_signature(c, function)
-        let first = find_function(c, name.value)
+        let first = find_function(c, name)
         if (first) {
-            if (!is_same_extern(first, function)) { fail_declared_twice(c, "function", name, first.name) }
+            if (!is_same_extern(first, function)) { fail_declared_twice(c, "function", function.name, first.name) }
             function.is_repeated = true
         } else {
-            key_add(c.functions.names, name.value)
+            key_add(c.functions.names, name)
             c.functions.decls.push(function)
         }
     }

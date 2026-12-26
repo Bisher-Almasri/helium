@@ -12,7 +12,9 @@ struct Param {
 }
 
 struct Function {
+    receiver: Token // the type that a method is for, as in `fn Point.length`; its value is empty for others
     name: Token
+    type_params: list<*TypeParam>
     params: list<*Param>
     ret: *Type
     // The Func type that callers see. In an extern function, the params and ret may say `c_int` where this
@@ -24,6 +26,13 @@ struct Function {
     body_expr: *Expr // fn f() -> int = expr
     // Whether this repeats an earlier `extern fn`; filled in by the checker
     is_repeated: bool
+    copies: int // how many the generator has made, if it is generic
+}
+
+// How an error refers to it. Unlike `name`, this is different for every function.
+fn full_name(function: *Function) -> string {
+    if (function.receiver.value == "") { -> function.name.value }
+    -> function.receiver.value + "." + function.name.value
 }
 
 // const name = value
@@ -42,19 +51,27 @@ struct FieldDecl {
 
 struct StructDecl {
     name: Token
+    type_params: list<*TypeParam>
     fields: list<FieldDecl>
-    size_check: Progress
+    is_infinite: bool // contains itself; filled in by the checker
 }
 
 struct EnumDecl {
     name: Token
+    type_params: list<*TypeParam>
     variants: list<*Variant>
-    size_check: Progress
+    is_infinite: bool // as in StructDecl
 }
 
-// How far the checker is with a declaration that could depend on itself: the size of a type, or the value of
-// a constant
+// How far the checker is with a constant, whose value could depend on itself
 enum Progress { Todo, Busy, Done }
+
+// The types of fields, in a struct or enum whose type parameters stand for `bindings`
+fn field_types(fields: list<FieldDecl>, bindings: Bindings) -> list<*Type> {
+    let types: list<*Type> = []
+    for (field in fields) { types.push(substitute(field.type, bindings)) }
+    -> types
+}
 
 struct Variant {
     name: Token

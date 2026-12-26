@@ -60,7 +60,7 @@ fn parse_unary(p: *Parser) -> *Expr {
     while (!at_expr_end(p)) {
         if (accept(p, Tok.OpenParen)) {
             let args = parse_list(p, Tok.CloseParen)
-            let node = new CallExpr { callee: expr, args: args, kind: CallKind.Function }
+            let node = new CallExpr { callee: expr, args: args, kind: CallKind.Function, type_args: [] }
             expr = new_expr(expr.loc, ExprKind.Call(node))
         } elif (accept(p, Tok.OpenSquare)) {
             expr = parse_index(p, expr)
@@ -203,7 +203,7 @@ fn parse_struct_expr(p: *Parser, name: Token) -> *Expr {
     }
     expect(p, Tok.CloseBrace)
     p.bracket_depth = outer_depth
-    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(p, name), fields: fields }))
+    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(name), fields: fields }))
 }
 
 fn int_value(p: *Parser, token: Token, negative: bool) -> int {

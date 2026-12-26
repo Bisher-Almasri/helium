@@ -1,0 +1,98 @@
+//! out: 1
+//! out: -1
+//! out: nothing
+//! out: something
+//! out: ok 3
+//! out: failed: can't divide by zero
+//! out: true
+//! out: false
+//! out: true
+//! out: 1 2 5 8 end
+//! out: outer
+//! out: inner
+//! out: deep
+
+enum Maybe<T> {
+    None
+    Some(value: T)
+}
+
+enum Result<T, E> {
+    Ok(value: T)
+    Failed(error: E)
+}
+
+enum Tree<T> {
+    Leaf
+    Branch(left: *Tree<T>, value: T, right: *Tree<T>)
+}
+
+fn find(xs: list<string>, x: string) -> Maybe<int> {
+    for (i, other in xs) {
+        if (other == x) { -> Maybe.Some(i) }
+    }
+    -> Maybe.None
+}
+
+fn or<T>(maybe: Maybe<T>, fallback: T) -> T {
+    match (maybe) {
+        Some(value) { -> value }
+        None { -> fallback }
+    }
+}
+
+fn divide(a: int, b: int) -> Result<int, string> {
+    if (b == 0) { -> Result.Failed("can't divide by zero") }
+    -> Result.Ok(a / b)
+}
+
+fn show(result: Result<int, string>) -> string {
+    match (result) {
+        Ok(value) { -> "ok {value}" }
+        Failed(error) { -> "failed: {error}" }
+    }
+}
+
+fn insert<T>(tree: *Tree<T>, value: T, is_less: func(T, T) -> bool) {
+    match (tree) {
+        Leaf { *tree = Tree.Branch(new Tree.Leaf, value, new Tree.Leaf) }
+        Branch(left, other, right) {
+            if (is_less(value, other)) { insert(left, value, is_less) } else { insert(right, value, is_less) }
+        }
+    }
+}
+
+fn walk<T>(tree: *Tree<T>, visit: func(T)) {
+    match (tree) {
+        Branch(left, value, right) {
+            walk(left, visit)
+            visit(value)
+            walk(right, visit)
+        }
+        Leaf {}
+    }
+}
+
+let words = ["a", "b"]
+println(or(find(words, "b"), -1))
+println(or(find(words, "c"), -1))
+println(or(Maybe.None, "nothing"))
+println(or(Maybe.Some("something"), ""))
+println(show(divide(7, 2)))
+println(show(divide(7, 0)))
+
+// `None` gets its type from the other side.
+println(find(words, "a") == Maybe.Some(0))
+println(Maybe.None == find(words, "a"))
+println(find(words, "x") == Maybe.None)
+
+fn is_less(a: int, b: int) -> bool = a < b
+fn show_int(x: int) { print("{x} ") }
+let tree: *Tree<int> = new Tree.Leaf
+for (x in [5, 2, 8, 1]) { insert(tree, x, is_less) }
+walk(tree, show_int)
+println("end")
+
+// Variants with values of different sizes
+let maybes: list<Maybe<Maybe<string>>> = [Maybe.None, Maybe.Some(Maybe.None), Maybe.Some(Maybe.Some("deep"))]
+for (maybe in maybes) { println(or(or(maybe, Maybe.Some("outer")), "inner")) }

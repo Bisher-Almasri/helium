@@ -31,12 +31,12 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
         Null { -> "null" }
         Name(node) {
             if (node.constant) { -> gen_expr(g, node.constant.value) }
-            if (node.function) { -> "@he." + node.name }
-            -> load(g, llvm_type(node.variable.type), node.variable.slot)
+            if (node.function) { -> use_function(g, node.function, node.type_args) }
+            -> load(g, llvm_type(g, node.variable.type), node.variable.slot)
         }
         Field(node) { -> gen_field(g, expr, node) }
         Index(base, index) {
-            if (base.type.kind == TypeKind.List) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            if (base.type.kind == TypeKind.List) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
             let text = gen_expr(g, base)
             let i = gen_expr(g, index)
             check_index(g, i, extract(g, string_type(), text, 1), index.loc)
@@ -57,21 +57,21 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
             let list_value = gen_alloc(g, size_of("%helium.list"))
             store(g, "%helium.list", "zeroinitializer", list_value)
             for (item in items) {
-                gen_push(g, list_value, llvm_type(item.type), gen_expr(g, item))
+                gen_push(g, list_value, llvm_type(g, item.type), gen_expr(g, item))
             }
             -> list_value
         }
         Struct(node) {
-            let type = llvm_type(expr.type)
+            let type = llvm_type(g, expr.type)
             let value = "zeroinitializer"
             for (field in node.fields) {
-                let field_value = llvm_type(field.value.type) + " " + gen_expr(g, field.value)
+                let field_value = llvm_type(g, field.value.type) + " " + gen_expr(g, field.value)
                 value = emit_value(g, "insertvalue " + type + " " + value + ", " + field_value + ", " + string(field.index))
             }
             -> value
         }
         New(value) {
-            let type = llvm_type(value.type)
+            let type = llvm_type(g, value.type)
             let result = gen_expr(g, value)
             let pointer = gen_alloc(g, size_of(type))
             store(g, type, result, pointer)
@@ -79,7 +79,7 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
         }
         Unary(op, operand) {
             if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
-            if (op == Tok.Star) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            if (op == Tok.Star) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
             -> emit_value(g, "sub i64 0, " + gen_expr(g, operand))
         }
         Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
@@ -100,7 +100,7 @@ fn gen_address(g: *Generator, expr: *Expr) -> string {
             let i = gen_expr(g, index)
             let header = load(g, "%helium.list", list_value)
             check_index(g, i, extract(g, "%helium.list", header, 1), index.loc)
-            -> item_address(g, llvm_type(expr.type), extract(g, "%helium.list", header, 0), i)
+            -> item_address(g, llvm_type(g, expr.type), extract(g, "%helium.list", header, 0), i)
         }
         Field(node) {
             let type = node.base.type
@@ -113,7 +113,7 @@ fn gen_address(g: *Generator, expr: *Expr) -> string {
                 base = gen_address(g, node.base)
             }
             match (node.kind) {
-                StructField(index) { -> field_address(g, llvm_type(type), base, index) }
+                StructField(index) { -> field_address(g, llvm_type(g, type), base, index) }
                 else {}
             }
         }
@@ -125,16 +125,20 @@ fn gen_address(g: *Generator, expr: *Expr) -> string {
 
 fn gen_field(g: *Generator, expr: *Expr, node: *FieldExpr) -> string {
     match (node.kind) {
-        Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, []) }
+        Variant(variant) { -> gen_variant(g, expr.type, variant, []) }
         Data { -> extract(g, string_type(), gen_expr(g, node.base), 0) }
         Length {
             let base = gen_expr(g, node.base)
             if (node.base.type.kind == TypeKind.String) { -> extract(g, string_type(), base, 1) }
             -> load(g, "i64", field_address(g, "%helium.list", base, 1))
         }
+        Method {
+            internal_error("a method was used as a value")
+            exit(1)
+        }
         StructField(index) {
-            if (is_addressable(expr)) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
-            -> extract(g, llvm_type(node.base.type), gen_expr(g, node.base), index)
+            if (is_addressable(expr)) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
+            -> extract(g, llvm_type(g, node.base.type), gen_expr(g, node.base), index)
         }
     }
 }
@@ -168,7 +172,10 @@ fn gen_args(g: *Generator, args: list<*Expr>) -> list<string> {
 
 fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     match (node.kind) {
-        Function { -> gen_function_call(g, node) }
+        Function {
+            let callee = gen_expr(g, node.callee)
+            -> gen_function_call(g, callee, node.callee.type, gen_args(g, node.args))
+        }
         else {}
     }
 
@@ -176,15 +183,24 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     match (node.callee.kind) {
         Field(field) {
             match (field.kind) {
-                Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, gen_args(g, node.args)) }
+                Variant(variant) { -> gen_variant(g, expr.type, variant, gen_args(g, node.args)) }
+                else {}
+            }
+            match (node.kind) {
+                Method(function) {
+                    let values = [gen_self(g, field, function)]
+                    for (arg in node.args) { values.push(gen_expr(g, arg)) }
+                    let callee = use_function(g, function, node.type_args)
+                    -> gen_function_call(g, callee, node.callee.type, values)
+                }
                 else {}
             }
             let list_value = gen_expr(g, field.base)
             if (node.args.len == 1) {
-                gen_push(g, list_value, llvm_type(node.args[0].type), gen_expr(g, node.args[0]))
+                gen_push(g, list_value, llvm_type(g, node.args[0].type), gen_expr(g, node.args[0]))
                 -> ""
             }
-            -> gen_pop(g, list_value, llvm_type(expr.type), field.name.loc)
+            -> gen_pop(g, list_value, llvm_type(g, expr.type), field.name.loc)
         }
         else {}
     }
@@ -192,21 +208,41 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     exit(1)
 }
 
-fn gen_function_call(g: *Generator, node: *CallExpr) -> string {
-    let type = node.callee.type
-    let callee = gen_expr(g, node.callee)
-    let values = gen_args(g, node.args)
+// The first argument of a call to a method: the value before the dot, or a pointer to it
+fn gen_self(g: *Generator, field: *FieldExpr, method: *Function) -> string {
+    let base = field.base
+    let wants_pointer = method.params[0].type.kind == TypeKind.Pointer
+    let is_pointer = base.type.kind == TypeKind.Pointer
+    if (wants_pointer && !is_pointer) {
+        if (is_addressable(base)) { -> gen_address(g, base) }
+        // The value isn't stored anywhere yet.
+        let type = llvm_type(g, base.type)
+        let value = gen_expr(g, base)
+        let copy = allocate(g, type)
+        store(g, type, value, copy)
+        -> copy
+    }
+
+    let value = gen_expr(g, base)
+    if (wants_pointer || !is_pointer) { -> value }
+    check_not_null(g, value, field.name.loc)
+    -> load(g, llvm_type(g, base.type.elem), value)
+}
+
+// `type` is that of the function.
+fn gen_function_call(g: *Generator, callee: string, type: *Type, values: list<string>) -> string {
     let args: list<string> = []
     for (i, value in values) {
-        args.push(llvm_type(type.params[i]) + " " + value)
+        args.push(llvm_type(g, type.params[i]) + " " + value)
     }
-    let call = "call " + llvm_type(type.ret) + " " + callee + "(" + join(args, ", ") + ")"
+    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + join(args, ", ") + ")"
     if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
     emit(g, call)
     -> ""
 }
 
-fn gen_variant(g: *Generator, type: string, variant: *Variant, values: list<string>) -> string {
+fn gen_variant(g: *Generator, enum_type: *Type, variant: *Variant, values: list<string>) -> string {
+    let type = llvm_type(g, enum_type)
     let tag = string(variant.index)
     if (values.len == 0) { -> emit_value(g, "insertvalue " + type + " zeroinitializer, i64 " + tag + ", 0") }
 
@@ -215,10 +251,11 @@ fn gen_variant(g: *Generator, type: string, variant: *Variant, values: list<stri
     let memory = allocate(g, type)
     store(g, type, "zeroinitializer", memory)
     store(g, "i64", tag, memory)
-    let values_type = fields_type(variant.fields)
+    let types = field_types(variant.fields, bindings_of(concrete(g, enum_type)))
+    let values_type = fields_type(g, types)
     let space = field_address(g, type, memory, 1)
     for (i, value in values) {
-        store(g, llvm_type(variant.fields[i].type), value, field_address(g, values_type, space, i))
+        store(g, llvm_type(g, types[i]), value, field_address(g, values_type, space, i))
     }
     -> load(g, type, memory)
 }
@@ -226,7 +263,7 @@ fn gen_variant(g: *Generator, type: string, variant: *Variant, values: list<stri
 fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
     let value = gen_expr(g, args[0])
     let from = args[0].type.kind
-    let from_type = llvm_type(args[0].type)
+    let from_type = llvm_type(g, args[0].type)
 
     if (type.kind == TypeKind.Int) {
         if (from == TypeKind.Int) { -> value }

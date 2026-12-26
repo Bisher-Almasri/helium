@@ -1,0 +1,379 @@
+=== tokens
+type_errors.he:16:1 `struct` newline
+type_errors.he:16:8 identifier "Pair"
+type_errors.he:16:12 `<`
+type_errors.he:16:13 identifier "A"
+type_errors.he:16:14 `,`
+type_errors.he:16:16 identifier "B"
+type_errors.he:16:17 `>`
+type_errors.he:16:19 `{`
+type_errors.he:16:21 identifier "first"
+type_errors.he:16:26 `:`
+type_errors.he:16:28 identifier "A"
+type_errors.he:16:29 `,`
+type_errors.he:16:31 identifier "second"
+type_errors.he:16:37 `:`
+type_errors.he:16:39 identifier "B"
+type_errors.he:16:41 `}`
+type_errors.he:17:1 `struct` newline
+type_errors.he:17:8 identifier "Box"
+type_errors.he:17:11 `<`
+type_errors.he:17:12 identifier "T"
+type_errors.he:17:13 `>`
+type_errors.he:17:15 `{`
+type_errors.he:17:17 identifier "value"
+type_errors.he:17:22 `:`
+type_errors.he:17:24 identifier "T"
+type_errors.he:17:26 `}`
+type_errors.he:18:1 `struct` newline
+type_errors.he:18:8 identifier "Point"
+type_errors.he:18:14 `{`
+type_errors.he:18:16 identifier "x"
+type_errors.he:18:17 `:`
+type_errors.he:18:19 `int`
+type_errors.he:18:23 `}`
+type_errors.he:19:1 `enum` newline
+type_errors.he:19:6 identifier "Maybe"
+type_errors.he:19:11 `<`
+type_errors.he:19:12 identifier "T"
+type_errors.he:19:13 `>`
+type_errors.he:19:15 `{`
+type_errors.he:19:17 identifier "None"
+type_errors.he:19:21 `,`
+type_errors.he:19:23 identifier "Some"
+type_errors.he:19:27 `(`
+type_errors.he:19:28 identifier "value"
+type_errors.he:19:33 `:`
+type_errors.he:19:35 identifier "T"
+type_errors.he:19:36 `)`
+type_errors.he:19:38 `}`
+type_errors.he:21:1 `fn` newline
+type_errors.he:21:4 identifier "a"
+type_errors.he:21:5 `(`
+type_errors.he:21:6 identifier "x"
+type_errors.he:21:7 `:`
+type_errors.he:21:9 identifier "Pair"
+type_errors.he:21:13 `<`
+type_errors.he:21:14 `int`
+type_errors.he:21:17 `>`
+type_errors.he:21:18 `)`
+type_errors.he:21:20 `{`
+type_errors.he:21:21 `}`
+type_errors.he:22:1 `fn` newline
+type_errors.he:22:4 identifier "b"
+type_errors.he:22:5 `(`
+type_errors.he:22:6 identifier "x"
+type_errors.he:22:7 `:`
+type_errors.he:22:9 identifier "Box"
+type_errors.he:22:12 `)`
+type_errors.he:22:14 `{`
+type_errors.he:22:15 `}`
+type_errors.he:23:1 `fn` newline
+type_errors.he:23:4 identifier "c"
+type_errors.he:23:5 `(`
+type_errors.he:23:6 identifier "x"
+type_errors.he:23:7 `:`
+type_errors.he:23:9 identifier "Point"
+type_errors.he:23:14 `<`
+type_errors.he:23:15 `int`
+type_errors.he:23:18 `>`
+type_errors.he:23:19 `)`
+type_errors.he:23:21 `{`
+type_errors.he:23:22 `}`
+type_errors.he:24:1 `fn` newline
+type_errors.he:24:4 identifier "d"
+type_errors.he:24:5 `(`
+type_errors.he:24:6 identifier "x"
+type_errors.he:24:7 `:`
+type_errors.he:24:9 identifier "Maybe"
+type_errors.he:24:14 `<`
+type_errors.he:24:15 identifier "Missing"
+type_errors.he:24:22 `>`
+type_errors.he:24:23 `)`
+type_errors.he:24:25 `{`
+type_errors.he:24:26 `}`
+type_errors.he:25:1 `fn` newline
+type_errors.he:25:4 identifier "f"
+type_errors.he:25:5 `(`
+type_errors.he:25:6 identifier "x"
+type_errors.he:25:7 `:`
+type_errors.he:25:9 identifier "T"
+type_errors.he:25:10 `)`
+type_errors.he:25:12 `{`
+type_errors.he:25:13 `}`
+type_errors.he:27:1 `let` newline
+type_errors.he:27:5 identifier "g"
+type_errors.he:27:7 `=`
+type_errors.he:27:9 identifier "Box"
+type_errors.he:27:13 `{`
+type_errors.he:27:15 identifier "value"
+type_errors.he:27:20 `:`
+type_errors.he:27:22 `null`
+type_errors.he:27:27 `}`
+type_errors.he:28:1 `let` newline
+type_errors.he:28:5 identifier "h"
+type_errors.he:28:7 `=`
+type_errors.he:28:9 identifier "Maybe"
+type_errors.he:28:14 `.`
+type_errors.he:28:15 identifier "None"
+type_errors.he:29:1 `let` newline
+type_errors.he:29:5 identifier "i"
+type_errors.he:29:6 `:`
+type_errors.he:29:8 identifier "Box"
+type_errors.he:29:11 `<`
+type_errors.he:29:12 `int`
+type_errors.he:29:15 `>`
+type_errors.he:29:17 `=`
+type_errors.he:29:19 identifier "Box"
+type_errors.he:29:23 `{`
+type_errors.he:29:25 identifier "value"
+type_errors.he:29:30 `:`
+type_errors.he:29:32 string literal "text"
+type_errors.he:29:39 `}`
+type_errors.he:30:1 `let` newline
+type_errors.he:30:5 identifier "j"
+type_errors.he:30:6 `:`
+type_errors.he:30:8 identifier "Maybe"
+type_errors.he:30:13 `<`
+type_errors.he:30:14 `int`
+type_errors.he:30:17 `>`
+type_errors.he:30:19 `=`
+type_errors.he:30:21 identifier "Maybe"
+type_errors.he:30:26 `.`
+type_errors.he:30:27 identifier "Some"
+type_errors.he:30:31 `(`
+type_errors.he:30:32 string literal "text"
+type_errors.he:30:38 `)`
+type_errors.he:31:1 `let` newline
+type_errors.he:31:5 identifier "k"
+type_errors.he:31:6 `:`
+type_errors.he:31:8 identifier "Box"
+type_errors.he:31:11 `<`
+type_errors.he:31:12 `string`
+type_errors.he:31:18 `>`
+type_errors.he:31:20 `=`
+type_errors.he:31:22 identifier "Box"
+type_errors.he:31:26 `{`
+type_errors.he:31:28 identifier "value"
+type_errors.he:31:33 `:`
+type_errors.he:31:35 int literal "1"
+type_errors.he:31:37 `}`
+type_errors.he:31:38 `.`
+type_errors.he:31:39 identifier "value"
+type_errors.he:32:1 `let` newline
+type_errors.he:32:5 identifier "l"
+type_errors.he:32:7 `=`
+type_errors.he:32:9 identifier "Pair"
+type_errors.he:32:14 `{`
+type_errors.he:32:16 identifier "first"
+type_errors.he:32:21 `:`
+type_errors.he:32:23 int literal "1"
+type_errors.he:32:25 `}`
+type_errors.he:33:1 `let` newline
+type_errors.he:33:5 identifier "m"
+type_errors.he:33:7 `=`
+type_errors.he:33:9 identifier "Pair"
+type_errors.he:33:14 `{`
+type_errors.he:33:16 identifier "first"
+type_errors.he:33:21 `:`
+type_errors.he:33:23 int literal "1"
+type_errors.he:33:24 `,`
+type_errors.he:33:26 identifier "second"
+type_errors.he:33:32 `:`
+type_errors.he:33:34 int literal "2"
+type_errors.he:33:35 `,`
+type_errors.he:33:37 identifier "third"
+type_errors.he:33:42 `:`
+type_errors.he:33:44 int literal "3"
+type_errors.he:33:46 `}`
+type_errors.he:34:1 `let` newline
+type_errors.he:34:5 identifier "n"
+type_errors.he:34:6 `:`
+type_errors.he:34:8 identifier "Box"
+type_errors.he:34:11 `<`
+type_errors.he:34:12 `int`
+type_errors.he:34:15 `>`
+type_errors.he:34:17 `=`
+type_errors.he:34:19 identifier "Pair"
+type_errors.he:34:24 `{`
+type_errors.he:34:26 identifier "first"
+type_errors.he:34:31 `:`
+type_errors.he:34:33 int literal "1"
+type_errors.he:34:34 `,`
+type_errors.he:34:36 identifier "second"
+type_errors.he:34:42 `:`
+type_errors.he:34:44 int literal "2"
+type_errors.he:34:46 `}`
+type_errors.he:35:1 `println` newline
+type_errors.he:35:8 `(`
+type_errors.he:35:9 identifier "Box"
+type_errors.he:35:13 `{`
+type_errors.he:35:15 identifier "value"
+type_errors.he:35:20 `:`
+type_errors.he:35:22 int literal "1"
+type_errors.he:35:24 `}`
+type_errors.he:35:26 `==`
+type_errors.he:35:29 identifier "Box"
+type_errors.he:35:33 `{`
+type_errors.he:35:35 identifier "value"
+type_errors.he:35:40 `:`
+type_errors.he:35:42 string literal "a"
+type_errors.he:35:46 `}`
+type_errors.he:35:47 `)`
+type_errors.he:36:1 `match` newline
+type_errors.he:36:7 `(`
+type_errors.he:36:8 identifier "Maybe"
+type_errors.he:36:13 `.`
+type_errors.he:36:14 identifier "Some"
+type_errors.he:36:18 `(`
+type_errors.he:36:19 int literal "1"
+type_errors.he:36:20 `)`
+type_errors.he:36:21 `)`
+type_errors.he:36:23 `{`
+type_errors.he:37:5 identifier "Some" newline
+type_errors.he:37:9 `(`
+type_errors.he:37:10 identifier "x"
+type_errors.he:37:11 `)`
+type_errors.he:37:13 `{`
+type_errors.he:37:15 `let`
+type_errors.he:37:19 identifier "y"
+type_errors.he:37:20 `:`
+type_errors.he:37:22 `string`
+type_errors.he:37:29 `=`
+type_errors.he:37:31 identifier "x"
+type_errors.he:37:33 `}`
+type_errors.he:38:5 identifier "None" newline
+type_errors.he:38:10 `{`
+type_errors.he:38:11 `}`
+type_errors.he:39:1 `}` newline
+type_errors.he:40:1 end of file newline
+=== tree
+type_errors.he:16:8 struct Pair<A, B>
+  type_errors.he:16:21 field first: A
+  type_errors.he:16:31 field second: B
+type_errors.he:17:8 struct Box<T>
+  type_errors.he:17:17 field value: T
+type_errors.he:18:8 struct Point
+  type_errors.he:18:16 field x: int
+type_errors.he:19:6 enum Maybe<T>
+  type_errors.he:19:17 variant None
+  type_errors.he:19:23 variant Some
+    type_errors.he:19:28 field value: T
+type_errors.he:21:4 fn a
+  type_errors.he:21:6 param x: Pair<int>
+  type_errors.he:21:4 returns void
+type_errors.he:22:4 fn b
+  type_errors.he:22:6 param x: Box
+  type_errors.he:22:4 returns void
+type_errors.he:23:4 fn c
+  type_errors.he:23:6 param x: Point<int>
+  type_errors.he:23:4 returns void
+type_errors.he:24:4 fn d
+  type_errors.he:24:6 param x: Maybe<Missing>
+  type_errors.he:24:4 returns void
+type_errors.he:25:4 fn f
+  type_errors.he:25:6 param x: T
+  type_errors.he:25:4 returns void
+type_errors.he:27:5 let g: auto
+  type_errors.he:27:9 struct Box
+    type_errors.he:27:15 set value
+      type_errors.he:27:22 null
+type_errors.he:28:5 let h: auto
+  type_errors.he:28:9 field None
+    type_errors.he:28:9 name Maybe
+type_errors.he:29:5 let i: Box<int>
+  type_errors.he:29:19 struct Box
+    type_errors.he:29:25 set value
+      type_errors.he:29:32 string "text"
+type_errors.he:30:5 let j: Maybe<int>
+  type_errors.he:30:21 call
+    type_errors.he:30:21 field Some
+      type_errors.he:30:21 name Maybe
+    type_errors.he:30:32 string "text"
+type_errors.he:31:5 let k: Box<string>
+  type_errors.he:31:22 field value
+    type_errors.he:31:22 struct Box
+      type_errors.he:31:28 set value
+        type_errors.he:31:35 int 1
+type_errors.he:32:5 let l: auto
+  type_errors.he:32:9 struct Pair
+    type_errors.he:32:16 set first
+      type_errors.he:32:23 int 1
+type_errors.he:33:5 let m: auto
+  type_errors.he:33:9 struct Pair
+    type_errors.he:33:16 set first
+      type_errors.he:33:23 int 1
+    type_errors.he:33:26 set second
+      type_errors.he:33:34 int 2
+    type_errors.he:33:37 set third
+      type_errors.he:33:44 int 3
+type_errors.he:34:5 let n: Box<int>
+  type_errors.he:34:19 struct Pair
+    type_errors.he:34:26 set first
+      type_errors.he:34:33 int 1
+    type_errors.he:34:36 set second
+      type_errors.he:34:44 int 2
+type_errors.he:35:1 expression
+  type_errors.he:35:1 builtin `println`
+    type_errors.he:35:9 binary `==` at type_errors.he:35:26
+      type_errors.he:35:9 struct Box
+        type_errors.he:35:15 set value
+          type_errors.he:35:22 int 1
+      type_errors.he:35:29 struct Box
+        type_errors.he:35:35 set value
+          type_errors.he:35:42 string "a"
+type_errors.he:36:1 match
+  type_errors.he:36:8 call
+    type_errors.he:36:8 field Some
+      type_errors.he:36:8 name Maybe
+    type_errors.he:36:19 int 1
+type_errors.he:37:5 arm Some x
+  type_errors.he:37:19 let y: string
+    type_errors.he:37:31 name x
+type_errors.he:38:5 arm None
+=== types
+type_errors.he:21:9: error: `Pair` needs 2 types, as in `Pair<A, B>`
+  21 | fn a(x: Pair<int>) {}
+     |         ^
+type_errors.he:22:9: error: `Box` needs 1 type, as in `Box<T>`
+  22 | fn b(x: Box) {}
+     |         ^
+type_errors.he:23:9: error: `Point` isn't generic, so it can't have types in `<>`
+  23 | fn c(x: Point<int>) {}
+     |         ^
+type_errors.he:24:15: error: there is no type named `Missing`
+  24 | fn d(x: Maybe<Missing>) {}
+     |               ^
+type_errors.he:25:9: error: there is no type named `T`
+  25 | fn f(x: T) {}
+     |         ^
+type_errors.he:27:22: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+  27 | let g = Box { value: null }
+     |                      ^
+type_errors.he:28:9: error: can't tell what `T` is in `None`; write out the type of the result, as in `let x: list<int> = ...`
+  28 | let h = Maybe.None
+     |         ^
+type_errors.he:29:19: error: expected Box<int>, found Box<string>
+  29 | let i: Box<int> = Box { value: "text" }
+     |                   ^
+type_errors.he:30:21: error: expected Maybe<int>, found Maybe<string>
+  30 | let j: Maybe<int> = Maybe.Some("text")
+     |                     ^
+type_errors.he:31:22: error: expected Box<string>, found int
+  31 | let k: Box<string> = Box { value: 1 }.value
+     |                      ^
+type_errors.he:32:9: error: can't tell what `B` is in `Pair`; write out the type of the result, as in `let x: list<int> = ...`
+  32 | let l = Pair { first: 1 }
+     |         ^
+type_errors.he:33:37: error: Pair has no field `third`
+  33 | let m = Pair { first: 1, second: 2, third: 3 }
+     |                                     ^
+type_errors.he:34:19: error: expected Box<int>, found Pair<int, int>
+  34 | let n: Box<int> = Pair { first: 1, second: 2 }
+     |                   ^
+type_errors.he:35:26: error: `==` doesn't work on Box<int> and Box<string>
+  35 | println(Box { value: 1 } == Box { value: "a" })
+     |                          ^
+type_errors.he:37:31: error: expected string, found int
+  37 |     Some(x) { let y: string = x }
+     |                               ^

@@ -182,7 +182,7 @@
       }
     },
     "function-declaration": {
-      "begin": "\\b(?:(extern)\\s+)?(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+      "begin": "\\b(?:(extern)\\s+)?(fn)\\s+(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(<)([^()]*)(>)\\s*)?(\\()",
       "beginCaptures": {
         "1": {
           "name": "storage.modifier.extern.helium"
@@ -191,9 +191,24 @@
           "name": "storage.type.function.helium"
         },
         "3": {
-          "name": "entity.name.function.helium"
+          "name": "entity.name.type.helium"
         },
         "4": {
+          "name": "punctuation.accessor.helium"
+        },
+        "5": {
+          "name": "entity.name.function.helium"
+        },
+        "6": {
+          "name": "punctuation.definition.typeparameters.begin.helium"
+        },
+        "7": {
+          "name": "entity.name.type.parameter.helium"
+        },
+        "8": {
+          "name": "punctuation.definition.typeparameters.end.helium"
+        },
+        "9": {
           "name": "punctuation.definition.parameters.begin.helium"
         }
       },

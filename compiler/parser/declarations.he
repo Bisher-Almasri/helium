@@ -60,13 +60,17 @@ fn parse_const(p: *Parser) -> *ConstDecl {
 fn parse_struct(p: *Parser) -> *StructDecl {
     expect(p, Tok.Struct)
     let name = expect(p, Tok.Ident)
+    let type_params = parse_type_params(p)
     expect(p, Tok.OpenBrace)
-    -> new StructDecl { name: name, fields: parse_fields(p, Tok.CloseBrace), size_check: Progress.Todo }
+    let fields = parse_fields(p, Tok.CloseBrace)
+    p.type_params = []
+    -> new StructDecl { name: name, type_params: type_params, fields: fields, is_infinite: false }
 }
 
 fn parse_enum(p: *Parser) -> *EnumDecl {
     expect(p, Tok.Enum)
     let name = expect(p, Tok.Ident)
+    let type_params = parse_type_params(p)
     expect(p, Tok.OpenBrace)
     let variants: list<*Variant> = []
     while (true) {
@@ -77,13 +81,20 @@ fn parse_enum(p: *Parser) -> *EnumDecl {
         accept(p, Tok.Comma)
         if (accept(p, Tok.CloseBrace) || p.is_lost) { break }
     }
-    -> new EnumDecl { name: name, variants: variants, size_check: Progress.Todo }
+    p.type_params = []
+    -> new EnumDecl { name: name, type_params: type_params, variants: variants, is_infinite: false }
 }
 
 fn parse_function(p: *Parser) -> *Function {
     let is_extern = accept(p, Tok.Extern)
     expect(p, Tok.Fn)
     let name = expect(p, Tok.Ident)
+    let receiver = name
+    if (accept(p, Tok.Dot)) { name = expect(p, Tok.Ident) } else { receiver.value = "" }
+    let type_params = parse_type_params(p)
+    if (is_extern && (receiver.value != "" || type_params.len > 0)) {
+        report(p.errors, name.loc, "a C function can't be generic, or a method")
+    }
 
     let params: list<*Param> = []
     expect(p, Tok.OpenParen)
@@ -103,7 +114,9 @@ fn parse_function(p: *Parser) -> *Function {
     type.ret = visible_type(ret)
 
     let function = new Function {
+        receiver: receiver
         name: name
+        type_params: type_params
         params: params
         ret: ret
         type: type
@@ -111,8 +124,12 @@ fn parse_function(p: *Parser) -> *Function {
         body: null
         body_expr: null
         is_repeated: false
+        copies: 0
     }
-    if (is_extern) { -> function }
+    if (is_extern) {
+        p.type_params = []
+        -> function
+    }
 
     if (accept(p, Tok.Assign)) {
         function.body_expr = parse_expr(p)
@@ -121,6 +138,7 @@ fn parse_function(p: *Parser) -> *Function {
     } else {
         fail_expected(p, "`\{` or `=`")
     }
+    p.type_params = []
     -> function
 }
 

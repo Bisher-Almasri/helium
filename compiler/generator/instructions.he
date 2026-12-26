@@ -93,7 +93,7 @@ fn extract(g: *Generator, type: string, value: string, index: int) -> string =
     emit_value(g, "extractvalue " + type + " " + value + ", " + string(index))
 
 fn create_variable(g: *Generator, variable: *Variable, value: string) {
-    let type = llvm_type(variable.type)
+    let type = llvm_type(g, variable.type)
     variable.slot = allocate(g, type)
     store(g, type, value, variable.slot)
 }

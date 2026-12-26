@@ -73,6 +73,7 @@ const rangeOf = (document, start, end) => new vscode.Range(document.positionAt(s
 
 const SYMBOL_KINDS = {
     function: vscode.SymbolKind.Function,
+    method: vscode.SymbolKind.Method,
     variable: vscode.SymbolKind.Variable,
     constant: vscode.SymbolKind.Constant,
     struct: vscode.SymbolKind.Struct,
@@ -88,7 +89,7 @@ function documentSymbols(document) {
     const made = new Map();
     const roots = [];
     for (const symbol of symbols.filter(isOutlined)) {
-        const detail = symbol.kind === 'function' ? he.typeToString(symbol.type).slice('func'.length)
+        const detail = symbol.kind === 'function' || symbol.kind === 'method' ? he.typeToString(symbol.type).slice('func'.length)
             : symbol.type && ['variable', 'constant', 'field'].includes(symbol.kind) ? he.typeToString(symbol.type) : '';
         const item = new vscode.DocumentSymbol(symbol.name, detail, SYMBOL_KINDS[symbol.kind],
             rangeOf(document, symbol.declStart, Math.max(symbol.declEnd, symbol.end)),
@@ -169,7 +170,8 @@ function highlights(document, position) {
         rangeOf(document, r.start, r.end), r.write ? vscode.DocumentHighlightKind.Write : vscode.DocumentHighlightKind.Read));
 }
 
-const TOKEN_TYPES = ['function', 'variable', 'parameter', 'struct', 'enum', 'enumMember', 'property'];
+const TOKEN_TYPES = ['function', 'variable', 'parameter', 'struct', 'enum', 'enumMember', 'property', 'method',
+    'typeParameter'];
 const LEGEND = new vscode.SemanticTokensLegend(TOKEN_TYPES, ['declaration', 'defaultLibrary', 'readonly']);
 
 function semanticTokens(document) {
@@ -201,12 +203,14 @@ function inlayHints(document, range) {
 
 const COMPLETION_KINDS = {
     function: vscode.CompletionItemKind.Function,
+    method: vscode.CompletionItemKind.Method,
     builtin: vscode.CompletionItemKind.Function,
     variable: vscode.CompletionItemKind.Variable,
     constant: vscode.CompletionItemKind.Constant,
     parameter: vscode.CompletionItemKind.Variable,
     struct: vscode.CompletionItemKind.Struct,
     enum: vscode.CompletionItemKind.Enum,
+    typeParameter: vscode.CompletionItemKind.TypeParameter,
     field: vscode.CompletionItemKind.Field,
     variant: vscode.CompletionItemKind.EnumMember,
     builtinField: vscode.CompletionItemKind.Field,
@@ -214,10 +218,11 @@ const COMPLETION_KINDS = {
 
 const TYPE_POSITION = [
     /:\s*[*\w]*$/, // let x: |
-    /\bfn\s+\w+\s*\(.*\)\s*->\s*[*\w]*$/, // fn f() -> |
+    /\bfn\s+[\w.]+\s*(?:<[^()]*>)?\s*\(.*\)\s*->\s*[*\w]*$/, // fn f() -> |
     /\bfunc\([^()]*$/, // func(|
     /\bfunc\([^()]*\)\s*->\s*[*\w]*$/, // func(int) -> |
     /\blist<[*\w]*$/, // list<|
+    /[:*<(,]\s*[A-Z]\w*<(?:[^()=]*,\s*)?[*\w]*$/, // x: Map<string, |
 ];
 
 const matchPattern = (variant) =>
@@ -229,7 +234,7 @@ function completion(document, position) {
     if (he.inCommentOrString(analysis, offset)) return [];
 
     const before = document.lineAt(position).text.slice(0, position.character);
-    if (/\b(let|const|fn|struct|enum)\s+\w*$|\bfor\s*\((?:\w+\s*,\s*)?\w*$/.test(before)) return []; // a new name
+    if (/\b(let|const|fn|struct|enum)\s+\w*$|\bfn\s+\w+\.\w*$|\bfor\s*\((?:\w+\s*,\s*)?\w*$/.test(before)) return []; // a new name
 
     if (/\.\s*\w*$/.test(before)) {
         const member = analysis.members.find((m) => m.dot < offset && offset <= m.end);
@@ -257,7 +262,7 @@ function completion(document, position) {
         const types = [...he.TYPES, 'list'].filter((t) => t !== 'c_int' || /\bextern\b/.test(before));
         return [
             ...types.map((t) => new vscode.CompletionItem(t, vscode.CompletionItemKind.Keyword)),
-            ...visible.filter((s) => s.kind === 'struct' || s.kind === 'enum').map(completionItem),
+            ...visible.filter((s) => ['struct', 'enum', 'typeParameter'].includes(s.kind)).map(completionItem),
         ];
     }
     return [
@@ -271,11 +276,13 @@ function completion(document, position) {
         item.detail = symbol.detail;
         item.documentation = symbol.doc;
         const next = document.lineAt(position).text.slice(position.character);
-        const callable = ['function', 'builtin'].includes(symbol.kind) || (symbol.kind === 'variant' && symbol.params.length > 0);
+        // The value before the dot is the first argument of a method.
+        const count = (symbol.params || []).length - (symbol.kind === 'method' ? 1 : 0);
+        const callable = ['function', 'method', 'builtin'].includes(symbol.kind) || (symbol.kind === 'variant' && count > 0);
         // Passing a function as a value is rarer than calling it; undoing the `()` is easy.
         if (callable && !/^\w*\s*\(/.test(next)) {
-            item.insertText = new vscode.SnippetString(symbol.params.length ? `${symbol.name}($0)` : `${symbol.name}()$0`);
-            if (symbol.params.length) item.command = { command: 'editor.action.triggerParameterHints', title: 'Show parameters' };
+            item.insertText = new vscode.SnippetString(count > 0 ? `${symbol.name}($0)` : `${symbol.name}()$0`);
+            if (count > 0) item.command = { command: 'editor.action.triggerParameterHints', title: 'Show parameters' };
         }
         return item;
     }
@@ -310,7 +317,8 @@ function signatureHelp(document, position) {
     const help = new vscode.SignatureHelp();
     help.signatures = [signature];
     help.activeSignature = 0;
-    help.activeParameter = found.argument;
+    // The value before the dot is the first argument of a method.
+    help.activeParameter = found.argument + (callee && callee.kind === 'method' ? 1 : 0);
     return help;
 }
 
@@ -366,7 +374,7 @@ function codeActions(document, range, context) {
         }
 
         const returned = /^`(\w+)` has no return type.*; add `(-> .+)` to its signature$/.exec(diagnostic.message);
-        const fn = returned && analysis.symbols.find((s) => s.kind === 'function' && s.start < offset && offset <= s.declEnd && s.name === returned[1]);
+        const fn = returned && analysis.symbols.find((s) => ['function', 'method'].includes(s.kind) && s.start < offset && offset <= s.declEnd && s.name === returned[1]);
         // With an explicit `-> void`, there is already a type to change.
         if (fn && !/->\s*void$/.test(fn.detail)) add(diagnostic, `Add \`${returned[2]}\``, fn.signatureEnd, ` ${returned[2]}`);
     }

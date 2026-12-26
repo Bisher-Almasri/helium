@@ -1,0 +1,52 @@
+//! error: 24:28: can't print T
+//! error: 25:32: `+` doesn't work on T and T
+//! error: 26:36: `==` doesn't work on T and T
+//! error: 27:29: expected U, found T
+//! error: 28:31: T has no field `len`
+//! error: 29:24: T can't be used as a condition
+//! error: 30:23: expected T, found int
+//! error: 41:9: expected int, found string
+//! error: 42:12: expected int, found string
+//! error: 43:9: can't tell what `T` is in `make`; write out the type of the result, as in `let x: list<int> = ...`
+//! error: 44:14: expected int, found string
+//! error: 45:9: `pick` is generic, so it can only be used as a value where its type is known; write it out, as in `let f: func(int) -> int = ...`
+//! error: 46:6: `pick` is generic, so it can only be used as a value where its type is known; write it out, as in `let f: func(int) -> int = ...`
+//! error: 47:1: expected 2 arguments, found 1
+//! error: 48:8: expected func(int) -> U, found func(string) -> int
+//! error: 49:6: expected T, found void
+//! error: 49:14: expected T, found void
+//! error: 50:6: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+//! error: 50:12: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+//! error: 51:6: `oops` is not declared
+//! error: 52:29: expected int, found bool
+// Generic code is checked once, where it is written, and knows nothing about `T`.
+
+fn show<T>(x: T) { println(x) }
+fn add<T>(a: T, b: T) -> T = a + b
+fn same<T>(a: T, b: T) -> bool = a == b
+fn wrong<T, U>(x: T) -> U = x
+fn member<T>(x: T) -> int = x.len
+fn test<T>(x: T) { if (x) {} }
+fn number<T>() -> T = 0
+
+// Uses
+fn pick<T>(a: T, b: T) -> T = a
+fn make<T>() -> T { exit(1) }
+fn call<T>(f: func(T) -> T) {}
+fn run(f: func()) {}
+fn map<T, U>(x: T, f: func(T) -> U) -> U = f(x)
+fn length(text: string) -> int = text.len
+fn stop() {}
+
+pick(1, "a")
+pick([1], ["a"])
+let a = make()
+let b: int = pick("a", "b")
+let c = pick
+call(pick)
+pick(1)
+map(1, length)
+pick(stop(), stop())
+pick(null, null)
+pick(oops, 1)
+let d: list<int> = [pick(1, true)]

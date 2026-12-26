@@ -40,28 +40,29 @@ fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b
 
 // Whether two values of the same type are equal, as an i1. The type has to be one that has_equality accepts.
 fn gen_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
+    type = concrete(g, type)
     match (type.kind) {
         String { -> gen_strings_equal(g, a, b) }
-        Struct { -> gen_fields_equal(g, type.struct_decl.fields, llvm_type(type), a, b) }
+        Struct { -> gen_fields_equal(g, field_types(type.struct_decl.fields, bindings_of(type)), llvm_type(g, type), a, b) }
         Enum { -> gen_enums_equal(g, type, a, b) }
-        else { -> emit_value(g, "icmp eq " + llvm_type(type) + " " + a + ", " + b) }
+        else { -> emit_value(g, "icmp eq " + llvm_type(g, type) + " " + a + ", " + b) }
     }
 }
 
-fn gen_fields_equal(g: *Generator, fields: list<FieldDecl>, type: string, a: string, b: string) -> string {
+fn gen_fields_equal(g: *Generator, fields: list<*Type>, type: string, a: string, b: string) -> string {
     let result = "true"
     for (i, field in fields) {
-        let equal = gen_equal(g, field.type, extract(g, type, a, i), extract(g, type, b, i))
+        let equal = gen_equal(g, field, extract(g, type, a, i), extract(g, type, b, i))
         result = emit_value(g, "and i1 " + result + ", " + equal)
     }
     -> result
 }
 
 fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
-    let enum_type = llvm_type(type)
+    let enum_type = llvm_type(g, type)
     let tag = extract(g, enum_type, a, 0)
     let same_tag = emit_value(g, "icmp eq i64 " + tag + ", " + extract(g, enum_type, b, 0))
-    if (enum_words(type.enum_decl) == 0) { -> same_tag }
+    if (enum_words(type) == 0) { -> same_tag }
 
     // If they are the same variant, compare its values.
     let a_address = allocate(g, enum_type)
@@ -86,10 +87,11 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     for (i, variant in variants) {
         if (variant.fields.len > 0) {
             start_block(g, labels[i])
-            let values_type = fields_type(variant.fields)
+            let types = field_types(variant.fields, bindings_of(type))
+            let values_type = fields_type(g, types)
             let a_values = load(g, values_type, field_address(g, enum_type, a_address, 1))
             let b_values = load(g, values_type, field_address(g, enum_type, b_address, 1))
-            store(g, "i1", gen_fields_equal(g, variant.fields, values_type, a_values, b_values), result)
+            store(g, "i1", gen_fields_equal(g, types, values_type, a_values, b_values), result)
             jump(g, end_label)
         }
     }
@@ -142,6 +144,6 @@ fn gen_condition(g: *Generator, expr: *Expr) -> string {
         Bool { -> value }
         Pointer { -> emit_value(g, "icmp ne ptr " + value + ", null") }
         String { -> emit_value(g, "icmp ne i64 " + extract(g, string_type(), value, 1) + ", 0") }
-        else { -> emit_value(g, "icmp ne " + llvm_type(expr.type) + " " + value + ", 0") }
+        else { -> emit_value(g, "icmp ne " + llvm_type(g, expr.type) + " " + value + ", 0") }
     }
 }

@@ -17,11 +17,14 @@ struct Parser {
     // Set after a syntax error. Until `recover` finds a place to continue from, the rest of the parser only
     // sees the end of the file, so that everything it is in the middle of ends.
     is_lost: bool
+    type_params: list<*TypeParam> // of the declaration that we are in
 }
 
 // Adds everything in a file to `program`, and returns the files that it uses.
 fn parse_file(tokens: list<Token>, program: *Program, errors: Errors, is_main: bool) -> list<FileUse> {
-    let p = new Parser { tokens: tokens, index: 0, bracket_depth: 0, program: program, errors: errors, is_lost: false }
+    let p = new Parser {
+        tokens: tokens, index: 0, bracket_depth: 0, program: program, errors: errors, is_lost: false, type_params: []
+    }
     let uses: list<FileUse> = []
     let has_stmts = false
     while (!at(p, Tok.EndOfFile)) {

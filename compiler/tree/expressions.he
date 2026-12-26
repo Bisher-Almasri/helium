@@ -46,6 +46,7 @@ struct NameExpr {
     variable: *Variable
     constant: *ConstDecl
     function: *Function
+    type_args: list<*Type> // what the type parameters of the function stand for
 }
 
 // base.name
@@ -60,12 +61,15 @@ enum FieldKind {
     Length                     // of a string or list
     Data                       // the `ptr` of a string
     Variant(variant: *Variant) // Enum.Variant; the base is a type, not a value
+    Method                     // the callee of a call to one
 }
 
 struct CallExpr {
     callee: *Expr
     args: list<*Expr>
-    kind: CallKind // filled in by the checker
+    // Filled in by the checker
+    kind: CallKind
+    type_args: list<*Type> // what the type parameters of the method stand for
 }
 
 // Everything but Function has a Field as its callee.
@@ -74,6 +78,7 @@ enum CallKind {
     Variant // Enum.Variant(...)
     Push    // list.push(...)
     Pop     // list.pop()
+    Method(function: *Function)
 }
 
 // Name { field: value }
@@ -91,14 +96,7 @@ struct StructExprField {
 fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
 
 fn new_name(name: Token) -> *Expr =
-    new_expr(name.loc, ExprKind.Name(new NameExpr { name: name.value, variable: null, constant: null, function: null }))
-
-fn is_null_literal(expr: *Expr) -> bool {
-    match (expr.kind) {
-        Null { -> true }
-        else { -> false }
-    }
-}
+    new_expr(name.loc, ExprKind.Name(new NameExpr { name: name.value, variable: null, constant: null, function: null, type_args: [] }))
 
 // Whether an expression refers to a place in memory, and so can be assigned to. Only works once the
 // checker has seen it.

@@ -5,6 +5,7 @@ use "../tokens/token.he"
 use "../tree/tree.he"
 use "checker.he"
 use "expressions.he"
+use "generics.he"
 
 fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
 
@@ -15,12 +16,17 @@ fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
         -> new_type(TypeKind.Bool)
     }
 
-    // Check a `null` last, since it gets its type from the other side.
-    if (is_null_literal(lhs)) {
-        check_expr(c, lhs, check_expr(c, rhs, null))
-    } else {
-        check_expr(c, rhs, check_expr(c, lhs, null))
+    // Something like `null` gets its type from the other side, so check it last.
+    let first = lhs
+    let second = rhs
+    if (needs_type(c, lhs)) {
+        first = rhs
+        second = lhs
     }
+    let hint = check_expr(c, first, null)
+    // The other side of a number doesn't have to be the same type: it may be a byte.
+    if (is_number(hint)) { hint = null }
+    check_expr(c, second, hint)
 
     -> operator_type(c, op, show_tok(op.kind), lhs.type, rhs.type)
 }
@@ -49,11 +55,10 @@ fn is_ordering(op: Tok) -> bool =
 // asks if they are the same list, or have the same items.
 fn has_equality(type: *Type) -> bool {
     match (type.kind) {
-        Struct { -> fields_have_equality(type.struct_decl.fields) }
+        Struct { -> all_have_equality(field_types(type.struct_decl.fields, bindings_of(type))) }
         Enum {
-            let variants = type.enum_decl.variants
-            for (variant in variants) {
-                if (!fields_have_equality(variant.fields)) { -> false }
+            for (variant in type.enum_decl.variants) {
+                if (!all_have_equality(field_types(variant.fields, bindings_of(type)))) { -> false }
             }
             -> true
         }
@@ -67,9 +72,9 @@ fn has_equality(type: *Type) -> bool {
     }
 }
 
-fn fields_have_equality(fields: list<FieldDecl>) -> bool {
-    for (field in fields) {
-        if (!has_equality(field.type)) { -> false }
+fn all_have_equality(types: list<*Type>) -> bool {
+    for (type in types) {
+        if (!has_equality(type)) { -> false }
     }
     -> true
 }
