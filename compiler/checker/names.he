@@ -1,37 +1,39 @@
 // Keeps track of what every name refers to.
 
-use <std.map>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "declarations.he"
+use <std.map> { Map, string_map }
+use "checker.he" { Checker, fail }
+use "declarations.he" { add_unique, check_unique_fields, fail_declared_twice, is_same_extern }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { ConstDecl, EnumDecl, Function, Module, Names, StructDecl, full_name }
+use "../tree/expressions.he" { Expr, NameExpr, Variable, new_name }
+use "../tree/types.he" { Type }
 
 // The names that a file can use, or that it declares for others. In all of these functions, `module` is the one
 // that a name is in, as in `math.max`, or null for a name on its own. They return null if there is no such name,
 // or if it is private.
-fn find_struct(c: *Checker, module: *Module, name: string) -> *StructDecl {
+pub fn find_struct(c: *Checker, module: *Module, name: string) -> *StructDecl {
     let decl = names_in(c, module).structs.get_or(name, null)
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-fn find_enum(c: *Checker, module: *Module, name: string) -> *EnumDecl {
+pub fn find_enum(c: *Checker, module: *Module, name: string) -> *EnumDecl {
     let decl = names_in(c, module).enums.get_or(name, null)
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-fn find_const(c: *Checker, module: *Module, name: string) -> *ConstDecl {
+pub fn find_const(c: *Checker, module: *Module, name: string) -> *ConstDecl {
     let decl = names_in(c, module).consts.get_or(name, null)
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-fn find_function(c: *Checker, module: *Module, name: string) -> *Function {
+pub fn find_function(c: *Checker, module: *Module, name: string) -> *Function {
     let function = names_in(c, module).functions.get_or(name, null)
     if (!function) { -> null }
     if (!can_use(c, module, function.module, function.is_pub)) { -> null }
@@ -61,7 +63,7 @@ fn module_named_by(c: *Checker, expr: *Expr) -> *Module {
 }
 
 // Turns `math.max` from a field into a name, if `math` is a module.
-fn resolve_module(c: *Checker, expr: *Expr) {
+pub fn resolve_module(c: *Checker, expr: *Expr) {
     match (expr.kind) {
         Field(node) {
             let module = module_named_by(c, node.base)
@@ -77,7 +79,7 @@ fn resolve_module(c: *Checker, expr: *Expr) {
     }
 }
 
-fn find_variable(c: *Checker, name: string) -> *Variable {
+pub fn find_variable(c: *Checker, name: string) -> *Variable {
     let depth = c.scopes.len - 1
     while (depth >= 0) {
         let found = c.scopes[depth].get_or(name, null)
@@ -87,13 +89,13 @@ fn find_variable(c: *Checker, name: string) -> *Variable {
     -> null
 }
 
-fn push_scope(c: *Checker) = c.scopes.push(string_map())
+pub fn push_scope(c: *Checker) = c.scopes.push(string_map())
 
-fn pop_scope(c: *Checker) {
+pub fn pop_scope(c: *Checker) {
     c.scopes.pop()
 }
 
-fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
+pub fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     let scope = c.scopes[c.scopes.len - 1]
     if (scope.has(name.value)) {
         fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
@@ -103,7 +105,7 @@ fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     -> variable
 }
 
-fn fail_undeclared(c: *Checker, loc: Loc, node: *NameExpr) -> *Type {
+pub fn fail_undeclared(c: *Checker, loc: Loc, node: *NameExpr) -> *Type {
     let name = node.name
     if (node.module) { -> fail(c, loc, missing_in(node.module, name)) }
     if (c.function && c.top_level_names.has(name)) {
@@ -113,7 +115,7 @@ fn fail_undeclared(c: *Checker, loc: Loc, node: *NameExpr) -> *Type {
 }
 
 // Why a name can't be used from a module
-fn missing_in(module: *Module, name: string) -> string {
+pub fn missing_in(module: *Module, name: string) -> string {
     if (declares(module, name, false)) { -> "`{name}` is private; to use it here, declare it with `pub`" }
     -> "`{module.name}` has no `{name}`"
 }
@@ -141,7 +143,7 @@ fn declares(module: *Module, name: string, only_pub: bool) -> bool {
 }
 
 // The end of an error about a missing name, if one of the used files has it
-fn suggest(c: *Checker, name: string) -> string {
+pub fn suggest(c: *Checker, name: string) -> string {
     for (node in c.module.uses) {
         if (node.module) {
             if (declares(node.module, name, true)) {
@@ -156,7 +158,7 @@ fn suggest(c: *Checker, name: string) -> string {
 // --- Filling in the names of a file ---
 
 // Adds everything that the current file declares.
-fn declare_names(c: *Checker) {
+pub fn declare_names(c: *Checker) {
     let module = c.module
     let names = module.names
     let types: Map<string, Token> = string_map()
@@ -199,7 +201,7 @@ fn declare_names(c: *Checker) {
 }
 
 // Adds what the current file gets from others.
-fn add_used_names(c: *Checker) {
+pub fn add_used_names(c: *Checker) {
     let modules = c.module.names.modules
     for (node in c.module.uses) {
         if (!node.module) { continue }

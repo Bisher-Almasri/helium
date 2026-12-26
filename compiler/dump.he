@@ -1,9 +1,12 @@
 // Text versions of what each stage produces, for `--dump`. tests/dumps.py checks them.
 
 use <std.string>
-use "errors.he"
-use "tokens/token.he"
-use "tree/tree.he"
+use "errors.he" { Loc, show_loc }
+use "tokens/token.he" { Tok, Token, show_tok }
+use "tree/declarations.he" { FieldDecl, Function, Module, Program, full_name }
+use "tree/expressions.he" { Expr }
+use "tree/statements.he" { MatchStmt, Stmt }
+use "tree/types.he" { Type, show_type, show_type_params, show_types }
 
 fn quote(text: string) -> string {
     let hex = "0123456789abcdef"
@@ -21,14 +24,14 @@ fn quote(text: string) -> string {
     -> string(out)
 }
 
-fn dump_tokens(tokens: list<Token>) -> string {
+pub fn dump_tokens(tokens: list<Token>) -> string {
     let out: list<byte> = []
     for (token in tokens) {
-        append(out, show_loc(token.loc) + " " + show_tok(token.kind))
+        string.append(out, show_loc(token.loc) + " " + show_tok(token.kind))
         if (token.value != "" || token.kind == Tok.StringLit) {
-            append(out, " " + quote(token.value))
+            string.append(out, " " + quote(token.value))
         }
-        if (token.newline_before) { append(out, " newline") }
+        if (token.newline_before) { string.append(out, " newline") }
         out.push('\n')
     }
     -> string(out)
@@ -39,7 +42,7 @@ struct Dumper {
     types: bool // whether to write what the checker filled in
 }
 
-fn dump_program(program: *Program, types: bool) -> string {
+pub fn dump_program(program: *Program, types: bool) -> string {
     let d = Dumper { out: [], types: types }
 
     for (module in program.modules) { dump_module(d, module) }
@@ -74,10 +77,10 @@ fn dump_module(d: Dumper, module: *Module) {
 }
 
 fn dump_line(d: Dumper, depth: int, loc: Loc, text: string) {
-    append(d.out, repeat("  ", depth))
-    append(d.out, show_loc(loc))
+    string.append(d.out, string.repeat("  ", depth))
+    string.append(d.out, show_loc(loc))
     d.out.push(' ')
-    append(d.out, text)
+    string.append(d.out, text)
     d.out.push('\n')
 }
 

@@ -1,7 +1,6 @@
 //! out: 10
 //! out: cat says meow
-use "lib/animals.he"
-use "lib/shapes.he"
-use "lib/shapes.he"
+use "lib/animals.he" { Animal, describe }
+use "lib/shapes.he" { Rect, area }
 println(area(Rect { width: 2, height: 5 }))
 println(describe(Animal.Cat))

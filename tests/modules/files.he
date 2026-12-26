@@ -2,23 +2,23 @@
 //! out: 12
 //! out: a b
 //! out: true
-//! out: false
+//! out: can't write `no/such/directory`: No such file or directory
 //! out: 3000000
-//! err: missing
-//! err: a directory
-use <std.io>
-use <std.string>
+//! err: can't read `missing`: No such file or directory
+//! err: can't read `.`: Is a directory
 
-println(write_file("out.txt", "a\0b\nsecond\n"))
-match (read_file("out.txt")) {
+use <std.io>
+
+println(io.write_file("out.txt", "a\0b\nsecond\n").is_ok())
+match (io.read_file("out.txt")) {
     Ok(text) {
         println(text.len + 1)
         println(text[:1] + " " + text[2:3])
         println(text == "a\0b\nsecond\n")
     }
-    Failed { eprintln("can't read it") }
+    Failed(error) { io.eprintln(error) }
 }
-println(write_file("no/such/directory", ""))
+println(io.write_file("no/such/directory", "").error().or("written"))
 
 let big: list<byte> = []
 let i = 0
@@ -26,13 +26,13 @@ while (i < 3000000) {
     big.push(byte(i % 251))
     i = i + 1
 }
-write_file("big.bin", string(big))
-match (read_file("big.bin")) {
+io.write_file("big.bin", string(big))?
+match (io.read_file("big.bin")) {
     Ok(text) {
         if (text == string(big)) { println(text.len) }
     }
-    Failed {}
+    Failed(error) { println(error) }
 }
 
-match (read_file("missing")) { Ok(_) {} Failed { eprintln("missing") } }
-match (read_file(".")) { Ok(_) {} Failed { eprintln("a directory") } }
+match (io.read_file("missing")) { Ok(_) {} Failed(error) { io.eprintln(error) } }
+match (io.read_file(".")) { Ok(_) {} Failed(error) { io.eprintln(error) } }

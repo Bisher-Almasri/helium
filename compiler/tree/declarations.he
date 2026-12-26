@@ -1,19 +1,19 @@
 // Functions, structs and enums, and the files and program that they make up.
 
-use <std.map>
-use "../errors.he"
-use "../tokens/token.he"
-use "expressions.he"
-use "statements.he"
-use "types.he"
+use <std.map> { Map, string_map }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "expressions.he" { Expr, Variable }
+use "statements.he" { Scope, Stmt }
+use "types.he" { Bindings, Type, TypeParam, substitute }
 
-struct Param {
+pub struct Param {
     name: Token
     type: *Type
     variable: *Variable // filled in by the checker
 }
 
-struct Function {
+pub struct Function {
     module: *Module
     is_pub: bool // whether other files can use it
     receiver: Token // the type that a method is for, as in `fn Point.length`; its value is empty for others
@@ -34,13 +34,13 @@ struct Function {
 }
 
 // How an error refers to it. Unlike `name`, this is different for every function.
-fn full_name(function: *Function) -> string {
+pub fn full_name(function: *Function) -> string {
     if (function.receiver.value == "") { -> function.name.value }
     -> function.receiver.value + "." + function.name.value
 }
 
 // const name = value
-struct ConstDecl {
+pub struct ConstDecl {
     module: *Module
     is_pub: bool
     name: Token
@@ -50,12 +50,12 @@ struct ConstDecl {
     progress: Progress
 }
 
-struct FieldDecl {
+pub struct FieldDecl {
     name: Token
     type: *Type
 }
 
-struct StructDecl {
+pub struct StructDecl {
     module: *Module
     is_pub: bool
     name: Token
@@ -64,7 +64,7 @@ struct StructDecl {
     is_infinite: bool // contains itself; filled in by the checker
 }
 
-struct EnumDecl {
+pub struct EnumDecl {
     module: *Module
     is_pub: bool
     name: Token
@@ -74,23 +74,23 @@ struct EnumDecl {
 }
 
 // How far the checker is with a constant, whose value could depend on itself
-enum Progress { Todo, Busy, Done }
+pub enum Progress { Todo, Busy, Done }
 
 // The types of fields, in a struct or enum whose type parameters stand for `bindings`
-fn field_types(fields: list<FieldDecl>, bindings: Bindings) -> list<*Type> {
+pub fn field_types(fields: list<FieldDecl>, bindings: Bindings) -> list<*Type> {
     let types: list<*Type> = []
     for (field in fields) { types.push(substitute(field.type, bindings)) }
     -> types
 }
 
-struct Variant {
+pub struct Variant {
     name: Token
     fields: list<FieldDecl>
     index: int
 }
 
 // A file, with everything that is declared in it
-struct Module {
+pub struct Module {
     name: string // that of the file, with a number if another one has the same name
     is_pub: bool // whether anything in it is `pub`
     uses: list<*Use>
@@ -105,7 +105,7 @@ struct Module {
 
 // What names mean in a file: its own declarations, and those that it gets from other files. Types can have the
 // same name as a function or constant.
-struct Names {
+pub struct Names {
     structs: Map<string, *StructDecl>
     enums: Map<string, *EnumDecl>
     consts: Map<string, *ConstDecl>
@@ -113,7 +113,7 @@ struct Names {
     modules: Map<string, *Module>
 }
 
-fn new_module(name: string) -> *Module = new Module {
+pub fn new_module(name: string) -> *Module = new Module {
     name: name, is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: [], named_types: []
     names: Names {
         structs: string_map(), enums: string_map(), consts: string_map(), functions: string_map(), modules: string_map()
@@ -121,7 +121,7 @@ fn new_module(name: string) -> *Module = new Module {
 }
 
 // use <std.math>, use "file.he" as name, or use <std.math> \{ max, min \}
-struct Use {
+pub struct Use {
     loc: Loc
     path: string // `std/math.he` or `file.he`
     is_library: bool
@@ -131,7 +131,7 @@ struct Use {
 }
 
 // The whole program: the main file is the first module, and the only one with statements.
-struct Program {
+pub struct Program {
     modules: list<*Module>
     stmts: list<*Stmt>
 }

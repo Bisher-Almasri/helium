@@ -1,7 +1,7 @@
 //! out: one two three
 //! out: three two
-use <std.assert>
-use <std.map>
+use <std.assert> { assert_bool, assert_int, assert_string }
+use <std.map> { Map, int_map, int_set, new_map, string_map, string_set }
 use <std.string>
 let names: Map<string, string> = string_map()
 names.set("a", "one")
@@ -9,11 +9,11 @@ names.set("b", "2")
 names.set("c", "three")
 names.set("b", "two")
 assert_int(names.len(), 3)
-println(join(names.values, " "))
+println(string.join(names.values, " "))
 assert_bool(names.remove("a"), true)
 assert_bool(names.remove("a"), false)
-println(join(names.values, " "))
-assert_string(join(names.keys, ""), "cb")
+println(string.join(names.values, " "))
+assert_string(string.join(names.keys, ""), "cb")
 assert_string(names.get("b").or("none"), "two")
 assert_string(names.get("a").or("none"), "none")
 assert_string(names.get_or("a", "?"), "?")
@@ -72,9 +72,9 @@ assert_bool(a.add("x"), false)
 assert_bool(a.add("w"), true)
 assert_bool(a.remove("w"), true)
 assert_bool(a.has("w"), false)
-assert_string(join(a.union(b).items(), ""), "xyz")
-assert_string(join(a.intersection(b).items(), ""), "y")
-assert_string(join(a.difference(b).items(), ""), "x")
+assert_string(string.join(a.union(b).items(), ""), "xyz")
+assert_string(string.join(a.intersection(b).items(), ""), "y")
+assert_string(string.join(a.difference(b).items(), ""), "x")
 a.clear()
 assert_int(a.len(), 0)
 

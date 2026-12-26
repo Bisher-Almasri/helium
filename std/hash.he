@@ -1,10 +1,9 @@
 // Turning text into numbers that identify it.
 
 use <std.bits>
-use <std.string>
 
 // A fast hash for tables, which is never negative. Don't store it: it may change between versions.
-fn hash_string(text: string) -> int {
+pub fn hash_string(text: string) -> int {
     let hash = text.len
     for (c in text) {
         hash = (hash + c + 1) * -7046029254386353131
@@ -14,31 +13,31 @@ fn hash_string(text: string) -> int {
 }
 
 // The same for a number
-fn hash_int(x: int) -> int = (x + 1) * -7046029254386353131 / 2147483648 + 4294967296
+pub fn hash_int(x: int) -> int = (x + 1) * -7046029254386353131 / 2147483648 + 4294967296
 
 // The CRC-32 checksum that zip, gzip and png use. It finds damaged data, not tampering.
-fn crc32(text: string) -> int {
+pub fn crc32(text: string) -> int {
     let table: list<int> = []
     while (table.len < 256) {
         let entry = table.len
         for (bit in 0..8) {
             let is_odd = entry % 2 == 1
             entry /= 2
-            if (is_odd) { entry = bit_xor(entry, 3988292384) }
+            if (is_odd) { entry = bits.xor(entry, 3988292384) }
         }
         table.push(entry)
     }
 
     let crc = 4294967295
     for (c in text) {
-        crc = bit_xor(crc / 256, table[bit_xor(crc % 256, int(c))])
+        crc = bits.xor(crc / 256, table[bits.xor(crc % 256, int(c))])
     }
     -> 4294967295 - crc
 }
 
 // The SHA-256 hash, as 64 hexadecimal digits. Without bitwise operators in the language, this only gets
 // through a few hundred kilobytes per second.
-fn sha256(text: string) -> string {
+pub fn sha256(text: string) -> string {
     let constants = [
         1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993,
         2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987,
@@ -63,7 +62,7 @@ fn sha256(text: string) -> string {
     while ((text.len + ending.len) % 64 != 56) { ending.push('\0') }
     let shift = 56
     while (shift >= 0) {
-        ending.push(byte(shift_right_unsigned(text.len * 8, shift)))
+        ending.push(byte(bits.shift_right_unsigned(text.len * 8, shift)))
         shift -= 8
     }
 
@@ -102,8 +101,8 @@ fn sha256_block(state: list<int>, constants: list<int>, block: string) {
         } else {
             let x = words[i - 15]
             let y = words[i - 2]
-            let s0 = bit_xor(bit_xor(rotate_word(x, 128), rotate_word(x, 262144)), x / 8)
-            let s1 = bit_xor(bit_xor(rotate_word(y, 131072), rotate_word(y, 524288)), y / 1024)
+            let s0 = bits.xor(bits.xor(rotate_word(x, 128), rotate_word(x, 262144)), x / 8)
+            let s1 = bits.xor(bits.xor(rotate_word(y, 131072), rotate_word(y, 524288)), y / 1024)
             words.push((words[i - 16] + s0 + words[i - 7] + s1) % word_size)
         }
     }
@@ -117,12 +116,12 @@ fn sha256_block(state: list<int>, constants: list<int>, block: string) {
     let g = state[6]
     let h = state[7]
     for (i in 0..64) {
-        let s1 = bit_xor(bit_xor(rotate_word(e, 64), rotate_word(e, 2048)), rotate_word(e, 33554432))
-        let choice = bit_and(e, f) + bit_and(word_size - 1 - e, g)
+        let s1 = bits.xor(bits.xor(rotate_word(e, 64), rotate_word(e, 2048)), rotate_word(e, 33554432))
+        let choice = bits.and(e, f) + bits.and(word_size - 1 - e, g)
         let t1 = h + s1 + choice + constants[i] + words[i]
-        let s0 = bit_xor(bit_xor(rotate_word(a, 4), rotate_word(a, 8192)), rotate_word(a, 4194304))
-        let a_and_b = bit_and(a, b)
-        let majority = a_and_b + bit_and(a + b - 2 * a_and_b, c)
+        let s0 = bits.xor(bits.xor(rotate_word(a, 4), rotate_word(a, 8192)), rotate_word(a, 4194304))
+        let a_and_b = bits.and(a, b)
+        let majority = a_and_b + bits.and(a + b - 2 * a_and_b, c)
         h = g
         g = f
         f = e

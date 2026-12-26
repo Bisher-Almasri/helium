@@ -1,15 +1,17 @@
 // Runs between the parser and the generator. It links every name to its declaration, labels every
 // expression with its type, and rejects invalid programs, so the generator can assume its input is correct.
 
-use <std.map>
-use "../errors.he"
-use "../tree/tree.he"
-use "constants.he"
-use "declarations.he"
-use "names.he"
-use "statements.he"
+use <std.map> { Map, Set, string_set }
+use "constants.he" { check_const }
+use "declarations.he" { check_signature, check_sizes, resolve_types }
+use "names.he" { add_used_names, declare, declare_names, pop_scope, push_scope }
+use "statements.he" { check_return_value, check_stmts }
+use "../errors.he" { Errors, Loc, report, stop_if_errors }
+use "../tree/declarations.he" { ConstDecl, Function, Module, Program }
+use "../tree/expressions.he" { Variable }
+use "../tree/types.he" { Type, TypeKind, new_type }
 
-struct Checker {
+pub struct Checker {
     program: *Program
     errors: Errors
     module: *Module             // the file that is being checked
@@ -22,13 +24,13 @@ struct Checker {
 }
 
 // Reports an error. The result is for expressions that can't have any other type because of it.
-fn fail(c: *Checker, loc: Loc, message: string) -> *Type {
+pub fn fail(c: *Checker, loc: Loc, message: string) -> *Type {
     report(c.errors, loc, message)
     -> new_type(TypeKind.Unknown)
 }
 
 // Stops if there are any errors.
-fn check_program(program: *Program, errors: Errors) {
+pub fn check_program(program: *Program, errors: Errors) {
     let c = new Checker {
         program: program
         errors: errors

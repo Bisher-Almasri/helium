@@ -1,21 +1,20 @@
 // Generates strings and constants.
 
-use <std.map>
 use <std.string>
-use "functions.he"
-use "generator.he"
-use "instructions.he"
-use "memory.he"
-use "types.he"
+use "functions.he" { declare_c }
+use "generator.he" { Generator }
+use "instructions.he" { branch, emit_value, extract, item_address, jump, new_label, start_block, store }
+use "memory.he" { gen_alloc, gen_copy }
+use "types.he" { string_type }
 
-fn make_string(g: *Generator, data: string, length: string) -> string {
+pub fn make_string(g: *Generator, data: string, length: string) -> string {
     let type = string_type()
     let half = emit_value(g, "insertvalue " + type + " zeroinitializer, ptr " + data + ", 0")
     -> emit_value(g, "insertvalue " + type + " " + half + ", i64 " + length + ", 1")
 }
 
 // Joins strings into one.
-fn gen_concat(g: *Generator, parts: list<string>) -> string {
+pub fn gen_concat(g: *Generator, parts: list<string>) -> string {
     let lengths: list<string> = []
     let ends: list<string> = [] // where each part ends in the result
     for (i, part in parts) {
@@ -36,7 +35,7 @@ fn gen_concat(g: *Generator, parts: list<string>) -> string {
     -> make_string(g, data, ends[ends.len - 1])
 }
 
-fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
+pub fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
     let length = extract(g, string_type(), a, 1)
     let same_length = emit_value(g, "icmp eq i64 " + length + ", " + extract(g, string_type(), b, 1))
     let start = g.block
@@ -58,7 +57,7 @@ fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
 }
 
 // Copies a string to add the '\0' that C expects.
-fn gen_c_string(g: *Generator, value: string) -> string {
+pub fn gen_c_string(g: *Generator, value: string) -> string {
     let length = extract(g, string_type(), value, 1)
     let data = gen_alloc(g, emit_value(g, "add i64 " + length + ", 1"))
     gen_copy(g, data, extract(g, string_type(), value, 0), length)
@@ -67,24 +66,24 @@ fn gen_c_string(g: *Generator, value: string) -> string {
 }
 
 // Null becomes an empty string.
-fn gen_string_from_c(g: *Generator, pointer: string) -> string {
+pub fn gen_string_from_c(g: *Generator, pointer: string) -> string {
     let is_null = emit_value(g, "icmp eq ptr " + pointer + ", null")
     let data = emit_value(g, "select i1 " + is_null + ", ptr " + gen_constant(g, "") + ", ptr " + pointer)
     declare_c(g, "strlen", "i64", "ptr")
     -> make_string(g, data, emit_value(g, "call i64 (ptr) @strlen(ptr " + data + ")"))
 }
 
-fn gen_string(g: *Generator, value: string) -> string =
+pub fn gen_string(g: *Generator, value: string) -> string =
     "\{ ptr " + gen_constant(g, value) + ", i64 " + string(value.len) + " \}"
 
 // A pointer to a constant that ends with a '\0'
-fn gen_constant(g: *Generator, value: string) -> string {
+pub fn gen_constant(g: *Generator, value: string) -> string {
     let number = g.constants.get_or(value, g.constants.len())
     g.constants.set(value, number)
     -> "@str.{number}"
 }
 
-fn gen_constants(g: *Generator) {
+pub fn gen_constants(g: *Generator) {
     // The runtime calls these too. Declare them last, in case the program declares them itself.
     declare_c(g, "malloc", "ptr", "i64")
     declare_c(g, "dprintf", "i32", "i32, ptr, ...")
@@ -95,13 +94,13 @@ fn gen_constants(g: *Generator) {
     declare_c(g, "strnlen", "i64", "ptr, i64")
 
     for (i, value in g.constants.keys) {
-        append(g.out, "@str." + string(i) + " = private unnamed_addr constant [" + string(value.len + 1) + " x i8] c\"")
-        append(g.out, escape_constant(value))
-        append(g.out, "\\00\"\n")
+        string.append(g.out, "@str." + string(i) + " = private unnamed_addr constant [" + string(value.len + 1) + " x i8] c\"")
+        string.append(g.out, escape_constant(value))
+        string.append(g.out, "\\00\"\n")
     }
 }
 
-fn escape_constant(text: string) -> string {
+pub fn escape_constant(text: string) -> string {
     let hex = "0123456789ABCDEF"
     let out: list<byte> = []
     for (c in text) {

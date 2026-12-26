@@ -1,0 +1,45 @@
+//! out: 12
+//! out: 0
+//! out: true
+//! out: `x` isn't a whole number
+//! out: no error
+//! out: -1 isn't positive
+//! out: true
+//! out: 5
+//! out: expected `:` at line 1, column 9
+//! err: error: can't read `missing.json`: No such file or directory
+//! exit: 1
+
+use <std.io>
+use <std.json>
+use <std.maybe> { Maybe }
+use <std.result> { Nothing, Result, done }
+use <std.string>
+
+fn positive(text: string) -> Result<int, string> {
+    let number = string.parse_int(text)?
+    if (number <= 0) { -> Result.Failed("{number} isn't positive") }
+    -> Result.Ok(number)
+}
+
+fn check(text: string) -> Result<Nothing, string> {
+    positive(text)?
+    -> done()
+}
+
+println(positive("12").or(0))
+println(positive("-12").or(0))
+println(positive("12").is_ok())
+println(positive("x").error().or("no error"))
+println(positive("3").error().or("no error"))
+println(check("-1").error().or("no error"))
+println(check("1").is_ok())
+
+// Errors from different libraries fit together.
+fn setting(path: string, name: string) -> Result<int, string> = Result.Ok(json.parse(io.read_file(path)?)?.get(name).int_or(0))
+
+io.write_file("good.json", "\{\"size\": 5}")?
+io.write_file("bad.json", "\{\"size\" 5}")?
+println(setting("good.json", "size")?)
+println(setting("bad.json", "size").error().or(""))
+println(setting("missing.json", "size")?)

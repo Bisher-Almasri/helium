@@ -1,16 +1,21 @@
 // Generates operators and conditions.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checks.he"
-use "expressions.he"
-use "generator.he"
-use "instructions.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { internal_error }
+use "checks.he" { check }
+use "expressions.he" { gen_expr }
+use "generator.he" { Generator }
+use "instructions.he" {
+    allocate, branch, emit_value, end_block, extract, field_address, jump, load, new_label, start_block,
+    store
+}
+use "strings.he" { gen_concat, gen_strings_equal }
+use "types.he" { concrete, enum_words, fields_type, llvm_type, string_type }
+use "../tokens/token.he" { Tok, Token, show_tok }
+use "../tree/declarations.he" { field_types }
+use "../tree/expressions.he" { Expr }
+use "../tree/types.he" { Type, TypeKind, bindings_of }
 
-fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
+pub fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
     if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
 
     let a = gen_expr(g, lhs)
@@ -19,7 +24,7 @@ fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
 }
 
 // Any operator but `&&` and `||`, on values that were already generated
-fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
+pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
     if (a_type.kind == TypeKind.String && op.kind == Tok.Plus) { -> gen_concat(g, [a, b]) }
 
     // In arithmetic and comparisons, a byte counts as an int.
@@ -138,7 +143,7 @@ fn gen_logical(g: *Generator, is_and: bool, lhs: *Expr, rhs: *Expr) -> string {
 }
 
 // Generates an expression and converts it to an i1.
-fn gen_condition(g: *Generator, expr: *Expr) -> string {
+pub fn gen_condition(g: *Generator, expr: *Expr) -> string {
     let value = gen_expr(g, expr)
     match (expr.type.kind) {
         Bool { -> value }

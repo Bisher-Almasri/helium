@@ -1,15 +1,16 @@
 // Checks operators with two sides.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "expressions.he"
-use "generics.he"
+use "checker.he" { Checker, fail }
+use "expressions.he" { check_condition, check_expr }
+use "generics.he" { needs_type }
+use "../tokens/token.he" { Tok, Token, show_tok }
+use "../tree/declarations.he" { field_types }
+use "../tree/expressions.he" { Expr }
+use "../tree/types.he" { Type, TypeKind, bindings_of, is_unknown, new_type, same_type, show_type }
 
-fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
+pub fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
 
-fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
+pub fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
     if (op.kind == Tok.And || op.kind == Tok.Or) {
         check_condition(c, lhs)
         check_condition(c, rhs)
@@ -32,7 +33,7 @@ fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
 }
 
 // The type of `a op b`. `shown` is how the operator is written, for errors.
-fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) -> *Type {
+pub fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) -> *Type {
     let is_comparison = op.kind == Tok.Equal || op.kind == Tok.NotEqual || is_ordering(op.kind)
     if (is_number(a) && is_number(b)) {
         if (is_comparison) { -> new_type(TypeKind.Bool) }

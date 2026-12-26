@@ -1,11 +1,16 @@
-// Files and directories. To read and write files, see <std.io>. Functions that return a bool return
-// whether they worked, unless they say otherwise.
+// Files and directories. To read and write files, see <std.io>.
 
+use <std.compare> { string_is_less }
 use <std.io>
 use <std.list>
 use <std.os>
-use <std.path>
+use <std.path> as paths
+use <std.result> { Nothing, Result, done }
 
+extern fn calloc(count: int, size: int) -> *byte
+extern fn strlen(text: *byte) -> int
+extern fn fopen(path: string, mode: string) -> *byte
+extern fn fclose(file: *byte) -> c_int
 extern fn access(path: string, mode: c_int) -> c_int
 extern fn mkdir(path: string, mode: c_int) -> c_int
 extern fn rmdir(path: string) -> c_int
@@ -19,77 +24,71 @@ extern fn readdir(dir: *byte) -> *byte
 extern fn closedir(dir: *byte) -> c_int
 
 // Whether there is anything at `path`. For a link, that means what it leads to.
-fn exists(path: string) -> bool = access(path, 0) == 0
+pub fn exists(path: string) -> bool = access(path, 0) == 0
 
-fn is_dir(path: string) -> bool = path != "" && exists(path + "/.")
+pub fn is_dir(path: string) -> bool = path != "" && exists(path + "/.")
 
 // Whether there is something other than a directory at `path`.
-fn is_file(path: string) -> bool = exists(path) && !is_dir(path)
+pub fn is_file(path: string) -> bool = exists(path) && !is_dir(path)
 
-fn is_link(path: string) -> bool {
+pub fn is_link(path: string) -> bool {
     let buffer = calloc(1, 1)
     -> buffer != null && readlink(path, buffer, 1) != -1
 }
 
-// In bytes, or -1 if it isn't a file that can be read.
-fn file_size(path: string) -> int {
-    if (!is_file(path)) { -> -1 }
+// In bytes.
+pub fn size(path: string) -> Result<int, string> {
+    let problem = "can't find the size of `{path}`"
+    if (is_dir(path)) { -> Result.Failed("{problem}: it is a directory") }
     let file = fopen(path, "rb")
-    if (file == null) { -> -1 }
+    if (file == null) { -> Result.Failed("{problem}: {os.last_error()}") }
     let from_end = 2
-    let size = -1
-    if (fseek(file, 0, from_end) == 0) { size = ftell(file) }
+    let result: Result<int, string> = Result.Failed("{problem}: it isn't a normal file")
+    if (fseek(file, 0, from_end) == 0) { result = Result.Ok(ftell(file)) }
     fclose(file)
-    -> size
+    -> result
 }
 
 // Deletes a file, or a link, but not what the link leads to.
-fn delete_file(path: string) -> bool = unlink(path) == 0
+pub fn delete(path: string) -> Result<Nothing, string> = os.checked(unlink(path) == 0, "can't delete `{path}`")
 
 // Deletes a directory, which has to be empty.
-fn delete_dir(path: string) -> bool = rmdir(path) == 0
+pub fn delete_dir(path: string) -> Result<Nothing, string> = os.checked(rmdir(path) == 0, "can't delete `{path}`")
 
 // Renames or moves a file or directory. This replaces a file that is already at `to`. It can't move
 // anything to another disk.
-fn move_file(from: string, to: string) -> bool = rename(from, to) == 0
+pub fn move(from: string, to: string) -> Result<Nothing, string> =
+    os.checked(rename(from, to) == 0, "can't move `{from}` to `{to}`")
 
 // Copies the contents of a file, replacing a file that is already at `to`. Its permissions aren't copied.
-fn copy_file(from: string, to: string) -> bool {
-    match (read_file(from)) {
-        Ok(text) { -> write_file(to, text) }
-        Failed { -> false }
-    }
-}
+pub fn copy(from: string, to: string) -> Result<Nothing, string> = io.write_file(to, io.read_file(from)?)
 
-fn make_dir(path: string) -> bool {
+pub fn make_dir(path: string) -> Result<Nothing, string> {
     let everyone = 511 // rwxrwxrwx, which the system then limits to what the user allows
-    -> mkdir(path, everyone) == 0
+    -> os.checked(mkdir(path, everyone) == 0, "can't make the directory `{path}`")
 }
 
 // Also makes the directories that `path` is in, if needed. It is fine if they all exist already.
-fn make_dirs(path: string) -> bool {
-    if (is_dir(path)) { -> true }
-    let parent = dir_name(path)
-    if (parent != path && !make_dirs(parent)) { -> false }
-    -> make_dir(path) || is_dir(path)
-}
-
-enum DirNames {
-    Ok(names: list<string>)
-    Failed
+pub fn make_dirs(path: string) -> Result<Nothing, string> {
+    if (is_dir(path)) { -> done() }
+    let parent = paths.dir_name(path)
+    if (parent != path) { make_dirs(parent)? }
+    let made = make_dir(path)
+    if (is_dir(path)) { -> done() } // even if another program was faster
+    -> made
 }
 
 // The names of everything in a directory, sorted. `.` and `..` aren't included.
-fn list_dir(path: string) -> DirNames {
+pub fn list_dir(path: string) -> Result<list<string>, string> {
     let dir = opendir(path)
-    if (dir == null) { -> DirNames.Failed }
+    if (dir == null) { -> Result.Failed("can't read the directory `{path}`: {os.last_error()}") }
 
     // Where the name is in a C `struct dirent`. This is for 64-bit systems. On Intel Macs, plain `readdir`
     // is still the version from before inodes had 64 bits.
     let name_offset = 19
-    if (platform() == "macos") {
+    if (os.platform() == "macos") {
         name_offset = 21
-        if (architecture() == "x86_64") { name_offset = 8 }
+        if (os.architecture() == "x86_64") { name_offset = 8 }
     }
 
     let names: list<string> = []
@@ -104,30 +103,21 @@ fn list_dir(path: string) -> DirNames {
         if (name != "." && name != "..") { names.push(name) }
     }
     closedir(dir)
-    sort(names, string_is_less)
-    -> DirNames.Ok(names)
+    list.sort(names, string_is_less)
+    -> Result.Ok(names)
 }
 
 // The paths of all files in a directory and the directories in it. Links are listed, but not followed.
-// Directories that can't be read are left out.
-fn list_files(path: string) -> list<string> {
+// Directories in it that can't be read are left out.
+pub fn list_files(path: string) -> Result<list<string>, string> {
     let files: list<string> = []
-    add_files(path, files)
-    -> files
-}
-
-fn add_files(path: string, files: list<string>) {
-    match (list_dir(path)) {
-        Ok(names) {
-            for (name in names) {
-                let child = join_path(path, name)
-                if (is_dir(child) && !is_link(child)) {
-                    add_files(child, files)
-                } else {
-                    files.push(child)
-                }
-            }
+    for (name in list_dir(path)?) {
+        let child = paths.join(path, name)
+        if (is_dir(child) && !is_link(child)) {
+            list.extend(files, list_files(child).or([]))
+        } else {
+            files.push(child)
         }
-        Failed {}
     }
+    -> Result.Ok(files)
 }

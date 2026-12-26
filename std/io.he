@@ -1,6 +1,8 @@
 // Files, stdin and stderr. For stdout, use the built-in print and println.
 
-use <std.maybe>
+use <std.maybe> { Maybe }
+use <std.os>
+use <std.result> { Nothing, Result }
 use <std.string>
 
 extern fn fopen(path: string, mode: string) -> *byte
@@ -13,15 +15,10 @@ extern fn getchar() -> c_int
 extern fn realloc(data: *byte, size: int) -> *byte
 extern fn write(fd: c_int, data: *byte, size: int) -> int
 
-enum FileText {
-    Ok(text: string)
-    Failed
-}
-
-// Reads a whole file. It is Failed if the file doesn't exist or can't be read.
-fn read_file(path: string) -> FileText {
+// Reads a whole file.
+pub fn read_file(path: string) -> Result<string, string> {
     let file = fopen(path, "rb")
-    if (file == null) { -> FileText.Failed }
+    if (file == null) { -> Result.Failed("can't read `{path}`: {os.last_error()}") }
 
     let text = ""
     let size = 65536
@@ -29,7 +26,7 @@ fn read_file(path: string) -> FileText {
         let chunk = realloc(null, size)
         if (chunk == null) {
             fclose(file)
-            -> FileText.Failed
+            -> Result.Failed("can't read `{path}`: it doesn't fit into memory")
         }
         let count = fread(chunk, 1, size, file)
         if (count == 0) { break }
@@ -38,48 +35,40 @@ fn read_file(path: string) -> FileText {
         size *= 2
     }
 
-    let failed = ferror(file) != 0
+    let result: Result<string, string> = Result.Ok(text)
+    if (ferror(file) != 0) { result = Result.Failed("can't read `{path}`: {os.last_error()}") }
     fclose(file)
-    if (failed) { -> FileText.Failed }
-    -> FileText.Ok(text)
-}
-
-enum FileLines {
-    Ok(lines: list<string>)
-    Failed
+    -> result
 }
 
 // Reads a whole file and splits it into lines.
-fn read_lines(path: string) -> FileLines {
-    match (read_file(path)) {
-        Ok(text) { -> FileLines.Ok(split_lines(text)) }
-        Failed { -> FileLines.Failed }
-    }
-}
+pub fn read_lines(path: string) -> Result<list<string>, string> = Result.Ok(string.split_lines(read_file(path)?))
 
-// Replaces the contents of a file, creating it if needed. Returns whether that worked.
-fn write_file(path: string, text: string) -> bool = write_with_mode(path, text, "wb")
+// Replaces the contents of a file, creating it if needed.
+pub fn write_file(path: string, text: string) -> Result<Nothing, string> = write_with_mode(path, text, "wb")
 
-// Adds to the end of a file, creating it if needed. Returns whether that worked.
-fn append_file(path: string, text: string) -> bool = write_with_mode(path, text, "ab")
+// Adds to the end of a file, creating it if needed.
+pub fn append_file(path: string, text: string) -> Result<Nothing, string> = write_with_mode(path, text, "ab")
 
-// Writes lines to a file, each followed by a newline. Returns whether that worked.
-fn write_lines(path: string, lines: list<string>) -> bool {
+// Writes lines to a file, each followed by a newline.
+pub fn write_lines(path: string, lines: list<string>) -> Result<Nothing, string> {
     if (lines.len == 0) { -> write_file(path, "") }
-    -> write_file(path, join(lines, "\n") + "\n")
+    -> write_file(path, string.join(lines, "\n") + "\n")
 }
 
-fn write_with_mode(path: string, text: string, mode: string) -> bool {
+fn write_with_mode(path: string, text: string, mode: string) -> Result<Nothing, string> {
+    let problem = "can't write `{path}`"
     let file = fopen(path, mode)
-    if (file == null) { -> false }
-    let written = fwrite(text.ptr, 1, text.len, file)
+    if (file == null) { -> os.checked(false, problem) }
+    let written = os.checked(fwrite(text.ptr, 1, text.len, file) == text.len, problem)
     // Closing writes out whatever is still buffered, so it can fail too.
-    let closed = fclose(file) == 0
-    -> closed && written == text.len
+    let closed = os.checked(fclose(file) == 0, problem)
+    if (!written.is_ok()) { -> written }
+    -> closed
 }
 
 // Reads a line from stdin, without its line ending. It is None at the end of the input.
-fn read_line() -> Maybe<string> {
+pub fn read_line() -> Maybe<string> {
     let line: list<byte> = []
     let c = getchar()
     if (c == -1) { -> Maybe.None }
@@ -88,19 +77,19 @@ fn read_line() -> Maybe<string> {
         c = getchar()
     }
     let text = string(line)
-    if (c == '\n') { text = remove_suffix(text, "\r") }
+    if (c == '\n') { text = string.remove_suffix(text, "\r") }
     -> Maybe.Some(text)
 }
 
 // Asks a question and reads the answer.
-fn prompt(question: string) -> Maybe<string> {
+pub fn prompt(question: string) -> Maybe<string> {
     print(question)
     flush()
     -> read_line()
 }
 
 // Reads everything that is left on stdin.
-fn read_input() -> string {
+pub fn read_input() -> string {
     let input: list<byte> = []
     let c = getchar()
     while (c != -1) {
@@ -111,13 +100,13 @@ fn read_input() -> string {
 }
 
 // Makes output from print show up now, even if there is no newline yet.
-fn flush() {
+pub fn flush() {
     fflush(null)
 }
 
-fn eprint(text: string) {
+pub fn eprint(text: string) {
     let stderr = 2
     write(stderr, text.ptr, text.len)
 }
 
-fn eprintln(text: string) = eprint(text + "\n")
+pub fn eprintln(text: string) = eprint(text + "\n")

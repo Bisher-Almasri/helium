@@ -1,21 +1,25 @@
 // Checks structs, enums and the signatures of functions.
 
-use <std.map>
+use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "calls.he"
-use "checker.he"
-use "expressions.he"
-use "names.he"
+use "calls.he" { pointee, type_of_enum, type_of_struct }
+use "checker.he" { Checker, fail }
+use "expressions.he" { show_count }
+use "names.he" { find_enum, find_struct, missing_in, suggest }
+use "../errors.he" { Loc, show_loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { FieldDecl, Function, Module }
+use "../tree/types.he" {
+    Type, TypeKind, TypeParam, bindings_of, is_huge, is_unknown, same_type, show_type, show_type_params,
+    substitute, type_key
+}
 
-fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
+pub fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
     fail(c, name.loc, what + " `" + name.value + "` is already declared at " + show_loc(first.loc))
 }
 
 // Finds the declaration of every struct and enum that the current file names in a type.
-fn resolve_types(c: *Checker) {
+pub fn resolve_types(c: *Checker) {
     for (type in c.module.named_types) {
         type.kind = TypeKind.Unknown
         let module: *Module = null
@@ -40,13 +44,13 @@ fn resolve_types(c: *Checker) {
     }
 }
 
-fn fail_no_type(c: *Checker, loc: Loc, module: *Module, name: string) -> *Type {
+pub fn fail_no_type(c: *Checker, loc: Loc, module: *Module, name: string) -> *Type {
     if (module) { -> fail(c, loc, missing_in(module, name)) }
     -> fail(c, loc, "there is no type named `{name}`{suggest(c, name)}")
 }
 
 // Rejects types that contain themselves.
-fn check_sizes(c: *Checker) {
+pub fn check_sizes(c: *Checker) {
     let finite = string_set()
     for (module in c.program.modules) {
         for (decl in module.structs) { check_size(c, with_marked_params(type_of_struct(decl)), finite, []) }
@@ -72,14 +76,14 @@ fn check_type_args(c: *Checker, type: *Type, params: list<*TypeParam>) {
 }
 
 // Adds a name to a set of declarations of some kind, or reports an error if it is already there.
-fn add_unique(c: *Checker, what: string, names: Map<string, Token>, name: Token) {
+pub fn add_unique(c: *Checker, what: string, names: Map<string, Token>, name: Token) {
     match (names.get(name.value)) {
         Some(first) { fail_declared_twice(c, what, name, first) }
         None { names.set(name.value, name) }
     }
 }
 
-fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
+pub fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
     let names: Map<string, Token> = string_map()
     for (field in fields) {
         add_unique(c, "field", names, field.name)
@@ -146,14 +150,14 @@ fn name_of(type: *Type) -> Token {
 }
 
 // What something depends on itself through, for an error
-fn show_path(names: list<Token>) -> string {
+pub fn show_path(names: list<Token>) -> string {
     if (names.len == 0) { -> "" }
     let shown: list<string> = []
     for (name in names) { shown.push("`{name.value}` at {show_loc(name.loc)}") }
-    -> ", through " + join(shown, ", ")
+    -> ", through " + string.join(shown, ", ")
 }
 
-fn check_signature(c: *Checker, function: *Function) {
+pub fn check_signature(c: *Checker, function: *Function) {
     if (function.receiver.value != "") { check_method(c, function) }
     if (!function.is_extern) { -> }
     for (param in function.params) {
@@ -169,7 +173,7 @@ fn check_c_type(c: *Checker, loc: Loc, type: *Type) {
 }
 
 // Several files may declare the same C function, as long as they agree on it.
-fn is_same_extern(a: *Function, b: *Function) -> bool {
+pub fn is_same_extern(a: *Function, b: *Function) -> bool {
     if (!a.is_extern || !b.is_extern || !same_type(a.ret, b.ret) || a.params.len != b.params.len) { -> false }
     for (i, param in a.params) {
         if (!same_type(param.type, b.params[i].type)) { -> false }

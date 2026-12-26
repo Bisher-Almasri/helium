@@ -9,20 +9,22 @@
 //! out: 9
 //! out: true
 //! out: a|b|c
+//! out: can't read `missing.txt`: No such file or directory
 use <std.io>
-println(read_line().or("none"))
-println(read_line().or("none"))
-println(prompt("name? ").or("none"))
-println(read_input().len)
-match (read_line()) {
+use <std.string>
+println(io.read_line().or("none"))
+println(io.read_line().or("none"))
+println(io.prompt("name? ").or("none"))
+println(io.read_input().len)
+match (io.read_line()) {
     Some(_) { println("more?") }
-    None { println(write_lines("a.txt", ["a", "b"])) }
+    None { println(io.write_lines("a.txt", ["a", "b"]).is_ok()) }
 }
-append_file("a.txt", "c")
-match (read_lines("a.txt")) {
-    Ok(lines) { println(join(lines, "|")) }
-    Failed { println("failed") }
+io.append_file("a.txt", "c")?
+match (io.read_lines("a.txt")) {
+    Ok(lines) { println(string.join(lines, "|")) }
+    Failed(error) { println(error) }
 }
-write_lines("empty.txt", [])
-match (read_lines("empty.txt")) { Ok(lines) { if (lines.len) { println("not empty") } } Failed { println("failed") } }
-match (read_lines("missing.txt")) { Ok(_) { println("found") } Failed {} }
+io.write_lines("empty.txt", [])?
+match (io.read_lines("empty.txt")) { Ok(lines) { if (lines.len) { println("not empty") } } Failed(error) { println(error) } }
+match (io.read_lines("missing.txt")) { Ok(_) { println("found") } Failed(error) { println(error) } }

@@ -42,9 +42,9 @@ def main():
 
         echo = "echo it.he"
         Path(directory, echo).write_text(
-            'use <std.io>\nuse <std.maybe>\nuse <std.os>\n'
-            'for (i, arg in args()) { if (i > 0) { println("[{arg}]") } }\n'
-            'println(read_line().or(""))\nexit(args().len)\n'
+            'use <std.io>\nuse <std.os>\n'
+            'for (i, arg in os.args()) { if (i > 0) { println("[{arg}]") } }\n'
+            'println(io.read_line().or(""))\nexit(os.args().len)\n'
         )
         Path(directory, "wrong.he").write_text("let x: int = true\n")
 
@@ -57,6 +57,16 @@ def main():
               list(temporary.iterdir()))
         result = run(compiler, "run", "wrong.he")
         check("run shows errors", result.returncode == 1 and "wrong.he:1:14: error:" in result.stderr, result)
+
+        Path(directory, "panic.he").write_text("use <std.assert> { panic }\nfn f() = panic(\"x\")\nf()\n")
+        result = run(compiler, "run", "panic.he")
+        check("errors show how the program got there", (result.returncode, result.stderr) ==
+              (1, "panic: x\n  called from panic.he:2:10, in `f`\n  called from panic.he:3:1\n"), result)
+        result = run(compiler, "run", "--release", "panic.he")
+        check("with --release, they don't", (result.returncode, result.stderr) == (1, "panic: x\n"), result)
+        run(compiler, "build", "--emit-ir", "panic.he")
+        check("programs don't say where the library is", str(ROOT) not in Path(directory, "panic.ll").read_text())
+        clean("panic.ll")
 
         for command in ([echo], ["build", echo], ["build", "--release", echo]):
             result = run(compiler, *command)

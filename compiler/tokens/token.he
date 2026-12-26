@@ -1,8 +1,8 @@
 // The kinds of tokens, and how they are written.
 
-use "../errors.he"
+use "../errors.he" { Loc, no_loc }
 
-enum Tok {
+pub enum Tok {
     // Keywords
     Let, If, Else, Elif, While, For, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, Pub, Const, New, Null, True, False
     // Built-in functions
@@ -24,7 +24,7 @@ enum Tok {
     EndOfFile
 }
 
-fn keywords() -> list<Tok> = [
+pub fn keywords() -> list<Tok> = [
     Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.For, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern,
     Tok.Struct, Tok.Enum, Tok.Match, Tok.Use, Tok.Pub, Tok.Const, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
     Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
@@ -32,7 +32,7 @@ fn keywords() -> list<Tok> = [
 ]
 
 // Longer symbols come first, so that `==` isn't read as two `=`.
-fn symbols() -> list<Tok> = [
+pub fn symbols() -> list<Tok> = [
     Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.PlusAssign,
     Tok.MinusAssign, Tok.StarAssign, Tok.SlashAssign, Tok.PercentAssign, Tok.DotDot, Tok.OpenParen,
     Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
@@ -41,7 +41,7 @@ fn symbols() -> list<Tok> = [
 ]
 
 // How a keyword or symbol is written. Empty for the others.
-fn tok_text(tok: Tok) -> string {
+pub fn tok_text(tok: Tok) -> string {
     match (tok) {
         Let { -> "let" }
         If { -> "if" }
@@ -119,7 +119,7 @@ fn tok_text(tok: Tok) -> string {
 }
 
 // What to call a token in an error
-fn show_tok(tok: Tok) -> string {
+pub fn show_tok(tok: Tok) -> string {
     match (tok) {
         Ident { -> "identifier" }
         IntLit { -> "int literal" }
@@ -134,7 +134,7 @@ fn show_tok(tok: Tok) -> string {
     }
 }
 
-struct Token {
+pub struct Token {
     kind: Tok
     loc: Loc
     value: string // only set for names, literals and the parts of a string
@@ -142,8 +142,8 @@ struct Token {
 }
 
 // The same token, but as a name
-fn named(token: Token) -> Token = Token {
+pub fn named(token: Token) -> Token = Token {
     kind: Tok.Ident, loc: token.loc, value: tok_text(token.kind), newline_before: token.newline_before
 }
 
-fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }
+pub fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }

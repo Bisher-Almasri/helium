@@ -6,12 +6,14 @@
 //! out:   ],
 //! out:   "none": []
 //! out: }
-use <std.assert>
+use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.json>
+use <std.string>
+
 fn round_trip(text: string) -> string {
-    match (parse_json(text)) {
-        Ok(value) { -> json_to_string(value) }
-        Invalid(message, position) { -> string(position) + ": " + message }
+    match (json.parse(text)) {
+        Ok(value) { -> value.to_string() }
+        Failed(error) { -> error }
     }
 }
 fn same(text: string) = assert_string(round_trip(text), text)
@@ -25,45 +27,42 @@ assert_string(round_trip(" [ 1 , 2 ] \n"), "[1,2]")
 assert_string(round_trip("\"\\u00e9\\u20AC\\ud83d\\ude00\\/\\b\""), "\"é€😀/\\u0008\"")
 assert_string(round_trip("\"\\ud83dx\\ude00\\ud83d\\u0041\""), "\"�x��A\"")
 
-assert_string(round_trip(""), "0: expected a value")
-assert_string(round_trip("nul"), "0: expected a value")
-assert_string(round_trip("1 2"), "2: expected the end")
-assert_string(round_trip("012"), "1: expected the end")
-assert_string(round_trip("-"), "1: expected a digit")
-assert_string(round_trip("1."), "2: expected a digit")
-assert_string(round_trip("1e+"), "3: expected a digit")
-assert_string(round_trip("[1,]"), "3: expected a value")
-assert_string(round_trip("[1 2]"), "3: expected `,` or `]`")
-assert_string(round_trip("\{\"a\" 1}"), "5: expected `:`")
-assert_string(round_trip("\{\"a\":1,}"), "7: expected a key in quotes")
-assert_string(round_trip("\{\"a\":1"), "6: expected `,` or `}`")
-assert_string(round_trip("\"abc"), "4: unterminated string")
-assert_string(round_trip("\"a\nb\""), "2: control characters in a string have to be escaped")
-assert_string(round_trip("\"\\x\""), "1: unknown escape")
-assert_string(round_trip("\"\\u12g4\""), "5: expected four hexadecimal digits")
-assert_string(round_trip("1\0"), "1: expected the end")
-same(repeat("[", 1000) + repeat("]", 1000))
-assert_string(round_trip(repeat("[", 100000)), "1000: nested too deeply")
+assert_string(round_trip(""), "expected a value at line 1, column 1")
+assert_string(round_trip("nul"), "expected a value at line 1, column 1")
+assert_string(round_trip("1 2"), "expected the end at line 1, column 3")
+assert_string(round_trip("012"), "expected the end at line 1, column 2")
+assert_string(round_trip("-"), "expected a digit at line 1, column 2")
+assert_string(round_trip("1."), "expected a digit at line 1, column 3")
+assert_string(round_trip("1e+"), "expected a digit at line 1, column 4")
+assert_string(round_trip("[1,]"), "expected a value at line 1, column 4")
+assert_string(round_trip("[1 2]"), "expected `,` or `]` at line 1, column 4")
+assert_string(round_trip("\{\"a\" 1}"), "expected `:` at line 1, column 6")
+assert_string(round_trip("\{\"a\":1,}"), "expected a key in quotes at line 1, column 8")
+assert_string(round_trip("\{\"a\":1"), "expected `,` or `}` at line 1, column 7")
+assert_string(round_trip("\"abc"), "unterminated string at line 1, column 5")
+assert_string(round_trip("\"a\nb\""), "control characters in a string have to be escaped at line 1, column 3")
+assert_string(round_trip("\"\\x\""), "unknown escape at line 1, column 2")
+assert_string(round_trip("\"\\u12g4\""), "expected four hexadecimal digits at line 1, column 6")
+assert_string(round_trip("1\0"), "expected the end at line 1, column 2")
+same(string.repeat("[", 1000) + string.repeat("]", 1000))
+assert_string(round_trip(string.repeat("[", 100000)), "nested too deeply at line 1, column 1001")
 
-match (parse_json("\{\"name\":\"helium\",\"n\":1,\"n\":2,\"ok\":true,\"list\":[1,2,3]}")) {
-    Ok(json) {
-        assert_string(json_string_or(json_get(json, "name"), ""), "helium")
-        assert_int(json_int_or(json_get(json, "n"), 0), 2)
-        assert_int(json_int_or(json_get(json, "name"), -1), -1)
-        assert_bool(json_bool_or(json_get(json, "ok"), false), true)
-        assert_int(json_items(json_get(json, "list")).len, 3)
-        assert_int(json_items(json).len, 0)
-        assert_bool(json_has(json, "ok") && !json_has(json, "no"), true)
-        assert_bool(json_is_null(json_get(json, "no")), true)
-        assert_bool(json_is_null(json_get(Json.Int(1), "no")), true)
-    }
-    Invalid(message, _) { panic(message) }
-}
+let value = json.parse("\{\"name\":\"helium\",\"n\":1,\"n\":2,\"ok\":true,\"list\":[1,2,3]}")?
+assert_string(value.get("name").string_or(""), "helium")
+assert_int(value.get("n").int_or(0), 2)
+assert_int(value.get("name").int_or(-1), -1)
+assert_bool(value.get("ok").bool_or(false), true)
+assert_int(value.get("list").items().len, 3)
+assert_int(value.items().len, 0)
+assert_bool(value.has("ok") && !value.has("no"), true)
+assert_bool(value.get("no").is_null(), true)
+assert_bool(json.Json.Int(1).get("no").is_null(), true)
+assert_string(round_trip("\{\n  \"a\": 1,\n  \"b\" 2\n}"), "expected `:` at line 3, column 7")
 
-let tags = Json.Array([Json.Int(1), Json.Object([])])
-println(json_to_pretty_string(Json.Object([
-    JsonEntry { key: "name", value: Json.String("helium") },
-    JsonEntry { key: "tags", value: tags },
-    JsonEntry { key: "none", value: Json.Array([]) }
-])))
-assert_string(json_quote("a\"b"), "\"a\\\"b\"")
+let tags = json.Json.Array([json.Json.Int(1), json.Json.Object([])])
+println(json.Json.Object([
+    json.Entry { key: "name", value: json.Json.String("helium") },
+    json.Entry { key: "tags", value: tags },
+    json.Entry { key: "none", value: json.Json.Array([]) }
+]).to_pretty_string())
+assert_string(json.quote("a\"b"), "\"a\\\"b\"")

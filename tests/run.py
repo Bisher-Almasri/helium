@@ -129,7 +129,7 @@ def main():
     # The example reads real files, so check it against one with known contents.
     test = Test((TESTS.parent / "examples/wc.he").read_text(), TESTS / "modules")
     test.args = ["lib/words.txt", "lib/missing.txt"]
-    test.out, test.err, test.code = "3 7 41 lib/words.txt\n", "wc: can't read lib/missing.txt\n", 1
+    test.out, test.err, test.code = "3 7 41 lib/words.txt\n", "wc: can't read `lib/missing.txt`: No such file or directory\n", 1
     tests["examples/wc"] = test
 
     test = Test((TESTS.parent / "examples/top_words.he").read_text())

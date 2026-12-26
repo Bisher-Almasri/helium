@@ -1,15 +1,18 @@
 // Parses functions, structs, enums and `use`.
 
-use <std.path>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "expressions.he"
-use "parser.he"
-use "statements.he"
-use "types.he"
+use <std.path> as paths
+use "../errors.he" { report }
+use "expressions.he" { parse_expr }
+use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
+use "statements.he" { parse_scope }
+use "types.he" { parse_return_type, parse_type, parse_type_params }
+use "../tokens/token.he" { Tok, keywords, no_token, tok_text }
+use "../tree/declarations.he" {
+    ConstDecl, EnumDecl, FieldDecl, Function, Param, Progress, StructDecl, Use, Variant
+}
+use "../tree/types.he" { Type, TypeKind, new_type }
 
-fn parse_use(p: *Parser) -> *Use {
+pub fn parse_use(p: *Parser) -> *Use {
     let node = new Use { loc: expect(p, Tok.Use).loc, path: "", is_library: false, name: no_token(), names: [], module: null }
     node.name.loc = peek(p, 0).loc
     if (at(p, Tok.StringLit)) {
@@ -23,7 +26,7 @@ fn parse_use(p: *Parser) -> *Use {
         expect(p, Tok.Greater)
     }
     if (peek(p, 0).newline_before) {
-        node.name.value = stem(node.path)
+        node.name.value = paths.stem(node.path)
         -> node
     }
 
@@ -37,7 +40,7 @@ fn parse_use(p: *Parser) -> *Use {
         advance(p) // `as` isn't a keyword anywhere else
         node.name = expect(p, Tok.Ident)
     } else {
-        node.name.value = stem(node.path)
+        node.name.value = paths.stem(node.path)
     }
     -> node
 }
@@ -64,7 +67,7 @@ fn parse_fields(p: *Parser, close: Tok) -> list<FieldDecl> {
     -> fields
 }
 
-fn parse_const(p: *Parser) -> *ConstDecl {
+pub fn parse_const(p: *Parser) -> *ConstDecl {
     let is_pub = p.is_pub
     expect(p, Tok.Const)
     let name = expect(p, Tok.Ident)
@@ -76,7 +79,7 @@ fn parse_const(p: *Parser) -> *ConstDecl {
     }
 }
 
-fn parse_struct(p: *Parser) -> *StructDecl {
+pub fn parse_struct(p: *Parser) -> *StructDecl {
     let is_pub = p.is_pub
     expect(p, Tok.Struct)
     let name = expect(p, Tok.Ident)
@@ -89,7 +92,7 @@ fn parse_struct(p: *Parser) -> *StructDecl {
     }
 }
 
-fn parse_enum(p: *Parser) -> *EnumDecl {
+pub fn parse_enum(p: *Parser) -> *EnumDecl {
     let is_pub = p.is_pub
     expect(p, Tok.Enum)
     let name = expect(p, Tok.Ident)
@@ -110,7 +113,7 @@ fn parse_enum(p: *Parser) -> *EnumDecl {
     }
 }
 
-fn parse_function(p: *Parser) -> *Function {
+pub fn parse_function(p: *Parser) -> *Function {
     let is_pub = p.is_pub
     let is_extern = accept(p, Tok.Extern)
     expect(p, Tok.Fn)

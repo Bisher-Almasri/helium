@@ -1,4 +1,6 @@
 //! err: panic: assertion failed: x is small
+//! err:   called from std/assert.he:15:16, in `assert`
+//! err:   called from program.he:6:1
 //! exit: 1
-use <std.assert>
+use <std.assert> { assert }
 assert(5 > 9, "x is small")

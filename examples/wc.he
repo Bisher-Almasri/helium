@@ -16,7 +16,7 @@ fn count(text: string) -> Counts {
     let in_word = false
     for (c in text) {
         if (c == '\n') { counts.lines += 1 }
-        if (is_space(c)) {
+        if (string.is_space(c)) {
             in_word = false
         } elif (!in_word) {
             in_word = true
@@ -26,22 +26,22 @@ fn count(text: string) -> Counts {
     -> counts
 }
 
-let paths = args()
+let paths = os.args()
 if (paths.len < 2) {
-    eprintln("usage: wc <file>...")
+    io.eprintln("usage: wc <file>...")
     exit(2)
 }
 
 let failed = false
 for (i, path in paths) {
     if (i == 0) { continue } // the program itself
-    match (read_file(path)) {
+    match (io.read_file(path)) {
         Ok(text) {
             let counts = count(text)
             println("{counts.lines} {counts.words} {counts.bytes} {path}")
         }
-        Failed {
-            eprintln("wc: can't read {path}")
+        Failed(error) {
+            io.eprintln("wc: {error}")
             failed = true
         }
     }

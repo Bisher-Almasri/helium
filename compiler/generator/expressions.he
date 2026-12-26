@@ -2,20 +2,25 @@
 // constant. It is empty for expressions of type void.
 
 use <std.string>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "builtins.he"
-use "checks.he"
-use "functions.he"
-use "generator.he"
-use "instructions.he"
-use "memory.he"
-use "operators.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { Loc, internal_error, show_loc }
+use "builtins.he" { gen_exit, gen_print }
+use "checks.he" { check, check_index, check_not_null }
+use "functions.he" { declare_c, gen_leave, use_function }
+use "generator.he" { Generator }
+use "instructions.he" {
+    allocate, branch, emit, emit_value, extract, field_address, item_address, load, new_label,
+    start_block, store
+}
+use "memory.he" { gen_alloc, gen_copy, gen_pop, gen_push }
+use "operators.he" { gen_binary, gen_condition }
+use "strings.he" { gen_concat, gen_constant, gen_string, make_string }
+use "types.he" { concrete, fields_type, llvm_type, size_of, string_type }
+use "../tokens/token.he" { Tok }
+use "../tree/declarations.he" { Function, Variant, field_types }
+use "../tree/expressions.he" { CallExpr, Expr, FieldExpr, is_addressable }
+use "../tree/types.he" { Type, TypeKind, bindings_of }
 
-fn gen_expr(g: *Generator, expr: *Expr) -> string {
+pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Int(value) { -> string(value) }
         Byte(value) { -> string(int(value)) }
@@ -88,7 +93,7 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
 }
 
 // Where the value of an expression is stored. It has to be one that is_addressable accepts.
-fn gen_address(g: *Generator, expr: *Expr) -> string {
+pub fn gen_address(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Name(node) { -> node.variable.slot }
         Unary(_, operand) {
@@ -277,7 +282,7 @@ fn gen_function_call(g: *Generator, loc: Loc, callee: string, type: *Type, value
     if (g.has_traces) {
         store(g, "ptr", gen_constant(g, show_loc(loc)), field_address(g, "%helium.frame", g.frame, 2))
     }
-    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + join(args, ", ") + ")"
+    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + string.join(args, ", ") + ")"
     if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
     emit(g, call)
     -> ""

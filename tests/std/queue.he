@@ -1,6 +1,9 @@
 //! err: panic: Queue.pop: the queue is empty
+//! err:   called from std/queue.he:22:28, in `Queue.pop`
+//! err:   called from program.he:32:9
 //! exit: 1
-use <std.queue>
+use <std.assert> { assert, assert_int, assert_string }
+use <std.queue> { PriorityQueue, Queue, new_priority_queue, new_queue }
 let words: Queue<string> = new_queue()
 words.push("a")
 words.push("b")

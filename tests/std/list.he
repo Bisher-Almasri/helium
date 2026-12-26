@@ -3,70 +3,73 @@
 //! out: 9,8,5,3,2,1
 //! out: a,b,c,d
 //! out: aa,b,cc,dd,eee,fff
+use <std.assert> { assert, assert_bool, assert_int, assert_string }
+use <std.compare> { int_is_less, same_int, same_string, string_is_less }
 use <std.list>
-let xs = range(0, 5)
-println(join_ints(xs, ","))
-assert_int(range(3, 3).len, 0)
-assert_int(sum(xs), 10)
-assert_int(smallest([3, -1, 2]), -1)
-assert_int(largest([3, -1, 2]), 3)
+use <std.string>
+let xs = list.range(0, 5)
+println(list.join_ints(xs, ","))
+assert_int(list.range(3, 3).len, 0)
+assert_int(list.sum(xs), 10)
+assert_int(list.smallest([3, -1, 2]), -1)
+assert_int(list.largest([3, -1, 2]), 3)
 
-let copy = copy_list(xs)
+let copy = list.copy(xs)
 copy[0] = 9
 assert_int(xs[0], 0)
-assert_bool(same_list(slice_list(xs, 1, 3), [1, 2], same_int), true)
-assert_bool(same_list([1], [1, 2], same_int), false)
-assert_bool(same_list([1, 3], [1, 2], same_int), false)
-extend_list(copy, copy)
+assert_bool(list.same(list.slice(xs, 1, 3), [1, 2], same_int), true)
+assert_bool(list.same([1], [1, 2], same_int), false)
+assert_bool(list.same([1, 3], [1, 2], same_int), false)
+list.extend(copy, copy)
 assert_int(copy.len, 10)
-clear_list(copy)
+list.clear(copy)
 assert_int(copy.len, 0)
-assert_int(find_item(xs, 3, same_int), 3)
-assert_int(find_item(xs, 7, same_int), -1)
-assert_bool(has_item(["a", "b"], "b", same_string), true)
+assert_int(list.find(xs, 3, same_int), 3)
+assert_int(list.find(xs, 7, same_int), -1)
+assert_bool(list.has(["a", "b"], "b", same_string), true)
 
 let ys = [1, 3]
-insert_item(ys, 1, 2)
-insert_item(ys, 3, 4)
-insert_item(ys, 0, 0)
-assert_bool(same_list(ys, xs, same_int), true)
-assert_int(remove_item(ys, 1), 1)
-assert_int(remove_item(ys, 3), 4)
-assert_bool(same_list(ys, [0, 2, 3], same_int), true)
-reverse_list(ys)
-assert_bool(same_list(ys, [3, 2, 0], same_int), true)
+list.insert(ys, 1, 2)
+list.insert(ys, 3, 4)
+list.insert(ys, 0, 0)
+assert_bool(list.same(ys, xs, same_int), true)
+assert_int(list.remove(ys, 1), 1)
+assert_int(list.remove(ys, 3), 4)
+assert_bool(list.same(ys, [0, 2, 3], same_int), true)
+list.reverse(ys)
+assert_bool(list.same(ys, [3, 2, 0], same_int), true)
 
 fn square(x: int) -> int = x * x
 fn is_odd(x: int) -> bool = x % 2 == 1
 fn add(a: int, b: int) -> int = a + b
-fn shout(text: string) -> string = to_upper(text) + "!"
+fn shout(text: string) -> string = string.to_upper(text) + "!"
 fn descending(a: int, b: int) -> bool = a > b
 fn shorter(a: string, b: string) -> bool = a.len < b.len
-assert_bool(same_list(map_list(xs, square), [0, 1, 4, 9, 16], same_int), true)
-assert_bool(same_list(filter_list(xs, is_odd), [1, 3], same_int), true)
-assert_int(reduce_list(xs, 100, add), 110)
-assert_string(join(map_list(["a", "b"], shout), " "), "A! B!")
+assert_bool(list.same(list.map(xs, square), [0, 1, 4, 9, 16], same_int), true)
+assert_bool(list.same(list.filter(xs, is_odd), [1, 3], same_int), true)
+assert_int(list.reduce(xs, 100, add), 110)
+assert_string(string.join(list.map(["a", "b"], shout), " "), "A! B!")
 
 let numbers = [5, 3, 9, 1, 8, 2]
-sort(numbers, int_is_less)
-println(join_ints(numbers, ","))
-assert_int(binary_search(numbers, 8, int_is_less), 4)
-assert_int(binary_search(numbers, 4, int_is_less), -1)
-assert_int(binary_search(numbers, 10, int_is_less), -1)
-sort(numbers, descending)
-println(join_ints(numbers, ","))
+list.sort(numbers, int_is_less)
+println(list.join_ints(numbers, ","))
+assert_int(list.binary_search(numbers, 8, int_is_less), 4)
+assert_int(list.binary_search(numbers, 4, int_is_less), -1)
+assert_int(list.binary_search(numbers, 10, int_is_less), -1)
+list.sort(numbers, descending)
+println(list.join_ints(numbers, ","))
 let words = ["c", "a", "d", "b"]
-sort(words, string_is_less)
-println(join(words, ","))
+list.sort(words, string_is_less)
+println(string.join(words, ","))
 // Words of the same length have to stay in order.
 let lengths = ["fff", "aa", "eee", "b", "cc", "dd"]
-sort(lengths, string_is_less)
-sort(lengths, shorter)
-sort(lengths, string_is_less)
-println(join(lengths, ","))
+list.sort(lengths, string_is_less)
+list.sort(lengths, shorter)
+list.sort(lengths, string_is_less)
+println(string.join(lengths, ","))
 let stable = ["z1", "y", "a1", "x", "m1"]
-sort(stable, shorter)
-assert_string(join(stable, " "), "y x z1 a1 m1")
+list.sort(stable, shorter)
+assert_string(string.join(stable, " "), "y x z1 a1 m1")
 
 // Every length up to 40, with repeated items
 let n = 0
@@ -77,14 +80,14 @@ while (n < 40) {
         list_of_n.push(i * 7919 % 23)
         i = i + 1
     }
-    let total = sum(list_of_n)
-    sort(list_of_n, int_is_less)
+    let total = list.sum(list_of_n)
+    list.sort(list_of_n, int_is_less)
     i = 1
     while (i < n) {
         assert(list_of_n[i - 1] <= list_of_n[i], "sorted")
         i = i + 1
     }
-    assert_int(sum(list_of_n), total)
+    assert_int(list.sum(list_of_n), total)
     n = n + 1
 }
 
@@ -94,9 +97,9 @@ fn is_younger(a: Person, b: Person) -> bool = a.age < b.age
 fn name_of(person: Person) -> string = person.name
 fn add_age(total: int, person: Person) -> int = total + person.age
 let people = [Person { name: "Ann", age: 40 }, Person { name: "Bob", age: 7 }, Person { name: "Cy", age: 23 }]
-sort(people, is_younger)
-assert_string(join(map_list(people, name_of), " "), "Bob Cy Ann")
-assert_int(reduce_list(people, 0, add_age), 70)
-assert_int(binary_search(people, Person { name: "", age: 23 }, is_younger), 1)
-reverse_list(people)
+list.sort(people, is_younger)
+assert_string(string.join(list.map(people, name_of), " "), "Bob Cy Ann")
+assert_int(list.reduce(people, 0, add_age), 70)
+assert_int(list.binary_search(people, Person { name: "", age: 23 }, is_younger), 1)
+list.reverse(people)
 assert_string(people[0].name, "Ann")

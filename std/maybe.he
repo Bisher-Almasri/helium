@@ -1,19 +1,19 @@
 // A value that may be missing. `match` makes sure that both cases are handled.
 
-enum Maybe<T> {
+pub enum Maybe<T> {
     Some(value: T)
     None
 }
 
 // The value, or `fallback` if it is missing.
-fn Maybe.or<T>(self: Maybe<T>, fallback: T) -> T {
+pub fn Maybe.or<T>(self: Maybe<T>, fallback: T) -> T {
     match (self) {
         Some(value) { -> value }
         None { -> fallback }
     }
 }
 
-fn Maybe.is_some<T>(self: Maybe<T>) -> bool {
+pub fn Maybe.is_some<T>(self: Maybe<T>) -> bool {
     match (self) {
         Some(_) { -> true }
         None { -> false }

@@ -4,7 +4,7 @@ use <std.os>
 
 extern fn isatty(fd: c_int) -> c_int
 
-enum Color {
+pub enum Color {
     Black
     Red
     Green
@@ -17,7 +17,7 @@ enum Color {
 }
 
 // Whether stdout is a terminal, and the user hasn't turned colors off with NO_COLOR (no-color.org).
-fn use_color() -> bool = isatty(1) != 0 && env_or("NO_COLOR", "") == "" && env_or("TERM", "") != "dumb"
+pub fn use_color() -> bool = isatty(1) != 0 && os.env_or("NO_COLOR", "") == "" && os.env_or("TERM", "") != "dumb"
 
 fn color_code(color: Color) -> int {
     match (color) {
@@ -33,17 +33,17 @@ fn color_code(color: Color) -> int {
     }
 }
 
-fn colored(text: string, color: Color) -> string = styled(text, color_code(color), 39)
+pub fn colored(text: string, color: Color) -> string = styled(text, color_code(color), 39)
 
-fn on_color(text: string, color: Color) -> string = styled(text, color_code(color) + 10, 49)
+pub fn on_color(text: string, color: Color) -> string = styled(text, color_code(color) + 10, 49)
 
-fn bold(text: string) -> string = styled(text, 1, 22)
+pub fn bold(text: string) -> string = styled(text, 1, 22)
 
-fn dim(text: string) -> string = styled(text, 2, 22)
+pub fn dim(text: string) -> string = styled(text, 2, 22)
 
-fn italic(text: string) -> string = styled(text, 3, 23)
+pub fn italic(text: string) -> string = styled(text, 3, 23)
 
-fn underlined(text: string) -> string = styled(text, 4, 24)
+pub fn underlined(text: string) -> string = styled(text, 4, 24)
 
 // Turns off only its own style at the end, so styles can be combined: bold(colored("hi", Color.Red)).
 fn styled(text: string, on: int, off: int) -> string {

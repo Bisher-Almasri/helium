@@ -1,0 +1,40 @@
+// What a function returns if it can fail. `match` makes sure that both cases are handled, and `?` passes an error
+// on to the caller:
+//
+//     fn count_lines(path: string) -> Result<int, string> = Result.Ok(io.read_lines(path)?.len)
+//
+// The compiler warns about a Result that is ignored. If it really doesn't matter, write `let _ = ...`.
+
+use <std.maybe> { Maybe }
+
+pub enum Result<T, E> {
+    Ok(value: T)
+    Failed(error: E)
+}
+
+// For a function that has nothing to return if it works: Result<Nothing, string>.
+pub struct Nothing {}
+
+pub fn done<E>() -> Result<Nothing, E> = Result.Ok(Nothing {})
+
+// The value, or `fallback` if there was an error.
+pub fn Result.or<T, E>(self: Result<T, E>, fallback: T) -> T {
+    match (self) {
+        Ok(value) { -> value }
+        Failed(_) { -> fallback }
+    }
+}
+
+pub fn Result.is_ok<T, E>(self: Result<T, E>) -> bool {
+    match (self) {
+        Ok(_) { -> true }
+        Failed(_) { -> false }
+    }
+}
+
+pub fn Result.error<T, E>(self: Result<T, E>) -> Maybe<E> {
+    match (self) {
+        Ok(_) { -> Maybe.None }
+        Failed(error) { -> Maybe.Some(error) }
+    }
+}

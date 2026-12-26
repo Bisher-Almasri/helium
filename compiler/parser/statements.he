@@ -1,14 +1,16 @@
 // Parses statements.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "declarations.he"
-use "expressions.he"
-use "parser.he"
-use "types.he"
+use "../errors.he" { report }
+use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
+use "expressions.he" { parse_expr, parse_parenthesized, parse_unary }
+use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek, recover, starts_top_level }
+use "types.he" { parse_type }
+use "../tokens/token.he" { Tok, Token }
+use "../tree/expressions.he" { Expr }
+use "../tree/statements.he" { ForStmt, LetStmt, MatchArm, MatchStmt, Scope, Stmt, StmtKind, new_stmt }
+use "../tree/types.he" { Type }
 
-fn parse_scope(p: *Parser) -> *Scope {
+pub fn parse_scope(p: *Parser) -> *Scope {
     let open = expect(p, Tok.OpenBrace).loc
     let stmts: list<*Stmt> = []
     while (!at(p, Tok.CloseBrace)) {
@@ -25,7 +27,7 @@ fn parse_scope(p: *Parser) -> *Scope {
     -> new Scope { stmts: stmts }
 }
 
-fn parse_stmt(p: *Parser) -> *Stmt {
+pub fn parse_stmt(p: *Parser) -> *Stmt {
     let token = peek(p, 0)
     let loc = token.loc
     match (token.kind) {

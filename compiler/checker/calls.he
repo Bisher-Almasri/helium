@@ -1,15 +1,20 @@
 // Checks fields and calls, including enum variants and methods, which look like both.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "expressions.he"
-use "generics.he"
-use "names.he"
+use "checker.he" { Checker, fail }
+use "expressions.he" { check_expecting, check_expr, show_count }
+use "generics.he" { generic_function, infer, new_bindings, unify }
+use "names.he" { find_enum, find_variable, resolve_module }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { EnumDecl, Function, Module, StructDecl, Variant, field_types }
+use "../tree/expressions.he" { CallExpr, CallKind, Expr, FieldExpr, FieldKind, NameExpr }
+use "../tree/types.he" {
+    Type, TypeKind, bindings_of, is_unknown, new_type, new_type_of, no_bindings, show_type, substitute,
+    type_of_param
+}
 
 // Or null
-fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
+pub fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
     for (variant in decl.variants) {
         if (variant.name.value == name.value) { -> variant }
     }
@@ -17,7 +22,7 @@ fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
 }
 
 // If an expression is just the name of an enum, returns that enum, and null otherwise.
-fn enum_named_by(c: *Checker, expr: *Expr) -> *EnumDecl {
+pub fn enum_named_by(c: *Checker, expr: *Expr) -> *EnumDecl {
     resolve_module(c, expr)
     match (expr.kind) {
         Name(node) {
@@ -29,7 +34,7 @@ fn enum_named_by(c: *Checker, expr: *Expr) -> *EnumDecl {
 }
 
 // base.name, when it isn't called
-fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, expected: *Type) -> *Type {
+pub fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, expected: *Type) -> *Type {
     let decl = enum_named_by(c, node.base)
     if (decl) {
         let variant = find_variant(decl, node.name)
@@ -74,7 +79,7 @@ fn check_member(c: *Checker, node: *FieldExpr, base: *Type) -> *Type {
 }
 
 // What a pointer points to, or the type itself if it isn't one. Fields and methods work through pointers.
-fn pointee(type: *Type) -> *Type {
+pub fn pointee(type: *Type) -> *Type {
     if (type.kind == TypeKind.Pointer) { -> type.elem }
     -> type
 }
@@ -101,7 +106,7 @@ fn variable_hint(c: *Checker, base: *Expr) -> string {
     -> ""
 }
 
-fn fail_no_variant(c: *Checker, decl: *EnumDecl, name: Token) -> *Type =
+pub fn fail_no_variant(c: *Checker, decl: *EnumDecl, name: Token) -> *Type =
     fail(c, name.loc, "`{decl.name.value}` has no variant `{name.value}`")
 
 // A variant with values for all of its fields, or for none. Returns the type of the enum.
@@ -116,7 +121,7 @@ fn check_variant(
 }
 
 // The type that a declaration makes, with its own type parameters as arguments
-fn type_of_enum(decl: *EnumDecl) -> *Type {
+pub fn type_of_enum(decl: *EnumDecl) -> *Type {
     let type = new_type(TypeKind.Enum)
     type.name = decl.name.value
     type.enum_decl = decl
@@ -124,7 +129,7 @@ fn type_of_enum(decl: *EnumDecl) -> *Type {
     -> type
 }
 
-fn type_of_struct(decl: *StructDecl) -> *Type {
+pub fn type_of_struct(decl: *StructDecl) -> *Type {
     let type = new_type(TypeKind.Struct)
     type.name = decl.name.value
     type.struct_decl = decl
@@ -132,7 +137,7 @@ fn type_of_struct(decl: *StructDecl) -> *Type {
     -> type
 }
 
-fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: *Type) -> *Type {
+pub fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: *Type) -> *Type {
     let callee = node.callee
     resolve_module(c, callee)
     match (callee.kind) {
@@ -241,12 +246,12 @@ fn check_method_call(
 }
 
 // Finds the errors in the arguments of a call that has an error itself.
-fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
+pub fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
     for (arg in args) { check_expr(c, arg, new_type(TypeKind.Unknown)) }
     -> new_type(TypeKind.Unknown)
 }
 
-fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
+pub fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
     if (!check_arg_count(c, loc, args, types.len)) { -> }
     for (i, arg in args) { check_expecting(c, arg, types[i]) }
 }

@@ -1,40 +1,42 @@
-use <std.assert>
+use <std.assert> { assert, assert_bool, assert_int, assert_string }
+use <std.compare> { int_is_less, same_int, string_is_less }
 use <std.list>
 use <std.random>
-let a = random_from_seed(42)
-let b = random_from_seed(42)
-let c = random_from_seed(43)
-assert_int(random_bits(a), random_bits(b))
-assert_bool(random_bits(a) == random_bits(c), false)
-assert_bool(random_int(random_new(), 0, 4611686018427387904) == random_int(random_new(), 0, 4611686018427387904), false)
+use <std.string>
+let a = random.from_seed(42)
+let b = random.from_seed(42)
+let c = random.from_seed(43)
+assert_int(random.bits(a), random.bits(b))
+assert_bool(random.bits(a) == random.bits(c), false)
+assert_bool(random.between(random.new_random(), 0, 4611686018427387904) == random.between(random.new_random(), 0, 4611686018427387904), false)
 
 // Each result should come up about 1000 times.
 let counts = [0, 0, 0, 0, 0, 0]
 let i = 0
 while (i < 6000) {
-    let x = random_int(a, -3, 3) + 3
+    let x = random.between(a, -3, 3) + 3
     counts[x] = counts[x] + 1
     i = i + 1
 }
-assert(smallest(counts) > 850 && largest(counts) < 1150, join_ints(counts, " "))
+assert(list.smallest(counts) > 850 && list.largest(counts) < 1150, list.join_ints(counts, " "))
 
 let heads = 0
 let chances = 0
 i = 0
 while (i < 10000) {
-    heads = heads + int(random_bool(a))
-    chances = chances + int(random_chance(a, 10))
+    heads = heads + int(random.flip(a))
+    chances = chances + int(random.chance(a, 10))
     i = i + 1
 }
 assert(heads > 4700 && heads < 5300, string(heads))
 assert(chances > 850 && chances < 1150, string(chances))
 
-let xs = range(0, 100)
-shuffle(a, xs)
-assert_bool(same_list(xs, range(0, 100), same_int), false)
-sort(xs, int_is_less)
-assert_bool(same_list(xs, range(0, 100), same_int), true)
+let xs = list.range(0, 100)
+random.shuffle(a, xs)
+assert_bool(list.same(xs, list.range(0, 100), same_int), false)
+list.sort(xs, int_is_less)
+assert_bool(list.same(xs, list.range(0, 100), same_int), true)
 let words = ["a", "b", "c"]
-shuffle(a, words)
-sort(words, string_is_less)
-assert_string(join(words, ""), "abc")
+random.shuffle(a, words)
+list.sort(words, string_is_less)
+assert_string(string.join(words, ""), "abc")

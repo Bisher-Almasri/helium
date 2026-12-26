@@ -3,18 +3,18 @@
 //
 // See https://llvm.org/docs/LangRef.html for what the instructions mean.
 
-use <std.map>
+use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
-use "../errors.he"
-use "../tree/tree.he"
-use "functions.he"
-use "instructions.he"
-use "runtime.he"
-use "statements.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { Errors }
+use "functions.he" { gen_extern_function, gen_frame, gen_function }
+use "instructions.he" { emit, end_block, finish_function, start_function }
+use "runtime.he" { runtime }
+use "statements.he" { gen_stmts }
+use "strings.he" { gen_constants }
+use "../tree/declarations.he" { Function, Program }
+use "../tree/types.he" { Bindings, Type, no_bindings }
 
-struct Generator {
+pub struct Generator {
     program: *Program
     errors: Errors
     has_traces: bool      // whether errors show how the program got there
@@ -40,19 +40,19 @@ struct Generator {
     loops: list<Loop>  // innermost last
 }
 
-struct Copy {
+pub struct Copy {
     function: *Function
     type_args: list<*Type>
 }
 
 // The labels to jump to
-struct Loop {
+pub struct Loop {
     next: string // for `continue`
     end: string
 }
 
 // Stops with an error if it would never end.
-fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
+pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     let g = new Generator {
         program: program
         errors: errors
@@ -76,7 +76,7 @@ fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
         loops: []
     }
 
-    append(g.out, runtime())
+    string.append(g.out, runtime())
     g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "dlopen", "dlsym", "strerror"])
 
     for (module in program.modules) {

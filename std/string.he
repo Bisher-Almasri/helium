@@ -9,70 +9,60 @@
 //     out.push('\n')
 //     let text = string(out)
 
-fn append(out: list<byte>, text: string) {
+use <std.result> { Result }
+
+pub fn append(out: list<byte>, text: string) {
     for (c in text) {
         out.push(c)
     }
 }
 
-fn is_digit(c: byte) -> bool = c >= '0' && c <= '9'
+pub fn is_digit(c: byte) -> bool = c >= '0' && c <= '9'
 
-fn is_letter(c: byte) -> bool = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+pub fn is_letter(c: byte) -> bool = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
 
-fn is_space(c: byte) -> bool = c == ' ' || (c >= '\t' && c <= '\r')
+pub fn is_space(c: byte) -> bool = c == ' ' || (c >= '\t' && c <= '\r')
 
-enum ParsedInt {
-    Ok(value: int)
-    Invalid
-}
-
-// Reads a whole number, such as "42" or "-7". It is Invalid if there is anything else in the text,
-// or if it doesn't fit in an int.
-fn parse_int(text: string) -> ParsedInt {
+// Reads a whole number, such as "42" or "-7". There can't be anything else in the text, and it has to fit in an int.
+pub fn parse_int(text: string) -> Result<int, string> {
     let smallest = -9223372036854775808
     let negative = text.len > 0 && text[0] == '-'
     let i = int(negative)
-    if (i == text.len) { -> ParsedInt.Invalid }
+    if (i == text.len) { -> Result.Failed("`{text}` isn't a whole number") }
+    for (c in text[i:]) {
+        if (!is_digit(c)) { -> Result.Failed("`{text}` isn't a whole number") }
+    }
 
     // Count down from zero, since the smallest int has no positive counterpart.
     let value = 0
-    while (i < text.len) {
-        if (!is_digit(text[i])) { -> ParsedInt.Invalid }
-        let digit = text[i] - '0'
-        if (value < (smallest + digit) / 10) { -> ParsedInt.Invalid }
+    for (c in text[i:]) {
+        let digit = c - '0'
+        if (value < (smallest + digit) / 10) { -> Result.Failed("`{text}` doesn't fit in an int") }
         value = value * 10 - digit
-        i += 1
     }
 
-    if (negative) { -> ParsedInt.Ok(value) }
-    if (value == smallest) { -> ParsedInt.Invalid }
-    -> ParsedInt.Ok(-value)
-}
-
-fn parse_int_or(text: string, fallback: int) -> int {
-    match (parse_int(text)) {
-        Ok(value) { -> value }
-        Invalid { -> fallback }
-    }
+    if (negative) { -> Result.Ok(value) }
+    if (value == smallest) { -> Result.Failed("`{text}` doesn't fit in an int") }
+    -> Result.Ok(-value)
 }
 
 // --- Characters ---
 // These only know about ASCII. In UTF-8, every byte of any other character is 128 or more.
 
-fn is_upper(c: byte) -> bool = c >= 'A' && c <= 'Z'
+pub fn is_upper(c: byte) -> bool = c >= 'A' && c <= 'Z'
 
-fn is_lower(c: byte) -> bool = c >= 'a' && c <= 'z'
+pub fn is_lower(c: byte) -> bool = c >= 'a' && c <= 'z'
 
-fn is_alphanumeric(c: byte) -> bool = is_letter(c) || is_digit(c)
+pub fn is_alphanumeric(c: byte) -> bool = is_letter(c) || is_digit(c)
 
-fn is_punctuation(c: byte) -> bool = c > ' ' && c < 127 && !is_alphanumeric(c)
+pub fn is_punctuation(c: byte) -> bool = c > ' ' && c < 127 && !is_alphanumeric(c)
 
-fn upper_byte(c: byte) -> byte {
+pub fn upper_byte(c: byte) -> byte {
     if (is_lower(c)) { -> byte(c - 32) }
     -> c
 }
 
-fn lower_byte(c: byte) -> byte {
+pub fn lower_byte(c: byte) -> byte {
     if (is_upper(c)) { -> byte(c + 32) }
     -> c
 }
@@ -80,10 +70,10 @@ fn lower_byte(c: byte) -> byte {
 // --- Searching ---
 
 // Where `part` first starts in `text`, or -1.
-fn index_of(text: string, part: string) -> int = index_of_from(text, part, 0)
+pub fn index_of(text: string, part: string) -> int = index_of_from(text, part, 0)
 
 // Like index_of, but starts looking at `from`. The result still counts from the start of `text`.
-fn index_of_from(text: string, part: string, from: int) -> int {
+pub fn index_of_from(text: string, part: string, from: int) -> int {
     let i = from
     if (i < 0) { i = 0 }
     while (i <= text.len - part.len) {
@@ -94,7 +84,7 @@ fn index_of_from(text: string, part: string, from: int) -> int {
 }
 
 // Where `part` last starts in `text`, or -1.
-fn last_index_of(text: string, part: string) -> int {
+pub fn last_index_of(text: string, part: string) -> int {
     let i = text.len - part.len
     while (i >= 0) {
         if (text[i:i + part.len] == part) { -> i }
@@ -103,14 +93,14 @@ fn last_index_of(text: string, part: string) -> int {
     -> -1
 }
 
-fn contains(text: string, part: string) -> bool = index_of(text, part) != -1
+pub fn contains(text: string, part: string) -> bool = index_of(text, part) != -1
 
-fn starts_with(text: string, start: string) -> bool = text.len >= start.len && text[:start.len] == start
+pub fn starts_with(text: string, start: string) -> bool = text.len >= start.len && text[:start.len] == start
 
-fn ends_with(text: string, end: string) -> bool = text.len >= end.len && text[text.len - end.len:] == end
+pub fn ends_with(text: string, end: string) -> bool = text.len >= end.len && text[text.len - end.len:] == end
 
 // How often `part` occurs, without overlaps.
-fn count_of(text: string, part: string) -> int {
+pub fn count(text: string, part: string) -> int {
     if (part == "") { -> 0 }
     let count = 0
     let at = index_of(text, part)
@@ -123,7 +113,7 @@ fn count_of(text: string, part: string) -> int {
 
 // Negative if `a` comes before `b`, 0 if they are equal, and positive if it comes after. This compares
 // bytes, so capital letters come before small ones.
-fn compare_strings(a: string, b: string) -> int {
+pub fn compare(a: string, b: string) -> int {
     let i = 0
     while (i < a.len && i < b.len) {
         if (a[i] != b[i]) { -> a[i] - b[i] }
@@ -135,7 +125,7 @@ fn compare_strings(a: string, b: string) -> int {
 // --- Changing text ---
 // These return a new string, since strings can't be changed.
 
-fn to_upper(text: string) -> string {
+pub fn to_upper(text: string) -> string {
     let out: list<byte> = []
     for (c in text) {
         out.push(upper_byte(c))
@@ -143,7 +133,7 @@ fn to_upper(text: string) -> string {
     -> string(out)
 }
 
-fn to_lower(text: string) -> string {
+pub fn to_lower(text: string) -> string {
     let out: list<byte> = []
     for (c in text) {
         out.push(lower_byte(c))
@@ -152,46 +142,46 @@ fn to_lower(text: string) -> string {
 }
 
 // Makes the first letter a capital, and leaves the rest alone.
-fn capitalize(text: string) -> string {
+pub fn capitalize(text: string) -> string {
     if (text == "") { -> "" }
     -> to_upper(text[:1]) + text[1:]
 }
 
-fn equals_ignore_case(a: string, b: string) -> bool = a.len == b.len && to_lower(a) == to_lower(b)
+pub fn equals_ignore_case(a: string, b: string) -> bool = a.len == b.len && to_lower(a) == to_lower(b)
 
-fn trim_start(text: string) -> string {
+pub fn trim_start(text: string) -> string {
     let i = 0
     while (i < text.len && is_space(text[i])) { i += 1 }
     -> text[i:]
 }
 
-fn trim_end(text: string) -> string {
+pub fn trim_end(text: string) -> string {
     let i = text.len
     while (i > 0 && is_space(text[i - 1])) { i -= 1 }
     -> text[:i]
 }
 
-fn trim(text: string) -> string = trim_start(trim_end(text))
+pub fn trim(text: string) -> string = trim_start(trim_end(text))
 
 // Leaves the text alone if it doesn't start with `start`.
-fn remove_prefix(text: string, start: string) -> string {
+pub fn remove_prefix(text: string, start: string) -> string {
     if (starts_with(text, start)) { -> text[start.len:] }
     -> text
 }
 
-fn remove_suffix(text: string, end: string) -> string {
+pub fn remove_suffix(text: string, end: string) -> string {
     if (ends_with(text, end)) { -> text[:text.len - end.len] }
     -> text
 }
 
 // Replaces every `old`. If that is empty, there is nothing to replace.
-fn replace(text: string, old: string, new_text: string) -> string {
+pub fn replace(text: string, old: string, new_text: string) -> string {
     if (old == "") { -> text }
     -> join(split(text, old), new_text)
 }
 
 // Nothing, if `count` is 0 or less.
-fn repeat(text: string, count: int) -> string {
+pub fn repeat(text: string, count: int) -> string {
     let out: list<byte> = []
     while (count > 0) {
         append(out, text)
@@ -201,7 +191,7 @@ fn repeat(text: string, count: int) -> string {
 }
 
 // Reverses the bytes, so only use it on ASCII text.
-fn reverse_string(text: string) -> string {
+pub fn reverse(text: string) -> string {
     let out: list<byte> = []
     let i = text.len
     while (i > 0) {
@@ -212,12 +202,12 @@ fn reverse_string(text: string) -> string {
 }
 
 // Adds copies of `fill` at the start until the text is `width` bytes long. Longer text stays as it is.
-fn pad_left(text: string, width: int, fill: byte) -> string = repeat(string(fill), width - text.len) + text
+pub fn pad_left(text: string, width: int, fill: byte) -> string = repeat(string(fill), width - text.len) + text
 
-fn pad_right(text: string, width: int, fill: byte) -> string = text + repeat(string(fill), width - text.len)
+pub fn pad_right(text: string, width: int, fill: byte) -> string = text + repeat(string(fill), width - text.len)
 
 // Puts the text in the middle. If the space can't be divided evenly, more of it goes on the right.
-fn pad_both(text: string, width: int, fill: byte) -> string {
+pub fn pad_both(text: string, width: int, fill: byte) -> string {
     let left = (width - text.len) / 2
     -> pad_right(repeat(string(fill), left) + text, width, fill)
 }
@@ -226,7 +216,7 @@ fn pad_both(text: string, width: int, fill: byte) -> string {
 
 // Splits at every `separator`: split("a,,b", ",") is ["a", "", "b"]. If the separator is empty, the
 // result is the whole text.
-fn split(text: string, separator: string) -> list<string> {
+pub fn split(text: string, separator: string) -> list<string> {
     if (separator == "") { -> [text] }
     let parts: list<string> = []
     let start = 0
@@ -242,7 +232,7 @@ fn split(text: string, separator: string) -> list<string> {
 
 // Splits into lines, without their line endings (\n or \r\n). A newline at the very end doesn't start
 // another line.
-fn split_lines(text: string) -> list<string> {
+pub fn split_lines(text: string) -> list<string> {
     let lines: list<string> = []
     let start = 0
     while (start < text.len) {
@@ -257,7 +247,7 @@ fn split_lines(text: string) -> list<string> {
 }
 
 // Splits at any amount of space, so none of the words are empty.
-fn split_words(text: string) -> list<string> {
+pub fn split_words(text: string) -> list<string> {
     let words: list<string> = []
     let i = 0
     while (true) {
@@ -270,7 +260,7 @@ fn split_words(text: string) -> list<string> {
     -> words
 }
 
-fn join(parts: list<string>, separator: string) -> string {
+pub fn join(parts: list<string>, separator: string) -> string {
     let out: list<byte> = []
     for (i, part in parts) {
         if (i > 0) { append(out, separator) }
@@ -283,7 +273,7 @@ fn join(parts: list<string>, separator: string) -> string {
 
 // Splits into characters, which are 1 to 4 bytes each. Any byte that isn't valid UTF-8 ends up in some
 // item too, so joining them always gives the original text.
-fn split_characters(text: string) -> list<string> {
+pub fn split_characters(text: string) -> list<string> {
     let characters: list<string> = []
     let start = 0
     while (start < text.len) {
@@ -298,7 +288,7 @@ fn split_characters(text: string) -> list<string> {
 
 // The character with a Unicode code point: utf8_encode(233) is "é". Numbers that aren't characters
 // become U+FFFD, the replacement character.
-fn utf8_encode(code: int) -> string {
+pub fn utf8_encode(code: int) -> string {
     if (code < 0 || code > 1114111 || (code >= 55296 && code <= 57343)) { code = 65533 }
     if (code < 128) { -> string(byte(code)) }
     let last = string(byte(128 + code % 64))

@@ -1,6 +1,6 @@
 // These two files use each other.
-use "sounds.he"
+use "sounds.he" { name, sound }
 
-enum Animal { Cat, Dog }
+pub enum Animal { Cat, Dog }
 
-fn describe(animal: Animal) -> string = name(animal) + " says " + sound(animal)
+pub fn describe(animal: Animal) -> string = name(animal) + " says " + sound(animal)

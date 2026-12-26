@@ -2,13 +2,15 @@
 //
 // This file has the start, and what the rest of the parser reads tokens with.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "declarations.he"
-use "statements.he"
+use "../errors.he" { Errors, report }
+use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
+use "statements.he" { parse_stmt }
+use "../tokens/token.he" { Tok, Token, show_tok }
+use "../tree/declarations.he" { Module }
+use "../tree/statements.he" { Stmt }
+use "../tree/types.he" { TypeParam }
 
-struct Parser {
+pub struct Parser {
     tokens: list<Token>
     index: int
     bracket_depth: int // of parentheses and square brackets
@@ -22,7 +24,7 @@ struct Parser {
 }
 
 // Adds everything in a file to `module`, and its statements to `stmts`.
-fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, errors: Errors, is_main: bool) {
+pub fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, errors: Errors, is_main: bool) {
     let p = new Parser {
         tokens: tokens, index: 0, bracket_depth: 0, module: module, is_pub: false, errors: errors, is_lost: false
         type_params: []
@@ -58,7 +60,7 @@ fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, errors: 
 
 // Finds a place to continue after a syntax error in the statement or declaration that started at the token
 // `start`: the next line that isn't inside of its braces.
-fn recover(p: *Parser, start: int, bracket_depth: int) {
+pub fn recover(p: *Parser, start: int, bracket_depth: int) {
     p.is_lost = false
     p.bracket_depth = bracket_depth
     let depth = 0
@@ -78,40 +80,40 @@ fn recover(p: *Parser, start: int, bracket_depth: int) {
 
 // Whether a token starts a declaration, and is at the start of a line. If that comes before a `}`, the `}`
 // is most likely missing.
-fn starts_top_level(token: Token) -> bool = token.loc.col == 1 && is_declaration(token.kind)
+pub fn starts_top_level(token: Token) -> bool = token.loc.col == 1 && is_declaration(token.kind)
 
 fn is_declaration(kind: Tok) -> bool =
     kind == Tok.Fn || kind == Tok.Extern || kind == Tok.Struct || kind == Tok.Enum || kind == Tok.Use || kind == Tok.Const ||
     kind == Tok.Pub
 
-fn peek(p: *Parser, offset: int) -> Token {
+pub fn peek(p: *Parser, offset: int) -> Token {
     // The last token is always EndOfFile.
     if (p.is_lost || p.index + offset >= p.tokens.len) { -> p.tokens[p.tokens.len - 1] }
     -> p.tokens[p.index + offset]
 }
 
-fn at(p: *Parser, kind: Tok) -> bool = peek(p, 0).kind == kind
+pub fn at(p: *Parser, kind: Tok) -> bool = peek(p, 0).kind == kind
 
-fn advance(p: *Parser) -> Token {
+pub fn advance(p: *Parser) -> Token {
     let token = peek(p, 0)
     if (token.kind != Tok.EndOfFile) { p.index += 1 }
     -> token
 }
 
 // Reads a token if it is of this kind, and returns whether it was.
-fn accept(p: *Parser, kind: Tok) -> bool {
+pub fn accept(p: *Parser, kind: Tok) -> bool {
     if (!at(p, kind)) { -> false }
     advance(p)
     -> true
 }
 
 // Reads a token of this kind. If there is another one, that is a syntax error, and the result is of no use.
-fn expect(p: *Parser, kind: Tok) -> Token {
+pub fn expect(p: *Parser, kind: Tok) -> Token {
     if (!at(p, kind)) { fail_expected(p, show_tok(kind)) }
     -> advance(p)
 }
 
-fn fail_expected(p: *Parser, what: string) {
+pub fn fail_expected(p: *Parser, what: string) {
     if (p.is_lost) { -> }
     report(p.errors, peek(p, 0).loc, "expected " + what + ", found " + show_tok(peek(p, 0).kind))
     p.is_lost = true

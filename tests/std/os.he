@@ -1,28 +1,33 @@
 //! out: before
-use <std.assert>
+//! out: can't change to the directory `/no/such/directory`: No such file or directory
+//! out: can't set the environment variable `a=b`: Invalid argument
+
+use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.os>
+use <std.string>
 print("before\n")
-let result = capture("echo hi; exit 3")
+let result = os.capture("echo hi; exit 3")?
 assert_int(result.code, 3)
 assert_string(result.output, "hi\n")
-assert_int(capture("yes | head -c 100000").output.len, 100000)
-assert_string(capture("printf %s " + shell_quote("it's $HOME; \"x\"")).output, "it's $HOME; \"x\"")
+assert_int(os.capture("yes | head -c 100000")?.output.len, 100000)
+assert_string(os.capture("printf %s " + os.shell_quote("it's $HOME; \"x\""))?.output, "it's $HOME; \"x\"")
 
-assert_string(env_or("HELIUM_TEST", "unset"), "unset")
-assert_bool(set_env("HELIUM_TEST", "one"), true)
-let old = env_or("HELIUM_TEST", "")
-set_env("HELIUM_TEST", "two")
+assert_string(os.env_or("HELIUM_TEST", "unset"), "unset")
+assert_bool(os.set_env("HELIUM_TEST", "one").is_ok(), true)
+let old = os.env_or("HELIUM_TEST", "")
+os.set_env("HELIUM_TEST", "two")?
 assert_string(old, "one")
-assert_string(capture("echo $HELIUM_TEST").output, "two\n")
-set_env("HELIUM_TEST", "")
-assert_string(env_or("HELIUM_TEST", "unset"), "")
-remove_env("HELIUM_TEST")
-assert_string(env_or("HELIUM_TEST", "unset"), "unset")
+assert_string(os.capture("echo $HELIUM_TEST")?.output, "two\n")
+os.set_env("HELIUM_TEST", "")?
+assert_string(os.env_or("HELIUM_TEST", "unset"), "")
+os.remove_env("HELIUM_TEST")?
+assert_string(os.env_or("HELIUM_TEST", "unset"), "unset")
 
-assert_string(current_dir() + "\n", capture("pwd -P").output)
-assert_bool(change_dir("/"), true)
-assert_string(current_dir(), "/")
-assert_bool(change_dir("/no/such/directory"), false)
-assert_bool(process_id() > 0, true)
-assert_string(architecture(), replace(trim(capture("uname -m").output), "aarch64", "arm64"))
-assert_bool(platform() == "macos" || platform() == "linux", true)
+assert_string(os.current_dir()? + "\n", os.capture("pwd -P")?.output)
+os.change_dir("/")?
+assert_string(os.current_dir()?, "/")
+println(os.change_dir("/no/such/directory").error().or(""))
+println(os.set_env("a=b", "x").error().or(""))
+assert_bool(os.process_id() > 0, true)
+assert_string(os.architecture(), string.replace(string.trim(os.capture("uname -m")?.output), "aarch64", "arm64"))
+assert_bool(os.platform() == "macos" || os.platform() == "linux", true)

@@ -1,17 +1,19 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "declarations.he"
-use "expressions.he"
-use "names.he"
+use "checker.he" { Checker, fail }
+use "declarations.he" { show_path }
+use "expressions.he" { check_expr, expect_type }
+use "operators.he" { is_number }
+use "../errors.he" { internal_error }
+use "../tokens/token.he" { Tok, Token }
+use "../tree/declarations.he" { ConstDecl, Progress }
+use "../tree/expressions.he" { Expr, ExprKind, new_expr }
+use "../tree/types.he" { Type, TypeKind, is_unknown }
 
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
 // another one.
-fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
+pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
     if (decl.progress == Progress.Done) { -> decl.type }
     if (decl.progress == Progress.Busy) {
         let path: list<Token> = [] // from this one back to itself
@@ -38,7 +40,7 @@ fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
 
 // Returns a literal with the value of an expression that was already checked. If it isn't constant, this
 // reports an error and returns null.
-fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
+pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
     match (expr.kind) {
         Int(_) { -> expr }
         Byte(_) { -> expr }
@@ -165,7 +167,7 @@ fn is_true(expr: *Expr) -> bool {
 }
 
 // Different for each value of the same type. A byte is the same as an int, since those can be compared.
-fn show_constant(expr: *Expr) -> string {
+pub fn show_constant(expr: *Expr) -> string {
     match (expr.kind) {
         String(value) { -> "\"" + value + "\"" }
         Null { -> "null" }

@@ -3,15 +3,15 @@
 use <std.fs>
 use <std.io>
 use <std.list>
-use <std.map>
+use <std.map> { Map, string_map }
 use <std.os>
-use <std.path>
+use <std.path> as paths
 use <std.string>
-use "errors.he"
-use "parser/parser.he"
-use "tokens/token.he"
-use "tokens/tokenizer.he"
-use "tree/tree.he"
+use "errors.he" { Errors, Loc, add_source, no_loc, report, stop_if_errors }
+use "parser/parser.he" { parse_file }
+use "tokens/token.he" { Token }
+use "tokens/tokenizer.he" { tokenize }
+use "tree/declarations.he" { Module, Program, new_module }
 
 extern fn realpath(path: string, buffer: *byte) -> string
 
@@ -23,18 +23,18 @@ struct Loader {
 
 // Parses the main file and every file it uses, directly or not. Stops if there are syntax errors, since parts
 // of the program would be missing.
-fn load_program(path: string, errors: Errors) -> *Program {
+pub fn load_program(path: string, errors: Errors) -> *Program {
     let program = new Program { modules: [], stmts: [] }
-    load_file(Loader { program: program, loaded: string_map(), errors: errors }, path, no_loc(), true)
+    load_file(Loader { program: program, loaded: string_map(), errors: errors }, path, path, no_loc(), true)
     stop_if_errors(errors)
-    share_names(program)
     -> program
 }
 
-// Returns null if the file can't be read.
-fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) -> *Module {
-    if (!is_file(path)) {
-        report(loader.errors, used_at, "can't find `" + path + "`")
+// `shown` is what errors and traces call the file. For the library, that leaves out where it is installed, so that
+// programs come out the same everywhere. Returns null if the file can't be read.
+fn load_file(loader: Loader, path: string, shown: string, used_at: Loc, is_main: bool) -> *Module {
+    if (!fs.is_file(path)) {
+        report(loader.errors, used_at, "can't find `{shown}`")
         -> null
     }
 
@@ -43,14 +43,18 @@ fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) -> *Modu
     let first = loader.loaded.get_or(full_path, null)
     if (first) { -> first }
 
-    let module = new_module(unique_name(loader.program, stem(path)))
+    let module = new_module(unique_name(loader.program, paths.stem(path)))
     loader.loaded.set(full_path, module)
     loader.program.modules.push(module)
-    parse_file(read_tokens(path, used_at, loader.errors), module, loader.program.stmts, loader.errors, is_main)
+    parse_file(read_tokens(path, shown, used_at, loader.errors), module, loader.program.stmts, loader.errors, is_main)
     for (file in module.uses) {
-        let base = dir_name(path)
-        if (file.is_library) { base = library_dir() }
-        file.module = load_file(loader, normalize_path(join_path(base, file.path)), file.loc, false)
+        let file_path = paths.join(paths.dir_name(path), file.path)
+        let file_shown = paths.join(paths.dir_name(shown), file.path)
+        if (file.is_library) {
+            file_path = paths.join(library_dir(), file.path)
+            file_shown = file.path
+        }
+        file.module = load_file(loader, paths.normalize(file_path), paths.normalize(file_shown), file.loc, false)
     }
     -> module
 }
@@ -72,47 +76,15 @@ fn has_module(program: *Program, name: string) -> bool {
     -> false
 }
 
-// Helium 0.3 had no `pub`, and one set of names for all files. Until the library and this compiler are written
-// for modules, treat programs without `pub` that way.
-fn share_names(program: *Program) {
-    let all = program.modules[0]
-    for (module in program.modules) {
-        if (module.is_pub) { -> }
-    }
-    for (i, module in program.modules) {
-        if (i > 0) {
-            for (decl in module.structs) {
-                decl.module = all
-                all.structs.push(decl)
-            }
-            for (decl in module.enums) {
-                decl.module = all
-                all.enums.push(decl)
-            }
-            for (decl in module.consts) {
-                decl.module = all
-                all.consts.push(decl)
-            }
-            for (function in module.functions) {
-                function.module = all
-                all.functions.push(function)
-            }
-            extend_list(all.named_types, module.named_types)
-        }
-    }
-    all.uses = []
-    program.modules = [all]
-}
-
-fn read_tokens(path: string, used_at: Loc, errors: Errors) -> list<Token> {
-    match (read_file(path)) {
+pub fn read_tokens(path: string, shown: string, used_at: Loc, errors: Errors) -> list<Token> {
+    match (io.read_file(path)) {
         Ok(text) {
-            add_source(errors, path, text)
-            -> tokenize(text, path, errors)
+            add_source(errors, shown, text)
+            -> tokenize(text, shown, errors)
         }
-        Failed {
-            report(errors, used_at, "can't open `" + path + "`")
-            -> tokenize("", path, errors)
+        Failed(error) {
+            report(errors, used_at, error)
+            -> tokenize("", shown, errors)
         }
     }
 }
@@ -120,22 +92,27 @@ fn read_tokens(path: string, used_at: Loc, errors: Errors) -> list<Token> {
 // Where `use <...>` looks for files: HELIUM_HOME, or else the closest directory above this program that has
 // a standard library in it.
 fn library_dir() -> string {
-    let home = env_or("HELIUM_HOME", "")
+    let home = os.env_or("HELIUM_HOME", "")
     if (home != "") { -> home }
 
-    let dir = dir_name(program_path())
+    let dir = paths.dir_name(program_path())
     while (true) {
-        if (is_file(join_path(dir, "std/io.he"))) { -> dir }
+        if (fs.is_file(paths.join(dir, "std/io.he"))) { -> dir }
         if (dir == "/" || dir == ".") { break }
-        dir = dir_name(dir)
+        dir = paths.dir_name(dir)
     }
-    eprintln("Error: can't find the standard library; set HELIUM_HOME to the directory that `std` is in")
+    io.eprintln("Error: can't find the standard library; set HELIUM_HOME to the directory that `std` is in")
     exit(1)
 }
 
 fn program_path() -> string {
-    let name = args()[0]
+    let name = os.args()[0]
     // Without a slash, the shell found it through the PATH.
-    if (!contains(name, "/")) { name = trim_end(capture("command -v " + shell_quote(name)).output) }
+    if (!string.contains(name, "/")) {
+        match (os.capture("command -v " + os.shell_quote(name))) {
+            Ok(result) { name = string.trim_end(result.output) }
+            Failed(_) {}
+        }
+    }
     -> realpath(name, null)
 }
