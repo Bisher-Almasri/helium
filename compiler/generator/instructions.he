@@ -2,7 +2,7 @@
 
 use <std.string>
 use "generator.he" { Generator }
-use "types.he" { llvm_type }
+use "types.he" { is_plain, llvm_type }
 use "../tree/expressions.he" { Variable }
 
 pub fn start_function(g: *Generator) {
@@ -95,5 +95,13 @@ pub fn extract(g: *Generator, type: string, value: string, index: int) -> string
 pub fn create_variable(g: *Generator, variable: *Variable, value: string) {
     let type = llvm_type(g, variable.type)
     variable.slot = allocate(g, type)
+    if (!is_plain(g, variable.type)) { keep_on_stack(g, variable.slot) }
     store(g, type, value, variable.slot)
 }
+
+// Makes sure that pointers in something from `allocate` are really there whenever a function is called, which is where
+// the garbage collector looks for them. Otherwise, LLVM may only keep an address that it calculated from a pointer:
+// to go through a text backwards, it can start with the address before the text, which isn't a part of it.
+//
+// The assembly does nothing, but LLVM has to assume that something else uses the address from here on.
+pub fn keep_on_stack(g: *Generator, address: string) = emit(g, "call void asm sideeffect \"\", \"r\"(ptr {address})")

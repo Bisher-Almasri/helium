@@ -64,6 +64,25 @@ def main():
               (1, "panic: x\n  called from panic.he:2:10, in `f`\n  called from panic.he:3:1\n"), result)
         result = run(compiler, "run", "--release", "panic.he")
         check("with --release, they don't", (result.returncode, result.stderr) == (1, "panic: x\n"), result)
+        # LLVM may only keep the address before the text here. The garbage collector must still find the text.
+        Path(directory, "backwards.he").write_text("""use <std.memory>
+use <std.string>
+fn backwards(text: string) -> string {
+    let out = ""
+    let i = text.len
+    while (i > 0) {
+        i -= 1
+        out += string(text[i])
+        memory.collect()
+        let _ = string.repeat("x", text.len)
+    }
+    -> out
+}
+for (n in 0..50) { println(backwards(string.repeat("ab", 20) + string(n))) }
+""")
+        result = run(compiler, "run", "--release", "backwards.he")
+        expected = "".join(("ab" * 20 + str(n))[::-1] + "\n" for n in range(50))
+        check("optimized programs keep their memory", (result.returncode, result.stdout) == (0, expected), result)
         run(compiler, "build", "--emit-ir", "panic.he")
         check("programs don't say where the library is", str(ROOT) not in Path(directory, "panic.ll").read_text())
         clean("panic.ll")

@@ -82,21 +82,6 @@ end:
 
 @helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
-; Nothing is ever freed: compilers don't run for long, and it keeps the language simple.
-define internal ptr @helium.alloc(i64 %size) \{
-  ; One byte extra, since malloc(0) may return null
-  %more = add i64 %size, 1
-  %memory = call ptr (i64) @malloc(i64 %more)
-  %failed = icmp eq ptr %memory, null
-  br i1 %failed, label %fail, label %ok
-fail:
-  call void (ptr) @perror(ptr @helium.out_of_memory)
-  call void (i32) @exit(i32 1)
-  unreachable
-ok:
-  ret ptr %memory
-\}
-
 @helium.text_format = private constant [5 x i8] c\"%.*s\\00\"
 
 ; Prints a string. This can't use fwrite: C's stdout is a macro, whose real name is different on each system.
@@ -135,7 +120,7 @@ end:
 %helium.list = type \{ ptr, i64, i64 \}
 
 ; Makes sure that a list has space for one more item.
-define internal void @helium.list_reserve(ptr %list, i64 %item_size) \{
+define internal void @helium.list_reserve(ptr %list, i64 %item_size, i64 %plain) \{
   %length_address = getelementptr %helium.list, ptr %list, i32 0, i32 1
   %length = load i64, ptr %length_address
   %capacity_address = getelementptr %helium.list, ptr %list, i32 0, i32 2
@@ -147,7 +132,7 @@ grow:
   %doubled = mul i64 %capacity, 2
   %new_capacity = select i1 %is_empty, i64 4, i64 %doubled
   %new_size = mul i64 %new_capacity, %item_size
-  %new_items = call ptr @helium.alloc(i64 %new_size)
+  %new_items = call ptr @helium.alloc(i64 %new_size, i64 %plain)
   %items = load ptr, ptr %list
   %size = mul i64 %length, %item_size
   call void @llvm.memcpy.p0.p0.i64(ptr %new_items, ptr %items, i64 %size, i1 false)

@@ -14,7 +14,7 @@ use "instructions.he" {
 use "memory.he" { gen_alloc, gen_copy, gen_pop, gen_push }
 use "operators.he" { gen_binary, gen_condition }
 use "strings.he" { gen_concat, gen_constant, gen_string, make_string }
-use "types.he" { concrete, fields_type, llvm_type, size_of, string_type }
+use "types.he" { concrete, fields_type, is_plain, llvm_type, size_of, string_type }
 use "../tokens/token.he" { Tok }
 use "../tree/declarations.he" { Function, Variant, field_types }
 use "../tree/expressions.he" { CallExpr, Expr, FieldExpr, is_addressable }
@@ -59,10 +59,10 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
         }
         Cast(type, args) { -> gen_cast(g, type, args) }
         List(items) {
-            let list_value = gen_alloc(g, size_of("%helium.list"))
+            let list_value = gen_alloc(g, size_of("%helium.list"), false)
             store(g, "%helium.list", "zeroinitializer", list_value)
             for (item in items) {
-                gen_push(g, list_value, llvm_type(g, item.type), gen_expr(g, item))
+                gen_push(g, list_value, item.type, gen_expr(g, item))
             }
             -> list_value
         }
@@ -78,7 +78,7 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
         New(value) {
             let type = llvm_type(g, value.type)
             let result = gen_expr(g, value)
-            let pointer = gen_alloc(g, size_of(type))
+            let pointer = gen_alloc(g, size_of(type), is_plain(g, value.type))
             store(g, type, result, pointer)
             -> pointer
         }
@@ -203,7 +203,7 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
             }
             let list_value = gen_expr(g, field.base)
             if (node.args.len == 1) {
-                gen_push(g, list_value, llvm_type(g, node.args[0].type), gen_expr(g, node.args[0]))
+                gen_push(g, list_value, node.args[0].type, gen_expr(g, node.args[0]))
                 -> ""
             }
             -> gen_pop(g, list_value, llvm_type(g, expr.type), field.name.loc)
@@ -333,7 +333,7 @@ fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
         -> emit_value(g, "select i1 " + value + ", " + choices)
     }
     if (from == TypeKind.Byte) {
-        let data = gen_alloc(g, "1")
+        let data = gen_alloc(g, "1", true)
         store(g, "i8", value, data)
         -> make_string(g, data, "1")
     }
@@ -341,13 +341,13 @@ fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
         // Copy the bytes, since the list can still change.
         let header = load(g, "%helium.list", value)
         let length = extract(g, "%helium.list", header, 1)
-        let data = gen_alloc(g, length)
+        let data = gen_alloc(g, length, true)
         gen_copy(g, data, extract(g, "%helium.list", header, 0), length)
         -> make_string(g, data, length)
     }
 
     let max_size = "21" // "-9223372036854775808" and a '\0'
-    let data = gen_alloc(g, max_size)
+    let data = gen_alloc(g, max_size, true)
     declare_c(g, "snprintf", "i32", "ptr, i64, ptr, ...")
     let snprintf_args = "ptr " + data + ", i64 " + max_size + ", ptr " + gen_constant(g, "%lld") + ", i64 " + value
     let length = emit_value(g, "call i32 (ptr, i64, ptr, ...) @snprintf(" + snprintf_args + ")")

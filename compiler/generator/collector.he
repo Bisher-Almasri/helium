@@ -1,0 +1,513 @@
+// The IR of the garbage collector, which is a part of every program.
+
+pub fn collector() -> string = "
+; --- Memory ---
+;
+; A mark-and-sweep garbage collector. It finds everything that the stack leads to, and reuses the rest. It can't
+; tell a pointer from a number that looks like one, so it treats both as pointers, and never moves anything. A
+; pointer into the middle of an object keeps all of it, which slices need.
+;
+; The heap is one large range of addresses. The system only provides memory for the parts that are used. It is split
+; into pages of 16 KB, and each of those either has objects of one size, or is part of a single large object.
+
+@helium.heap = internal global i64 0         ; where it starts
+@helium.heap_pages = internal global i64 0   ; how many pages there are addresses for
+@helium.used_pages = internal global i64 0   ; all pages from here on were never used
+@helium.first_free = internal global i64 0   ; there are no free pages before this one
+@helium.stack_start = internal global i64 0  ; the end of the stack that `main` is at
+
+; For each page: 0 if it is free, the size of its objects, or minus the number of pages since the large object
+; that it is a part of started
+@helium.sizes = internal global ptr null
+; For each page: 1 if nothing in it is a pointer, such as text
+@helium.plain = internal global ptr null
+; For each 16 bytes: 1 if an object that starts there can still be reached. Only used while collecting.
+@helium.marks = internal global ptr null
+; Objects whose contents still have to be looked at, as offsets into the heap
+@helium.pending = internal global ptr null
+@helium.pending_count = internal global i64 0
+
+; Lists of free objects, by a sixteenth of their size, and whether they are plain. Each object starts with the
+; address of the next one. All its bits are flipped, so that it doesn't look like a pointer.
+@helium.free = internal global [1026 x i64] zeroinitializer
+@helium.new_pages = internal global i64 0      ; how many were taken since the last collection
+@helium.page_limit = internal global i64 512   ; how many can be, before the next one
+@helium.live_bytes = internal global i64 0     ; after the last collection
+
+declare ptr @mmap(ptr, i64, i32, i32, i32, i64)
+declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)
+declare ptr @llvm.frameaddress.p0(i32)
+declare void @llvm.eh.unwind.init()
+
+define internal void @helium.no_memory() noreturn \{
+  call void (ptr) @perror(ptr @helium.out_of_memory)
+  call void (i32) @exit(i32 1)
+  unreachable
+\}
+
+; Reserves addresses for the heap: 64 GB if possible.
+define internal void @helium.start(ptr %frame) \{
+entry:
+  %stack_start = ptrtoint ptr %frame to i64
+  store i64 %stack_start, ptr @helium.stack_start
+  br label %try
+try:
+  %size = phi i64 [ 68719476736, %entry ], [ %half, %smaller ]
+  %all = mul i64 %size, 2
+  ; Readable, writable, private and without a file. The numbers are for macOS, and fail on Linux.
+  %macos = call ptr @mmap(ptr null, i64 %all, i32 3, i32 4162, i32 -1, i64 0)
+  %macos_failed = icmp eq ptr %macos, inttoptr (i64 -1 to ptr)
+  br i1 %macos_failed, label %linux, label %found
+linux:
+  %other = call ptr @mmap(ptr null, i64 %all, i32 3, i32 16418, i32 -1, i64 0)
+  %other_failed = icmp eq ptr %other, inttoptr (i64 -1 to ptr)
+  br i1 %other_failed, label %smaller, label %found
+smaller:
+  %half = udiv i64 %size, 2
+  %is_tiny = icmp ult i64 %half, 16777216
+  br i1 %is_tiny, label %fail, label %try
+fail:
+  call void @helium.no_memory()
+  unreachable
+found:
+  %memory = phi ptr [ %macos, %try ], [ %other, %linux ]
+  %heap = ptrtoint ptr %memory to i64
+  store i64 %heap, ptr @helium.heap
+  %page_count = lshr i64 %size, 14
+  store i64 %page_count, ptr @helium.heap_pages
+  %marks = getelementptr i8, ptr %memory, i64 %size
+  store ptr %marks, ptr @helium.marks
+  %marks_size = lshr i64 %size, 4
+  %sizes = getelementptr i8, ptr %marks, i64 %marks_size
+  store ptr %sizes, ptr @helium.sizes
+  %plain = getelementptr i64, ptr %sizes, i64 %page_count
+  store ptr %plain, ptr @helium.plain
+  ; Every object can be pending at once, and each needs 8 bytes there for at least 16 in the heap.
+  %half_size = lshr i64 %size, 1
+  %pending = getelementptr i8, ptr %marks, i64 %half_size
+  store ptr %pending, ptr @helium.pending
+  ret void
+\}
+
+; Returns memory for an object. `plain` is 1 if there will be no pointers in it, and 0 otherwise. Only memory that
+; can have pointers in it is cleared.
+define internal ptr @helium.alloc(i64 %wanted, i64 %plain) \{
+entry:
+  %is_large = icmp ugt i64 %wanted, 8192
+  br i1 %is_large, label %large, label %small
+small:
+  %is_empty = icmp eq i64 %wanted, 0
+  %some = select i1 %is_empty, i64 1, i64 %wanted
+  %more = add i64 %some, 15
+  %rounded = and i64 %more, -16
+  %is_tiny = icmp ule i64 %rounded, 256
+  br i1 %is_tiny, label %sized, label %stretch
+stretch:
+  ; Use the largest size of which as many fit into a page.
+  %count = udiv i64 16384, %rounded
+  %share = udiv i64 16384, %count
+  %stretched = and i64 %share, -16
+  br label %sized
+sized:
+  %size = phi i64 [ %rounded, %small ], [ %stretched, %stretch ]
+  %double_index = lshr i64 %size, 3
+  %index = or i64 %double_index, %plain
+  %list = getelementptr i64, ptr @helium.free, i64 %index
+  %first = load i64, ptr %list
+  %has_first = icmp ne i64 %first, 0
+  br i1 %has_first, label %take, label %refill
+refill:
+  %refilled = call i64 @helium.refill(ptr %list, i64 %size, i64 %plain)
+  br label %take
+take:
+  %object = phi i64 [ %first, %sized ], [ %refilled, %refill ]
+  %pointer = inttoptr i64 %object to ptr
+  %flipped = load i64, ptr %pointer
+  %next = xor i64 %flipped, -1
+  store i64 %next, ptr %list
+  %is_plain = icmp ne i64 %plain, 0
+  br i1 %is_plain, label %done, label %clear
+clear:
+  call void @llvm.memset.p0.i64(ptr %pointer, i8 0, i64 %size, i1 false)
+  ret ptr %pointer
+done:
+  ret ptr %pointer
+large:
+  %result = call ptr @helium.alloc_large(i64 %wanted, i64 %plain)
+  ret ptr %result
+\}
+
+; Fills an empty list of free objects, and returns the first one.
+define internal i64 @helium.refill(ptr %list, i64 %size, i64 %plain) noinline \{
+entry:
+  call void @helium.collect_if_due(i64 1)
+  %found = load i64, ptr %list
+  %has_found = icmp ne i64 %found, 0
+  br i1 %has_found, label %done, label %new
+done:
+  ret i64 %found
+new:
+  %page = call i64 @helium.take_pages(i64 1, i64 %size, i64 %plain)
+  %heap = load i64, ptr @helium.heap
+  %offset = shl i64 %page, 14
+  %start = add i64 %heap, %offset
+  ; From the end, so that they are used in order
+  %count = udiv i64 16384, %size
+  %from = sub i64 %count, 1
+  br label %link
+link:
+  %i = phi i64 [ %from, %new ], [ %before, %link ]
+  %following = phi i64 [ 0, %new ], [ %object, %link ]
+  %place = mul i64 %i, %size
+  %object = add i64 %start, %place
+  %pointer = inttoptr i64 %object to ptr
+  %flipped = xor i64 %following, -1
+  store i64 %flipped, ptr %pointer
+  %before = sub i64 %i, 1
+  %is_first = icmp eq i64 %i, 0
+  br i1 %is_first, label %end, label %link
+end:
+  store i64 %object, ptr %list
+  ret i64 %object
+\}
+
+define internal ptr @helium.alloc_large(i64 %size, i64 %plain) noinline \{
+entry:
+  ; Sizes are never negative, so this can't be more than the heap unless it doesn't fit.
+  %rest = lshr i64 %size, 14
+  %count = add i64 %rest, 1
+  %heap_pages = load i64, ptr @helium.heap_pages
+  %is_too_large = icmp ugt i64 %count, %heap_pages
+  br i1 %is_too_large, label %fail, label %ok
+fail:
+  call void @helium.no_memory()
+  unreachable
+ok:
+  call void @helium.collect_if_due(i64 %count)
+  %bytes = shl i64 %count, 14
+  %page = call i64 @helium.take_pages(i64 %count, i64 %bytes, i64 %plain)
+  %heap = load i64, ptr @helium.heap
+  %offset = shl i64 %page, 14
+  %start = add i64 %heap, %offset
+  %pointer = inttoptr i64 %start to ptr
+  %is_plain = icmp ne i64 %plain, 0
+  br i1 %is_plain, label %done, label %clear
+clear:
+  call void @llvm.memset.p0.i64(ptr %pointer, i8 0, i64 %bytes, i1 false)
+  br label %done
+done:
+  ret ptr %pointer
+\}
+
+define internal void @helium.collect_if_due(i64 %count) \{
+  %old = load i64, ptr @helium.new_pages
+  %new = add i64 %old, %count
+  store i64 %new, ptr @helium.new_pages
+  %limit = load i64, ptr @helium.page_limit
+  %is_due = icmp ugt i64 %new, %limit
+  br i1 %is_due, label %collect, label %end
+collect:
+  call void @helium_collect()
+  store i64 %count, ptr @helium.new_pages
+  br label %end
+end:
+  ret void
+\}
+
+; Finds free pages in a row for objects of a size, and returns the number of the first one.
+define internal i64 @helium.take_pages(i64 %count, i64 %size, i64 %plain) \{
+entry:
+  %sizes = load ptr, ptr @helium.sizes
+  %heap_pages = load i64, ptr @helium.heap_pages
+  %first_free = load i64, ptr @helium.first_free
+  br label %look
+look:
+  %page = phi i64 [ %first_free, %entry ], [ %following, %more ]
+  %run = phi i64 [ 0, %entry ], [ %new_run, %more ]
+  %is_end = icmp uge i64 %page, %heap_pages
+  br i1 %is_end, label %fail, label %check
+fail:
+  call void @helium.no_memory()
+  unreachable
+check:
+  %size_address = getelementptr i64, ptr %sizes, i64 %page
+  %used = load i64, ptr %size_address
+  %is_free = icmp eq i64 %used, 0
+  %longer = add i64 %run, 1
+  %new_run = select i1 %is_free, i64 %longer, i64 0
+  %following = add i64 %page, 1
+  %is_enough = icmp eq i64 %new_run, %count
+  br i1 %is_enough, label %found, label %more
+more:
+  br label %look
+found:
+  %start = sub i64 %following, %count
+  %plain_table = load ptr, ptr @helium.plain
+  %plain_address = getelementptr i8, ptr %plain_table, i64 %start
+  %plain_byte = trunc i64 %plain to i8
+  store i8 %plain_byte, ptr %plain_address
+  br label %fill
+fill:
+  %i = phi i64 [ 0, %found ], [ %next_i, %fill ]
+  %back = sub i64 0, %i
+  %is_first = icmp eq i64 %i, 0
+  %entry_size = select i1 %is_first, i64 %size, i64 %back
+  %entry_page = add i64 %start, %i
+  %entry_address = getelementptr i64, ptr %sizes, i64 %entry_page
+  store i64 %entry_size, ptr %entry_address
+  %next_i = add i64 %i, 1
+  %is_filled = icmp eq i64 %next_i, %count
+  br i1 %is_filled, label %finish, label %fill
+finish:
+  %used_pages = load i64, ptr @helium.used_pages
+  %is_more = icmp ugt i64 %following, %used_pages
+  %new_used = select i1 %is_more, i64 %following, i64 %used_pages
+  store i64 %new_used, ptr @helium.used_pages
+  ; Nothing before the start of the run was free, unless it was too short.
+  %is_one = icmp eq i64 %count, 1
+  %new_first = select i1 %is_one, i64 %following, i64 %first_free
+  store i64 %new_first, ptr @helium.first_free
+  ret i64 %start
+\}
+
+; Frees everything that can't be reached. <std.memory> declares it.
+define internal void @helium_collect() noinline \{
+  ; Pointers may only be in registers. This puts those on the stack, where the next function finds them.
+  call void @llvm.eh.unwind.init()
+  call void @helium.mark_stack()
+  call void @helium.mark_pending()
+  call void @helium.sweep()
+  ret void
+\}
+
+define internal void @helium.mark_stack() noinline \{
+  %here = alloca i64
+  %from = ptrtoint ptr %here to i64
+  %to = load i64, ptr @helium.stack_start
+  call void @helium.mark_range(i64 %from, i64 %to)
+  ret void
+\}
+
+define internal void @helium.mark_pending() \{
+entry:
+  br label %next
+next:
+  %count = load i64, ptr @helium.pending_count
+  %is_done = icmp eq i64 %count, 0
+  br i1 %is_done, label %end, label %one
+one:
+  %last = sub i64 %count, 1
+  store i64 %last, ptr @helium.pending_count
+  %pending = load ptr, ptr @helium.pending
+  %address = getelementptr i64, ptr %pending, i64 %last
+  %offset = load i64, ptr %address
+  %page = lshr i64 %offset, 14
+  %sizes = load ptr, ptr @helium.sizes
+  %size_address = getelementptr i64, ptr %sizes, i64 %page
+  %size = load i64, ptr %size_address
+  %heap = load i64, ptr @helium.heap
+  %from = add i64 %heap, %offset
+  %to = add i64 %from, %size
+  call void @helium.mark_range(i64 %from, i64 %to)
+  br label %next
+end:
+  ret void
+\}
+
+; Marks every object that something between two addresses points to or into.
+define internal void @helium.mark_range(i64 %from, i64 %to) \{
+entry:
+  %heap = load i64, ptr @helium.heap
+  %used_pages = load i64, ptr @helium.used_pages
+  %used_bytes = shl i64 %used_pages, 14
+  %sizes = load ptr, ptr @helium.sizes
+  %marks = load ptr, ptr @helium.marks
+  br label %look
+look:
+  %at = phi i64 [ %from, %entry ], [ %after, %next ]
+  %is_done = icmp uge i64 %at, %to
+  br i1 %is_done, label %end, label %read
+next:
+  %after = add i64 %at, 8
+  br label %look
+read:
+  %pointer = inttoptr i64 %at to ptr
+  %word = load i64, ptr %pointer
+  %offset = sub i64 %word, %heap
+  %is_inside = icmp ult i64 %offset, %used_bytes
+  br i1 %is_inside, label %find, label %next
+find:
+  %page = lshr i64 %offset, 14
+  %size_address = getelementptr i64, ptr %sizes, i64 %page
+  %size = load i64, ptr %size_address
+  %is_large = icmp ugt i64 %size, 8192
+  br i1 %is_large, label %find_large, label %find_small
+find_large:
+  ; This also gets here for the later pages of a large object, whose sizes are negative.
+  %is_later = icmp slt i64 %size, 0
+  %back = select i1 %is_later, i64 %size, i64 0
+  %first_page = add i64 %page, %back
+  %large_start = shl i64 %first_page, 14
+  br label %found
+find_small:
+  %is_free = icmp eq i64 %size, 0
+  br i1 %is_free, label %next, label %divide
+divide:
+  %page_start = and i64 %offset, -16384
+  %inside = and i64 %offset, 16383
+  %index = udiv i64 %inside, %size
+  %object_start = mul i64 %index, %size
+  %object_end = add i64 %object_start, %size
+  %small_start = add i64 %page_start, %object_start
+  ; The last few bytes of a page may be too few for an object.
+  %fits = icmp ule i64 %object_end, 16384
+  br i1 %fits, label %found, label %next
+found:
+  %start = phi i64 [ %large_start, %find_large ], [ %small_start, %divide ]
+  %mark_index = lshr i64 %start, 4
+  %mark_address = getelementptr i8, ptr %marks, i64 %mark_index
+  %mark = load i8, ptr %mark_address
+  %is_marked = icmp ne i8 %mark, 0
+  br i1 %is_marked, label %next, label %mark_it
+mark_it:
+  store i8 1, ptr %mark_address
+  %plain_table = load ptr, ptr @helium.plain
+  %start_page = lshr i64 %start, 14
+  %plain_address = getelementptr i8, ptr %plain_table, i64 %start_page
+  %plain = load i8, ptr %plain_address
+  %is_plain = icmp ne i8 %plain, 0
+  br i1 %is_plain, label %next, label %push
+push:
+  %count = load i64, ptr @helium.pending_count
+  %pending = load ptr, ptr @helium.pending
+  %pending_address = getelementptr i64, ptr %pending, i64 %count
+  store i64 %start, ptr %pending_address
+  %new_count = add i64 %count, 1
+  store i64 %new_count, ptr @helium.pending_count
+  br label %next
+end:
+  ret void
+\}
+
+; Makes the lists of free objects again, from everything that isn't marked, and removes the marks.
+define internal void @helium.sweep() \{
+entry:
+  call void @llvm.memset.p0.i64(ptr @helium.free, i8 0, i64 8208, i1 false)
+  %heap = load i64, ptr @helium.heap
+  %used_pages = load i64, ptr @helium.used_pages
+  %sizes = load ptr, ptr @helium.sizes
+  %marks = load ptr, ptr @helium.marks
+  %plain_table = load ptr, ptr @helium.plain
+  store i64 0, ptr @helium.first_free
+  br label %look
+look:
+  %page = phi i64 [ 0, %entry ], [ %after, %next ]
+  %live = phi i64 [ 0, %entry ], [ %new_live, %next ]
+  %is_done = icmp uge i64 %page, %used_pages
+  br i1 %is_done, label %end, label %check
+next:
+  %after = phi i64 [ %page_after, %check ], [ %large_after, %keep_large ], [ %large_after, %free_large ], [ %page_after, %free_page ], [ %page_after, %keep_page ]
+  %new_live = phi i64 [ %live, %check ], [ %live_large, %keep_large ], [ %live, %free_large ], [ %live, %free_page ], [ %page_live, %keep_page ]
+  br label %look
+check:
+  %page_after = add i64 %page, 1
+  %size_address = getelementptr i64, ptr %sizes, i64 %page
+  %size = load i64, ptr %size_address
+  %page_marks_index = shl i64 %page, 10
+  %page_marks = getelementptr i8, ptr %marks, i64 %page_marks_index
+  %is_free = icmp eq i64 %size, 0
+  br i1 %is_free, label %next, label %check_size
+check_size:
+  %is_large = icmp ugt i64 %size, 8192
+  br i1 %is_large, label %large, label %any_marks
+
+large:
+  %large_pages = lshr i64 %size, 14
+  %large_after = add i64 %page, %large_pages
+  %large_mark = load i8, ptr %page_marks
+  %large_is_live = icmp ne i8 %large_mark, 0
+  br i1 %large_is_live, label %keep_large, label %free_large
+keep_large:
+  store i8 0, ptr %page_marks
+  %live_large = add i64 %live, %size
+  br label %next
+free_large:
+  %large_sizes = shl i64 %large_pages, 3
+  call void @llvm.memset.p0.i64(ptr %size_address, i8 0, i64 %large_sizes, i1 false)
+  br label %next
+
+any_marks:
+  ; Most pages have either many objects that are still used, or none.
+  %word_index = phi i64 [ 0, %check_size ], [ %next_word_index, %no_mark ]
+  %word_address = getelementptr i64, ptr %page_marks, i64 %word_index
+  %word = load i64, ptr %word_address
+  %has_mark = icmp ne i64 %word, 0
+  br i1 %has_mark, label %small, label %no_mark
+no_mark:
+  %next_word_index = add i64 %word_index, 1
+  %no_marks = icmp eq i64 %next_word_index, 128
+  br i1 %no_marks, label %free_page, label %any_marks
+free_page:
+  store i64 0, ptr %size_address
+  br label %next
+
+small:
+  %plain_address = getelementptr i8, ptr %plain_table, i64 %page
+  %plain_byte = load i8, ptr %plain_address
+  %plain = zext i8 %plain_byte to i64
+  %double_index = lshr i64 %size, 3
+  %index = or i64 %double_index, %plain
+  %list = getelementptr i64, ptr @helium.free, i64 %index
+  %old_first = load i64, ptr %list
+  %page_offset = shl i64 %page, 14
+  %page_start = add i64 %heap, %page_offset
+  %count = udiv i64 16384, %size
+  %mark_step = lshr i64 %size, 4
+  br label %object
+object:
+  %i = phi i64 [ 0, %small ], [ %next_i, %object_end ]
+  %first = phi i64 [ %old_first, %small ], [ %new_first, %object_end ]
+  %object_live = phi i64 [ %live, %small ], [ %page_live, %object_end ]
+  %mark_index = mul i64 %i, %mark_step
+  %mark_address = getelementptr i8, ptr %page_marks, i64 %mark_index
+  %mark = load i8, ptr %mark_address
+  %is_live = icmp ne i8 %mark, 0
+  br i1 %is_live, label %keep, label %release
+keep:
+  store i8 0, ptr %mark_address
+  %more_live = add i64 %object_live, %size
+  br label %object_end
+release:
+  %place = mul i64 %i, %size
+  %address = add i64 %page_start, %place
+  %pointer = inttoptr i64 %address to ptr
+  %flipped = xor i64 %first, -1
+  store i64 %flipped, ptr %pointer
+  br label %object_end
+object_end:
+  %new_first = phi i64 [ %first, %keep ], [ %address, %release ]
+  %page_live = phi i64 [ %more_live, %keep ], [ %object_live, %release ]
+  %next_i = add i64 %i, 1
+  %is_last = icmp eq i64 %next_i, %count
+  br i1 %is_last, label %keep_page, label %object
+keep_page:
+  store i64 %new_first, ptr %list
+  br label %next
+
+end:
+  ; The next collection is when as much was added as there is now, but at least 8 MB.
+  store i64 %live, ptr @helium.live_bytes
+  %live_pages = lshr i64 %live, 14
+  %is_little = icmp ult i64 %live_pages, 512
+  %limit = select i1 %is_little, i64 512, i64 %live_pages
+  store i64 %limit, ptr @helium.page_limit
+  store i64 0, ptr @helium.new_pages
+  ret void
+\}
+
+; How many bytes were in use after the last collection. <std.memory> declares it.
+define internal i64 @helium_live_bytes() \{
+  %bytes = load i64, ptr @helium.live_bytes
+  ret i64 %bytes
+\}
+"

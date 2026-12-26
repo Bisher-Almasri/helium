@@ -6,6 +6,7 @@
 use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
 use "../errors.he" { Errors }
+use "collector.he" { collector }
 use "functions.he" { gen_extern_function, gen_frame, gen_function }
 use "instructions.he" { emit, end_block, finish_function, start_function }
 use "runtime.he" { runtime }
@@ -77,7 +78,9 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     }
 
     string.append(g.out, runtime())
-    g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "dlopen", "dlsym", "strerror"])
+    string.append(g.out, collector())
+    g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "helium_collect"])
+    g.declared.add_all(["helium_live_bytes", "dlopen", "dlsym", "strerror", "mmap"])
 
     for (module in program.modules) {
         for (function in module.functions) {
@@ -91,6 +94,8 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
 
     start_function(g)
     g.function = null
+    emit(g, "%frame = call ptr @llvm.frameaddress.p0(i32 0)")
+    emit(g, "call void @helium.start(ptr %frame)")
     gen_frame(g)
     emit(g, "%argc.int = sext i32 %argc to i64")
     emit(g, "store i64 %argc.int, ptr @helium.argc")

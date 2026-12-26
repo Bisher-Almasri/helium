@@ -5,7 +5,7 @@ use "expressions.he" { gen_address, gen_expr }
 use "functions.he" { gen_leave }
 use "generator.he" { Generator, Loop }
 use "instructions.he" {
-    allocate, branch, create_variable, emit_value, end_block, extract, field_address, item_address, jump,
+    allocate, branch, create_variable, emit_value, end_block, extract, field_address, item_address, jump, keep_on_stack,
     load, new_label, start_block, store
 }
 use "operators.he" { gen_condition, gen_operator }
@@ -130,12 +130,18 @@ fn gen_for(g: *Generator, node: *ForStmt) {
     let item_type = "i8"
     let is_list = node.items.type.kind == TypeKind.List
     let end = ""
+    let text = ""
     if (node.end) {
         end = gen_expr(g, node.end)
         store(g, "i64", items, counter)
     } else {
         store(g, "i64", "0", counter)
-        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else { end = extract(g, string_type(), items, 1) }
+        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else {
+            end = extract(g, string_type(), items, 1)
+            text = allocate(g, string_type())
+            keep_on_stack(g, text)
+            store(g, string_type(), items, text)
+        }
     }
 
     let cond_label = new_label(g, "for.cond")
@@ -156,7 +162,7 @@ fn gen_for(g: *Generator, node: *ForStmt) {
         let value = i
         if (!node.end) {
             let data = ""
-            if (is_list) { data = load(g, "ptr", items) } else { data = extract(g, string_type(), items, 0) }
+            if (is_list) { data = load(g, "ptr", items) } else { data = load(g, "ptr", text) }
             value = load(g, item_type, item_address(g, item_type, data, i))
         }
         create_variable(g, node.variable, value)

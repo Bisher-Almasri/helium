@@ -99,5 +99,30 @@ fn field_words(fields: list<*Type>) -> int {
     -> words
 }
 
+// Whether there are no pointers in a value of this type
+pub fn is_plain(g: *Generator, type: *Type) -> bool {
+    let whole = concrete(g, type)
+    match (whole.kind) {
+        Struct { -> are_plain(g, field_types(whole.struct_decl.fields, bindings_of(whole))) }
+        Enum {
+            for (variant in whole.enum_decl.variants) {
+                if (!are_plain(g, field_types(variant.fields, bindings_of(whole)))) { -> false }
+            }
+            -> true
+        }
+        String { -> false }
+        Pointer { -> false }
+        List { -> false }
+        else { -> true }
+    }
+}
+
+fn are_plain(g: *Generator, types: list<*Type>) -> bool {
+    for (type in types) {
+        if (!is_plain(g, type)) { -> false }
+    }
+    -> true
+}
+
 // The size of a type in bytes, as a constant that LLVM works out
 pub fn size_of(type: string) -> string = "ptrtoint (ptr getelementptr (" + type + ", ptr null, i64 1) to i64)"

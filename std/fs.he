@@ -7,7 +7,6 @@ use <std.os>
 use <std.path> as paths
 use <std.result> { Nothing, Result, done }
 
-extern fn calloc(count: int, size: int) -> *byte
 extern fn strlen(text: *byte) -> int
 extern fn fopen(path: string, mode: string) -> *byte
 extern fn fclose(file: *byte) -> c_int
@@ -32,8 +31,7 @@ pub fn is_dir(path: string) -> bool = path != "" && exists(path + "/.")
 pub fn is_file(path: string) -> bool = exists(path) && !is_dir(path)
 
 pub fn is_link(path: string) -> bool {
-    let buffer = calloc(1, 1)
-    -> buffer != null && readlink(path, buffer, 1) != -1
+    -> readlink(path, new byte(0), 1) != -1
 }
 
 // In bytes.

@@ -26,7 +26,7 @@ pub fn gen_concat(g: *Generator, parts: list<string>) -> string {
         }
     }
 
-    let data = gen_alloc(g, ends[ends.len - 1])
+    let data = gen_alloc(g, ends[ends.len - 1], true)
     for (i, part in parts) {
         let to = data
         if (i > 0) { to = item_address(g, "i8", data, ends[i - 1]) }
@@ -59,7 +59,7 @@ pub fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
 // Copies a string to add the '\0' that C expects.
 pub fn gen_c_string(g: *Generator, value: string) -> string {
     let length = extract(g, string_type(), value, 1)
-    let data = gen_alloc(g, emit_value(g, "add i64 " + length + ", 1"))
+    let data = gen_alloc(g, emit_value(g, "add i64 " + length + ", 1"), true)
     gen_copy(g, data, extract(g, string_type(), value, 0), length)
     store(g, "i8", "0", item_address(g, "i8", data, length))
     -> data
@@ -85,7 +85,6 @@ pub fn gen_constant(g: *Generator, value: string) -> string {
 
 pub fn gen_constants(g: *Generator) {
     // The runtime calls these too. Declare them last, in case the program declares them itself.
-    declare_c(g, "malloc", "ptr", "i64")
     declare_c(g, "dprintf", "i32", "i32, ptr, ...")
     declare_c(g, "exit", "void", "i32")
     declare_c(g, "perror", "void", "ptr")

@@ -13,6 +13,7 @@ extern fn ferror(file: *byte) -> c_int
 extern fn fflush(file: *byte) -> c_int
 extern fn getchar() -> c_int
 extern fn realloc(data: *byte, size: int) -> *byte
+extern fn free(data: *byte)
 extern fn write(fd: c_int, data: *byte, size: int) -> int
 
 // Reads a whole file.
@@ -29,8 +30,9 @@ pub fn read_file(path: string) -> Result<string, string> {
             -> Result.Failed("can't read `{path}`: it doesn't fit into memory")
         }
         let count = fread(chunk, 1, size, file)
+        if (count > 0) { text += string(chunk, count) } // this copies it
+        free(chunk)
         if (count == 0) { break }
-        text += string(chunk, count)
         // Doubling keeps the total amount of copying proportional to the size of the file.
         size *= 2
     }

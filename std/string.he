@@ -1,16 +1,36 @@
 // Working with text.
 //
-// To build a string piece by piece, use a list<byte>. Adding to a string with `+` in a loop copies
-// everything so far each time; this doesn't:
+// Strings never change, so `a + b` copies both. That is fine for a few parts. In a loop it copies everything so far each
+// time: adding one character 200,000 times that way copies 20 GB. Use `join` if the parts are in a list, and a
+// Builder for anything else:
 //
-//     let out: list<byte> = []
-//     append(out, "x = ")
-//     append(out, string(42))
-//     out.push('\n')
-//     let text = string(out)
+//     let out = string.new_builder()
+//     for (name in names) { out.add_line("- {name}") }
+//     print(out.to_string())
 
 use <std.result> { Result }
 
+// Text that is put together piece by piece. Copies of a Builder share their text.
+pub struct Builder {
+    bytes: list<byte>
+}
+
+pub fn new_builder() -> Builder = Builder { bytes: [] }
+
+pub fn Builder.add(self: Builder, text: string) = append(self.bytes, text)
+
+pub fn Builder.add_byte(self: Builder, c: byte) = self.bytes.push(c)
+
+pub fn Builder.add_line(self: Builder, text: string) {
+    append(self.bytes, text)
+    self.bytes.push('\n')
+}
+
+pub fn Builder.len(self: Builder) -> int = self.bytes.len
+
+pub fn Builder.to_string(self: Builder) -> string = string(self.bytes)
+
+// Adds text to the end of a list, for when there is one already.
 pub fn append(out: list<byte>, text: string) {
     for (c in text) {
         out.push(c)
