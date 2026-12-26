@@ -160,11 +160,29 @@ pub struct Token {
     loc: Loc
     value: string // only set for names, literals and the parts of a string
     newline_before: bool
+    // Where it is in the text, in bytes
+    start: int
+    end: int
+    spacing: Spacing // filled in by the parser
+}
+
+// Which side of a token has no space, for the formatter. Only the parser knows whether a `-` has something on its left,
+// or a `<` starts a list of types.
+pub enum Spacing {
+    Normal
+    NoneBefore
+    NoneAfter
+    None
+    // Two spaces before it, since it starts a field or statement in the same line as another, with no comma
+    Wide
 }
 
 // The same token, but as a name
 pub fn named(token: Token) -> Token = Token {
     kind: Tok.Ident, loc: token.loc, value: tok_text(token.kind), newline_before: token.newline_before
+    start: token.start, end: token.end, spacing: token.spacing
 }
 
-pub fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }
+pub fn no_token() -> Token = Token {
+    kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false, start: 0, end: 0, spacing: Spacing.Normal
+}

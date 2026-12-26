@@ -2,9 +2,10 @@
 
 use <std.map> { Map, string_map }
 use "../errors.he" { Loc }
+use "../tokens/source.he" { Source, empty_source }
 use "../tokens/token.he" { Token }
-use "expressions.he" { Expr, Variable }
-use "statements.he" { Scope, Stmt }
+use "expressions.he" { Expr, FieldExpr, Variable }
+use "statements.he" { MatchStmt, Scope, Stmt }
 use "types.he" { Bindings, Type, TypeKind, TypeParam, new_func_type, new_type, substitute }
 
 pub struct Param {
@@ -25,12 +26,15 @@ pub struct Function {
     // says `int`.
     type: *Type
     is_extern: bool
+    is_test: bool // `test "name" \{ ... \}`; the name is any text then
     // Exactly one is set, or neither for an extern function.
     body: ?*Scope
     body_expr: ?*Expr // fn f() -> int = expr
     // Whether this repeats an earlier `extern fn`; filled in by the checker
     is_repeated: bool
     copies: int // how many the generator has made, if it is generic
+    span: Span
+    signature_end: int
 }
 
 // One that is not generic, a method, `pub` or from C. It has no body yet.
@@ -49,10 +53,13 @@ pub fn new_function(module: *Module, name: Token, params: list<*Param>, ret: *Ty
         ret: ret
         type: new_func_type(types, visible_type(ret))
         is_extern: false
+        is_test: false
         body: null
         body_expr: null
         is_repeated: false
         copies: 0
+        span: no_span()
+        signature_end: 0
     }
 }
 
@@ -68,6 +75,14 @@ pub fn full_name(function: *Function) -> string {
     -> function.receiver.value + "." + function.name.value
 }
 
+// Where a whole declaration is in the text, with the `pub`
+pub struct Span {
+    start: int
+    end: int
+}
+
+pub fn no_span() -> Span = Span { start: 0, end: 0 }
+
 // const name = value
 pub struct ConstDecl {
     module: *Module
@@ -76,7 +91,9 @@ pub struct ConstDecl {
     type: ?*Type // null if it should be inferred
     // The checker works this out, and replaces it with a literal. It is null if there was an error in it.
     value: ?*Expr
+    written: *Expr // the value as it is in the text
     progress: Progress
+    span: Span
 }
 
 pub struct FieldDecl {
@@ -91,6 +108,7 @@ pub struct StructDecl {
     type_params: list<*TypeParam>
     fields: list<FieldDecl>
     is_infinite: bool // contains itself; filled in by the checker
+    span: Span
 }
 
 pub struct EnumDecl {
@@ -100,6 +118,7 @@ pub struct EnumDecl {
     type_params: list<*TypeParam>
     variants: list<*Variant>
     is_infinite: bool // as in StructDecl
+    span: Span
 }
 
 // How far the checker is with a constant, whose value could depend on itself
@@ -121,13 +140,17 @@ pub struct Variant {
 // A file, with everything that is declared in it
 pub struct Module {
     name: string // that of the file, with a number if another one has the same name
+    path: string // where the file is
+    source: *Source
     is_pub: bool // whether anything in it is `pub`
     uses: list<*Use>
     structs: list<*StructDecl>
     enums: list<*EnumDecl>
     consts: list<*ConstDecl>
     functions: list<*Function>
+    tests: list<*Function>
     named_types: list<*Type> // every Named type, for the checker to resolve
+    places: *Places
     // The checker fills this in.
     names: Names
 }
@@ -143,19 +166,68 @@ pub struct Names {
 }
 
 pub fn new_module(name: string) -> *Module = new Module {
-    name: name, is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: [], named_types: []
+    name: name, path: "", source: empty_source(), is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: []
+    tests: [], named_types: [], places: no_places()
     names: Names {
         structs: string_map(), enums: string_map(), consts: string_map(), functions: string_map(), modules: string_map()
     }
+}
+
+// What an editor needs to know about a file, besides the tree. Unlike the tree, this doesn't change while the program is
+// checked. All places are offsets in the text.
+pub struct Places {
+    // Where a type can be written: between the end of one token and the start of the next
+    types: list<Gap>
+    param_uses: list<ParamUse> // of type parameters, as types
+    qualifiers: list<Qualifier>
+    fields: list<*FieldExpr>
+    calls: list<*CallPlace>
+    matches: list<*MatchPlace>
+}
+
+pub fn no_places() -> *Places = new Places { types: [], param_uses: [], qualifiers: [], fields: [], calls: [], matches: [] }
+
+pub struct Gap {
+    from: int
+    to: int
+}
+
+pub struct ParamUse {
+    name: Token
+    param: *TypeParam
+}
+
+// The `map.` in `map.Map<int, int>`
+pub struct Qualifier {
+    name: Token
+    dot: int
+}
+
+pub struct CallPlace {
+    callee: *Expr // a Name, a Field or any other value, or the whole expression for a conversion or built-in function
+    open: int     // after the `(`
+    close: int    // before the `)`, or where it should be
+    commas: list<int>
+}
+
+pub struct MatchPlace {
+    node: *MatchStmt
+    start: int // of the whole match
+    arms: list<Gap> // where another case can start
+    close: int // before the last `}`
 }
 
 // use <std.math>, use "file.he" as name, or use <std.math> \{ max, min \}
 pub struct Use {
     loc: Loc
     path: string // `std/math.he` or `file.he`
+    path_start: int // where that is in the text, without the `<>` or quotes
+    path_end: int
     is_library: bool
     name: Token        // what this file calls it; the value is empty if it only gets some names from it
     names: list<Token> // those names
+    names_start: int   // after the `\{` around them, or 0
+    names_end: int
     module: ?*Module    // null if it can't be loaded
 }
 

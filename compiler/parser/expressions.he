@@ -1,11 +1,14 @@
 // Parses expressions.
 
 use "../errors.he" { report }
-use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
+use "parser.he" {
+    Parser, accept, accept_spaced, advance, at, expect, expect_spaced, fail_expected, last_end, next_start, peek,
+    set_spacing, start_part
+}
 use "statements.he" { parse_scope }
 use "types.he" { new_named_type, parse_return_type, parse_type }
-use "../tokens/token.he" { Tok, Token, named, show_tok }
-use "../tree/declarations.he" { Param, new_function }
+use "../tokens/token.he" { Spacing, Tok, Token, named, show_tok }
+use "../tree/declarations.he" { CallPlace, Param, Qualifier, new_function }
 use "../tree/types.he" { TypeKind, new_type }
 use "../tree/expressions.he" {
     CallExpr, CallKind, Closure, Expr, ExprKind, FieldExpr, FieldKind, StructExpr, StructExprField, new_expr,
@@ -52,9 +55,14 @@ pub fn peek_operator(p: *Parser) -> Token {
 pub fn advance_operator(p: *Parser) -> Token {
     let token = peek_operator(p)
     advance(p)
-    if (token.kind == Tok.ShiftRight || token.kind == Tok.ShiftRightAssign) { advance(p) }
+    if (token.kind == Tok.ShiftRight || token.kind == Tok.ShiftRightAssign) {
+        set_spacing(p, Spacing.NoneBefore)
+        advance(p)
+    }
     -> token
 }
+
+fn accept_prefix(p: *Parser, kind: Tok) -> bool = accept_spaced(p, kind, Spacing.NoneAfter)
 
 // A newline ends the statement, so an operator or `(` on the next line doesn't continue the expression,
 // unless we are inside parentheses or square brackets.
@@ -77,10 +85,10 @@ fn parse_binary(p: *Parser, min_precedence: int) -> *Expr {
 pub fn parse_unary(p: *Parser) -> *Expr {
     let token = peek(p, 0)
     if (accept(p, Tok.New)) { -> new_expr(token.loc, ExprKind.New(parse_unary(p))) }
-    if (accept(p, Tok.Not) || accept(p, Tok.Star) || accept(p, Tok.BitNot)) {
+    if (accept_prefix(p, Tok.Not) || accept_prefix(p, Tok.Star) || accept_prefix(p, Tok.BitNot)) {
         -> new_expr(token.loc, ExprKind.Unary(token.kind, parse_unary(p)))
     }
-    if (accept(p, Tok.Minus)) {
+    if (accept_prefix(p, Tok.Minus)) {
         // Read `-` and its literal together: the smallest int has no positive counterpart.
         if (at(p, Tok.IntLit)) { -> new_expr(token.loc, ExprKind.Int(int_value(p, advance(p), true))) }
         if (at(p, Tok.FloatLit)) { -> new_expr(token.loc, ExprKind.Float("-" + advance(p).value)) }
@@ -89,16 +97,21 @@ pub fn parse_unary(p: *Parser) -> *Expr {
 
     let expr = parse_term(p)
     while (!at_expr_end(p)) {
-        if (accept(p, Tok.OpenParen)) {
-            let args = parse_list(p, Tok.CloseParen)
+        if (accept_spaced(p, Tok.OpenParen, Spacing.NoneBefore)) {
+            let args = parse_args(p, expr)
             let node = new CallExpr { callee: expr, args: args, kind: CallKind.Function, type_args: [] }
             expr = new_expr(expr.loc, ExprKind.Call(node))
-        } elif (accept(p, Tok.OpenSquare)) {
+        } elif (accept_spaced(p, Tok.OpenSquare, Spacing.NoneBefore)) {
             expr = parse_index(p, expr)
         } elif (accept(p, Tok.Dot)) {
-            let node = new FieldExpr { base: expr, name: expect(p, Tok.Ident), kind: FieldKind.StructField(0) }
+            let node = new FieldExpr {
+                base: expr, dot: last_end(p) - 1, name: expect(p, Tok.Ident), kind: FieldKind.StructField(0), module: null
+                enum_decl: null
+            }
+            p.module.places.fields.push(node)
             expr = new_expr(expr.loc, ExprKind.Field(node))
         } elif (at(p, Tok.Question)) {
+            set_spacing(p, Spacing.NoneBefore)
             expr = new_expr(expr.loc, ExprKind.Try(expr, advance(p).loc))
         } else {
             break
@@ -115,7 +128,7 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
     let is_index = from != null && !at(p, Tok.Colon)
     let to: ?*Expr = null
     if (!is_index) {
-        expect(p, Tok.Colon)
+        expect_spaced(p, Tok.Colon, Spacing.None)
         if (!at(p, Tok.CloseSquare)) { to = parse_expr(p) }
     }
     p.bracket_depth -= 1
@@ -125,16 +138,27 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
 }
 
 // Parses expressions separated by commas, up to and including `close`.
-fn parse_list(p: *Parser, close: Tok) -> list<*Expr> {
+fn parse_list(p: *Parser, close: Tok, commas: list<int>) -> list<*Expr> {
     let items: list<*Expr> = []
     p.bracket_depth += 1
     while (!at(p, close)) {
         items.push(parse_expr(p))
         if (!accept(p, Tok.Comma)) { break }
+        commas.push(last_end(p) - 1)
     }
     p.bracket_depth -= 1
     expect(p, close)
     -> items
+}
+
+// The arguments of a call. The `(` was already read. `callee` is what is called.
+fn parse_args(p: *Parser, callee: *Expr) -> list<*Expr> {
+    let place = new CallPlace { callee: callee, open: last_end(p), close: 0, commas: [] }
+    p.module.places.calls.push(place)
+    let args = parse_list(p, Tok.CloseParen, place.commas)
+    place.close = next_start(p)
+    if (!p.is_lost) { place.close = last_end(p) - 1 }
+    -> args
 }
 
 pub fn parse_parenthesized(p: *Parser) -> *Expr {
@@ -174,13 +198,14 @@ fn parse_term(p: *Parser) -> *Expr {
             // module.Name \{ ... \}
             if (at(p, Tok.Dot) && peek(p, 1).kind == Tok.Ident && !at_expr_end(p) && at_struct_body(p, 2)) {
                 advance(p)
+                p.module.places.qualifiers.push(Qualifier { name: token, dot: last_end(p) - 1 })
                 -> parse_struct_expr(p, token.value, advance(p))
             }
             -> new_name(token)
         }
         OpenSquare {
             advance(p)
-            -> new_expr(loc, ExprKind.List(parse_list(p, Tok.CloseSquare)))
+            -> new_expr(loc, ExprKind.List(parse_list(p, Tok.CloseSquare, [])))
         }
         IntType { -> parse_cast(p) }
         FloatType { -> parse_cast(p) }
@@ -250,13 +275,22 @@ fn parse_text(p: *Parser) -> *Expr {
 fn parse_cast(p: *Parser) -> *Expr {
     let loc = peek(p, 0).loc
     let type = parse_type(p, false)
-    expect(p, Tok.OpenParen)
-    -> new_expr(loc, ExprKind.Cast(type, parse_list(p, Tok.CloseParen)))
+    expect_spaced(p, Tok.OpenParen, Spacing.NoneBefore)
+    let expr = new_expr(loc, ExprKind.Cast(type, []))
+    expr.kind = ExprKind.Cast(type, parse_args(p, expr))
+    -> expr
 }
 
 fn parse_builtin(p: *Parser) -> *Expr {
     let token = advance(p)
-    -> new_expr(token.loc, ExprKind.Builtin(token.kind, parse_parenthesized(p)))
+    set_spacing(p, Spacing.NoneBefore)
+    let expr = new_expr(token.loc, ExprKind.Null)
+    let place = new CallPlace { callee: expr, open: next_start(p) + 1, close: 0, commas: [] }
+    p.module.places.calls.push(place)
+    expr.kind = ExprKind.Builtin(token.kind, parse_parenthesized(p))
+    place.close = next_start(p)
+    if (!p.is_lost) { place.close = last_end(p) - 1 }
+    -> expr
 }
 
 // Whether a `{` after a name starts a struct expression, rather than a new scope
@@ -276,6 +310,7 @@ fn parse_struct_expr(p: *Parser, qualifier: string, name: Token) -> *Expr {
     let outer_depth = p.bracket_depth
     p.bracket_depth = 0
     while (!at(p, Tok.CloseBrace) && !p.is_lost) {
+        start_part(p)
         let field = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
         fields.push(StructExprField { name: field, value: parse_expr(p), index: 0 })

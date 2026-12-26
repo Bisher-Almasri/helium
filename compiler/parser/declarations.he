@@ -3,27 +3,38 @@
 use <std.path> as paths
 use "../errors.he" { report }
 use "expressions.he" { parse_expr }
-use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
+use "parser.he" {
+    Parser, accept, accept_spaced, advance, at, expect, expect_spaced, fail_expected, last_end, next_start, peek, span,
+    start_part
+}
 use "statements.he" { parse_scope }
 use "types.he" { parse_return_type, parse_type, parse_type_params }
-use "../tokens/token.he" { Tok, keywords, no_token, tok_text }
+use "../tokens/token.he" { Spacing, Tok, keywords, no_token, tok_text }
 use "../tree/declarations.he" {
     ConstDecl, EnumDecl, FieldDecl, Function, Param, Progress, StructDecl, Use, Variant, new_function
 }
 use "../tree/types.he" { Type, TypeKind, new_type }
 
 pub fn parse_use(p: *Parser) -> *Use {
-    let node = new Use { loc: expect(p, Tok.Use).loc, path: "", is_library: false, name: no_token(), names: [], module: null }
+    let node = new Use {
+        loc: expect(p, Tok.Use).loc, path: "", path_start: 0, path_end: 0, is_library: false, name: no_token(), names: []
+        names_start: 0, names_end: 0, module: null
+    }
     node.name.loc = peek(p, 0).loc
     if (at(p, Tok.StringLit)) {
-        node.path = advance(p).value
+        let token = advance(p)
+        node.path = token.value
+        node.path_start = token.start + 1
+        node.path_end = token.end - 1
     } else {
-        if (!accept(p, Tok.Less)) { fail_expected(p, "`<` or a file name in quotes") }
+        if (!accept_spaced(p, Tok.Less, Spacing.NoneAfter)) { fail_expected(p, "`<` or a file name in quotes") }
+        node.path_start = last_end(p)
         node.is_library = true
         node.path = parse_path_part(p)
         while (accept(p, Tok.Dot)) { node.path += "/" + parse_path_part(p) }
         node.path += ".he"
-        expect(p, Tok.Greater)
+        node.path_end = last_end(p)
+        expect_spaced(p, Tok.Greater, Spacing.NoneBefore)
     }
     if (peek(p, 0).newline_before) {
         node.name.value = paths.stem(node.path)
@@ -31,10 +42,12 @@ pub fn parse_use(p: *Parser) -> *Use {
     }
 
     if (accept(p, Tok.OpenBrace)) {
+        node.names_start = last_end(p)
         while (!at(p, Tok.CloseBrace) && !p.is_lost) {
             node.names.push(expect(p, Tok.Ident))
             accept(p, Tok.Comma)
         }
+        node.names_end = next_start(p)
         expect(p, Tok.CloseBrace)
     } elif (at(p, Tok.Ident) && peek(p, 0).value == "as") {
         advance(p) // `as` isn't a keyword anywhere else
@@ -58,6 +71,7 @@ fn parse_path_part(p: *Parser) -> string {
 fn parse_fields(p: *Parser, close: Tok) -> list<FieldDecl> {
     let fields: list<FieldDecl> = []
     while (!at(p, close) && !p.is_lost) {
+        start_part(p)
         let name = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
         fields.push(FieldDecl { name: name, type: parse_type(p, false) })
@@ -74,8 +88,10 @@ pub fn parse_const(p: *Parser) -> *ConstDecl {
     let type: ?*Type = null
     if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
     expect(p, Tok.Assign)
+    let value = parse_expr(p)
     -> new ConstDecl {
-        module: p.module, is_pub: is_pub, name: name, type: type, value: parse_expr(p), progress: Progress.Todo
+        module: p.module, is_pub: is_pub, name: name, type: type, value: value, written: value, progress: Progress.Todo
+        span: span(p)
     }
 }
 
@@ -89,6 +105,7 @@ pub fn parse_struct(p: *Parser) -> *StructDecl {
     p.type_params = []
     -> new StructDecl {
         module: p.module, is_pub: is_pub, name: name, type_params: type_params, fields: fields, is_infinite: false
+        span: span(p)
     }
 }
 
@@ -100,9 +117,10 @@ pub fn parse_enum(p: *Parser) -> *EnumDecl {
     expect(p, Tok.OpenBrace)
     let variants: list<*Variant> = []
     while (true) {
+        start_part(p)
         let variant = expect(p, Tok.Ident)
         let fields: list<FieldDecl> = []
-        if (accept(p, Tok.OpenParen)) { fields = parse_fields(p, Tok.CloseParen) }
+        if (accept_spaced(p, Tok.OpenParen, Spacing.NoneBefore)) { fields = parse_fields(p, Tok.CloseParen) }
         variants.push(new Variant { name: variant, fields: fields, index: variants.len })
         accept(p, Tok.Comma)
         if (accept(p, Tok.CloseBrace) || p.is_lost) { break }
@@ -110,6 +128,7 @@ pub fn parse_enum(p: *Parser) -> *EnumDecl {
     p.type_params = []
     -> new EnumDecl {
         module: p.module, is_pub: is_pub, name: name, type_params: type_params, variants: variants, is_infinite: false
+        span: span(p)
     }
 }
 
@@ -126,7 +145,7 @@ pub fn parse_function(p: *Parser) -> *Function {
     }
 
     let params: list<*Param> = []
-    expect(p, Tok.OpenParen)
+    expect_spaced(p, Tok.OpenParen, Spacing.NoneBefore)
     while (!at(p, Tok.CloseParen)) {
         let param = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
@@ -143,6 +162,8 @@ pub fn parse_function(p: *Parser) -> *Function {
     function.receiver = receiver
     function.type_params = type_params
     function.is_extern = is_extern
+    function.signature_end = last_end(p)
+    function.span = span(p)
     if (is_extern) {
         p.type_params = []
         -> function
@@ -155,6 +176,21 @@ pub fn parse_function(p: *Parser) -> *Function {
     } else {
         fail_expected(p, "`\{` or `=`")
     }
+    function.span = span(p)
     p.type_params = []
+    -> function
+}
+
+// Whether a test starts here. `test` isn't a keyword anywhere else.
+pub fn at_test(p: *Parser) -> bool = at(p, Tok.Ident) && peek(p, 0).value == "test" && peek(p, 1).kind == Tok.StringLit
+
+// Parses `test "name" \{ ... \}`.
+pub fn parse_test(p: *Parser) -> *Function {
+    advance(p)
+    let function = new_function(p.module, advance(p), [], new_type(TypeKind.Void))
+    function.is_test = true
+    function.signature_end = last_end(p)
+    function.body = parse_scope(p)
+    function.span = span(p)
     -> function
 }

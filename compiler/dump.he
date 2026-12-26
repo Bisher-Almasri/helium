@@ -75,6 +75,10 @@ fn dump_module(d: Dumper, module: *Module) {
     for (function in module.functions) {
         dump_function(d, function)
     }
+    for (test in module.tests) {
+        dump_line(d, 0, test.name.loc, "test " + quote(test.name.value))
+        dump_signature_and_body(d, 1, test)
+    }
 }
 
 fn dump_line(d: Dumper, depth: int, loc: Loc, text: string) {

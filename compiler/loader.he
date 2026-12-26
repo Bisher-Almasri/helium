@@ -2,14 +2,13 @@
 
 use <std.fs>
 use <std.io>
-use <std.list>
 use <std.map> { Map, string_map }
 use <std.os>
 use <std.path> as paths
+use <std.result> { Error, ErrorKind, Result }
 use <std.string>
-use "errors.he" { Errors, Loc, add_source, no_loc, report, stop_if_errors }
+use "errors.he" { Errors, Loc, add_source, no_loc, report }
 use "parser/parser.he" { parse_file }
-use "tokens/token.he" { Token }
 use "tokens/tokenizer.he" { tokenize }
 use "tree/declarations.he" { Module, Program, new_module }
 
@@ -21,39 +20,57 @@ struct Loader {
     program: *Program
     loaded: Map<string, *Module> // by the full path of the file
     errors: Errors
+    library: string // the directory with `std` in it
+    read: func(string) -> Result<string, Error>
 }
 
-// Parses the main file and every file it uses, directly or not. Stops if there are syntax errors, since parts
-// of the program would be missing.
-pub fn load_program(path: string, errors: Errors) -> *Program {
+// Parses the main file and every file it uses, directly or not. If there are syntax errors, parts of the program are
+// missing.
+pub fn load_program(path: string, errors: Errors) -> *Program = load_program_from(path, errors, library_dir(), io.read_file)
+
+// The same, with another way to read files: an editor has some that aren't saved.
+pub fn load_program_from(
+    path: string, errors: Errors, library: string, read: func(string) -> Result<string, Error>
+) -> *Program {
     let program = new Program { modules: [], stmts: [] }
-    load_file(Loader { program: program, loaded: string_map(), errors: errors }, path, path, no_loc(), true)
-    stop_if_errors(errors)
+    let loader = Loader { program: program, loaded: string_map(), errors: errors, library: library, read: read }
+    load_file(loader, path, path, no_loc(), true)
     -> program
 }
 
 // `shown` is what errors and traces call the file. For the library, that leaves out where it is installed, so that
 // programs come out the same everywhere. Returns null if the file can't be read.
 fn load_file(loader: Loader, path: string, shown: string, used_at: Loc, is_main: bool) -> ?*Module {
-    if (!fs.is_file(path)) {
-        report(loader.errors, used_at, "can't find `{shown}`")
-        -> null
-    }
-
     // Load each file once, even if two files use each other.
     let full_path = full_path_of(path)
     let first = loader.loaded.get(full_path).or_null()
     if (first) { -> first }
 
+    let text = ""
+    let read = loader.read
+    match (read(path)) {
+        Ok(found) { text = found }
+        Failed(error) {
+            if (error.kind == ErrorKind.NotFound || fs.is_dir(path)) {
+                report(loader.errors, used_at, "can't find `{shown}`")
+            } else {
+                report(loader.errors, used_at, error.message)
+            }
+            if (!is_main) { -> null }
+        }
+    }
+
     let module = new_module(unique_name(loader.program, paths.stem(path)))
+    module.path = path
     loader.loaded.set(full_path, module)
     loader.program.modules.push(module)
-    parse_file(read_tokens(path, shown, used_at, loader.errors), module, loader.program.stmts, loader.errors, is_main)
+    add_source(loader.errors, shown, text)
+    parse_file(tokenize(text, shown, loader.errors), module, loader.program.stmts, loader.errors, is_main)
     for (file in module.uses) {
         let file_path = paths.join(paths.dir_name(path), file.path)
         let file_shown = paths.join(paths.dir_name(shown), file.path)
         if (file.is_library) {
-            file_path = paths.join(library_dir(), file.path)
+            file_path = paths.join(loader.library, file.path)
             file_shown = file.path
         }
         file.module = load_file(loader, paths.normalize(file_path), paths.normalize(file_shown), file.loc, false)
@@ -78,22 +95,9 @@ fn has_module(program: *Program, name: string) -> bool {
     -> false
 }
 
-pub fn read_tokens(path: string, shown: string, used_at: Loc, errors: Errors) -> list<Token> {
-    match (io.read_file(path)) {
-        Ok(text) {
-            add_source(errors, shown, text)
-            -> tokenize(text, shown, errors)
-        }
-        Failed(error) {
-            report(errors, used_at, error.message)
-            -> tokenize("", shown, errors)
-        }
-    }
-}
-
 // Where `use <...>` looks for files: HELIUM_HOME, or else the closest directory above this program that has
 // a standard library in it.
-fn library_dir() -> string {
+pub fn library_dir() -> string {
     let home = os.env_or("HELIUM_HOME", "")
     if (home != "") { -> home }
 
@@ -108,7 +112,7 @@ fn library_dir() -> string {
 }
 
 // Without any links in it
-fn full_path_of(path: string) -> string {
+pub fn full_path_of(path: string) -> string {
     let full_path = realpath(path, null)
     if (!full_path) { -> path }
     let copy = "" + string(full_path, strlen(full_path))
@@ -116,7 +120,7 @@ fn full_path_of(path: string) -> string {
     -> copy
 }
 
-fn program_path() -> string {
+pub fn program_path() -> string {
     let name = os.args()[0]
     // Without a slash, the shell found it through the PATH.
     if (!string.contains(name, "/")) {

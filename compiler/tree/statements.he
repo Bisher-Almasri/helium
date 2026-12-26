@@ -28,6 +28,7 @@ pub enum StmtKind {
 
 pub struct Scope {
     stmts: list<*Stmt>
+    end: int // where the `}` is in the text
 }
 
 pub struct LetStmt {
@@ -58,6 +59,7 @@ pub struct MatchStmt {
 pub struct MatchArm {
     name: Token    // of a variant
     pattern: ?*Expr // the value to compare with, or null for a variant
+    written: ?*Expr // the pattern as it is in the text; filled in by the checker
     bindings: list<Token> // empty if the variant's values are ignored
     scope: *Scope
     // Filled in by the checker

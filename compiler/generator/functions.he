@@ -2,11 +2,12 @@
 
 use <std.assert> { not_null }
 use <std.string>
-use "../errors.he" { Loc, report, show_loc, stop_if_errors }
+use "../errors.he" { Loc, report, show_loc }
+use "debug.he" { debug_name, describe_function, describe_variable, set_place }
 use "generator.he" { Copy, Generator }
 use "instructions.he" {
-    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, item_address, load,
-    start_function, store
+    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, item_address, jump, load,
+    start_block, start_function, store
 }
 use "memory.he" { gen_alloc }
 use "statements.he" { gen_return, gen_stmts }
@@ -19,6 +20,7 @@ use "../tree/types.he" { Type, TypeKind, is_huge, ret_of, show_type, substitute_
 pub fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
     g.function = function
+    describe_function(g, debug_name(function), function.name.loc)
     gen_body(g, function)
     finish_function(g, helium_signature(g, function))
 }
@@ -26,11 +28,19 @@ pub fn gen_function(g: *Generator, function: *Function) {
 fn gen_body(g: *Generator, function: *Function) {
     gen_frame(g)
     for (i, param in function.params) {
-        create_variable(g, not_null(param.variable), "%arg." + string(i))
+        create_variable(g, not_null(param.variable), "%arg." + string(i), i + 1)
     }
 
     let body = function.body
-    if (body) { gen_stmts(g, body.stmts) } else { gen_return(g, function.body_expr) }
+    if (body) {
+        gen_stmts(g, body.stmts)
+        // The end of the function comes from its `\}`.
+        let source = function.module.source
+        let line = source.line_of(body.end)
+        set_place(g, line + 1, body.end - source.lines[line] + 1)
+    } else {
+        gen_return(g, function.body_expr)
+    }
 
     if (!g.is_ended) {
         if (function.ret.kind == TypeKind.Void) {
@@ -52,9 +62,11 @@ pub fn gen_closure(g: *Generator, node: *Closure) -> string {
     for (variable in node.captures) { slots.push(variable.slot) }
     start_function(g)
     g.function = node.function
+    describe_function(g, debug_name(node.function), node.function.name.loc)
     g.loops = []
     for (i, variable in node.captures) {
         variable.slot = load(g, "ptr", item_address(g, "ptr", "%closure", string(i + 1)))
+        describe_variable(g, variable, 0)
     }
     gen_body(g, node.function)
     let params = ["ptr %closure"]
@@ -72,6 +84,11 @@ pub fn gen_closure(g: *Generator, node: *Closure) -> string {
     g.block = outer.block
     g.is_ended = outer.is_ended
     g.loops = outer.loops
+    g.subprogram = outer.subprogram
+    g.scope = outer.scope
+    g.file = outer.file
+    g.line = outer.line
+    g.place = outer.place
     for (i, variable in node.captures) { variable.slot = slots[i] }
 
     if (slots.len == 0) {
@@ -155,7 +172,11 @@ fn suffixed(name: string, end: string) -> string {
 pub fn gen_frame(g: *Generator) {
     if (!g.has_traces) { -> }
     let name = ""
-    if (g.function) { name = ", in `{full_name(g.function)}`" }
+    let function = g.function
+    if (function) {
+        name = ", in `{full_name(function)}`"
+        if (function.is_test) { name = ", in the test \"{function.name.value}\"" }
+    }
     g.caller = load(g, "ptr", "@helium.top_frame")
     g.frame = allocate(g, "%helium.frame")
     store(g, "%helium.frame", "zeroinitializer", g.frame)
@@ -180,8 +201,27 @@ fn helium_signature(g: *Generator, function: *Function) -> string {
     -> "define internal " + llvm_type(g, ret_of(function.type)) + " @" + function_name(function, g.bindings.types) + "(" + string.join(params, ", ") + ")"
 }
 
-fn function_name(function: *Function, type_args: list<*Type>) -> string =
-    global_name("he." + function.module.name + "." + full_name(function), type_args)
+fn function_name(function: *Function, type_args: list<*Type>) -> string {
+    let name = full_name(function)
+    if (function.is_test) { name = "test:" + name }
+    -> global_name("he." + function.module.name + "." + name, type_args)
+}
+
+// Calls the test whose number is the first argument of the program, and hides that argument from it.
+pub fn gen_test_call(g: *Generator, tests: list<*Function>) {
+    declare_c(g, "atoll", "i64", "ptr")
+    let number = emit_value(g, "call i64 @atoll(ptr {load(g, "ptr", item_address(g, "ptr", "%argv", "1"))})")
+    emit(g, "store i64 1, ptr @helium.argc")
+    let cases = ""
+    for (i, _ in tests) { cases += " i64 {i}, label %test.{i}" }
+    end_block(g, "switch i64 {number}, label %end [{cases} ]")
+    for (i, test in tests) {
+        start_block(g, "test.{i}")
+        emit(g, "call void {use_function(g, test, [])}()")
+        jump(g, "end")
+    }
+    start_block(g, "end")
+}
 
 // The name of a function, to call it or use it as a value. For a generic one, `type_args` are the types that
 // it is used with, and this makes sure that there will be a copy for them.
@@ -195,7 +235,7 @@ pub fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) 
     if (is_endless) {
         let name = function.name
         report(g.errors, name.loc, "`{name.value}` needs too many copies: it is used with ever larger types")
-        stop_if_errors(g.errors)
+        -> "@" + function_name(function, []) // which doesn't exist, but nothing will use this output
     }
 
     let name = function_name(function, args)

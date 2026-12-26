@@ -1,0 +1,312 @@
+// `helium fmt`: fixes the indentation and the spaces of a file.
+//
+// It never joins or splits lines, since a newline ends a statement, and where to break a line is best left to whoever
+// writes it. It also keeps the spaces before a comment at the end of a line, which may line it up with others.
+
+use <std.string>
+use "errors.he" { Errors, internal_error, new_errors }
+use "parser/parser.he" { parse_file }
+use "tokens/source.he" { Source }
+use "tokens/token.he" { Spacing, Tok, Token }
+use "tokens/tokenizer.he" { tokenize }
+use "tree/declarations.he" { Module, new_module }
+
+const INDENT = 4
+
+// Reads a single file, without the ones that it uses.
+pub fn parse_text(text: string, file: string, errors: Errors) -> *Module {
+    let module = new_module("file")
+    parse_file(tokenize(text, file, errors), module, [], errors, true)
+    -> module
+}
+
+// Tokens and comments, in the order of the text
+struct Item {
+    start: int
+    end: int
+    token: int // its index, or -1 for a comment
+}
+
+// A bracket that isn't closed yet
+struct Open {
+    close: Tok
+    indent: int // that of the line that it is in
+    line: int
+}
+
+struct Formatter {
+    source: *Source
+    items: list<Item>
+    out: string.Builder
+    newline: string
+    open: list<Open> // innermost last
+    line: int        // counts the lines so far
+    indent: int      // of the current one
+    is_continued: bool // whether the last line ended in the middle of a statement
+}
+
+// The text of a file in the standard layout. The parser must have read it, without any errors.
+pub fn format_source(source: *Source) -> string {
+    let f = new Formatter {
+        source: source, items: items_of(source), out: string.new_builder(), newline: "\n", open: [], line: 0, indent: 0
+        is_continued: false
+    }
+    if (string.contains(source.text, "\r\n")) { f.newline = "\r\n" }
+
+    for (i, item in f.items) {
+        let newlines = 0
+        if (i > 0) { newlines = string.count(source.text[f.items[i - 1].end:item.start], "\n") }
+        if (i == 0 || newlines > 0) {
+            if (newlines > 0) { f.out.add(f.newline) }
+            if (newlines > 1) { f.out.add(f.newline) }
+            start_line(f, i)
+        } else {
+            f.out.add(space_between(f, f.items[i - 1], item))
+        }
+        add_item(f, item, i == 0 || newlines > 0)
+    }
+    if (f.items.len > 0) { f.out.add(f.newline) }
+
+    let result = f.out.to_string()
+    if (!same_tokens(source, result)) { internal_error("the formatter would change what {source.file} means") }
+    -> result
+}
+
+fn items_of(source: *Source) -> list<Item> {
+    let items: list<Item> = []
+    let next = 0
+    for (i, token in source.tokens) {
+        while (next < source.comments.len && source.comments[next].start < token.start) {
+            items.push(Item { start: source.comments[next].start, end: source.comments[next].end, token: -1 })
+            next += 1
+        }
+        if (token.kind != Tok.EndOfFile) { items.push(Item { start: token.start, end: token.end, token: i }) }
+    }
+    while (next < source.comments.len) {
+        items.push(Item { start: source.comments[next].start, end: source.comments[next].end, token: -1 })
+        next += 1
+    }
+    -> items
+}
+
+// Works out the indentation of the line that starts with an item, and writes it.
+fn start_line(f: *Formatter, index: int) {
+    f.line += 1
+
+    // Brackets that close at the start of a line belong to the line that opened them.
+    let closed = 0
+    for (i in index..f.items.len) {
+        let token = f.items[i].token
+        if (token == -1 || closed == f.open.len) { break }
+        if (i > index && string.contains(f.source.text[f.items[i - 1].end:f.items[i].start], "\n")) { break }
+        if (f.source.tokens[token].kind != f.open[f.open.len - 1 - closed].close) { break }
+        closed += 1
+    }
+
+    f.indent = 0
+    if (closed > 0) {
+        f.indent = f.open[f.open.len - closed].indent
+    } else {
+        if (f.open.len > 0) { f.indent = f.open[f.open.len - 1].indent + 1 }
+        if (f.is_continued) { f.indent += 1 }
+    }
+    f.out.add(string.repeat(" ", f.indent * INDENT))
+}
+
+fn add_item(f: *Formatter, item: Item, is_first: bool) {
+    let text = f.source.text[item.start:item.end]
+    if (item.token == -1) {
+        add_comment(f, item, is_first)
+        ->
+    }
+
+    let token = f.source.tokens[item.token]
+    // In `let x: list<int>= y`, the tokenizer read `>=`, and the parser took the `>` from it.
+    if (token.kind == Tok.Assign && text == ">=") { text = "> =" }
+    f.out.add(text)
+
+    let close = closing(token.kind)
+    if (close != Tok.Unknown) {
+        // Several brackets that open on one line only indent once.
+        let indent = f.indent
+        if (f.open.len > 0 && f.open[f.open.len - 1].line == f.line) { indent = f.open[f.open.len - 1].indent }
+        f.open.push(Open { close: close, indent: indent, line: f.line })
+    } elif (f.open.len > 0 && f.open[f.open.len - 1].close == token.kind) {
+        f.open.pop()
+    }
+    f.is_continued = continues(f, item.token)
+}
+
+fn add_comment(f: *Formatter, item: Item, is_first: bool) {
+    let text = f.source.text[item.start:item.end]
+    let lines = string.split_lines(text)
+    let moved = 0
+    if (is_first) {
+        let line = f.source.line_text(f.source.line_of(item.start))
+        moved = f.indent * INDENT - (line.len - string.trim_start(line).len)
+    }
+    for (i, line in lines) {
+        if (i > 0) {
+            f.out.add(f.newline)
+            // The other lines of a comment move with its first one, to keep its layout.
+            let spaces = line.len - string.trim_start(line).len
+            if (moved >= 0 && string.trim(line) != "") {
+                line = string.repeat(" ", moved) + line
+            } elif (spaces < -moved) {
+                line = line[spaces:]
+            } else {
+                line = line[-moved:]
+            }
+        }
+        // In tests, `//!` comes before the exact output.
+        if (string.starts_with(text, "//!")) { f.out.add(line) } else { f.out.add(string.trim_end(line)) }
+    }
+}
+
+fn closing(kind: Tok) -> Tok {
+    match (kind) {
+        OpenBrace { -> Tok.CloseBrace }
+        OpenParen { -> Tok.CloseParen }
+        OpenSquare { -> Tok.CloseSquare }
+        else { -> Tok.Unknown }
+    }
+}
+
+// Whether a statement goes on after a line that ends with this token. Inside of parentheses and square brackets, all
+// lines are indented anyway.
+fn continues(f: *Formatter, index: int) -> bool {
+    if (f.open.len > 0 && f.open[f.open.len - 1].close != Tok.CloseBrace) { -> false }
+    let token = f.source.tokens[index]
+    match (token.kind) {
+        Greater {
+            // The end of a type, unless this is the second half of a `>>`
+            if (!no_space_before(token)) { -> true }
+            let before = f.source.tokens[index - 1]
+            -> before.kind == Tok.Greater && !no_space_before(before)
+        }
+        Less { -> true }
+        Assign { -> true }
+        Plus { -> true }
+        Minus { -> true }
+        Star { -> true }
+        Slash { -> true }
+        Percent { -> true }
+        PlusAssign { -> true }
+        MinusAssign { -> true }
+        StarAssign { -> true }
+        SlashAssign { -> true }
+        PercentAssign { -> true }
+        Equal { -> true }
+        NotEqual { -> true }
+        LessEqual { -> true }
+        GreaterEqual { -> true }
+        And { -> true }
+        Or { -> true }
+        BitAnd { -> true }
+        BitOr { -> true }
+        BitXor { -> true }
+        ShiftLeft { -> true }
+        BitAndAssign { -> true }
+        BitOrAssign { -> true }
+        BitXorAssign { -> true }
+        ShiftLeftAssign { -> true }
+        else { -> false }
+    }
+}
+
+// What goes between two items in the same line
+fn space_between(f: *Formatter, before: Item, after: Item) -> string {
+    let space = f.source.text[before.end:after.start]
+    if (after.token == -1) {
+        if (f.source.text[after.start + 1] != '/' && space == "") { -> "" }
+        -> string.repeat(" ", if_empty(space.len))
+    }
+    if (before.token == -1) {
+        if (space == "") { -> "" }
+        -> " "
+    }
+    let next = f.source.tokens[after.token]
+    if (is_wide(next)) { -> "  " }
+    if (needs_space(f.source.tokens[before.token], next)) { -> " " }
+    -> ""
+}
+
+fn if_empty(length: int) -> int {
+    if (length == 0) { -> 1 }
+    -> length
+}
+
+fn no_space_before(token: Token) -> bool {
+    match (token.spacing) {
+        NoneBefore { -> true }
+        None { -> true }
+        else { -> false }
+    }
+}
+
+fn is_wide(token: Token) -> bool {
+    match (token.spacing) {
+        Wide { -> true }
+        else { -> false }
+    }
+}
+
+fn no_space_after(token: Token) -> bool {
+    match (token.spacing) {
+        NoneAfter { -> true }
+        None { -> true }
+        else { -> false }
+    }
+}
+
+fn needs_space(a: Token, b: Token) -> bool {
+    if (no_space_after(a) || no_space_before(b)) { -> false }
+    match (a.kind) {
+        OpenParen { -> false }
+        OpenSquare { -> false }
+        OpenBrace { -> b.kind != Tok.CloseBrace }
+        Dot { -> false }
+        DotDot { -> false }
+        TextStart { -> false }
+        TextMiddle { -> false }
+        else {}
+    }
+    match (b.kind) {
+        CloseParen { -> false }
+        CloseSquare { -> false }
+        Comma { -> false }
+        Colon { -> false }
+        Dot { -> false }
+        DotDot { -> false }
+        TextMiddle { -> false }
+        TextEnd { -> false }
+        else { -> true }
+    }
+}
+
+// Whether a text still has the same tokens and comments, in the same lines
+fn same_tokens(source: *Source, text: string) -> bool {
+    let other = tokenize(text, source.file, new_errors())
+    let a = parts(source)
+    let b = parts(other)
+    if (a.len != b.len || source.comments.len != other.comments.len) { -> false }
+    for (i, part in a) {
+        if (part != b[i]) { -> false }
+    }
+    -> true
+}
+
+fn parts(source: *Source) -> list<string> {
+    let result: list<string> = []
+    for (token in source.tokens) {
+        if (token.newline_before) { result.push("\n") }
+        let text = source.text[token.start:token.end]
+        if (text == ">=") {
+            // This may be split, as above.
+            result.push(">")
+            text = "="
+        }
+        result.push(text)
+    }
+    -> result
+}

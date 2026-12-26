@@ -68,6 +68,7 @@ pub fn resolve_module(c: *Checker, expr: *Expr) {
         Field(node) {
             let module = module_named_by(c, node.base)
             if (!module) { -> }
+            node.module = module
             let name = new_name(node.name)
             expr.kind = name.kind
             match (expr.kind) {
@@ -201,6 +202,8 @@ pub fn declare_names(c: *Checker) {
             names.functions.set(name, function)
         }
     }
+    let tests: Map<string, Token> = string_map()
+    for (test in module.tests) { add_unique(c, "test", tests, test.name) }
     for (decl in module.consts) {
         let name = decl.name
         let first = names.consts.get(name.value).or_null()

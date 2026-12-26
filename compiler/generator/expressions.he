@@ -5,6 +5,7 @@ use <std.assert> { not_null }
 use <std.string>
 use "../errors.he" { Loc, internal_error, show_loc }
 use "builtins.he" { gen_exit, gen_print }
+use "debug.he" { set_place }
 use "checks.he" { check, check_index, check_not_null }
 use "functions.he" { declare_c, gen_closure, gen_leave, use_c_callback, use_function, use_function_value }
 use "generator.he" { Generator }
@@ -73,7 +74,16 @@ fn gen_value(g: *Generator, expr: *Expr) -> string {
             -> load(g, "i8", item_address(g, "i8", extract(g, string_type(), text, 0), i))
         }
         Slice(base, from, to) { -> gen_slice(g, expr.loc, base, from, to) }
-        Call(node) { -> gen_call(g, expr, node) }
+        Call(node) {
+            // A long expression can have calls in several lines.
+            let place = g.place
+            let line = g.line
+            if (place != "") { set_place(g, expr.loc.line, expr.loc.col) }
+            let result = gen_call(g, expr, node)
+            g.place = place
+            g.line = line
+            -> result
+        }
         Builtin(function, arg) {
             if (function == Tok.Exit) {
                 gen_exit(g, gen_expr(g, arg))

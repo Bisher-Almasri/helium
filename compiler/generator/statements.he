@@ -1,6 +1,8 @@
 // Generates statements.
 
 use <std.assert> { not_null }
+use "../errors.he" { Loc }
+use "debug.he" { enter_scope, leave_scope, set_place }
 use "expressions.he" { gen_address, gen_expr }
 use "functions.he" { gen_leave }
 use "generator.he" { Generator, Loop }
@@ -24,11 +26,20 @@ pub fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
     }
 }
 
+// Generates the statements between braces, which can have variables of their own.
+fn gen_scope(g: *Generator, scope: *Scope) {
+    if (scope.stmts.len == 0) { -> }
+    let outer = enter_scope(g, scope.stmts[0].loc)
+    gen_stmts(g, scope.stmts)
+    leave_scope(g, outer)
+}
+
 fn gen_stmt(g: *Generator, stmt: *Stmt) {
+    set_place(g, stmt.loc.line, stmt.loc.col)
     match (stmt.kind) {
         Let(node) {
             let value = gen_expr(g, node.value)
-            if (node.variable) { create_variable(g, node.variable, value) }
+            if (node.variable) { create_variable(g, node.variable, value, 0) }
         }
         Assign(target, value) {
             // The value comes first: it may push to the list that the target is in, which can move its items.
@@ -47,10 +58,10 @@ fn gen_stmt(g: *Generator, stmt: *Stmt) {
         Return(value) { gen_return(g, value) }
         Break { jump(g, g.loops[g.loops.len - 1].end) }
         Continue { jump(g, g.loops[g.loops.len - 1].next) }
-        Block(scope) { gen_stmts(g, scope.stmts) }
+        Block(scope) { gen_scope(g, scope) }
         If(cond, scope, else_stmt) { gen_if(g, cond, scope, else_stmt) }
         While(cond, scope) { gen_while(g, cond, scope) }
-        For(node) { gen_for(g, node) }
+        For(node) { gen_for(g, stmt.loc, node) }
         Match(node) {
             let kind = node.value.type.kind
             if (kind == TypeKind.Enum || kind == TypeKind.Pointer) {
@@ -67,6 +78,7 @@ pub fn gen_return(g: *Generator, expr: ?*Expr) {
     let value = ""
     let type = new_type(TypeKind.Void)
     if (expr) {
+        set_place(g, expr.loc.line, expr.loc.col)
         value = gen_expr(g, expr)
         type = expr.type
     }
@@ -88,7 +100,7 @@ fn gen_if(g: *Generator, cond: *Expr, scope: *Scope, else_stmt: ?*Stmt) {
     branch(g, value, then_label, else_label)
 
     start_block(g, then_label)
-    gen_stmts(g, scope.stmts)
+    gen_scope(g, scope)
     let reaches_end = jump(g, end_label)
 
     if (else_stmt) {
@@ -116,14 +128,14 @@ fn gen_while(g: *Generator, cond: *Expr, scope: *Scope) {
 
     start_block(g, body_label)
     g.loops.push(Loop { next: cond_label, end: end_label })
-    gen_stmts(g, scope.stmts)
+    gen_scope(g, scope)
     g.loops.pop()
     jump(g, cond_label)
 
     start_block(g, end_label)
 }
 
-fn gen_for(g: *Generator, node: *ForStmt) {
+fn gen_for(g: *Generator, loc: Loc, node: *ForStmt) {
     // Count in a variable of our own, so that the body can change its variables without changing the loop.
     let counter = allocate(g, "i64")
     let items = gen_expr(g, node.items)
@@ -157,7 +169,8 @@ fn gen_for(g: *Generator, node: *ForStmt) {
     branch(g, emit_value(g, "icmp slt i64 " + i + ", " + end), body_label, end_label)
 
     start_block(g, body_label)
-    if (node.index_variable) { create_variable(g, node.index_variable, i) }
+    let outer = enter_scope(g, loc)
+    if (node.index_variable) { create_variable(g, node.index_variable, i, 0) }
     if (node.variable) {
         let value = i
         if (!node.end) {
@@ -165,13 +178,15 @@ fn gen_for(g: *Generator, node: *ForStmt) {
             if (is_list) { data = load(g, "ptr", items) } else { data = load(g, "ptr", text) }
             value = load(g, item_type, item_address(g, item_type, data, i))
         }
-        create_variable(g, node.variable, value)
+        create_variable(g, node.variable, value, 0)
     }
     g.loops.push(Loop { next: next_label, end: end_label })
-    gen_stmts(g, node.scope.stmts)
+    gen_scope(g, node.scope)
     g.loops.pop()
+    leave_scope(g, outer)
     jump(g, next_label)
 
+    set_place(g, loc.line, loc.col)
     start_block(g, next_label)
     store(g, "i64", emit_value(g, "add i64 " + i + ", 1"), counter)
     jump(g, cond_label)
@@ -195,12 +210,12 @@ fn gen_value_match(g: *Generator, node: *MatchStmt) {
         branch(g, is_equal, arm_label, next_label)
 
         start_block(g, arm_label)
-        gen_stmts(g, arm.scope.stmts)
+        gen_scope(g, arm.scope)
         if (jump(g, end_label)) { reaches_end = true }
         start_block(g, next_label)
     }
 
-    gen_stmts(g, not_null(node.else_scope).stmts) // the checker made sure that there is one
+    gen_scope(g, not_null(node.else_scope)) // the checker made sure that there is one
     if (jump(g, end_label)) { reaches_end = true }
 
     // As in gen_if
@@ -234,14 +249,16 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     let reaches_end = false
     for (i, arm in node.arms) {
         start_block(g, labels[i])
+        let outer = enter_scope(g, arm.name.loc)
         gen_bindings(g, arm, type, copy)
-        gen_stmts(g, arm.scope.stmts)
+        gen_scope(g, arm.scope)
+        leave_scope(g, outer)
         if (jump(g, end_label)) { reaches_end = true }
     }
 
     start_block(g, else_label)
     if (node.else_scope) {
-        gen_stmts(g, node.else_scope.stmts)
+        gen_scope(g, node.else_scope)
         if (jump(g, end_label)) { reaches_end = true }
     } else {
         end_block(g, "unreachable") // the checker made sure that every variant has an arm
@@ -257,7 +274,7 @@ fn gen_bindings(g: *Generator, arm: *MatchArm, type: *Type, address: string) {
     let values_type = fields_type(g, field_types(not_null(arm.variant).fields, bindings_of(concrete(g, type))))
     for (i, variable in arm.variables) {
         if (variable) {
-            create_variable(g, variable, load(g, llvm_type(g, variable.type), field_address(g, values_type, values, i)))
+            create_variable(g, variable, load(g, llvm_type(g, variable.type), field_address(g, values_type, values, i)), 0)
         }
     }
 }

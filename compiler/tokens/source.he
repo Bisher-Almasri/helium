@@ -1,0 +1,117 @@
+// The text of a file, with its tokens and comments, and places in it.
+//
+// Errors use a Loc, with a line and a column. Tools that work on the text use offsets: the number of bytes before a place.
+
+use <std.string>
+use "../errors.he" { Loc }
+use "token.he" { Token }
+
+pub struct Source {
+    file: string // what errors call it
+    text: string
+    tokens: list<Token>
+    comments: list<Comment>
+    lines: list<int> // the offset at which each line starts
+}
+
+pub struct Comment {
+    start: int
+    end: int
+}
+
+pub fn empty_source() -> *Source = new Source { file: "", text: "", tokens: [], comments: [], lines: [0] }
+
+pub fn line_starts(text: string) -> list<int> {
+    let lines = [0]
+    for (i, c in text) {
+        if (c == '\n') { lines.push(i + 1) }
+    }
+    -> lines
+}
+
+pub fn Source.offset_of(self: *Source, loc: Loc) -> int {
+    if (loc.line > self.lines.len) { -> self.text.len }
+    let offset = self.lines[loc.line - 1] + loc.col - 1
+    if (offset > self.text.len) { -> self.text.len }
+    -> offset
+}
+
+// The number of the line that an offset is in, from 0
+pub fn Source.line_of(self: *Source, offset: int) -> int {
+    let low = 0
+    let high = self.lines.len - 1
+    while (low < high) {
+        let middle = (low + high + 1) / 2
+        if (self.lines[middle] <= offset) { low = middle } else { high = middle - 1 }
+    }
+    -> low
+}
+
+// The index of the first token that ends after an offset. The last token, EndOfFile, counts as one that never ends.
+pub fn Source.token_after(self: *Source, offset: int) -> int {
+    let low = 0
+    let high = self.tokens.len - 1
+    while (low < high) {
+        let middle = (low + high) / 2
+        if (self.tokens[middle].end > offset) { high = middle } else { low = middle + 1 }
+    }
+    -> low
+}
+
+// The text of a line without its line ending. Lines count from 0.
+pub fn Source.line_text(self: *Source, line: int) -> string {
+    let end = self.text.len
+    if (line + 1 < self.lines.len) { end = self.lines[line + 1] - 1 }
+    -> string.remove_suffix(self.text[self.lines[line]:end], "\r")
+}
+
+// The `//` or `/* */` comments directly above a declaration, without what makes them comments
+pub fn Source.doc_above(self: *Source, offset: int) -> string {
+    let line = self.line_of(offset)
+    let parts: list<string> = []
+    let i = self.comments.len - 1
+    while (i >= 0) {
+        let comment = self.comments[i]
+        i -= 1
+        if (comment.start >= self.lines[line]) { continue }
+        let first = self.line_of(comment.start)
+        let is_alone = string.trim(self.text[self.lines[first]:comment.start]) == ""
+        if (!is_alone || self.line_of(comment.end) != line - 1) { break }
+        let text = self.text[comment.start:comment.end]
+        if (string.starts_with(text, "//!")) { break } // for tests/run.py
+        parts.push(comment_text(text))
+        line = first
+    }
+    let ordered: list<string> = []
+    while (parts.len > 0) { ordered.push(parts.pop()) }
+    -> string.join(ordered, "\n")
+}
+
+// The comment that a file starts with, if it isn't about its first declaration
+pub fn Source.file_doc(self: *Source) -> string {
+    let parts: list<string> = []
+    let line = 0
+    for (comment in self.comments) {
+        if (self.line_of(comment.start) != line || string.starts_with(self.text[comment.start:comment.end], "//!")) { break }
+        parts.push(comment_text(self.text[comment.start:comment.end]))
+        line = self.line_of(comment.end) + 1
+    }
+    let is_apart = line >= self.lines.len
+    if (!is_apart) { is_apart = string.trim(self.line_text(line)) == "" }
+    if (!is_apart) { -> "" }
+    -> string.join(parts, "\n")
+}
+
+fn comment_text(text: string) -> string {
+    if (string.starts_with(text, "//")) {
+        while (string.starts_with(text, "/")) { text = text[1:] }
+        -> string.trim_end(string.remove_prefix(text, " "))
+    }
+    let lines: list<string> = []
+    for (line in string.split_lines(string.remove_suffix(text[2:], "*/"))) {
+        line = string.trim_start(line)
+        while (string.starts_with(line, "*")) { line = line[1:] }
+        lines.push(string.trim_end(string.remove_prefix(line, " ")))
+    }
+    -> string.trim(string.join(lines, "\n"))
+}
