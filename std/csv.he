@@ -3,7 +3,7 @@
 use <std.string>
 
 // The rows, each a list of cells. This accepts any text: a quote in the wrong place counts as itself.
-fn parse_csv(text: string) -> list<list<string>> {
+pub fn parse(text: string) -> list<list<string>> {
     let rows: list<list<string>> = []
     let row: list<string> = []
     let cell: list<byte> = []
@@ -40,22 +40,22 @@ fn parse_csv(text: string) -> list<list<string>> {
     }
 
     // The last line may not end in a newline.
-    if (text != "" && !ends_with(text, "\n") || quoted) {
+    if (text != "" && !string.ends_with(text, "\n") || quoted) {
         row.push(string(cell))
         rows.push(row)
     }
     -> rows
 }
 
-fn to_csv(rows: list<list<string>>) -> string {
+pub fn to_string(rows: list<list<string>>) -> string {
     let out: list<byte> = []
     for (row in rows) {
         for (column, cell in row) {
             if (column > 0) { out.push(',') }
-            if (contains(cell, ",") || contains(cell, "\"") || contains(cell, "\n") || contains(cell, "\r")) {
-                cell = "\"" + replace(cell, "\"", "\"\"") + "\""
+            if (string.contains(cell, ",") || string.contains(cell, "\"") || string.contains(cell, "\n") || string.contains(cell, "\r")) {
+                cell = "\"" + string.replace(cell, "\"", "\"\"") + "\""
             }
-            append(out, cell)
+            string.append(out, cell)
         }
         out.push('\n')
     }

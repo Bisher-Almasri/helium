@@ -89,7 +89,7 @@ const COMMANDS = { check: ['check'], ir: ['build', '--emit-ir'], build: ['build'
  * `cwd`, and 'build' writes the program there too. If the file came from mirror(), errors are reported in the
  * original files.
  *
- * Returns { errors: [{ file, line, col, message }], ok, output, irFile, program }, where `line` and
+ * Returns { errors: [{ file, line, col, message, isWarning }], warnings, ok, output, irFile, program }, where `line` and
  * `col` start at 1 and `col` counts bytes. Returns null if `signal` aborted it.
  */
 function compile(compiler, { file, cwd, sources = new Map(), home = null }, { mode = 'build', signal, timeout = 60000 }) {
@@ -103,13 +103,15 @@ function compile(compiler, { file, cwd, sources = new Map(), home = null }, { mo
                 resolve(null);
                 return;
             }
-            const errors = parseErrors(stderr).map((e) => ({
+            const found = parseErrors(stderr).map((e) => ({
                 ...e, file: sources.get(e.file) || e.file, message: sources.size ? e.message.replaceAll(cwd, '') : e.message,
             }));
             let output = stdout + stderr;
             const crashed = error && (error.signal || typeof error.code === 'string');
             if (crashed) output += `The compiler didn't finish: ${error.signal || error.message}\n`;
-            resolve({ errors, ok: !error, output, irFile: path.join(cwd, stem + '.ll'), program: path.join(cwd, stem + EXE) });
+            resolve({
+                errors: found.filter((e) => !e.isWarning), warnings: found.filter((e) => e.isWarning), ok: !error, output, irFile: path.join(cwd, stem + '.ll'), program: path.join(cwd, stem + EXE),
+            });
         });
     });
 }
@@ -117,9 +119,9 @@ function compile(compiler, { file, cwd, sources = new Map(), home = null }, { mo
 function parseErrors(stderr) {
     const errors = [];
     for (const line of stderr.split(/\r?\n/)) {
-        const located = /^(\S.*?):(\d+):(\d+): error: (.*)$/.exec(line);
-        if (located) errors.push({ file: located[1], line: +located[2], col: +located[3], message: located[4] });
-        else if (line.startsWith('Internal compiler error: ')) errors.push({ file: null, line: 1, col: 1, message: line });
+        const located = /^(\S.*?):(\d+):(\d+): (error|warning): (.*)$/.exec(line);
+        if (located) errors.push({ file: located[1], line: +located[2], col: +located[3], message: located[5], isWarning: located[4] === 'warning' });
+        else if (line.startsWith('Internal compiler error: ')) errors.push({ file: null, line: 1, col: 1, message: line, isWarning: false });
     }
     return errors;
 }

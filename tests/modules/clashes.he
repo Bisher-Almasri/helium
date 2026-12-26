@@ -1,0 +1,10 @@
+//! error: 6:5: another file is already called `area` here; write `as` and another name after this one
+//! error: 7:29: this file already has something else called `of`
+//! error: 8:27: this file already has something else called `Square`
+//! error: 8:35: this file already has something else called `UNIT`
+use "lib/area.he"
+use "lib/other/area.he"
+use "lib/area.he" { Square, of, both }
+use "lib/other/area.he" { Square, UNIT }
+fn of() {}
+const UNIT = 1

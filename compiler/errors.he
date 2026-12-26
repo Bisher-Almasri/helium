@@ -1,46 +1,53 @@
 // Positions in source files, and errors that point at them.
 
 use <std.io>
-use <std.map>
+use <std.list>
+use <std.map> { Map, string_map }
 use <std.string>
 
 // A position in a source file. Line and column start at 1.
-struct Loc {
+pub struct Loc {
     file: string
     line: int
     col: int // in bytes
 }
 
-fn no_loc() -> Loc = Loc { file: "", line: 1, col: 1 }
+pub fn no_loc() -> Loc = Loc { file: "", line: 1, col: 1 }
 
-fn show_loc(loc: Loc) -> string = "{loc.file}:{loc.line}:{loc.col}"
+pub fn show_loc(loc: Loc) -> string = "{loc.file}:{loc.line}:{loc.col}"
 
 struct CompileError {
     loc: Loc
     message: string
+    is_warning: bool
 }
 
 // The errors that were found so far. They are collected, so that one run of the compiler shows all of them.
 // Copies of this share their contents, like lists do.
-struct Errors {
+pub struct Errors {
     items: list<CompileError>
     files: Map<string, string> // the text of every source file by its name, in the order they were loaded
 }
 
-fn new_errors() -> Errors = Errors { items: [], files: string_map() }
+pub fn new_errors() -> Errors = Errors { items: [], files: string_map() }
 
 // Remembers a source file, to quote it in errors.
-fn add_source(errors: Errors, file: string, text: string) {
+pub fn add_source(errors: Errors, file: string, text: string) {
     errors.files.set(file, text)
 }
 
 // Adds an error in the program that is being compiled, unless there already is one at the same place: only
 // the first is likely to be helpful.
-fn report(errors: Errors, loc: Loc, message: string) {
+pub fn report(errors: Errors, loc: Loc, message: string) = add_error(errors, loc, message, false)
+
+// The same for something that is allowed, but likely a mistake
+pub fn warn(errors: Errors, loc: Loc, message: string) = add_error(errors, loc, message, true)
+
+fn add_error(errors: Errors, loc: Loc, message: string, is_warning: bool) {
     for (error in errors.items) {
         if (compare_locs(errors, error.loc, loc) == 0) { -> }
     }
-    errors.items.push(CompileError { loc: loc, message: message })
+    errors.items.push(CompileError { loc: loc, message: message, is_warning: is_warning })
 }
 
 // Negative if `a` comes before `b`, and 0 if they are the same place
@@ -50,10 +57,19 @@ fn compare_locs(errors: Errors, a: Loc, b: Loc) -> int {
     -> a.col - b.col
 }
 
-// Shows all errors in the order of the source code and stops, if there are any.
-fn stop_if_errors(errors: Errors) {
+// Shows all errors and warnings and stops, if there are any errors.
+pub fn stop_if_errors(errors: Errors) {
+    for (error in errors.items) {
+        if (!error.is_warning) {
+            show_errors(errors)
+            exit(1)
+        }
+    }
+}
+
+// Shows all errors and warnings in the order of the source code, and forgets them.
+pub fn show_errors(errors: Errors) {
     let items = errors.items
-    if (items.len == 0) { -> }
 
     for (i in 1..items.len) {
         let item = items[i]
@@ -66,10 +82,12 @@ fn stop_if_errors(errors: Errors) {
     }
 
     for (error in items) {
-        eprintln("{show_loc(error.loc)}: error: {error.message}")
-        eprint(show_source(errors, error.loc))
+        let kind = "error"
+        if (error.is_warning) { kind = "warning" }
+        io.eprintln("{show_loc(error.loc)}: {kind}: {error.message}")
+        io.eprint(show_source(errors, error.loc))
     }
-    exit(1)
+    list.clear(items)
 }
 
 // The line that an error is in, with a marker under its position
@@ -95,12 +113,12 @@ fn show_source(errors: Errors, loc: Loc) -> string {
             marker += " "
         }
     }
-    let margin = repeat(" ", string(loc.line).len)
+    let margin = string.repeat(" ", string(loc.line).len)
     -> "  {loc.line} | {text[start:end]}\n  {margin} | {marker}^\n"
 }
 
 // Reports a mistake in the compiler itself, and stops.
-fn internal_error(message: string) {
-    eprintln("Internal compiler error: " + message)
+pub fn internal_error(message: string) {
+    io.eprintln("Internal compiler error: " + message)
     exit(1)
 }

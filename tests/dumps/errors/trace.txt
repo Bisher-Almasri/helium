@@ -1,0 +1,240 @@
+=== tokens
+trace.he:6:1 `struct` newline
+trace.he:6:8 identifier "Box"
+trace.he:6:12 `{`
+trace.he:6:14 identifier "items"
+trace.he:6:19 `:`
+trace.he:6:21 identifier "list"
+trace.he:6:25 `<`
+trace.he:6:26 `int`
+trace.he:6:29 `>`
+trace.he:6:31 `}`
+trace.he:8:1 `fn` newline
+trace.he:8:4 identifier "Box"
+trace.he:8:7 `.`
+trace.he:8:8 identifier "get"
+trace.he:8:11 `(`
+trace.he:8:12 identifier "self"
+trace.he:8:16 `:`
+trace.he:8:18 identifier "Box"
+trace.he:8:21 `,`
+trace.he:8:23 identifier "i"
+trace.he:8:24 `:`
+trace.he:8:26 `int`
+trace.he:8:29 `)`
+trace.he:8:31 `->`
+trace.he:8:34 `int`
+trace.he:8:38 `=`
+trace.he:8:40 identifier "self"
+trace.he:8:44 `.`
+trace.he:8:45 identifier "items"
+trace.he:8:50 `[`
+trace.he:8:51 identifier "i"
+trace.he:8:52 `]`
+trace.he:9:1 `fn` newline
+trace.he:9:4 identifier "middle"
+trace.he:9:10 `(`
+trace.he:9:11 identifier "box"
+trace.he:9:14 `:`
+trace.he:9:16 identifier "Box"
+trace.he:9:19 `,`
+trace.he:9:21 identifier "i"
+trace.he:9:22 `:`
+trace.he:9:24 `int`
+trace.he:9:27 `)`
+trace.he:9:29 `->`
+trace.he:9:32 `int`
+trace.he:9:36 `{`
+trace.he:10:5 `let` newline
+trace.he:10:9 identifier "first"
+trace.he:10:15 `=`
+trace.he:10:17 identifier "box"
+trace.he:10:20 `.`
+trace.he:10:21 identifier "get"
+trace.he:10:24 `(`
+trace.he:10:25 int literal "0"
+trace.he:10:26 `)`
+trace.he:11:5 `->` newline
+trace.he:11:8 identifier "first"
+trace.he:11:14 `+`
+trace.he:11:16 identifier "box"
+trace.he:11:19 `.`
+trace.he:11:20 identifier "get"
+trace.he:11:23 `(`
+trace.he:11:24 identifier "i"
+trace.he:11:25 `)`
+trace.he:12:1 `}` newline
+trace.he:13:1 `fn` newline
+trace.he:13:4 identifier "last"
+trace.he:13:8 `<`
+trace.he:13:9 identifier "T"
+trace.he:13:10 `>`
+trace.he:13:11 `(`
+trace.he:13:12 identifier "box"
+trace.he:13:15 `:`
+trace.he:13:17 identifier "Box"
+trace.he:13:20 `,`
+trace.he:13:22 identifier "x"
+trace.he:13:23 `:`
+trace.he:13:25 identifier "T"
+trace.he:13:26 `)`
+trace.he:13:28 `->`
+trace.he:13:31 `int`
+trace.he:13:35 `=`
+trace.he:13:37 identifier "middle"
+trace.he:13:43 `(`
+trace.he:13:44 identifier "box"
+trace.he:13:47 `,`
+trace.he:13:49 identifier "box"
+trace.he:13:52 `.`
+trace.he:13:53 identifier "items"
+trace.he:13:58 `.`
+trace.he:13:59 identifier "len"
+trace.he:13:62 `)`
+trace.he:15:1 `let` newline
+trace.he:15:5 identifier "box"
+trace.he:15:9 `=`
+trace.he:15:11 identifier "Box"
+trace.he:15:15 `{`
+trace.he:15:17 identifier "items"
+trace.he:15:22 `:`
+trace.he:15:24 `[`
+trace.he:15:25 int literal "1"
+trace.he:15:26 `,`
+trace.he:15:28 int literal "2"
+trace.he:15:29 `]`
+trace.he:15:31 `}`
+trace.he:16:1 `if` newline
+trace.he:16:4 `(`
+trace.he:16:5 identifier "box"
+trace.he:16:8 `.`
+trace.he:16:9 identifier "items"
+trace.he:16:14 `.`
+trace.he:16:15 identifier "len"
+trace.he:16:19 `>`
+trace.he:16:21 int literal "0"
+trace.he:16:22 `)`
+trace.he:16:24 `{`
+trace.he:17:5 `println` newline
+trace.he:17:12 `(`
+trace.he:17:13 identifier "last"
+trace.he:17:17 `(`
+trace.he:17:18 identifier "box"
+trace.he:17:21 `,`
+trace.he:17:23 string literal "x"
+trace.he:17:26 `)`
+trace.he:17:27 `)`
+trace.he:18:1 `}` newline
+trace.he:19:1 end of file newline
+=== tree
+trace.he:6:8 struct Box
+  trace.he:6:14 field items: list<int>
+trace.he:8:8 fn Box.get
+  trace.he:8:12 param self: Box
+  trace.he:8:23 param i: int
+  trace.he:8:8 returns int
+  trace.he:8:40 index
+    trace.he:8:40 field items
+      trace.he:8:40 name self
+    trace.he:8:51 name i
+trace.he:9:4 fn middle
+  trace.he:9:11 param box: Box
+  trace.he:9:21 param i: int
+  trace.he:9:4 returns int
+  trace.he:10:9 let first: auto
+    trace.he:10:17 call
+      trace.he:10:17 field get
+        trace.he:10:17 name box
+      trace.he:10:25 int 0
+  trace.he:11:5 return
+    trace.he:11:8 binary `+` at trace.he:11:14
+      trace.he:11:8 name first
+      trace.he:11:16 call
+        trace.he:11:16 field get
+          trace.he:11:16 name box
+        trace.he:11:24 name i
+trace.he:13:4 fn last<T>
+  trace.he:13:12 param box: Box
+  trace.he:13:22 param x: T
+  trace.he:13:4 returns int
+  trace.he:13:37 call
+    trace.he:13:37 name middle
+    trace.he:13:44 name box
+    trace.he:13:49 field len
+      trace.he:13:49 field items
+        trace.he:13:49 name box
+trace.he:15:5 let box: auto
+  trace.he:15:11 struct Box
+    trace.he:15:17 set items
+      trace.he:15:24 list
+        trace.he:15:25 int 1
+        trace.he:15:28 int 2
+trace.he:16:1 if
+  trace.he:16:5 binary `>` at trace.he:16:19
+    trace.he:16:5 field len
+      trace.he:16:5 field items
+        trace.he:16:5 name box
+    trace.he:16:21 int 0
+trace.he:16:1 then
+  trace.he:17:5 expression
+    trace.he:17:5 builtin `println`
+      trace.he:17:13 call
+        trace.he:17:13 name last
+        trace.he:17:18 name box
+        trace.he:17:23 string "x"
+=== types
+trace.he:6:8 struct Box
+  trace.he:6:14 field items: list<int>
+trace.he:8:8 fn Box.get
+  trace.he:8:12 param self: Box
+  trace.he:8:23 param i: int
+  trace.he:8:8 returns int
+  trace.he:8:40 index : int
+    trace.he:8:40 field items (field 0) : list<int>
+      trace.he:8:40 name self (variable) : Box
+    trace.he:8:51 name i (variable) : int
+trace.he:9:4 fn middle
+  trace.he:9:11 param box: Box
+  trace.he:9:21 param i: int
+  trace.he:9:4 returns int
+  trace.he:10:9 let first: auto
+    trace.he:10:17 call (method) : int
+      trace.he:10:17 field get (method) : func(Box, int) -> int
+        trace.he:10:17 name box (variable) : Box
+      trace.he:10:25 int 0 : int
+  trace.he:11:5 return
+    trace.he:11:8 binary `+` at trace.he:11:14 : int
+      trace.he:11:8 name first (variable) : int
+      trace.he:11:16 call (method) : int
+        trace.he:11:16 field get (method) : func(Box, int) -> int
+          trace.he:11:16 name box (variable) : Box
+        trace.he:11:24 name i (variable) : int
+trace.he:13:4 fn last<T>
+  trace.he:13:12 param box: Box
+  trace.he:13:22 param x: T
+  trace.he:13:4 returns int
+  trace.he:13:37 call (function) : int
+    trace.he:13:37 name middle (function) : func(Box, int) -> int
+    trace.he:13:44 name box (variable) : Box
+    trace.he:13:49 field len (length) : int
+      trace.he:13:49 field items (field 0) : list<int>
+        trace.he:13:49 name box (variable) : Box
+trace.he:15:5 let box: auto
+  trace.he:15:11 struct Box : Box
+    trace.he:15:17 set items (0)
+      trace.he:15:24 list : list<int>
+        trace.he:15:25 int 1 : int
+        trace.he:15:28 int 2 : int
+trace.he:16:1 if
+  trace.he:16:5 binary `>` at trace.he:16:19 : bool
+    trace.he:16:5 field len (length) : int
+      trace.he:16:5 field items (field 0) : list<int>
+        trace.he:16:5 name box (variable) : Box
+    trace.he:16:21 int 0 : int
+trace.he:16:1 then
+  trace.he:17:5 expression
+    trace.he:17:5 builtin `println` : void
+      trace.he:17:13 call (function) : int
+        trace.he:17:13 name last (function<string>) : func(Box, string) -> int
+        trace.he:17:18 name box (variable) : Box
+        trace.he:17:23 string "x" : string

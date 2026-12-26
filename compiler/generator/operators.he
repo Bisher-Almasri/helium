@@ -1,16 +1,21 @@
 // Generates operators and conditions.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checks.he"
-use "expressions.he"
-use "generator.he"
-use "instructions.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { Loc, internal_error }
+use "checks.he" { check, check_fits }
+use "expressions.he" { gen_expr }
+use "generator.he" { Generator }
+use "instructions.he" {
+    allocate, branch, emit_value, end_block, extract, field_address, jump, load, new_label, start_block,
+    store
+}
+use "strings.he" { gen_concat, gen_strings_equal }
+use "types.he" { concrete, enum_words, fields_type, llvm_type, string_type }
+use "../tokens/token.he" { Tok, Token, show_tok }
+use "../tree/declarations.he" { field_types }
+use "../tree/expressions.he" { Expr }
+use "../tree/types.he" { Type, TypeKind, bindings_of }
 
-fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
+pub fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
     if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
 
     let a = gen_expr(g, lhs)
@@ -19,7 +24,7 @@ fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
 }
 
 // Any operator but `&&` and `||`, on values that were already generated
-fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
+pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
     if (a_type.kind == TypeKind.String && op.kind == Tok.Plus) { -> gen_concat(g, [a, b]) }
 
     // In arithmetic and comparisons, a byte counts as an int.
@@ -30,12 +35,36 @@ fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b
         if (op.kind == Tok.Slash || op.kind == Tok.Percent) {
             check(g, emit_value(g, "icmp ne i64 " + b + ", 0"), op.loc, "division by zero", [])
         }
+        match (op.kind) {
+            Plus { -> gen_checked(g, "sadd", "+", op.loc, a, b) }
+            Minus { -> gen_checked(g, "ssub", "-", op.loc, a, b) }
+            Star { -> gen_checked(g, "smul", "*", op.loc, a, b) }
+            Slash {
+                // Only the smallest int divided by -1 doesn't fit.
+                let is_smallest = emit_value(g, "icmp eq i64 " + a + ", -9223372036854775808")
+                let is_minus_one = emit_value(g, "icmp eq i64 " + b + ", -1")
+                check_fits(g, emit_value(g, "and i1 " + is_smallest + ", " + is_minus_one), "/", op.loc)
+            }
+            Percent {
+                // The remainder for -1 is 0, as for 1, but processors divide to find it, which may not fit.
+                let is_minus_one = emit_value(g, "icmp eq i64 " + b + ", -1")
+                b = emit_value(g, "select i1 " + is_minus_one + ", i64 1, i64 " + b)
+            }
+            else {}
+        }
         -> emit_value(g, instruction_for(op.kind) + " i64 " + a + ", " + b)
     }
 
     let equal = gen_equal(g, a_type, a, b)
     if (op.kind == Tok.Equal) { -> equal }
     -> emit_value(g, "xor i1 " + equal + ", true")
+}
+
+// Arithmetic that stops the program if the result doesn't fit in an int. `name` is what LLVM calls it.
+pub fn gen_checked(g: *Generator, name: string, op: string, loc: Loc, a: string, b: string) -> string {
+    let result = emit_value(g, "call \{ i64, i1 } @llvm." + name + ".with.overflow.i64(i64 " + a + ", i64 " + b + ")")
+    check_fits(g, extract(g, "\{ i64, i1 }", result, 1), op, loc)
+    -> extract(g, "\{ i64, i1 }", result, 0)
 }
 
 // Whether two values of the same type are equal, as an i1. The type has to be one that has_equality accepts.
@@ -102,9 +131,6 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
 
 fn instruction_for(op: Tok) -> string {
     match (op) {
-        Plus { -> "add" }
-        Minus { -> "sub" }
-        Star { -> "mul" }
         Slash { -> "sdiv" }
         Percent { -> "srem" }
         Equal { -> "icmp eq" }
@@ -138,7 +164,7 @@ fn gen_logical(g: *Generator, is_and: bool, lhs: *Expr, rhs: *Expr) -> string {
 }
 
 // Generates an expression and converts it to an i1.
-fn gen_condition(g: *Generator, expr: *Expr) -> string {
+pub fn gen_condition(g: *Generator, expr: *Expr) -> string {
     let value = gen_expr(g, expr)
     match (expr.type.kind) {
         Bool { -> value }

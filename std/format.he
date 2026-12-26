@@ -1,40 +1,41 @@
 // Turning values into text for people to read, and numbers in other bases.
 
-use <std.assert>
+use <std.assert> { panic }
 use <std.list>
 use <std.math>
+use <std.result> { Error, ErrorKind, Result, failed }
 use <std.string>
 
 // Replaces each `{}` with the next value: format("{} is {}", ["x", string(42)]). Write `{{` and `}}` for
 // actual braces. There have to be exactly as many values as there are `{}`.
-fn format(template: string, values: list<string>) -> string {
+pub fn fill(template: string, values: list<string>) -> string {
     let out: list<byte> = []
     let used = 0
     let i = 0
     while (i < template.len) {
-        let two = template[i:smaller_length(i + 2, template.len)]
+        let two = template[i:math.min(i + 2, template.len)]
         if (two == "{}") {
-            if (used == values.len) { panic("format: more `{}` than values in \"" + template + "\"") }
-            append(out, values[used])
+            if (used == values.len) { panic("format.fill: more `{}` than values in \"" + template + "\"") }
+            string.append(out, values[used])
             used += 1
             i += 2
         } elif (two == "\{\{" || two == "\}\}") {
             out.push(template[i])
             i += 2
         } elif (template[i] == '{' || template[i] == '}') {
-            panic("format: a single brace in \"" + template + "\"; write it twice")
+            panic("format.fill: a single brace in \"" + template + "\"; write it twice")
         } else {
             out.push(template[i])
             i += 1
         }
     }
-    if (used < values.len) { panic("format: more values than `{}` in \"" + template + "\"") }
+    if (used < values.len) { panic("format.fill: more values than `{}` in \"" + template + "\"") }
     -> string(out)
 }
 
 // "1,234,567"
-fn group_digits(value: int) -> string {
-    let digits = remove_prefix(string(value), "-")
+pub fn group_digits(value: int) -> string {
+    let digits = string.remove_prefix(string(value), "-")
     let out: list<byte> = []
     if (value < 0) { out.push('-') }
     for (i, digit in digits) {
@@ -46,9 +47,9 @@ fn group_digits(value: int) -> string {
 
 // Puts a decimal point before the last `decimals` digits: format_fixed(1234, 2) is "12.34". Helium has no
 // floats, so this is how to show an amount that you count in cents.
-fn format_fixed(value: int, decimals: int) -> string {
+pub fn fixed(value: int, decimals: int) -> string {
     if (decimals <= 0) { -> string(value) }
-    let digits = pad_left(remove_prefix(string(value), "-"), decimals + 1, '0')
+    let digits = string.pad_left(string.remove_prefix(string(value), "-"), decimals + 1, '0')
     let point = digits.len - decimals
     let text = digits[:point] + "." + digits[point:]
     if (value < 0) { -> "-" + text }
@@ -56,14 +57,14 @@ fn format_fixed(value: int, decimals: int) -> string {
 }
 
 // "1 file" or "2 files"
-fn format_count(count: int, one: string, many: string) -> string {
+pub fn count(count: int, one: string, many: string) -> string {
     if (count == 1) { -> "1 " + one }
     -> string(count) + " " + many
 }
 
 // A number of bytes, in units of 1000: "999 B", "1.5 kB" or "2.0 GB". Rounded down.
-fn format_size(bytes: int) -> string {
-    if (bytes < 0) { panic("format_size: the size is negative") }
+pub fn size(bytes: int) -> string {
+    if (bytes < 0) { panic("format.size: the size is negative") }
     if (bytes < 1000) { -> string(bytes) + " B" }
     let units = ["kB", "MB", "GB", "TB", "PB", "EB"]
     let unit = 0
@@ -73,17 +74,17 @@ fn format_size(bytes: int) -> string {
         tenths /= 1000
         unit += 1
     }
-    -> format_fixed(tenths, 1) + " " + units[unit]
+    -> fixed(tenths, 1) + " " + units[unit]
 }
 
 // Lines up the columns of a table, with two spaces between them. The lines end in newlines.
-fn format_table(rows: list<list<string>>) -> string {
+pub fn table(rows: list<list<string>>) -> string {
     let widths: list<int> = []
     for (row in rows) {
         for (column, cell in row) {
-            let width = split_characters(cell).len
+            let width = string.split_characters(cell).len
             if (column == widths.len) { widths.push(0) }
-            widths[column] = max(widths[column], width)
+            widths[column] = math.max(widths[column], width)
         }
     }
 
@@ -91,9 +92,9 @@ fn format_table(rows: list<list<string>>) -> string {
     for (row in rows) {
         let line = ""
         for (column, cell in row) {
-            line += cell + repeat(" ", widths[column] + 2 - split_characters(cell).len)
+            line += cell + string.repeat(" ", widths[column] + 2 - string.split_characters(cell).len)
         }
-        append(out, trim_end(line))
+        string.append(out, string.trim_end(line))
         out.push('\n')
     }
     -> string(out)
@@ -102,49 +103,51 @@ fn format_table(rows: list<list<string>>) -> string {
 // --- Bases ---
 
 // Writes a number in base 2 to 36, with small letters: to_base(255, 16) is "ff".
-fn to_base(value: int, base: int) -> string {
-    if (base < 2 || base > 36) { panic("to_base: the base has to be from 2 to 36") }
+pub fn to_base(value: int, base: int) -> string {
+    if (base < 2 || base > 36) { panic("format.to_base: the base has to be from 2 to 36") }
     if (value == 0) { -> "0" }
     let digits: list<byte> = []
     let rest = value
     while (rest != 0) {
         // The remainder of a negative number is negative.
-        digits.push("0123456789abcdefghijklmnopqrstuvwxyz"[abs(rest % base)])
+        digits.push("0123456789abcdefghijklmnopqrstuvwxyz"[math.abs(rest % base)])
         rest /= base
     }
     if (value < 0) { digits.push('-') }
-    -> reverse_string(string(digits))
+    -> string.reverse(string(digits))
 }
 
-fn to_hex(value: int) -> string = to_base(value, 16)
+pub fn to_hex(value: int) -> string = to_base(value, 16)
 
-fn to_binary(value: int) -> string = to_base(value, 2)
+pub fn to_binary(value: int) -> string = to_base(value, 2)
 
 // The value of a digit, such as 11 for 'b' or 'B', or -1 if it isn't one.
-fn digit_value(c: byte) -> int {
-    if (is_digit(c)) { -> c - '0' }
-    if (is_letter(c)) { -> lower_byte(c) - 'a' + 10 }
+pub fn digit_value(c: byte) -> int {
+    if (string.is_digit(c)) { -> c - '0' }
+    if (string.is_letter(c)) { -> string.lower_byte(c) - 'a' + 10 }
     -> -1
 }
 
-// Reads a number in base 2 to 36, such as "ff" or "-FF". It is Invalid if there is anything else in the
-// text, including a prefix like "0x", or if it doesn't fit in an int.
-fn parse_base(text: string, base: int) -> ParsedInt {
-    if (base < 2 || base > 36) { panic("parse_base: the base has to be from 2 to 36") }
-    let negative = starts_with(text, "-")
+// Reads a number in base 2 to 36, such as "ff" or "-FF". There can't be anything else in the text, including a prefix
+// like "0x", and it has to fit in an int.
+pub fn parse_base(text: string, base: int) -> Result<int, Error> {
+    if (base < 2 || base > 36) { panic("format.parse_base: the base has to be from 2 to 36") }
+    let negative = string.starts_with(text, "-")
     let i = int(negative)
-    if (i == text.len) { -> ParsedInt.Invalid }
+    if (i == text.len) { -> failed(ErrorKind.Invalid, "`{text}` isn't a number in base {base}") }
+    for (c in text[i:]) {
+        let digit = digit_value(c)
+        if (digit == -1 || digit >= base) { -> failed(ErrorKind.Invalid, "`{text}` isn't a number in base {base}") }
+    }
 
     // Count down from zero, as in parse_int.
     let value = 0
-    while (i < text.len) {
-        let digit = digit_value(text[i])
-        if (digit == -1 || digit >= base) { -> ParsedInt.Invalid }
-        if (value < (min_int() + digit) / base) { -> ParsedInt.Invalid }
+    for (c in text[i:]) {
+        let digit = digit_value(c)
+        if (value < (math.min_int() + digit) / base) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
         value = value * base - digit
-        i += 1
     }
-    if (negative) { -> ParsedInt.Ok(value) }
-    if (value == min_int()) { -> ParsedInt.Invalid }
-    -> ParsedInt.Ok(-value)
+    if (negative) { -> Result.Ok(value) }
+    if (value == math.min_int()) { -> failed(ErrorKind.Invalid, "`{text}` doesn't fit in an int") }
+    -> Result.Ok(-value)
 }

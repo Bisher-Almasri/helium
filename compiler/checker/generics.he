@@ -1,15 +1,18 @@
 // Works out what type parameters stand for, where something generic is used. The arguments of a call decide
 // that, and if they don't, the type that the context asks for.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "calls.he"
-use "checker.he"
-use "expressions.he"
-use "names.he"
+use "calls.he" { enum_named_by }
+use "checker.he" { Checker, fail }
+use "expressions.he" { check_expecting, check_expr, fail_type }
+use "names.he" { find_const, find_function, find_variable, resolve_module }
+use "../errors.he" { Loc }
+use "../tree/declarations.he" { Function }
+use "../tree/expressions.he" { Expr, NameExpr }
+use "../tree/types.he" {
+    Bindings, Type, TypeKind, TypeParam, find_param, is_unknown, new_type, same_type, substitute
+}
 
-fn new_bindings(params: list<*TypeParam>) -> Bindings {
+pub fn new_bindings(params: list<*TypeParam>) -> Bindings {
     let types: list<*Type> = []
     for (_ in params) { types.push(null) }
     -> Bindings { params: params, types: types }
@@ -17,7 +20,7 @@ fn new_bindings(params: list<*TypeParam>) -> Bindings {
 
 // Compares the type of a parameter with the one of its argument, and binds the type parameters in the first to
 // what they have to be. Returns whether that is possible.
-fn unify(pattern: *Type, actual: *Type, bindings: Bindings) -> bool {
+pub fn unify(pattern: *Type, actual: *Type, bindings: Bindings) -> bool {
     if (is_unknown(actual) || is_unknown(pattern)) { -> true }
     if (pattern.kind == TypeKind.Param) {
         let i = find_param(bindings, pattern.param)
@@ -70,13 +73,14 @@ fn are_bound(types: list<*Type>, bindings: Bindings) -> bool {
 }
 
 // Whether an expression only has a type if the context says which one it should be
-fn needs_type(c: *Checker, expr: *Expr) -> bool {
+pub fn needs_type(c: *Checker, expr: *Expr) -> bool {
+    resolve_module(c, expr)
     match (expr.kind) {
         Null { -> true }
         List(items) { -> items.len == 0 }
         New(value) { -> needs_type(c, value) }
         Name(node) {
-            let function = generic_function(c, node.name)
+            let function = generic_function(c, node)
             -> function != null
         }
         Field(node) {
@@ -89,9 +93,10 @@ fn needs_type(c: *Checker, expr: *Expr) -> bool {
 }
 
 // The generic function that a name refers to, or null if it is anything else.
-fn generic_function(c: *Checker, name: string) -> *Function {
-    if (find_variable(c, name) || find_const(c, name)) { -> null }
-    let function = find_function(c, name)
+pub fn generic_function(c: *Checker, node: *NameExpr) -> *Function {
+    if (!node.module && find_variable(c, node.name)) { -> null }
+    if (find_const(c, node.module, node.name)) { -> null }
+    let function = find_function(c, node.module, node.name)
     if (!function) { -> null }
     if (function.type_params.len == 0) { -> null }
     -> function
@@ -102,7 +107,7 @@ fn generic_function(c: *Checker, name: string) -> *Function {
 // decide about any that are left. `expected` may be null.
 //
 // `name` is what is being called, for errors.
-fn infer(
+pub fn infer(
     c: *Checker, loc: Loc, name: string, args: list<*Expr>, types: list<*Type>, found: Bindings, result: *Type,
     expected: *Type
 ) {
@@ -160,12 +165,12 @@ fn infer_from(c: *Checker, arg: *Expr, type: *Type, found: Bindings, hints: Bind
     let actual = check_expr(c, arg, hint)
     if (is_unknown(actual)) { -> false }
     if (unify(type, actual, found)) { -> true }
-    fail(c, arg.loc, "expected {show_type(substitute(type, found))}, found {show_type(actual)}")
+    fail_type(c, arg.loc, substitute(type, found), actual)
     -> false
 }
 
 // The type of a generic function that is used as a value
-fn check_generic_value(c: *Checker, loc: Loc, node: *NameExpr, expected: *Type) -> *Type {
+pub fn check_generic_value(c: *Checker, loc: Loc, node: *NameExpr, expected: *Type) -> *Type {
     let function = node.function
     let bindings = new_bindings(function.type_params)
     if (expected) { unify(function.type, expected, bindings) }

@@ -1,0 +1,239 @@
+=== tokens
+try_errors.he:9:1 `use` newline
+try_errors.he:9:5 string literal "lib/result.he"
+try_errors.he:9:21 `{`
+try_errors.he:9:23 identifier "Result"
+try_errors.he:9:30 `}`
+try_errors.he:11:1 `fn` newline
+try_errors.he:11:4 identifier "number"
+try_errors.he:11:10 `(`
+try_errors.he:11:11 `)`
+try_errors.he:11:13 `->`
+try_errors.he:11:16 identifier "Result"
+try_errors.he:11:22 `<`
+try_errors.he:11:23 `int`
+try_errors.he:11:26 `,`
+try_errors.he:11:28 `string`
+try_errors.he:11:34 `>`
+try_errors.he:11:36 `=`
+try_errors.he:11:38 identifier "Result"
+try_errors.he:11:44 `.`
+try_errors.he:11:45 identifier "Ok"
+try_errors.he:11:47 `(`
+try_errors.he:11:48 int literal "1"
+try_errors.he:11:49 `)`
+try_errors.he:12:1 `fn` newline
+try_errors.he:12:4 identifier "coded"
+try_errors.he:12:9 `(`
+try_errors.he:12:10 `)`
+try_errors.he:12:12 `->`
+try_errors.he:12:15 identifier "Result"
+try_errors.he:12:21 `<`
+try_errors.he:12:22 `int`
+try_errors.he:12:25 `,`
+try_errors.he:12:27 `int`
+try_errors.he:12:30 `>`
+try_errors.he:12:32 `=`
+try_errors.he:12:34 identifier "Result"
+try_errors.he:12:40 `.`
+try_errors.he:12:41 identifier "Failed"
+try_errors.he:12:47 `(`
+try_errors.he:12:48 int literal "1"
+try_errors.he:12:49 `)`
+try_errors.he:14:1 `fn` newline
+try_errors.he:14:4 identifier "a"
+try_errors.he:14:5 `(`
+try_errors.he:14:6 `)`
+try_errors.he:14:8 `->`
+try_errors.he:14:11 `int`
+try_errors.he:14:15 `=`
+try_errors.he:14:17 identifier "number"
+try_errors.he:14:23 `(`
+try_errors.he:14:24 `)`
+try_errors.he:14:25 `?`
+try_errors.he:15:1 `fn` newline
+try_errors.he:15:4 identifier "b"
+try_errors.he:15:5 `(`
+try_errors.he:15:6 `)`
+try_errors.he:15:8 `->`
+try_errors.he:15:11 identifier "Result"
+try_errors.he:15:17 `<`
+try_errors.he:15:18 `int`
+try_errors.he:15:21 `,`
+try_errors.he:15:23 `int`
+try_errors.he:15:26 `>`
+try_errors.he:15:28 `=`
+try_errors.he:15:30 identifier "Result"
+try_errors.he:15:36 `.`
+try_errors.he:15:37 identifier "Ok"
+try_errors.he:15:39 `(`
+try_errors.he:15:40 identifier "number"
+try_errors.he:15:46 `(`
+try_errors.he:15:47 `)`
+try_errors.he:15:48 `?`
+try_errors.he:15:49 `)`
+try_errors.he:16:1 `fn` newline
+try_errors.he:16:4 identifier "c"
+try_errors.he:16:5 `(`
+try_errors.he:16:6 `)`
+try_errors.he:16:8 `{`
+try_errors.he:16:10 identifier "number"
+try_errors.he:16:16 `(`
+try_errors.he:16:17 `)`
+try_errors.he:16:18 `?`
+try_errors.he:16:20 `}`
+try_errors.he:17:1 `fn` newline
+try_errors.he:17:4 identifier "d"
+try_errors.he:17:5 `(`
+try_errors.he:17:6 `)`
+try_errors.he:17:8 `->`
+try_errors.he:17:11 identifier "Result"
+try_errors.he:17:17 `<`
+try_errors.he:17:18 `int`
+try_errors.he:17:21 `,`
+try_errors.he:17:23 `string`
+try_errors.he:17:29 `>`
+try_errors.he:17:31 `=`
+try_errors.he:17:33 identifier "Result"
+try_errors.he:17:39 `.`
+try_errors.he:17:40 identifier "Ok"
+try_errors.he:17:42 `(`
+try_errors.he:17:43 int literal "5"
+try_errors.he:17:44 `?`
+try_errors.he:17:45 `)`
+try_errors.he:18:1 `fn` newline
+try_errors.he:18:4 identifier "e"
+try_errors.he:18:5 `(`
+try_errors.he:18:6 `)`
+try_errors.he:18:8 `->`
+try_errors.he:18:11 identifier "Result"
+try_errors.he:18:17 `<`
+try_errors.he:18:18 `string`
+try_errors.he:18:24 `,`
+try_errors.he:18:26 `string`
+try_errors.he:18:32 `>`
+try_errors.he:18:34 `=`
+try_errors.he:18:36 identifier "Result"
+try_errors.he:18:42 `.`
+try_errors.he:18:43 identifier "Ok"
+try_errors.he:18:45 `(`
+try_errors.he:18:46 identifier "number"
+try_errors.he:18:52 `(`
+try_errors.he:18:53 `)`
+try_errors.he:18:54 `?`
+try_errors.he:18:55 `)`
+try_errors.he:19:1 `fn` newline
+try_errors.he:19:4 identifier "f"
+try_errors.he:19:5 `(`
+try_errors.he:19:6 `)`
+try_errors.he:19:8 `->`
+try_errors.he:19:11 identifier "Result"
+try_errors.he:19:17 `<`
+try_errors.he:19:18 `int`
+try_errors.he:19:21 `,`
+try_errors.he:19:23 `string`
+try_errors.he:19:29 `>`
+try_errors.he:19:31 `=`
+try_errors.he:19:33 identifier "number"
+try_errors.he:19:39 `(`
+try_errors.he:19:40 `)`
+try_errors.he:19:41 `?`
+try_errors.he:20:1 identifier "coded" newline
+try_errors.he:20:6 `(`
+try_errors.he:20:7 `)`
+try_errors.he:20:8 `?`
+try_errors.he:21:1 identifier "oops" newline
+try_errors.he:21:5 `(`
+try_errors.he:21:6 `)`
+try_errors.he:21:7 `?`
+try_errors.he:22:1 end of file newline
+=== tree
+try_errors.he:11:4 fn number
+  try_errors.he:11:4 returns Result<int, string>
+  try_errors.he:11:38 call
+    try_errors.he:11:38 field Ok
+      try_errors.he:11:38 name Result
+    try_errors.he:11:48 int 1
+try_errors.he:12:4 fn coded
+  try_errors.he:12:4 returns Result<int, int>
+  try_errors.he:12:34 call
+    try_errors.he:12:34 field Failed
+      try_errors.he:12:34 name Result
+    try_errors.he:12:48 int 1
+try_errors.he:14:4 fn a
+  try_errors.he:14:4 returns int
+  try_errors.he:14:17 try at try_errors.he:14:25
+    try_errors.he:14:17 call
+      try_errors.he:14:17 name number
+try_errors.he:15:4 fn b
+  try_errors.he:15:4 returns Result<int, int>
+  try_errors.he:15:30 call
+    try_errors.he:15:30 field Ok
+      try_errors.he:15:30 name Result
+    try_errors.he:15:40 try at try_errors.he:15:48
+      try_errors.he:15:40 call
+        try_errors.he:15:40 name number
+try_errors.he:16:4 fn c
+  try_errors.he:16:4 returns void
+  try_errors.he:16:10 expression
+    try_errors.he:16:10 try at try_errors.he:16:18
+      try_errors.he:16:10 call
+        try_errors.he:16:10 name number
+try_errors.he:17:4 fn d
+  try_errors.he:17:4 returns Result<int, string>
+  try_errors.he:17:33 call
+    try_errors.he:17:33 field Ok
+      try_errors.he:17:33 name Result
+    try_errors.he:17:43 try at try_errors.he:17:44
+      try_errors.he:17:43 int 5
+try_errors.he:18:4 fn e
+  try_errors.he:18:4 returns Result<string, string>
+  try_errors.he:18:36 call
+    try_errors.he:18:36 field Ok
+      try_errors.he:18:36 name Result
+    try_errors.he:18:46 try at try_errors.he:18:54
+      try_errors.he:18:46 call
+        try_errors.he:18:46 name number
+try_errors.he:19:4 fn f
+  try_errors.he:19:4 returns Result<int, string>
+  try_errors.he:19:33 try at try_errors.he:19:41
+    try_errors.he:19:33 call
+      try_errors.he:19:33 name number
+lib/result.he:1:10 enum Result<T, E>
+  lib/result.he:2:5 variant Ok
+    lib/result.he:2:8 field value: T
+  lib/result.he:3:5 variant Failed
+    lib/result.he:3:12 field error: E
+try_errors.he:20:1 expression
+  try_errors.he:20:1 try at try_errors.he:20:8
+    try_errors.he:20:1 call
+      try_errors.he:20:1 name coded
+try_errors.he:21:1 expression
+  try_errors.he:21:1 try at try_errors.he:21:7
+    try_errors.he:21:1 call
+      try_errors.he:21:1 name oops
+=== types
+try_errors.he:14:25: error: `?` returns the error, so `a` has to return a Result, not int
+  14 | fn a() -> int = number()?
+     |                         ^
+try_errors.he:15:48: error: the error here is string, but `b` returns int
+  15 | fn b() -> Result<int, int> = Result.Ok(number()?)
+     |                                                ^
+try_errors.he:16:18: error: `?` returns the error, so `c` has to return a Result, not void
+  16 | fn c() { number()? }
+     |                  ^
+try_errors.he:17:44: error: `?` only works on a Result, and this is int
+  17 | fn d() -> Result<int, string> = Result.Ok(5?)
+     |                                            ^
+try_errors.he:18:36: error: expected Result<string, string>, found Result<int, string>
+  18 | fn e() -> Result<string, string> = Result.Ok(number()?)
+     |                                    ^
+try_errors.he:19:33: error: expected Result<int, string>, found int
+  19 | fn f() -> Result<int, string> = number()? // not a Result anymore
+     |                                 ^
+try_errors.he:20:8: error: at the top level, `?` can only show an error that is a string, or a struct with a `message`, and this one is int
+  20 | coded()?
+     |        ^
+try_errors.he:21:1: error: `oops` is not declared
+  21 | oops()?
+     | ^

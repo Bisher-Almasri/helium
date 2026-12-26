@@ -1,0 +1,67 @@
+=== tokens
+overflow_add.he:6:1 `fn` newline
+overflow_add.he:6:4 identifier "test"
+overflow_add.he:6:8 `(`
+overflow_add.he:6:9 `)`
+overflow_add.he:6:11 `{`
+overflow_add.he:7:5 `let` newline
+overflow_add.he:7:9 identifier "x"
+overflow_add.he:7:11 `=`
+overflow_add.he:7:13 int literal "9223372036854775807"
+overflow_add.he:8:1 `println` newline
+overflow_add.he:8:8 `(`
+overflow_add.he:8:9 identifier "x"
+overflow_add.he:8:11 `+`
+overflow_add.he:8:13 int literal "1"
+overflow_add.he:8:14 `)`
+overflow_add.he:9:5 `println` newline
+overflow_add.he:9:12 `(`
+overflow_add.he:9:13 identifier "x"
+overflow_add.he:9:14 `)`
+overflow_add.he:10:1 `}` newline
+overflow_add.he:11:1 `println` newline
+overflow_add.he:11:8 `(`
+overflow_add.he:11:9 string literal "before"
+overflow_add.he:11:17 `)`
+overflow_add.he:12:1 identifier "test" newline
+overflow_add.he:12:5 `(`
+overflow_add.he:12:6 `)`
+overflow_add.he:13:1 end of file newline
+=== tree
+overflow_add.he:6:4 fn test
+  overflow_add.he:6:4 returns void
+  overflow_add.he:7:9 let x: auto
+    overflow_add.he:7:13 int 9223372036854775807
+  overflow_add.he:8:1 expression
+    overflow_add.he:8:1 builtin `println`
+      overflow_add.he:8:9 binary `+` at overflow_add.he:8:11
+        overflow_add.he:8:9 name x
+        overflow_add.he:8:13 int 1
+  overflow_add.he:9:5 expression
+    overflow_add.he:9:5 builtin `println`
+      overflow_add.he:9:13 name x
+overflow_add.he:11:1 expression
+  overflow_add.he:11:1 builtin `println`
+    overflow_add.he:11:9 string "before"
+overflow_add.he:12:1 expression
+  overflow_add.he:12:1 call
+    overflow_add.he:12:1 name test
+=== types
+overflow_add.he:6:4 fn test
+  overflow_add.he:6:4 returns void
+  overflow_add.he:7:9 let x: auto
+    overflow_add.he:7:13 int 9223372036854775807 : int
+  overflow_add.he:8:1 expression
+    overflow_add.he:8:1 builtin `println` : void
+      overflow_add.he:8:9 binary `+` at overflow_add.he:8:11 : int
+        overflow_add.he:8:9 name x (variable) : int
+        overflow_add.he:8:13 int 1 : int
+  overflow_add.he:9:5 expression
+    overflow_add.he:9:5 builtin `println` : void
+      overflow_add.he:9:13 name x (variable) : int
+overflow_add.he:11:1 expression
+  overflow_add.he:11:1 builtin `println` : void
+    overflow_add.he:11:9 string "before" : string
+overflow_add.he:12:1 expression
+  overflow_add.he:12:1 call (function) : void
+    overflow_add.he:12:1 name test (function) : func() -> void

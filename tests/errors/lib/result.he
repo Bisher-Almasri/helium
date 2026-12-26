@@ -1,0 +1,4 @@
+pub enum Result<T, E> {
+    Ok(value: T)
+    Failed(error: E)
+}

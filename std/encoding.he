@@ -1,13 +1,13 @@
 // Writing any bytes as plain text, and reading them back. Decoding is None if the text isn't valid.
 
 use <std.format>
-use <std.maybe>
+use <std.maybe> { Maybe }
 use <std.string>
 
 // --- Hexadecimal ---
 
 // Two digits for each byte: hex_encode("hi") is "6869".
-fn hex_encode(data: string) -> string {
+pub fn hex_encode(data: string) -> string {
     let digits = "0123456789abcdef"
     let out: list<byte> = []
     for (c in data) {
@@ -19,13 +19,13 @@ fn hex_encode(data: string) -> string {
 
 // The value of two hexadecimal digits, or -1.
 fn hex_pair(high: byte, low: byte) -> int {
-    let a = digit_value(high)
-    let b = digit_value(low)
+    let a = format.digit_value(high)
+    let b = format.digit_value(low)
     if (a < 0 || a > 15 || b < 0 || b > 15) { -> -1 }
     -> a * 16 + b
 }
 
-fn hex_decode(text: string) -> Maybe<string> {
+pub fn hex_decode(text: string) -> Maybe<string> {
     if (text.len % 2 != 0) { -> Maybe.None }
     let out: list<byte> = []
     let i = 0
@@ -40,7 +40,7 @@ fn hex_decode(text: string) -> Maybe<string> {
 
 // --- Base64 ---
 
-fn base64_encode(data: string) -> string {
+pub fn base64_encode(data: string) -> string {
     let digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
     let out: list<byte> = []
     let i = 0
@@ -61,20 +61,20 @@ fn base64_encode(data: string) -> string {
 }
 
 fn base64_value(c: byte) -> int {
-    if (is_upper(c)) { -> c - 'A' }
-    if (is_lower(c)) { -> c - 'a' + 26 }
-    if (is_digit(c)) { -> c - '0' + 52 }
+    if (string.is_upper(c)) { -> c - 'A' }
+    if (string.is_lower(c)) { -> c - 'a' + 26 }
+    if (string.is_digit(c)) { -> c - '0' + 52 }
     if (c == '+') { -> 62 }
     if (c == '/') { -> 63 }
     -> -1
 }
 
-fn base64_decode(text: string) -> Maybe<string> {
+pub fn base64_decode(text: string) -> Maybe<string> {
     if (text.len % 4 != 0) { -> Maybe.None }
     let length = text.len
-    if (ends_with(text, "==")) {
+    if (string.ends_with(text, "==")) {
         length -= 2
-    } elif (ends_with(text, "=")) {
+    } elif (string.ends_with(text, "=")) {
         length -= 1
     }
 
@@ -104,21 +104,21 @@ fn base64_decode(text: string) -> Maybe<string> {
 // --- URLs ---
 
 // Makes any text safe to use as one part of a URL: url_encode("a b&c") is "a%20b%26c".
-fn url_encode(text: string) -> string {
+pub fn url_encode(text: string) -> string {
     let out: list<byte> = []
     for (c in text) {
-        if (is_alphanumeric(c) || c == '-' || c == '_' || c == '.' || c == '~') {
+        if (string.is_alphanumeric(c) || c == '-' || c == '_' || c == '.' || c == '~') {
             out.push(c)
         } else {
             out.push('%')
-            append(out, to_upper(hex_encode(string(c))))
+            string.append(out, string.to_upper(hex_encode(string(c))))
         }
     }
     -> string(out)
 }
 
 // Leaves `+` alone. In form data it means a space, so replace it first if that is what you have.
-fn url_decode(text: string) -> Maybe<string> {
+pub fn url_decode(text: string) -> Maybe<string> {
     let out: list<byte> = []
     let i = 0
     while (i < text.len) {

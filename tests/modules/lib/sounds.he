@@ -1,13 +1,13 @@
-use "animals.he"
+use "animals.he" { Animal }
 
-fn name(animal: Animal) -> string {
+pub fn name(animal: Animal) -> string {
     match (animal) {
         Cat { -> "cat" }
         Dog { -> "dog" }
     }
 }
 
-fn sound(animal: Animal) -> string {
+pub fn sound(animal: Animal) -> string {
     if (animal == Animal.Cat) { -> "meow" }
     -> "woof"
 }

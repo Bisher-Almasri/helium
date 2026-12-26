@@ -1,27 +1,27 @@
-use <std.assert>
+use <std.assert> { assert, assert_int, assert_string }
 use <std.time>
-assert_string(format_timestamp(0), "1970-01-01T00:00:00Z")
-assert_string(format_timestamp(-1), "1969-12-31T23:59:59Z")
-assert_string(format_timestamp(951782400), "2000-02-29T00:00:00Z")
-assert_string(format_timestamp(1798295405), "2026-12-26T14:30:05Z")
-let date = date_from_timestamp(1798295405)
-assert_string(weekday_name(date) + ", " + month_name(date), "Saturday, December")
-assert_string(format_date(date) + " " + format_time(date), "2026-12-26 14:30:05")
-assert_int(days_in_month(1900, 2) * 100 + days_in_month(2000, 2), 2829)
-assert_int(days_in_month(2026, 11), 30)
+assert_string(time.format_timestamp(0), "1970-01-01T00:00:00Z")
+assert_string(time.format_timestamp(-1), "1969-12-31T23:59:59Z")
+assert_string(time.format_timestamp(951782400), "2000-02-29T00:00:00Z")
+assert_string(time.format_timestamp(1798295405), "2026-12-26T14:30:05Z")
+let date = time.date_from_timestamp(1798295405)
+assert_string(time.weekday_name(date) + ", " + time.month_name(date), "Saturday, December")
+assert_string(time.format_date(date) + " " + time.format_time(date), "2026-12-26 14:30:05")
+assert_int(time.days_in_month(1900, 2) * 100 + time.days_in_month(2000, 2), 2829)
+assert_int(time.days_in_month(2026, 11), 30)
 
 // Every day for 800 years, starting before 1970
-let days = days_since_1970(1599, 12, 31)
+let days = time.days_since_1970(1599, 12, 31)
 let year = 1599
 let month = 12
 let day = 31
 while (year < 2400) {
-    let actual = date_from_timestamp(days * 86400)
-    assert(actual.year == year && actual.month == month && actual.day == day, format_date(actual))
-    assert_int(timestamp_from_date(actual), days * 86400)
+    let actual = time.date_from_timestamp(days * 86400)
+    assert(actual.year == year && actual.month == month && actual.day == day, time.format_date(actual))
+    assert_int(time.timestamp_from_date(actual), days * 86400)
     days = days + 1
     day = day + 1
-    if (day > days_in_month(year, month)) {
+    if (day > time.days_in_month(year, month)) {
         day = 1
         month = month + 1
     }
@@ -31,22 +31,22 @@ while (year < 2400) {
     }
 }
 
-assert_int(parse_timestamp("2026-12-26T14:30:05Z").or(-1), 1798295405)
-assert_int(parse_timestamp("1970-01-02").or(-1), 86400)
-assert_int(parse_timestamp("2026-02-29").or(-1), -1)
-assert_int(parse_timestamp("2026-13-01").or(-1), -1)
-assert_int(parse_timestamp("2026-1-01x").or(-1), -1)
-assert_int(parse_timestamp("2026-12-26T24:00:00Z").or(-1), -1)
-assert_int(parse_timestamp("").or(-1), -1)
+assert_int(time.parse_timestamp("2026-12-26T14:30:05Z").or(-1), 1798295405)
+assert_int(time.parse_timestamp("1970-01-02").or(-1), 86400)
+assert_int(time.parse_timestamp("2026-02-29").or(-1), -1)
+assert_int(time.parse_timestamp("2026-13-01").or(-1), -1)
+assert_int(time.parse_timestamp("2026-1-01x").or(-1), -1)
+assert_int(time.parse_timestamp("2026-12-26T24:00:00Z").or(-1), -1)
+assert_int(time.parse_timestamp("").or(-1), -1)
 
-assert_string(format_duration(12), "12ms")
-assert_string(format_duration(-1050), "-1.050s")
-assert_string(format_duration(1234567), "20m 34s")
-assert_string(format_duration(7500000), "2h 5m")
+assert_string(time.format_duration(12), "12ms")
+assert_string(time.format_duration(-1050), "-1.050s")
+assert_string(time.format_duration(1234567), "20m 34s")
+assert_string(time.format_duration(7500000), "2h 5m")
 
-let start = timer_ns()
-let clock = now_ms()
-sleep_ms(30)
-sleep_ms(-5)
-assert(timer_ns() - start >= 30000000, "slept long enough")
-assert(now_ms() > clock && now() > 1700000000, "the clock moves")
+let start = time.timer_ns()
+let clock = time.now_ms()
+time.sleep_ms(30)
+time.sleep_ms(-5)
+assert(time.timer_ns() - start >= 30000000, "slept long enough")
+assert(time.now_ms() > clock && time.now() > 1700000000, "the clock moves")

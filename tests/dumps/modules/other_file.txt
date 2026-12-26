@@ -1,0 +1,140 @@
+=== tokens
+other_file.he:4:1 `use` newline
+other_file.he:4:5 string literal "lib/area.he"
+other_file.he:5:1 `use` newline
+other_file.he:5:5 string literal "lib/other/area.he"
+other_file.he:5:25 identifier "as"
+other_file.he:5:28 identifier "other"
+other_file.he:6:1 `use` newline
+other_file.he:6:5 string literal "lib/area.he"
+other_file.he:6:19 `{`
+other_file.he:6:21 identifier "Square"
+other_file.he:6:28 `}`
+other_file.he:8:1 `fn` newline
+other_file.he:8:4 identifier "Square"
+other_file.he:8:10 `.`
+other_file.he:8:11 identifier "double"
+other_file.he:8:17 `(`
+other_file.he:8:18 identifier "self"
+other_file.he:8:22 `:`
+other_file.he:8:24 identifier "Square"
+other_file.he:8:30 `)`
+other_file.he:8:32 `->`
+other_file.he:8:35 `int`
+other_file.he:8:39 `=`
+other_file.he:8:41 int literal "2"
+other_file.he:9:1 identifier "area" newline
+other_file.he:9:5 `.`
+other_file.he:9:6 identifier "of"
+other_file.he:9:8 `(`
+other_file.he:9:9 identifier "other"
+other_file.he:9:14 `.`
+other_file.he:9:15 identifier "Square"
+other_file.he:9:22 `{`
+other_file.he:9:24 identifier "side"
+other_file.he:9:28 `:`
+other_file.he:9:30 string literal "a"
+other_file.he:9:34 `}`
+other_file.he:9:35 `)`
+other_file.he:10:1 end of file newline
+=== tree
+other_file.he:8:11 fn Square.double
+  other_file.he:8:18 param self: Square
+  other_file.he:8:11 returns int
+  other_file.he:8:41 int 2
+lib/area.he:6:12 struct Square
+  lib/area.he:6:21 field side: int
+lib/area.he:19:12 struct Both<A, B>
+  lib/area.he:19:25 field a: A
+  lib/area.he:19:31 field b: B
+lib/area.he:23:8 struct Hidden
+  lib/area.he:23:17 field x: int
+lib/area.he:8:10 enum Shape
+  lib/area.he:9:5 variant Flat
+    lib/area.he:9:10 field square: Square
+  lib/area.he:10:5 variant Nothing
+lib/area.he:4:11 const UNIT: auto
+  lib/area.he:4:18 string "cm"
+lib/area.he:13:8 pub fn of
+  lib/area.he:13:11 param square: Square
+  lib/area.he:13:8 returns int
+  lib/area.he:13:36 call
+    lib/area.he:13:36 field product
+      lib/area.he:13:36 name area_helper
+    lib/area.he:13:56 field side
+      lib/area.he:13:56 name square
+    lib/area.he:13:69 field side
+      lib/area.he:13:69 name square
+lib/area.he:15:15 pub fn Square.grow
+  lib/area.he:15:20 param self: *Square
+  lib/area.he:15:35 param by: int
+  lib/area.he:15:15 returns void
+  lib/area.he:15:46 assign
+    lib/area.he:15:46 field side
+      lib/area.he:15:46 name self
+    lib/area.he:15:58 call
+      lib/area.he:15:58 name grown
+      lib/area.he:15:64 field side
+        lib/area.he:15:64 name self
+      lib/area.he:15:75 name by
+lib/area.he:16:11 fn Square.secret
+  lib/area.he:16:18 param self: Square
+  lib/area.he:16:11 returns int
+  lib/area.he:16:41 field side
+    lib/area.he:16:41 name self
+lib/area.he:18:8 pub fn both<A, B>
+  lib/area.he:18:19 param a: A
+  lib/area.he:18:25 param b: B
+  lib/area.he:18:8 returns Both<A, B>
+  lib/area.he:18:47 struct Both
+    lib/area.he:18:54 set a
+      lib/area.he:18:57 name a
+    lib/area.he:18:60 set b
+      lib/area.he:18:63 name b
+lib/area.he:21:4 fn grown
+  lib/area.he:21:10 param side: int
+  lib/area.he:21:21 param by: int
+  lib/area.he:21:4 returns int
+  lib/area.he:21:39 binary `+` at lib/area.he:21:44
+    lib/area.he:21:39 name side
+    lib/area.he:21:46 name by
+lib/area.he:22:4 fn hidden
+  lib/area.he:22:4 returns void
+lib/area.he:24:8 pub fn hide
+  lib/area.he:24:8 returns Hidden
+  lib/area.he:24:27 struct Hidden
+    lib/area.he:24:36 set x
+      lib/area.he:24:39 int 7
+lib/area_helper.he:2:12 struct Square
+  lib/area_helper.he:2:21 field name: string
+lib/area_helper.he:1:8 pub fn product
+  lib/area_helper.he:1:16 param a: int
+  lib/area_helper.he:1:24 param b: int
+  lib/area_helper.he:1:8 returns int
+  lib/area_helper.he:1:41 binary `*` at lib/area_helper.he:1:43
+    lib/area_helper.he:1:41 name a
+    lib/area_helper.he:1:45 name b
+lib/other/area.he:3:12 struct Square
+  lib/other/area.he:3:21 field side: string
+lib/other/area.he:2:11 const UNIT: auto
+  lib/other/area.he:2:18 string "m"
+lib/other/area.he:4:8 pub fn of
+  lib/other/area.he:4:11 param square: Square
+  lib/other/area.he:4:8 returns int
+  lib/other/area.he:4:36 field len
+    lib/other/area.he:4:36 field side
+      lib/other/area.he:4:36 name square
+other_file.he:9:1 expression
+  other_file.he:9:1 call
+    other_file.he:9:1 field of
+      other_file.he:9:1 name area
+    other_file.he:9:15 struct Square
+      other_file.he:9:24 set side
+        other_file.he:9:30 string "a"
+=== types
+other_file.he:8:4: error: methods have to be in the same file as their type
+  8 | fn Square.double(self: Square) -> int = 2
+    |    ^
+other_file.he:9:15: error: expected area.Square, found area.2.Square
+  9 | area.of(other.Square { side: "a" })
+    |               ^

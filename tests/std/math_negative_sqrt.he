@@ -1,4 +1,6 @@
-//! err: panic: sqrt: the number is negative
+//! err: panic: math.sqrt: the number is negative
+//! err:   called from std/math.he:103:18, in `sqrt`
+//! err:   called from program.he:6:1
 //! exit: 1
 use <std.math>
-sqrt(-1)
+math.sqrt(-1)

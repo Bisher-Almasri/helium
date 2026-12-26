@@ -1,0 +1,28 @@
+//! err: program.he:25:24: runtime error: division by zero
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   called from program.he:26:8, in `down`
+//! err:   ...
+//! exit: 1
+fn down(n: int) -> int {
+    if (n == 0) { -> 1 / n }
+    -> down(n - 1)
+}
+down(100)

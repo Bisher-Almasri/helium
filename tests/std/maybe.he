@@ -4,7 +4,7 @@
 //! out: b
 //! out: 2
 //! out: true
-use <std.maybe>
+use <std.maybe> { Maybe }
 println(Maybe.Some(3).or(9))
 let no_number: Maybe<int> = Maybe.None
 println(no_number.or(9))

@@ -1,8 +1,8 @@
 // Turns source text into tokens.
 
 use <std.string>
-use "../errors.he"
-use "token.he"
+use "../errors.he" { Errors, Loc, report }
+use "token.he" { Tok, Token, keywords, symbols, tok_text }
 
 struct Tokenizer {
     text: string
@@ -21,7 +21,7 @@ struct Tokenizer {
 }
 
 // Skips anything it can't read. The result always ends with an EndOfFile token.
-fn tokenize(text: string, file: string, errors: Errors) -> list<Token> {
+pub fn tokenize(text: string, file: string, errors: Errors) -> list<Token> {
     let start = Loc { file: file, line: 1, col: 1 }
     let t = new Tokenizer {
         text: text
@@ -55,7 +55,7 @@ fn read_token(t: *Tokenizer) {
     let c = look(t, 0)
     if (is_name_start(c)) {
         read_word(t)
-    } elif (is_digit(c)) {
+    } elif (string.is_digit(c)) {
         read_number(t)
     } elif (c == '"') {
         read_string(t)
@@ -93,11 +93,11 @@ fn add_token(t: *Tokenizer, kind: Tok, value: string) {
     t.newline = false
 }
 
-fn is_name_start(c: byte) -> bool = is_letter(c) || c == '_'
+fn is_name_start(c: byte) -> bool = string.is_letter(c) || c == '_'
 
 fn skip_space_and_comments(t: *Tokenizer) {
     while (!at_end(t)) {
-        if (is_space(look(t, 0))) {
+        if (string.is_space(look(t, 0))) {
             take(t)
         } elif (look(t, 0) == '/' && look(t, 1) == '/') {
             while (!at_end(t) && look(t, 0) != '\n') { take(t) }
@@ -123,7 +123,7 @@ fn skip_space_and_comments(t: *Tokenizer) {
 
 fn read_word(t: *Tokenizer) {
     let from = t.index
-    while (is_name_start(look(t, 0)) || is_digit(look(t, 0))) { take(t) }
+    while (is_name_start(look(t, 0)) || string.is_digit(look(t, 0))) { take(t) }
     let word = t.text[from:t.index]
 
     for (keyword in t.keywords) {
@@ -137,11 +137,11 @@ fn read_word(t: *Tokenizer) {
 
 fn read_number(t: *Tokenizer) {
     let from = t.index
-    while (is_digit(look(t, 0))) { take(t) }
+    while (string.is_digit(look(t, 0))) { take(t) }
     add_token(t, Tok.IntLit, t.text[from:t.index])
     if (is_name_start(look(t, 0))) {
         report(t.errors, t.loc, "unexpected `" + string(look(t, 0)) + "` in a number")
-        while (is_name_start(look(t, 0)) || is_digit(look(t, 0))) { take(t) }
+        while (is_name_start(look(t, 0)) || string.is_digit(look(t, 0))) { take(t) }
     }
 }
 

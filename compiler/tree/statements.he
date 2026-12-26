@@ -1,17 +1,17 @@
 // Statements.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "declarations.he"
-use "expressions.he"
-use "types.he"
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "declarations.he" { Variant }
+use "expressions.he" { Expr, Variable }
+use "types.he" { Type }
 
-struct Stmt {
+pub struct Stmt {
     loc: Loc
     kind: StmtKind
 }
 
-enum StmtKind {
+pub enum StmtKind {
     Let(node: *LetStmt)
     Assign(target: *Expr, value: *Expr) // the target is a variable, a field, a list element or a `*pointer`
     Update(op: Token, target: *Expr, value: *Expr) // target += value; the operator is a `+`
@@ -26,11 +26,11 @@ enum StmtKind {
     Match(node: *MatchStmt)
 }
 
-struct Scope {
+pub struct Scope {
     stmts: list<*Stmt>
 }
 
-struct LetStmt {
+pub struct LetStmt {
     name: Token
     type: *Type // null if it should be inferred
     value: *Expr
@@ -38,7 +38,7 @@ struct LetStmt {
 }
 
 // for (name in items), for (index, name in items) or for (name in items..end)
-struct ForStmt {
+pub struct ForStmt {
     index: Token // its value is empty if it is left out
     name: Token
     items: *Expr // a list or string, or the first number of a range
@@ -49,13 +49,13 @@ struct ForStmt {
     variable: *Variable
 }
 
-struct MatchStmt {
+pub struct MatchStmt {
     value: *Expr // an enum or a pointer to one, a number or a string
     arms: list<*MatchArm>
     else_scope: *Scope // or null
 }
 
-struct MatchArm {
+pub struct MatchArm {
     name: Token    // of a variant
     pattern: *Expr // the value to compare with, or null for a variant
     bindings: list<Token> // empty if the variant's values are ignored
@@ -65,4 +65,4 @@ struct MatchArm {
     variables: list<*Variable> // one for each binding; null for `_`
 }
 
-fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }
+pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }

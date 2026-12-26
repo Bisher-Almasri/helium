@@ -1,0 +1,2 @@
+pub fn product(a: int, b: int) -> int = a * b
+pub struct Square { name: string }

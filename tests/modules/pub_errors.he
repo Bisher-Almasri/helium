@@ -1,0 +1,10 @@
+//! error: 5:5: expected a declaration after `pub`, found `let`
+//! error: 6:5: expected a declaration after `pub`, found `use`
+//! error: 8:5: `pub` is only allowed at the top level
+//! error: 11:1: expected a declaration after `pub`, found end of file
+pub let x = 1
+pub use "lib/area.he"
+fn f() {
+    pub fn g() {}
+}
+pub

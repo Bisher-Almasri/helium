@@ -1,14 +1,16 @@
 // Parses statements.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "declarations.he"
-use "expressions.he"
-use "parser.he"
-use "types.he"
+use "../errors.he" { report }
+use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
+use "expressions.he" { parse_expr, parse_parenthesized, parse_unary }
+use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek, recover, starts_top_level }
+use "types.he" { parse_type }
+use "../tokens/token.he" { Tok, Token }
+use "../tree/expressions.he" { Expr }
+use "../tree/statements.he" { ForStmt, LetStmt, MatchArm, MatchStmt, Scope, Stmt, StmtKind, new_stmt }
+use "../tree/types.he" { Type }
 
-fn parse_scope(p: *Parser) -> *Scope {
+pub fn parse_scope(p: *Parser) -> *Scope {
     let open = expect(p, Tok.OpenBrace).loc
     let stmts: list<*Stmt> = []
     while (!at(p, Tok.CloseBrace)) {
@@ -25,7 +27,7 @@ fn parse_scope(p: *Parser) -> *Scope {
     -> new Scope { stmts: stmts }
 }
 
-fn parse_stmt(p: *Parser) -> *Stmt {
+pub fn parse_stmt(p: *Parser) -> *Stmt {
     let token = peek(p, 0)
     let loc = token.loc
     match (token.kind) {
@@ -60,6 +62,7 @@ fn parse_stmt(p: *Parser) -> *Stmt {
         Struct { -> misplaced(p, "types can only be declared at the top level") }
         Enum { -> misplaced(p, "types can only be declared at the top level") }
         Const { -> misplaced(p, "constants can only be declared at the top level; use `let` here") }
+        Pub { -> misplaced(p, "`pub` is only allowed at the top level") }
         Use { -> misplaced(p, "`use` is only allowed at the top level") }
         else {}
     }
@@ -80,12 +83,15 @@ fn parse_stmt(p: *Parser) -> *Stmt {
 fn misplaced(p: *Parser, message: string) -> *Stmt {
     let loc = peek(p, 0).loc
     report(p.errors, loc, message)
+    accept(p, Tok.Pub)
     match (peek(p, 0).kind) {
         Struct { parse_struct(p) }
         Enum { parse_enum(p) }
         Const { parse_const(p) }
         Use { parse_use(p) }
-        else { parse_function(p) }
+        Fn { parse_function(p) }
+        Extern { parse_function(p) }
+        else { fail_expected(p, "a declaration after `pub`") }
     }
     -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [] }))
 }

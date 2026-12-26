@@ -1,10 +1,10 @@
 // The kinds of tokens, and how they are written.
 
-use "../errors.he"
+use "../errors.he" { Loc, no_loc }
 
-enum Tok {
+pub enum Tok {
     // Keywords
-    Let, If, Else, Elif, While, For, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, Const, New, Null, True, False
+    Let, If, Else, Elif, While, For, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, Pub, Const, New, Null, True, False
     // Built-in functions
     Exit, Print, Println
     // Types
@@ -18,29 +18,30 @@ enum Tok {
     OpenParen, CloseParen, OpenBrace, CloseBrace, OpenSquare, CloseSquare, Colon, Comma, Dot, DotDot, Arrow
     Assign, Plus, Minus, Star, Slash, Percent
     PlusAssign, MinusAssign, StarAssign, SlashAssign, PercentAssign
-    Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not
+    Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not, Question
 
     Unknown // something that the tokenizer already reported an error for
     EndOfFile
 }
 
-fn keywords() -> list<Tok> = [
+pub fn keywords() -> list<Tok> = [
     Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.For, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern,
-    Tok.Struct, Tok.Enum, Tok.Match, Tok.Use, Tok.Const, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
+    Tok.Struct, Tok.Enum, Tok.Match, Tok.Use, Tok.Pub, Tok.Const, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
     Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
     Tok.AutoType
 ]
 
 // Longer symbols come first, so that `==` isn't read as two `=`.
-fn symbols() -> list<Tok> = [
+pub fn symbols() -> list<Tok> = [
     Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.PlusAssign,
     Tok.MinusAssign, Tok.StarAssign, Tok.SlashAssign, Tok.PercentAssign, Tok.DotDot, Tok.OpenParen,
     Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
-    Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot
+    Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot,
+    Tok.Question
 ]
 
 // How a keyword or symbol is written. Empty for the others.
-fn tok_text(tok: Tok) -> string {
+pub fn tok_text(tok: Tok) -> string {
     match (tok) {
         Let { -> "let" }
         If { -> "if" }
@@ -56,6 +57,7 @@ fn tok_text(tok: Tok) -> string {
         Enum { -> "enum" }
         Match { -> "match" }
         Use { -> "use" }
+        Pub { -> "pub" }
         Const { -> "const" }
         New { -> "new" }
         Null { -> "null" }
@@ -103,6 +105,7 @@ fn tok_text(tok: Tok) -> string {
         And { -> "&&" }
         Or { -> "||" }
         Not { -> "!" }
+        Question { -> "?" }
         Ident { -> "" }
         IntLit { -> "" }
         StringLit { -> "" }
@@ -116,7 +119,7 @@ fn tok_text(tok: Tok) -> string {
 }
 
 // What to call a token in an error
-fn show_tok(tok: Tok) -> string {
+pub fn show_tok(tok: Tok) -> string {
     match (tok) {
         Ident { -> "identifier" }
         IntLit { -> "int literal" }
@@ -131,11 +134,16 @@ fn show_tok(tok: Tok) -> string {
     }
 }
 
-struct Token {
+pub struct Token {
     kind: Tok
     loc: Loc
     value: string // only set for names, literals and the parts of a string
     newline_before: bool
 }
 
-fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }
+// The same token, but as a name
+pub fn named(token: Token) -> Token = Token {
+    kind: Tok.Ident, loc: token.loc, value: tok_text(token.kind), newline_before: token.newline_before
+}
+
+pub fn no_token() -> Token = Token { kind: Tok.Unknown, loc: no_loc(), value: "", newline_before: false }

@@ -1,19 +1,20 @@
 // Reading and writing JSON (RFC 8259).
 
 use <std.format>
+use <std.result> { Error, ErrorKind, Result, failed }
 use <std.string>
 
-enum Json {
+pub enum Json {
     Null
     Bool(value: bool)
     Int(value: int)
     Decimal(text: string) // any number that isn't an int, as it was written, since Helium has no floats
     String(text: string)
     Array(items: list<Json>)
-    Object(entries: list<JsonEntry>)
+    Object(entries: list<Entry>)
 }
 
-struct JsonEntry {
+pub struct Entry {
     key: string
     value: Json
 }
@@ -21,8 +22,8 @@ struct JsonEntry {
 // --- Using values ---
 
 // The value of a key, or Null if there is none, or if this isn't an object.
-fn json_get(json: Json, key: string) -> Json {
-    match (json) {
+pub fn Json.get(self: Json, key: string) -> Json {
+    match (self) {
         Object(entries) {
             // If a key is there twice, the last one counts.
             let i = entries.len - 1
@@ -36,8 +37,8 @@ fn json_get(json: Json, key: string) -> Json {
     -> Json.Null
 }
 
-fn json_has(json: Json, key: string) -> bool {
-    match (json) {
+pub fn Json.has(self: Json, key: string) -> bool {
+    match (self) {
         Object(entries) {
             for (entry in entries) {
                 if (entry.key == key) { -> true }
@@ -49,36 +50,36 @@ fn json_has(json: Json, key: string) -> bool {
 }
 
 // The items of an array. Anything else has none.
-fn json_items(json: Json) -> list<Json> {
-    match (json) {
+pub fn Json.items(self: Json) -> list<Json> {
+    match (self) {
         Array(items) { -> items }
         else { -> [] }
     }
 }
 
-fn json_is_null(json: Json) -> bool {
-    match (json) {
+pub fn Json.is_null(self: Json) -> bool {
+    match (self) {
         Null { -> true }
         else { -> false }
     }
 }
 
-fn json_int_or(json: Json, fallback: int) -> int {
-    match (json) {
+pub fn Json.int_or(self: Json, fallback: int) -> int {
+    match (self) {
         Int(value) { -> value }
         else { -> fallback }
     }
 }
 
-fn json_bool_or(json: Json, fallback: bool) -> bool {
-    match (json) {
+pub fn Json.bool_or(self: Json, fallback: bool) -> bool {
+    match (self) {
         Bool(value) { -> value }
         else { -> fallback }
     }
 }
 
-fn json_string_or(json: Json, fallback: string) -> string {
-    match (json) {
+pub fn Json.string_or(self: Json, fallback: string) -> string {
+    match (self) {
         String(text) { -> text }
         else { -> fallback }
     }
@@ -87,80 +88,80 @@ fn json_string_or(json: Json, fallback: string) -> string {
 // --- Writing ---
 
 // All on one line.
-fn json_to_string(json: Json) -> string {
+pub fn Json.to_string(self: Json) -> string {
     let out: list<byte> = []
-    write_json(out, json, -1)
+    write(out, self, -1)
     -> string(out)
 }
 
 // With every item on its own line, indented by two spaces for each level.
-fn json_to_pretty_string(json: Json) -> string {
+pub fn Json.to_pretty_string(self: Json) -> string {
     let out: list<byte> = []
-    write_json(out, json, 0)
+    write(out, self, 0)
     -> string(out)
 }
 
 // Text as a JSON string, with the quotes.
-fn json_quote(text: string) -> string {
+pub fn quote(text: string) -> string {
     let out: list<byte> = []
-    write_json_string(out, text)
+    write_string(out, text)
     -> string(out)
 }
 
 // `level` is how far to indent, or -1 to put everything on one line.
-fn write_json(out: list<byte>, json: Json, level: int) {
+fn write(out: list<byte>, json: Json, level: int) {
     let inner = level
     if (level >= 0) { inner = level + 1 }
     match (json) {
-        Null { append(out, "null") }
-        Bool(value) { append(out, string(value)) }
-        Int(value) { append(out, string(value)) }
-        Decimal(text) { append(out, text) }
-        String(text) { write_json_string(out, text) }
+        Null { string.append(out, "null") }
+        Bool(value) { string.append(out, string(value)) }
+        Int(value) { string.append(out, string(value)) }
+        Decimal(text) { string.append(out, text) }
+        String(text) { write_string(out, text) }
         Array(items) {
             out.push('[')
             for (i, item in items) {
                 if (i > 0) { out.push(',') }
-                write_json_line(out, inner)
-                write_json(out, item, inner)
+                write_line(out, inner)
+                write(out, item, inner)
             }
-            if (items.len > 0) { write_json_line(out, level) }
+            if (items.len > 0) { write_line(out, level) }
             out.push(']')
         }
         Object(entries) {
             out.push('{')
             for (i, entry in entries) {
                 if (i > 0) { out.push(',') }
-                write_json_line(out, inner)
-                write_json_string(out, entry.key)
+                write_line(out, inner)
+                write_string(out, entry.key)
                 out.push(':')
                 if (level >= 0) { out.push(' ') }
-                write_json(out, entry.value, inner)
+                write(out, entry.value, inner)
             }
-            if (entries.len > 0) { write_json_line(out, level) }
+            if (entries.len > 0) { write_line(out, level) }
             out.push('}')
         }
     }
 }
 
-fn write_json_line(out: list<byte>, level: int) {
-    if (level >= 0) { append(out, "\n" + repeat("  ", level)) }
+fn write_line(out: list<byte>, level: int) {
+    if (level >= 0) { string.append(out, "\n" + string.repeat("  ", level)) }
 }
 
-fn write_json_string(out: list<byte>, text: string) {
+fn write_string(out: list<byte>, text: string) {
     out.push('"')
     for (c in text) {
         if (c == '"' || c == '\\') {
             out.push('\\')
             out.push(c)
         } elif (c == '\n') {
-            append(out, "\\n")
+            string.append(out, "\\n")
         } elif (c == '\r') {
-            append(out, "\\r")
+            string.append(out, "\\r")
         } elif (c == '\t') {
-            append(out, "\\t")
+            string.append(out, "\\t")
         } elif (c < 32) {
-            append(out, "\\u" + pad_left(to_hex(int(c)), 4, '0'))
+            string.append(out, "\\u" + string.pad_left(format.to_hex(int(c)), 4, '0'))
         } else {
             out.push(c)
         }
@@ -170,59 +171,59 @@ fn write_json_string(out: list<byte>, text: string) {
 
 // --- Reading ---
 
-enum ParsedJson {
-    Ok(value: Json)
-    Invalid(message: string, position: int) // the position counts bytes, from 0
-}
-
-struct JsonParser {
+struct Parser {
     text: string
     at: int
     depth: int
     error: string // empty as long as all is well; the parser then stops at `at`
 }
 
-fn parse_json(text: string) -> ParsedJson {
-    let parser = new JsonParser { text: text, at: 0, depth: 0, error: "" }
-    let value = read_json(parser)
+// If the text isn't JSON, the error says where: "expected `:` at line 2, column 8".
+pub fn parse(text: string) -> Result<Json, Error> {
+    let parser = new Parser { text: text, at: 0, depth: 0, error: "" }
+    let value = read(parser)
     if (parser.error == "") {
-        skip_json_space(parser)
+        skip_space(parser)
         if (parser.at < text.len) { parser.error = "expected the end" }
     }
-    if (parser.error != "") { -> ParsedJson.Invalid(parser.error, parser.at) }
-    -> ParsedJson.Ok(value)
+    if (parser.error == "") { -> Result.Ok(value) }
+
+    let before = text[:parser.at]
+    let line = 1 + string.count(before, "\n")
+    let column = parser.at - string.last_index_of(before, "\n") // counted in bytes, like the compiler does
+    -> failed(ErrorKind.Invalid, "{parser.error} at line {line}, column {column}")
 }
 
 // The next character, or a NUL at the end. JSON can't contain a NUL, so that is always an error.
-fn json_peek(parser: *JsonParser) -> byte {
+fn peek(parser: *Parser) -> byte {
     if (parser.at >= parser.text.len) { -> '\0' }
     -> parser.text[parser.at]
 }
 
 // Skips `text` if it comes next, and returns whether it did.
-fn json_accept(parser: *JsonParser, text: string) -> bool {
-    if (!starts_with(parser.text[parser.at:], text)) { -> false }
+fn accept(parser: *Parser, text: string) -> bool {
+    if (!string.starts_with(parser.text[parser.at:], text)) { -> false }
     parser.at += text.len
     -> true
 }
 
-fn skip_json_space(parser: *JsonParser) {
+fn skip_space(parser: *Parser) {
     while (true) {
-        let c = json_peek(parser)
+        let c = peek(parser)
         if (c != ' ' && c != '\n' && c != '\r' && c != '\t') { break }
         parser.at += 1
     }
 }
 
 // Every read function leaves an error in the parser if it fails, and its result then means nothing.
-fn read_json(parser: *JsonParser) -> Json {
-    skip_json_space(parser)
-    let c = json_peek(parser)
-    if (c == '"') { -> Json.String(read_json_string(parser)) }
-    if (c == '-' || is_digit(c)) { -> read_json_number(parser) }
-    if (json_accept(parser, "null")) { -> Json.Null }
-    if (json_accept(parser, "true")) { -> Json.Bool(true) }
-    if (json_accept(parser, "false")) { -> Json.Bool(false) }
+fn read(parser: *Parser) -> Json {
+    skip_space(parser)
+    let c = peek(parser)
+    if (c == '"') { -> Json.String(read_string(parser)) }
+    if (c == '-' || string.is_digit(c)) { -> read_number(parser) }
+    if (accept(parser, "null")) { -> Json.Null }
+    if (accept(parser, "true")) { -> Json.Bool(true) }
+    if (accept(parser, "false")) { -> Json.Bool(false) }
     if (c != '[' && c != '{') {
         parser.error = "expected a value"
         -> Json.Null
@@ -237,25 +238,25 @@ fn read_json(parser: *JsonParser) -> Json {
     parser.at += 1
     let result = Json.Null
     if (c == '[') {
-        result = Json.Array(read_json_items(parser))
+        result = Json.Array(read_items(parser))
     } else {
-        result = Json.Object(read_json_entries(parser))
+        result = Json.Object(read_entries(parser))
     }
     parser.depth -= 1
     -> result
 }
 
 // The `[` was already read.
-fn read_json_items(parser: *JsonParser) -> list<Json> {
+fn read_items(parser: *Parser) -> list<Json> {
     let items: list<Json> = []
-    skip_json_space(parser)
-    if (json_accept(parser, "]")) { -> items }
+    skip_space(parser)
+    if (accept(parser, "]")) { -> items }
     while (true) {
-        items.push(read_json(parser))
+        items.push(read(parser))
         if (parser.error != "") { -> items }
-        skip_json_space(parser)
-        if (json_accept(parser, "]")) { -> items }
-        if (!json_accept(parser, ",")) {
+        skip_space(parser)
+        if (accept(parser, "]")) { -> items }
+        if (!accept(parser, ",")) {
             parser.error = "expected `,` or `]`"
             -> items
         }
@@ -263,29 +264,29 @@ fn read_json_items(parser: *JsonParser) -> list<Json> {
 }
 
 // The `{` was already read.
-fn read_json_entries(parser: *JsonParser) -> list<JsonEntry> {
-    let entries: list<JsonEntry> = []
-    skip_json_space(parser)
-    if (json_accept(parser, "}")) { -> entries }
+fn read_entries(parser: *Parser) -> list<Entry> {
+    let entries: list<Entry> = []
+    skip_space(parser)
+    if (accept(parser, "}")) { -> entries }
     while (true) {
-        skip_json_space(parser)
-        if (json_peek(parser) != '"') {
+        skip_space(parser)
+        if (peek(parser) != '"') {
             parser.error = "expected a key in quotes"
             -> entries
         }
-        let key = read_json_string(parser)
+        let key = read_string(parser)
         if (parser.error != "") { -> entries }
-        skip_json_space(parser)
-        if (!json_accept(parser, ":")) {
+        skip_space(parser)
+        if (!accept(parser, ":")) {
             parser.error = "expected `:`"
             -> entries
         }
-        let value = read_json(parser)
+        let value = read(parser)
         if (parser.error != "") { -> entries }
-        entries.push(JsonEntry { key: key, value: value })
-        skip_json_space(parser)
-        if (json_accept(parser, "}")) { -> entries }
-        if (!json_accept(parser, ",")) {
+        entries.push(Entry { key: key, value: value })
+        skip_space(parser)
+        if (accept(parser, "}")) { -> entries }
+        if (!accept(parser, ",")) {
             parser.error = "expected `,` or `}`"
             -> entries
         }
@@ -293,42 +294,42 @@ fn read_json_entries(parser: *JsonParser) -> list<JsonEntry> {
 }
 
 // Skips digits. There has to be at least one.
-fn skip_json_digits(parser: *JsonParser) {
-    if (!is_digit(json_peek(parser))) { parser.error = "expected a digit" }
-    while (is_digit(json_peek(parser))) { parser.at += 1 }
+fn skip_digits(parser: *Parser) {
+    if (!string.is_digit(peek(parser))) { parser.error = "expected a digit" }
+    while (string.is_digit(peek(parser))) { parser.at += 1 }
 }
 
-fn read_json_number(parser: *JsonParser) -> Json {
+fn read_number(parser: *Parser) -> Json {
     let start = parser.at
-    json_accept(parser, "-")
+    accept(parser, "-")
     // Nothing can follow a 0 at the start, so the caller rejects numbers like 012.
-    if (!json_accept(parser, "0")) { skip_json_digits(parser) }
+    if (!accept(parser, "0")) { skip_digits(parser) }
     let is_whole = true
-    if (parser.error == "" && json_accept(parser, ".")) {
+    if (parser.error == "" && accept(parser, ".")) {
         is_whole = false
-        skip_json_digits(parser)
+        skip_digits(parser)
     }
-    if (parser.error == "" && (json_accept(parser, "e") || json_accept(parser, "E"))) {
+    if (parser.error == "" && (accept(parser, "e") || accept(parser, "E"))) {
         is_whole = false
-        if (!json_accept(parser, "+")) { json_accept(parser, "-") }
-        skip_json_digits(parser)
+        if (!accept(parser, "+")) { accept(parser, "-") }
+        skip_digits(parser)
     }
 
     let text = parser.text[start:parser.at]
     if (is_whole && text != "-0") {
-        match (parse_int(text)) {
+        match (string.parse_int(text)) {
             Ok(value) { -> Json.Int(value) }
-            Invalid {} // too large
+            Failed(_) {} // too large
         }
     }
     -> Json.Decimal(text)
 }
 
-fn read_json_string(parser: *JsonParser) -> string {
+fn read_string(parser: *Parser) -> string {
     parser.at += 1
     let out: list<byte> = []
     while (true) {
-        let c = json_peek(parser)
+        let c = peek(parser)
         if (parser.at >= parser.text.len) {
             parser.error = "unterminated string"
             -> ""
@@ -338,7 +339,7 @@ fn read_json_string(parser: *JsonParser) -> string {
             -> ""
         }
         if (c == '\\') {
-            append(out, read_json_escape(parser))
+            string.append(out, read_escape(parser))
             if (parser.error != "") { -> "" }
             continue
         }
@@ -348,37 +349,37 @@ fn read_json_string(parser: *JsonParser) -> string {
     }
 }
 
-fn read_json_escape(parser: *JsonParser) -> string {
-    if (json_accept(parser, "\\u")) {
-        let code = read_json_hex(parser)
+fn read_escape(parser: *Parser) -> string {
+    if (accept(parser, "\\u")) {
+        let code = read_hex(parser)
         // Characters above U+FFFF are written as two escapes: a high surrogate, then a low one.
-        if (code >= 55296 && code < 56320 && json_accept(parser, "\\u")) {
-            let low = read_json_hex(parser)
+        if (code >= 55296 && code < 56320 && accept(parser, "\\u")) {
+            let low = read_hex(parser)
             if (low >= 56320 && low < 57344) {
-                -> utf8_encode(65536 + (code - 55296) * 1024 + low - 56320)
+                -> string.utf8_encode(65536 + (code - 55296) * 1024 + low - 56320)
             }
             // They don't belong together, so the first isn't a character.
-            -> utf8_encode(code) + utf8_encode(low)
+            -> string.utf8_encode(code) + string.utf8_encode(low)
         }
-        -> utf8_encode(code)
+        -> string.utf8_encode(code)
     }
-    if (json_accept(parser, "\\n")) { -> "\n" }
-    if (json_accept(parser, "\\t")) { -> "\t" }
-    if (json_accept(parser, "\\r")) { -> "\r" }
-    if (json_accept(parser, "\\b")) { -> string(byte(8)) }
-    if (json_accept(parser, "\\f")) { -> string(byte(12)) }
-    if (json_accept(parser, "\\\"")) { -> "\"" }
-    if (json_accept(parser, "\\\\")) { -> "\\" }
-    if (json_accept(parser, "\\/")) { -> "/" }
+    if (accept(parser, "\\n")) { -> "\n" }
+    if (accept(parser, "\\t")) { -> "\t" }
+    if (accept(parser, "\\r")) { -> "\r" }
+    if (accept(parser, "\\b")) { -> string(byte(8)) }
+    if (accept(parser, "\\f")) { -> string(byte(12)) }
+    if (accept(parser, "\\\"")) { -> "\"" }
+    if (accept(parser, "\\\\")) { -> "\\" }
+    if (accept(parser, "\\/")) { -> "/" }
     parser.error = "unknown escape"
     -> ""
 }
 
 // Reads the four digits of a `\u` escape.
-fn read_json_hex(parser: *JsonParser) -> int {
+fn read_hex(parser: *Parser) -> int {
     let value = 0
     for (i in 0..4) {
-        let digit = digit_value(json_peek(parser))
+        let digit = format.digit_value(peek(parser))
         if (digit < 0 || digit > 15) {
             parser.error = "expected four hexadecimal digits"
             -> 0

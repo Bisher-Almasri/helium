@@ -1,0 +1,58 @@
+//! out: ok: 3
+//! out: failed: 3 is odd
+//! out: failed: 5 is odd
+//! out: fine
+//! out: 5 is odd
+//! out: 2
+//! out: 5
+//! err: error: 5 is odd
+//! exit: 1
+
+use "lib/result.he" { Result }
+
+struct Nothing {}
+
+fn half(x: int) -> Result<int, string> {
+    if (x % 2 != 0) { -> Result.Failed("{x} is odd") }
+    -> Result.Ok(x / 2)
+}
+
+fn quarter(x: int) -> Result<int, string> = Result.Ok(half(half(x)?)?)
+
+fn check(x: int) -> Result<Nothing, string> {
+    quarter(x)?
+    -> Result.Ok(Nothing {})
+}
+
+// Another type of value, and a generic function
+fn all<T, U>(xs: list<T>, f: func(T) -> Result<U, string>) -> Result<list<U>, string> {
+    let result: list<U> = []
+    for (x in xs) { result.push(f(x)?) }
+    -> Result.Ok(result)
+}
+
+fn show(result: Result<int, string>) -> string {
+    match (result) {
+        Ok(value) { -> "ok: {value}" }
+        Failed(error) { -> "failed: {error}" }
+    }
+}
+
+println(show(quarter(12)))
+println(show(quarter(6)))
+println(show(quarter(5)))
+match (check(8)) {
+    Ok { println("fine") }
+    Failed(error) { println(error) }
+}
+match (all([2, 4, 5, 7], half)) {
+    Ok(halves) { println(halves.len) }
+    Failed(error) { println(error) }
+}
+println(all([2, 4], half)?.len)
+let _ = half(3) // ignored on purpose
+
+// At the top level, an error ends the program.
+println(half(10)?)
+println(half(half(10)?)?)
+println("not reached")

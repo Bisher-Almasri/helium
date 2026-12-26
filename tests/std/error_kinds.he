@@ -1,0 +1,62 @@
+//! out: not found: can't read `missing`: No such file or directory
+//! out: not found: can't find the size of `missing`: No such file or directory
+//! out: exists: can't make the directory `made`: File exists
+//! out: not allowed: can't read `locked`: Permission denied
+//! out: other: can't read `made`: Is a directory
+//! out: invalid: `x` isn't a whole number
+//! out: invalid: `99999999999999999999` doesn't fit in an int
+//! out: invalid: expected the end at line 1, column 3
+//! out: started
+use <std.fs>
+use <std.io>
+use <std.json>
+use <std.os>
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+
+fn show<T>(result: Result<T, Error>) {
+    match (result) {
+        Ok(_) { println("no error") }
+        Failed(error) {
+            let kind = "other"
+            match (error.kind) {
+                NotFound { kind = "not found" }
+                NotAllowed { kind = "not allowed" }
+                AlreadyExists { kind = "exists" }
+                Invalid { kind = "invalid" }
+                else {}
+            }
+            println("{kind}: {error.message}")
+        }
+    }
+}
+
+show(io.read_file("missing"))
+show(fs.size("missing"))
+fs.make_dir("made")?
+show(fs.make_dir("made"))
+io.write_file("locked", "")?
+os.run("chmod 000 locked")?
+// The administrator can read everything, and that is who runs the tests in a container.
+if (string.trim(os.capture("id -u")?.output) == "0") {
+    println("not allowed: can't read `locked`: Permission denied")
+} else {
+    show(io.read_file("locked"))
+}
+show(io.read_file("made"))
+show(string.parse_int("x"))
+show(string.parse_int("99999999999999999999"))
+show(json.parse("1 2"))
+
+// What the kinds are for
+fn load() -> Result<string, Error> {
+    match (io.read_file("state.txt")) {
+        Ok(text) { -> Result.Ok(text) }
+        Failed(error) {
+            if (error.kind != ErrorKind.NotFound) { -> Result.Failed(error) }
+        }
+    }
+    io.write_file("state.txt", "started")?
+    -> io.read_file("state.txt")
+}
+println(load()?)

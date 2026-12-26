@@ -118,7 +118,7 @@ const_errors.he:25:1 expression
       const_errors.he:25:9 name C
       const_errors.he:25:13 name E
 === types
-const_errors.he:12:7: error: the value of `A` depends on itself
+const_errors.he:12:7: error: the value of `A` depends on itself, through `B` at const_errors.he:13:7
   12 | const A = B + 1
      |       ^
 const_errors.he:14:11: error: this isn't constant; it has to be known when the program is compiled

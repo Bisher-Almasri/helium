@@ -1,0 +1,4 @@
+use "circular.he"
+
+pub const B = circular.A * 2
+pub struct Right { left: circular.Left }

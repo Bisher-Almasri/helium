@@ -1,44 +1,73 @@
+//! out: can't find the size of `root`: it is a directory
+//! out: can't find the size of `missing`: No such file or directory
 //! out: a.txt|b.txt|dir|link
 //! out: root/a.txt|root/b.txt|root/dir/deep/c.txt|root/link
-use <std.assert>
+//! out: can't read the directory `missing`: No such file or directory
+//! out: can't read the directory `missing`: No such file or directory
+//! out: can't make the directory `root`: File exists
+//! out: can't make the directory `root/a.txt`: File exists
+//! out: can't read `missing`: No such file or directory
+//! out: can't write `missing/x`: No such file or directory
+//! out: can't move `missing` to `x`: No such file or directory
+//! out: can't delete `missing`: No such file or directory
+//! out: can't delete `root/a.txt`: Not a directory
+
+use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.fs>
-assert_bool(make_dir("root"), true)
-assert_bool(make_dir("root"), false)
-assert_bool(make_dirs("root/dir/deep"), true)
-assert_bool(make_dirs("root/dir/deep"), true)
-write_file("root/a.txt", "12345")
-assert_bool(make_dirs("root/a.txt/x"), false)
-assert_bool(copy_file("root/a.txt", "root/b.txt"), true)
-assert_bool(copy_file("root/missing", "root/x"), false)
-write_file("c.txt", "")
-assert_bool(move_file("c.txt", "root/dir/deep/c.txt"), true)
-assert_bool(exists("c.txt"), false)
-run("ln -s dir root/link")
+use <std.io>
+use <std.os>
+use <std.result> { Error, Result }
+use <std.string>
 
-assert_bool(is_dir("root") && !is_file("root") && is_dir("root/link"), true)
-assert_bool(is_file("root/a.txt") && !is_dir("root/a.txt"), true)
-assert_bool(is_link("root/link") && !is_link("root") && !is_link("missing"), true)
-assert_bool(is_dir("") || is_file("missing"), false)
-assert_int(file_size("root/a.txt"), 5)
-assert_int(file_size("root"), -1)
-assert_int(file_size("missing"), -1)
-
-match (list_dir("root")) {
-    Ok(names) { println(join(names, "|")) }
-    Failed { println("failed") }
+fn show<T>(result: Result<T, Error>) {
+    match (result) {
+        Ok(_) { println("no error") }
+        Failed(error) { println(error.message) }
+    }
 }
-match (list_dir("missing")) { Ok(_) { println("found") } Failed {} }
-println(join(list_files("root"), "|"))
+
+assert_bool(fs.make_dir("root").is_ok(), true)
+assert_bool(fs.make_dir("root").is_ok(), false)
+assert_bool(fs.make_dirs("root/dir/deep").is_ok(), true)
+assert_bool(fs.make_dirs("root/dir/deep").is_ok(), true)
+io.write_file("root/a.txt", "12345")?
+assert_bool(fs.make_dirs("root/a.txt/x").is_ok(), false)
+assert_bool(fs.copy("root/a.txt", "root/b.txt").is_ok(), true)
+assert_bool(fs.copy("root/missing", "root/x").is_ok(), false)
+io.write_file("c.txt", "")?
+assert_bool(fs.move("c.txt", "root/dir/deep/c.txt").is_ok(), true)
+assert_bool(fs.exists("c.txt"), false)
+os.run("ln -s dir root/link")?
+
+assert_bool(fs.is_dir("root") && !fs.is_file("root") && fs.is_dir("root/link"), true)
+assert_bool(fs.is_file("root/a.txt") && !fs.is_dir("root/a.txt"), true)
+assert_bool(fs.is_link("root/link") && !fs.is_link("root") && !fs.is_link("missing"), true)
+assert_bool(fs.is_dir("") || fs.is_file("missing"), false)
+assert_int(fs.size("root/a.txt")?, 5)
+show(fs.size("root"))
+show(fs.size("missing"))
+
+println(string.join(fs.list_dir("root")?, "|"))
+println(string.join(fs.list_files("root")?, "|"))
+show(fs.list_dir("missing"))
+show(fs.list_files("missing"))
+show(fs.make_dir("root"))
+show(fs.make_dirs("root/a.txt/x"))
+show(fs.copy("missing", "x"))
+show(fs.copy("root/a.txt", "missing/x"))
+show(fs.move("missing", "x"))
+show(fs.delete("missing"))
+show(fs.delete_dir("root/a.txt"))
 
 // The longest name that is allowed
-let long = repeat("x", 255)
-make_dir("long")
-write_file("long/" + long, "")
-assert_string(list_files("long")[0], "long/" + long)
+let long = string.repeat("x", 255)
+fs.make_dir("long")?
+io.write_file("long/" + long, "")?
+assert_string(fs.list_files("long")?[0], "long/" + long)
 
-assert_bool(delete_dir("root"), false)
-assert_bool(delete_file("root/link"), true)
-assert_bool(exists("root/dir/deep/c.txt"), true)
-assert_bool(delete_file("root/dir/deep/c.txt"), true)
-assert_bool(delete_dir("root/dir/deep"), true)
-assert_bool(delete_file("root/missing"), false)
+assert_bool(fs.delete_dir("root").is_ok(), false)
+assert_bool(fs.delete("root/link").is_ok(), true)
+assert_bool(fs.exists("root/dir/deep/c.txt"), true)
+assert_bool(fs.delete("root/dir/deep/c.txt").is_ok(), true)
+assert_bool(fs.delete_dir("root/dir/deep").is_ok(), true)
+assert_bool(fs.delete("root/missing").is_ok(), false)

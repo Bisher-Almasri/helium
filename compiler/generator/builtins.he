@@ -1,21 +1,20 @@
 // Generates the built-in functions: exit, print and println.
 
-use <std.string>
-use "../tree/tree.he"
-use "expressions.he"
-use "functions.he"
-use "generator.he"
-use "instructions.he"
-use "strings.he"
-use "types.he"
+use "expressions.he" { gen_expr }
+use "functions.he" { declare_c }
+use "generator.he" { Generator }
+use "instructions.he" { emit, emit_value, end_block, extract }
+use "strings.he" { gen_constant }
+use "types.he" { string_type }
+use "../tree/expressions.he" { Expr }
 
-fn gen_exit(g: *Generator, code: string) {
+pub fn gen_exit(g: *Generator, code: string) {
     let c_code = emit_value(g, "trunc i64 " + code + " to i32")
     emit(g, "call void (i32) @exit(i32 " + c_code + ")")
     end_block(g, "unreachable")
 }
 
-fn gen_print(g: *Generator, expr: *Expr, newline: bool) {
+pub fn gen_print(g: *Generator, expr: *Expr, newline: bool) {
     let value = gen_expr(g, expr)
     let end = ""
     if (newline) { end = "\n" }

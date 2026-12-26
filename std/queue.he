@@ -3,22 +3,22 @@
 //
 // Like lists, these are shared when they are copied or passed to a function.
 
-use <std.assert>
+use <std.assert> { panic }
 use <std.list>
 
-struct Queue<T> {
+pub struct Queue<T> {
     incoming: list<T>
     outgoing: list<T> // in reverse, so that the next item is the last one
 }
 
-fn new_queue<T>() -> Queue<T> = Queue { incoming: [], outgoing: [] }
+pub fn new_queue<T>() -> Queue<T> = Queue { incoming: [], outgoing: [] }
 
-fn Queue.len<T>(self: Queue<T>) -> int = self.incoming.len + self.outgoing.len
+pub fn Queue.len<T>(self: Queue<T>) -> int = self.incoming.len + self.outgoing.len
 
-fn Queue.push<T>(self: Queue<T>, item: T) = self.incoming.push(item)
+pub fn Queue.push<T>(self: Queue<T>, item: T) = self.incoming.push(item)
 
 // Takes out the oldest item. The queue can't be empty.
-fn Queue.pop<T>(self: Queue<T>) -> T {
+pub fn Queue.pop<T>(self: Queue<T>) -> T {
     if (self.len() == 0) { panic("Queue.pop: the queue is empty") }
     if (self.outgoing.len == 0) {
         while (self.incoming.len > 0) { self.outgoing.push(self.incoming.pop()) }
@@ -30,17 +30,17 @@ fn Queue.pop<T>(self: Queue<T>) -> T {
 
 // Items come out in order of priority, the lowest number first. If two have the same priority, either
 // may come first.
-struct PriorityQueue<T> {
+pub struct PriorityQueue<T> {
     // A binary heap: the items below `i` are at `2 * i + 1` and `2 * i + 2`, and never go before it.
     priorities: list<int>
     items: list<T>
 }
 
-fn new_priority_queue<T>() -> PriorityQueue<T> = PriorityQueue { priorities: [], items: [] }
+pub fn new_priority_queue<T>() -> PriorityQueue<T> = PriorityQueue { priorities: [], items: [] }
 
-fn PriorityQueue.len<T>(self: PriorityQueue<T>) -> int = self.items.len
+pub fn PriorityQueue.len<T>(self: PriorityQueue<T>) -> int = self.items.len
 
-fn PriorityQueue.push<T>(self: PriorityQueue<T>, priority: int, item: T) {
+pub fn PriorityQueue.push<T>(self: PriorityQueue<T>, priority: int, item: T) {
     self.priorities.push(priority)
     self.items.push(item)
     let i = self.items.len - 1
@@ -53,13 +53,13 @@ fn PriorityQueue.push<T>(self: PriorityQueue<T>, priority: int, item: T) {
 }
 
 // The lowest priority number in the queue, which can't be empty.
-fn PriorityQueue.next<T>(self: PriorityQueue<T>) -> int {
+pub fn PriorityQueue.next<T>(self: PriorityQueue<T>) -> int {
     if (self.items.len == 0) { panic("PriorityQueue.next: the queue is empty") }
     -> self.priorities[0]
 }
 
 // Takes out the item with the lowest priority number. The queue can't be empty.
-fn PriorityQueue.pop<T>(self: PriorityQueue<T>) -> T {
+pub fn PriorityQueue.pop<T>(self: PriorityQueue<T>) -> T {
     if (self.items.len == 0) { panic("PriorityQueue.pop: the queue is empty") }
     self.swap(0, self.items.len - 1)
     let item = self.items.pop()
@@ -79,6 +79,6 @@ fn PriorityQueue.pop<T>(self: PriorityQueue<T>) -> T {
 }
 
 fn PriorityQueue.swap<T>(self: PriorityQueue<T>, a: int, b: int) {
-    swap_items(self.priorities, a, b)
-    swap_items(self.items, a, b)
+    list.swap(self.priorities, a, b)
+    list.swap(self.items, a, b)
 }

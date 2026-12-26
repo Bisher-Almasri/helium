@@ -1,14 +1,14 @@
 // Generates checks that stop the program with an error while it runs.
 
-use "../errors.he"
-use "builtins.he"
-use "functions.he"
-use "generator.he"
-use "instructions.he"
-use "strings.he"
+use "../errors.he" { Loc, show_loc }
+use "builtins.he" { gen_exit }
+use "functions.he" { declare_c }
+use "generator.he" { Generator }
+use "instructions.he" { branch, emit, emit_value, end_block, new_label, start_block }
+use "strings.he" { gen_constant }
 
 // Stops the program with an error if `ok` is false. `message` is a printf format for `args`, which are ints.
-fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string>) {
+pub fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string>) {
     let fail_label = new_label(g, "fail")
     let ok_label = new_label(g, "ok")
     branch(g, ok, ok_label, fail_label)
@@ -21,16 +21,29 @@ fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string
         call += ", i64 " + arg
     }
     emit(g, call + ")")
+    if (g.has_traces) { emit(g, "call void () @helium_trace()") }
     gen_exit(g, "1")
 
     start_block(g, ok_label)
 }
 
-fn check_not_null(g: *Generator, pointer: string, loc: Loc) {
+// Stops the program if the result of `op` didn't fit in an int. Arithmetic is everywhere, so this has to be short.
+pub fn check_fits(g: *Generator, is_too_large: string, op: string, loc: Loc) {
+    let fail_label = new_label(g, "overflow")
+    let ok_label = new_label(g, "fits")
+    branch(g, is_too_large, fail_label, ok_label)
+
+    start_block(g, fail_label)
+    emit(g, "call void @helium.overflow(ptr " + gen_constant(g, show_loc(loc)) + ", ptr " + gen_constant(g, op) + ")")
+    end_block(g, "unreachable")
+    start_block(g, ok_label)
+}
+
+pub fn check_not_null(g: *Generator, pointer: string, loc: Loc) {
     check(g, emit_value(g, "icmp ne ptr " + pointer + ", null"), loc, "null pointer", [])
 }
 
-fn check_index(g: *Generator, index: string, length: string, loc: Loc) {
+pub fn check_index(g: *Generator, index: string, length: string, loc: Loc) {
     // As an unsigned number, a negative index is larger than any length.
     let ok = emit_value(g, "icmp ult i64 " + index + ", " + length)
     check(g, ok, loc, "index %lld is out of range (the length is %lld)", [index, length])

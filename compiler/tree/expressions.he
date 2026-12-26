@@ -1,25 +1,25 @@
 // Expressions, and the variables they refer to.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "declarations.he"
-use "types.he"
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Tok, Token }
+use "declarations.he" { ConstDecl, Function, Module, Variant }
+use "types.he" { Type, TypeKind }
 
 // One declared variable or parameter. The checker links every use of a name to its Variable, so the
 // generator never has to look names up.
-struct Variable {
+pub struct Variable {
     name: string
     type: *Type
     slot: string // the address it is stored at; filled in by the generator
 }
 
-struct Expr {
+pub struct Expr {
     loc: Loc
     kind: ExprKind
     type: *Type // filled in by the checker
 }
 
-enum ExprKind {
+pub enum ExprKind {
     Int(value: int)
     Byte(value: byte)
     Bool(value: bool)
@@ -36,11 +36,13 @@ enum ExprKind {
     List(items: list<*Expr>)
     Struct(node: *StructExpr)
     New(value: *Expr)
+    Try(value: *Expr, loc: Loc) // value?, where `loc` is that of the `?`
     Unary(op: Tok, operand: *Expr) // `-`, `!` or `*`
     Binary(op: Token, lhs: *Expr, rhs: *Expr)
 }
 
-struct NameExpr {
+pub struct NameExpr {
+    module: *Module // the one that it is in, for `math.max`; null for a name without a dot
     name: string
     // Filled in by the checker. Exactly one is set, unless this is the name of an enum.
     variable: *Variable
@@ -49,14 +51,14 @@ struct NameExpr {
     type_args: list<*Type> // what the type parameters of the function stand for
 }
 
-// base.name
-struct FieldExpr {
+// base.name. The checker turns this into a Name if the base is a module.
+pub struct FieldExpr {
     base: *Expr
     name: Token
     kind: FieldKind // filled in by the checker
 }
 
-enum FieldKind {
+pub enum FieldKind {
     StructField(index: int)    // through a pointer, if that is what the base is
     Length                     // of a string or list
     Data                       // the `ptr` of a string
@@ -64,7 +66,7 @@ enum FieldKind {
     Method                     // the callee of a call to one
 }
 
-struct CallExpr {
+pub struct CallExpr {
     callee: *Expr
     args: list<*Expr>
     // Filled in by the checker
@@ -73,7 +75,7 @@ struct CallExpr {
 }
 
 // Everything but Function has a Field as its callee.
-enum CallKind {
+pub enum CallKind {
     Function
     Variant // Enum.Variant(...)
     Push    // list.push(...)
@@ -82,25 +84,25 @@ enum CallKind {
 }
 
 // Name { field: value }
-struct StructExpr {
+pub struct StructExpr {
     type: *Type
     fields: list<StructExprField>
 }
 
-struct StructExprField {
+pub struct StructExprField {
     name: Token
     value: *Expr
     index: int // filled in by the checker
 }
 
-fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
+pub fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
 
-fn new_name(name: Token) -> *Expr =
-    new_expr(name.loc, ExprKind.Name(new NameExpr { name: name.value, variable: null, constant: null, function: null, type_args: [] }))
+pub fn new_name(name: Token) -> *Expr =
+    new_expr(name.loc, ExprKind.Name(new NameExpr { module: null, name: name.value, variable: null, constant: null, function: null, type_args: [] }))
 
 // Whether an expression refers to a place in memory, and so can be assigned to. Only works once the
 // checker has seen it.
-fn is_addressable(expr: *Expr) -> bool {
+pub fn is_addressable(expr: *Expr) -> bool {
     match (expr.kind) {
         Name(node) { -> node.variable != null }
         Unary(op, _) { -> op == Tok.Star }

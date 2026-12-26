@@ -13,9 +13,10 @@ Each test says what it expects in comments:
     //! error: 4:7: message the compiler must reject the file with this error at line 4, column 7
                             (or `file.he:4:7: message`, if the error is in another file).
                             Repeat it for more errors, in the order they are shown
+    //! warning: 4:7: message   the same for a warning, but the program still has to run
     //! shown:   2 | x      a line below an error, which shows the source. Either list all of them, or none
 
-A test passes only if its output matches exactly and compiling it prints no warnings.
+A test passes only if its output matches exactly and compiling it prints only the warnings that are listed.
 
 A test is compiled as program.he in an empty directory, next to a copy of the `lib` directory beside
 it, if there is one. Files in `lib` aren't tests themselves.
@@ -42,7 +43,8 @@ class Test:
     def __init__(self, source, directory=None):
         self.source = source
         self.directory = directory
-        self.out, self.err, self.code, self.args, self.input, self.errors, self.shown = "", "", 0, [], "", [], []
+        self.out, self.err, self.code, self.args, self.input = "", "", 0, [], ""
+        self.errors, self.warnings, self.shown = [], [], []
         for line in source.splitlines():
             if not line.startswith("//! "):
                 continue
@@ -58,8 +60,10 @@ class Test:
                 self.args = value.split()
             elif key == "in":
                 self.input += value + "\n"
-            elif key == "error":
-                self.errors.append(value if re.match(r"\S+\.he:", value) else f"program.he:{value}")
+            elif key in ("error", "warning"):
+                value = value if re.match(r"\S+\.he:", value) else f"program.he:{value}"
+                value = re.sub(r"^(.+?:\d+:\d+): ", rf"\1: {key}: ", value)
+                (self.errors if key == "error" else self.warnings).append(value)
             elif key == "shown":
                 self.shown.append(value)
             else:
@@ -68,6 +72,11 @@ class Test:
 
 def run(command, cwd, stdin=""):
     return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT)
+
+
+def messages(stderr):
+    """The errors and warnings, without the source lines that are shown below each of them. Those start with spaces."""
+    return [line for line in stderr.splitlines() if not line.startswith("  ")]
 
 
 def check(compiler, test):
@@ -80,16 +89,15 @@ def check(compiler, test):
             compiled = run([compiler, "program.he"], directory)
             if test.errors:
                 # The locations are checked too. A crash has no message, so it can't pass.
-                want = [re.sub(r"^(.+?:\d+:\d+): ", r"\1: error: ", error) for error in test.errors]
-                # Leave out the source lines that are shown below each error, which start with spaces.
-                got = [line for line in compiled.stderr.splitlines() if not line.startswith("  ")]
+                got = messages(compiled.stderr)
+                want = test.errors
                 if compiled.returncode != 1 or got != want:
                     return "expected errors:\n" + "\n".join(want) + f"\ngot ({compiled.returncode}):\n{compiled.stderr}"
                 shown = [line for line in compiled.stderr.splitlines() if line.startswith("  ")]
                 if test.shown and shown != test.shown:
                     return "expected to show:\n" + "\n".join(test.shown) + "\ngot:\n" + "\n".join(shown)
                 return None
-            if compiled.returncode != 0 or compiled.stderr:
+            if compiled.returncode != 0 or messages(compiled.stderr) != test.warnings:
                 return f"compiler returned {compiled.returncode}:\n{compiled.stderr}"
 
             ran = run([str(Path(directory, "program")), *test.args], directory, test.input)
@@ -114,14 +122,14 @@ def main():
     tests = {
         str(path.relative_to(TESTS).with_suffix("")): Test(path.read_text(), path.parent)
         for path in TESTS.rglob("*.he")
-        if path.parent.name != "lib"
+        if "lib" not in path.relative_to(TESTS).parts
     }
     tests |= {name: Test(source) for name, source in GENERATED.items()}
 
     # The example reads real files, so check it against one with known contents.
     test = Test((TESTS.parent / "examples/wc.he").read_text(), TESTS / "modules")
     test.args = ["lib/words.txt", "lib/missing.txt"]
-    test.out, test.err, test.code = "3 7 41 lib/words.txt\n", "wc: can't read lib/missing.txt\n", 1
+    test.out, test.err, test.code = "3 7 41 lib/words.txt\n", "wc: can't read `lib/missing.txt`: No such file or directory\n", 1
     tests["examples/wc"] = test
 
     test = Test((TESTS.parent / "examples/top_words.he").read_text())

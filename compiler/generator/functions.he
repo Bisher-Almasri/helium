@@ -1,17 +1,22 @@
 // Generates functions, and the ones that call C.
 
-use <std.map>
 use <std.string>
-use "../errors.he"
-use "../tree/tree.he"
-use "generator.he"
-use "instructions.he"
-use "statements.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { report, stop_if_errors }
+use "generator.he" { Copy, Generator }
+use "instructions.he" {
+    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, load,
+    start_function, store
+}
+use "statements.he" { gen_return, gen_stmts }
+use "strings.he" { gen_c_string, gen_constant, gen_string_from_c }
+use "types.he" { global_name, llvm_type }
+use "../tree/declarations.he" { Function, full_name }
+use "../tree/types.he" { Type, TypeKind, is_huge, substitute_all }
 
-fn gen_function(g: *Generator, function: *Function) {
+pub fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
+    g.function = function
+    gen_frame(g)
     for (i, param in function.params) {
         create_variable(g, param.variable, "%arg." + string(i))
     }
@@ -24,12 +29,32 @@ fn gen_function(g: *Generator, function: *Function) {
 
     if (!g.is_ended) {
         if (function.ret.kind == TypeKind.Void) {
-            end_block(g, "ret void")
+            gen_leave(g, "ret void")
         } else {
             end_block(g, "unreachable") // the checker made sure we can't get here
         }
     }
     finish_function(g, helium_signature(g, function))
+}
+
+// Adds the current function to the list of the ones that are running, which is what a trace shows. Each has a
+// %helium.frame, which links to the one of its caller.
+pub fn gen_frame(g: *Generator) {
+    if (!g.has_traces) { -> }
+    let name = ""
+    if (g.function) { name = ", in `{full_name(g.function)}`" }
+    g.caller = load(g, "ptr", "@helium.top_frame")
+    g.frame = allocate(g, "%helium.frame")
+    store(g, "%helium.frame", "zeroinitializer", g.frame)
+    store(g, "ptr", g.caller, g.frame)
+    store(g, "ptr", gen_constant(g, name), field_address(g, "%helium.frame", g.frame, 1))
+    store(g, "ptr", g.frame, "@helium.top_frame")
+}
+
+// Returns from the current function.
+pub fn gen_leave(g: *Generator, ret: string) {
+    if (g.has_traces) { store(g, "ptr", g.caller, "@helium.top_frame") }
+    end_block(g, ret)
 }
 
 // The prefix keeps Helium functions from clashing with C ones, such as `main`.
@@ -39,15 +64,15 @@ fn helium_signature(g: *Generator, function: *Function) -> string {
     for (i, type in types) {
         params.push(llvm_type(g, type) + " %arg." + string(i))
     }
-    -> "define internal " + llvm_type(g, function.type.ret) + " @" + function_name(function, g.bindings.types) + "(" + join(params, ", ") + ")"
+    -> "define internal " + llvm_type(g, function.type.ret) + " @" + function_name(function, g.bindings.types) + "(" + string.join(params, ", ") + ")"
 }
 
 fn function_name(function: *Function, type_args: list<*Type>) -> string =
-    global_name("he." + full_name(function), type_args)
+    global_name("he." + function.module.name + "." + full_name(function), type_args)
 
 // The name of a function, to call it or use it as a value. For a generic one, `type_args` are the types that
 // it is used with, and this makes sure that there will be a copy for them.
-fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) -> string {
+pub fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) -> string {
     let args = substitute_all(type_args, g.bindings)
     if (args.len == 0) { -> "@" + function_name(function, args) }
 
@@ -70,7 +95,7 @@ fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) -> s
 
 // Generates a Helium function that calls the C one, so that the rest of the generator can treat both kinds
 // the same.
-fn gen_extern_function(g: *Generator, function: *Function) {
+pub fn gen_extern_function(g: *Generator, function: *Function) {
     start_function(g)
     let args: list<string> = []
     let types: list<string> = []
@@ -85,10 +110,10 @@ fn gen_extern_function(g: *Generator, function: *Function) {
 
     let ret = function.ret
     let name = function.name.value
-    let signature = c_type(g, ret) + " (" + join(types, ", ") + ")"
-    declare_c(g, name, c_type(g, ret), join(types, ", "))
+    let signature = c_type(g, ret) + " (" + string.join(types, ", ") + ")"
+    declare_c(g, name, c_type(g, ret), string.join(types, ", "))
     // The attribute comes before the type here, but after it in the arguments.
-    let call = "call" + c_extension(ret) + " " + signature + " @" + name + "(" + join(args, ", ") + ")"
+    let call = "call" + c_extension(ret) + " " + signature + " @" + name + "(" + string.join(args, ", ") + ")"
 
     if (ret.kind == TypeKind.Void) {
         emit(g, call)
@@ -116,6 +141,6 @@ fn c_extension(type: *Type) -> string {
 
 // Declares a C function, unless that was already done. Another type is fine then, since every call says which
 // one it uses.
-fn declare_c(g: *Generator, name: string, ret: string, params: string) {
-    if (g.declared.add(name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
+pub fn declare_c(g: *Generator, name: string, ret: string, params: string) {
+    if (g.declared.add(name)) { string.append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
 }

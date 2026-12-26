@@ -1,28 +1,95 @@
 === tokens
-conflict.he:2:1 `use` newline
-conflict.he:2:5 string literal "lib/shapes.he"
-conflict.he:3:1 `fn` newline
-conflict.he:3:4 identifier "area"
-conflict.he:3:8 `(`
-conflict.he:3:9 `)`
-conflict.he:3:11 `{`
-conflict.he:3:12 `}`
-conflict.he:4:1 end of file newline
+conflict.he:4:1 `use` newline
+conflict.he:4:5 string literal "lib/shapes.he"
+conflict.he:6:1 `fn` newline
+conflict.he:6:4 identifier "area"
+conflict.he:6:8 `(`
+conflict.he:6:9 `)`
+conflict.he:6:11 `->`
+conflict.he:6:14 `string`
+conflict.he:6:21 `=`
+conflict.he:6:23 string literal "mine"
+conflict.he:8:1 `println` newline
+conflict.he:8:8 `(`
+conflict.he:8:9 identifier "area"
+conflict.he:8:13 `(`
+conflict.he:8:14 `)`
+conflict.he:8:15 `)`
+conflict.he:9:1 `println` newline
+conflict.he:9:8 `(`
+conflict.he:9:9 identifier "shapes"
+conflict.he:9:15 `.`
+conflict.he:9:16 identifier "area"
+conflict.he:9:20 `(`
+conflict.he:9:21 identifier "shapes"
+conflict.he:9:27 `.`
+conflict.he:9:28 identifier "Rect"
+conflict.he:9:33 `{`
+conflict.he:9:35 identifier "width"
+conflict.he:9:40 `:`
+conflict.he:9:42 int literal "2"
+conflict.he:9:43 `,`
+conflict.he:9:45 identifier "height"
+conflict.he:9:51 `:`
+conflict.he:9:53 int literal "3"
+conflict.he:9:55 `}`
+conflict.he:9:56 `)`
+conflict.he:9:57 `)`
+conflict.he:10:1 end of file newline
 === tree
-lib/shapes.he:1:8 struct Rect
+conflict.he:6:4 fn area
+  conflict.he:6:4 returns string
+  conflict.he:6:23 string "mine"
+lib/shapes.he:1:12 struct Rect
   lib/shapes.he:2:5 field width: int
   lib/shapes.he:3:5 field height: int
-conflict.he:3:4 fn area
-  conflict.he:3:4 returns void
-lib/shapes.he:6:4 fn area
-  lib/shapes.he:6:9 param rect: Rect
-  lib/shapes.he:6:4 returns int
-  lib/shapes.he:6:30 binary `*` at lib/shapes.he:6:41
-    lib/shapes.he:6:30 field width
-      lib/shapes.he:6:30 name rect
-    lib/shapes.he:6:43 field height
-      lib/shapes.he:6:43 name rect
+lib/shapes.he:6:8 pub fn area
+  lib/shapes.he:6:13 param rect: Rect
+  lib/shapes.he:6:8 returns int
+  lib/shapes.he:6:34 binary `*` at lib/shapes.he:6:45
+    lib/shapes.he:6:34 field width
+      lib/shapes.he:6:34 name rect
+    lib/shapes.he:6:47 field height
+      lib/shapes.he:6:47 name rect
+conflict.he:8:1 expression
+  conflict.he:8:1 builtin `println`
+    conflict.he:8:9 call
+      conflict.he:8:9 name area
+conflict.he:9:1 expression
+  conflict.he:9:1 builtin `println`
+    conflict.he:9:9 call
+      conflict.he:9:9 field area
+        conflict.he:9:9 name shapes
+      conflict.he:9:28 struct Rect
+        conflict.he:9:35 set width
+          conflict.he:9:42 int 2
+        conflict.he:9:45 set height
+          conflict.he:9:53 int 3
 === types
-lib/shapes.he:6:4: error: function `area` is already declared at conflict.he:3:4
-  6 | fn area(rect: Rect) -> int = rect.width * rect.height
-    |    ^
+conflict.he:6:4 fn area
+  conflict.he:6:4 returns string
+  conflict.he:6:23 string "mine" : string
+lib/shapes.he:1:12 struct Rect
+  lib/shapes.he:2:5 field width: int
+  lib/shapes.he:3:5 field height: int
+lib/shapes.he:6:8 pub fn area
+  lib/shapes.he:6:13 param rect: Rect
+  lib/shapes.he:6:8 returns int
+  lib/shapes.he:6:34 binary `*` at lib/shapes.he:6:45 : int
+    lib/shapes.he:6:34 field width (field 0) : int
+      lib/shapes.he:6:34 name rect (variable) : Rect
+    lib/shapes.he:6:47 field height (field 1) : int
+      lib/shapes.he:6:47 name rect (variable) : Rect
+conflict.he:8:1 expression
+  conflict.he:8:1 builtin `println` : void
+    conflict.he:8:9 call (function) : string
+      conflict.he:8:9 name area (function) : func() -> string
+conflict.he:9:1 expression
+  conflict.he:9:1 builtin `println` : void
+    conflict.he:9:9 call (function) : int
+      conflict.he:9:9 name area (function) : func(Rect) -> int
+      conflict.he:9:28 struct Rect : Rect
+        conflict.he:9:35 set width (0)
+          conflict.he:9:42 int 2 : int
+        conflict.he:9:45 set height (1)
+          conflict.he:9:53 int 3 : int

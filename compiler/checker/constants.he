@@ -1,51 +1,47 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
-use <std.map>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "declarations.he"
-use "expressions.he"
-use "names.he"
-
-fn check_consts(c: *Checker) {
-    let decls = c.program.consts
-    for (decl in decls) {
-        let name = decl.name
-        let first = find_const(c, name.value)
-        let function = find_function(c, name.value)
-        if (first) {
-            fail_declared_twice(c, "constant", name, first.name)
-        } elif (function) {
-            fail_declared_twice(c, "function", name, function.name)
-        } else {
-            c.consts.set(name.value, decl)
-        }
-    }
-    for (decl in decls) { check_const(c, decl) }
-}
+use <std.math>
+use "checker.he" { Checker, fail }
+use "declarations.he" { show_path }
+use "expressions.he" { check_expr, expect_type }
+use "operators.he" { is_number }
+use "../errors.he" { Loc, internal_error }
+use "../tokens/token.he" { Tok, Token }
+use "../tree/declarations.he" { ConstDecl, Progress }
+use "../tree/expressions.he" { Expr, ExprKind, new_expr }
+use "../tree/types.he" { Type, TypeKind, is_unknown }
 
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
 // another one.
-fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
+pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
     if (decl.progress == Progress.Done) { -> decl.type }
     if (decl.progress == Progress.Busy) {
-        -> fail(c, decl.name.loc, "the value of `" + decl.name.value + "` depends on itself")
+        let path: list<Token> = [] // from this one back to itself
+        let is_between = false
+        for (busy in c.busy_consts) {
+            if (is_between) { path.push(busy.name) }
+            is_between = is_between || busy == decl
+        }
+        -> fail(c, decl.name.loc, "the value of `{decl.name.value}` depends on itself{show_path(path)}")
     }
     decl.progress = Progress.Busy
+    c.busy_consts.push(decl)
+    let outer = c.module
+    c.module = decl.module
 
     let type = check_expr(c, decl.value, decl.type)
     if (decl.type) { expect_type(c, decl.value, decl.type) } else { decl.type = type }
     if (is_unknown(type)) { decl.value = null } else { decl.value = evaluate(c, decl.value) }
     decl.progress = Progress.Done
+    c.busy_consts.pop()
+    c.module = outer
     -> decl.type
 }
 
 // Returns a literal with the value of an expression that was already checked. If it isn't constant, this
 // reports an error and returns null.
-fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
+pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
     match (expr.kind) {
         Int(_) { -> expr }
         Byte(_) { -> expr }
@@ -86,7 +82,9 @@ fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
                 let value = evaluate(c, operand)
                 if (!value) { -> null }
                 if (op == Tok.Not) { -> literal(expr, ExprKind.Bool(!is_true(value))) }
-                -> literal(expr, ExprKind.Int(-int_constant(value)))
+                let x = int_constant(value)
+                if (!math.subtract_fits(0, x)) { -> too_large(c, expr.loc, "-") }
+                -> literal(expr, ExprKind.Int(-x))
             }
         }
         Binary(op, lhs, rhs) {
@@ -119,6 +117,13 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         -> null
     }
     match (op.kind) {
+        Plus { if (!math.add_fits(x, y)) { -> too_large(c, op.loc, "+") } }
+        Minus { if (!math.subtract_fits(x, y)) { -> too_large(c, op.loc, "-") } }
+        Star { if (!math.multiply_fits(x, y)) { -> too_large(c, op.loc, "*") } }
+        Slash { if (y == -1 && !math.subtract_fits(0, x)) { -> too_large(c, op.loc, "/") } }
+        else {}
+    }
+    match (op.kind) {
         Plus { -> literal(expr, ExprKind.Int(x + y)) }
         Minus { -> literal(expr, ExprKind.Int(x - y)) }
         Star { -> literal(expr, ExprKind.Int(x * y)) }
@@ -132,6 +137,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         GreaterEqual { -> literal(expr, ExprKind.Bool(x >= y)) }
         else { internal_error("unknown operator in a constant") }
     }
+    -> null
+}
+
+fn too_large(c: *Checker, loc: Loc, op: string) -> *Expr {
+    fail(c, loc, "the result of `{op}` doesn't fit in an int")
     -> null
 }
 
@@ -172,7 +182,7 @@ fn is_true(expr: *Expr) -> bool {
 }
 
 // Different for each value of the same type. A byte is the same as an int, since those can be compared.
-fn show_constant(expr: *Expr) -> string {
+pub fn show_constant(expr: *Expr) -> string {
     match (expr.kind) {
         String(value) { -> "\"" + value + "\"" }
         Null { -> "null" }

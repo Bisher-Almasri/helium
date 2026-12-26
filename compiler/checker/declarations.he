@@ -1,42 +1,37 @@
 // Checks structs, enums and the signatures of functions.
 
-use <std.map>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "calls.he"
-use "checker.he"
-use "expressions.he"
-use "names.he"
+use <std.map> { Map, Set, string_map, string_set }
+use <std.string>
+use "calls.he" { pointee, type_of_enum, type_of_struct }
+use "checker.he" { Checker, fail }
+use "expressions.he" { show_count }
+use "names.he" { find_enum, find_struct, missing_in, suggest }
+use "../errors.he" { Loc, show_loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { FieldDecl, Function, Module }
+use "../tree/types.he" {
+    Type, TypeKind, TypeParam, bindings_of, is_huge, is_unknown, same_type, show_type, show_type_params,
+    substitute, type_key
+}
 
-fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
+pub fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
     fail(c, name.loc, what + " `" + name.value + "` is already declared at " + show_loc(first.loc))
 }
 
-fn check_type_decls(c: *Checker) {
-    let program = c.program
-    let names: Map<string, Token> = string_map()
-
-    for (decl in program.structs) {
-        add_unique(c, "type", names, decl.name)
-        c.structs.set(decl.name.value, decl)
-        check_unique_fields(c, decl.fields)
-    }
-
-    for (decl in program.enums) {
-        add_unique(c, "type", names, decl.name)
-        c.enums.set(decl.name.value, decl)
-
-        let variant_names: Map<string, Token> = string_map()
-        for (variant in decl.variants) {
-            add_unique(c, "variant", variant_names, variant.name)
-            check_unique_fields(c, variant.fields)
+// Finds the declaration of every struct and enum that the current file names in a type.
+pub fn resolve_types(c: *Checker) {
+    for (type in c.module.named_types) {
+        type.kind = TypeKind.Unknown
+        let module: *Module = null
+        if (type.qualifier != "") {
+            module = c.module.names.modules.get_or(type.qualifier, null)
+            if (!module) {
+                fail(c, type.loc, "no file called `{type.qualifier}` is used here")
+                continue
+            }
         }
-    }
-
-    for (type in program.named_types) {
-        type.struct_decl = find_struct(c, type.name)
-        type.enum_decl = find_enum(c, type.name)
+        type.struct_decl = find_struct(c, module, type.name)
+        type.enum_decl = find_enum(c, module, type.name)
         if (type.struct_decl) {
             type.kind = TypeKind.Struct
             check_type_args(c, type, type.struct_decl.type_params)
@@ -44,14 +39,23 @@ fn check_type_decls(c: *Checker) {
             type.kind = TypeKind.Enum
             check_type_args(c, type, type.enum_decl.type_params)
         } else {
-            type.kind = TypeKind.Unknown
-            fail(c, type.loc, "there is no type named `" + type.name + "`")
+            fail_no_type(c, type.loc, module, type.name)
         }
     }
+}
 
+pub fn fail_no_type(c: *Checker, loc: Loc, module: *Module, name: string) -> *Type {
+    if (module) { -> fail(c, loc, missing_in(module, name)) }
+    -> fail(c, loc, "there is no type named `{name}`{suggest(c, name)}")
+}
+
+// Rejects types that contain themselves.
+pub fn check_sizes(c: *Checker) {
     let finite = string_set()
-    for (decl in program.structs) { check_size(c, with_marked_params(type_of_struct(decl)), finite, []) }
-    for (decl in program.enums) { check_size(c, with_marked_params(type_of_enum(decl)), finite, []) }
+    for (module in c.program.modules) {
+        for (decl in module.structs) { check_size(c, with_marked_params(type_of_struct(decl)), finite, []) }
+        for (decl in module.enums) { check_size(c, with_marked_params(type_of_enum(decl)), finite, []) }
+    }
 }
 
 // check_size compares types by name, so a type parameter `T` mustn't look like a struct called `T`.
@@ -72,14 +76,14 @@ fn check_type_args(c: *Checker, type: *Type, params: list<*TypeParam>) {
 }
 
 // Adds a name to a set of declarations of some kind, or reports an error if it is already there.
-fn add_unique(c: *Checker, what: string, names: Map<string, Token>, name: Token) {
+pub fn add_unique(c: *Checker, what: string, names: Map<string, Token>, name: Token) {
     match (names.get(name.value)) {
         Some(first) { fail_declared_twice(c, what, name, first) }
         None { names.set(name.value, name) }
     }
 }
 
-fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
+pub fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
     let names: Map<string, Token> = string_map()
     for (field in fields) {
         add_unique(c, "field", names, field.name)
@@ -88,25 +92,29 @@ fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
 
 // Reports a struct or enum that contains itself. Going through a pointer or a list is fine. `finite` are the
 // types that are known to be, and `outer` are the ones that this one is in.
-fn check_size(c: *Checker, type: *Type, finite: Set<string>, outer: list<string>) {
+fn check_size(c: *Checker, type: *Type, finite: Set<string>, outer: list<*Type>) {
     if (type.kind != TypeKind.Struct && type.kind != TypeKind.Enum) { -> }
     if (is_infinite(type)) { -> }
     // A generic type can contain itself with ever larger arguments, and never come back to the same type.
     if (is_huge(type)) {
-        fail_infinite(c, type)
+        fail_infinite(c, type, [])
         ->
     }
-    let name = show_type(type)
+    let name = type_key(type)
     if (finite.has(name)) { -> }
 
     let is_repeated = false
-    for (other in outer) { is_repeated = is_repeated || other == name }
+    let between: list<*Type> = [] // it and itself
+    for (other in outer) {
+        if (is_repeated) { between.push(other) }
+        is_repeated = is_repeated || type_key(other) == name
+    }
     if (is_repeated) {
-        fail_infinite(c, type)
+        fail_infinite(c, type, between)
         ->
     }
 
-    outer.push(name)
+    outer.push(type)
     let bindings = bindings_of(type)
     if (type.kind == TypeKind.Struct) {
         for (field in type.struct_decl.fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
@@ -124,20 +132,32 @@ fn is_infinite(type: *Type) -> bool {
     -> type.enum_decl.is_infinite
 }
 
-fn fail_infinite(c: *Checker, type: *Type) {
-    let name = no_token()
-    if (type.kind == TypeKind.Struct) {
-        type.struct_decl.is_infinite = true
-        name = type.struct_decl.name
-    } else {
-        type.enum_decl.is_infinite = true
-        name = type.enum_decl.name
+fn fail_infinite(c: *Checker, type: *Type, between: list<*Type>) {
+    let name = name_of(type)
+    if (type.kind == TypeKind.Struct) { type.struct_decl.is_infinite = true } else { type.enum_decl.is_infinite = true }
+    let path: list<Token> = []
+    for (other in between) {
+        if (name_of(other).loc.file != name.loc.file) { path.push(name_of(other)) }
     }
     c.has_infinite_type = true
-    fail(c, name.loc, "`{name.value}` contains itself, so it would be infinitely large; use a pointer (`*{name.value}`)")
+    fail(c, name.loc, "`{name.value}` contains itself, so it would be infinitely large{show_path(path)}; use a pointer (`*{name.value}`)")
 }
 
-fn check_signature(c: *Checker, function: *Function) {
+// Where a struct or enum is declared
+fn name_of(type: *Type) -> Token {
+    if (type.kind == TypeKind.Struct) { -> type.struct_decl.name }
+    -> type.enum_decl.name
+}
+
+// What something depends on itself through, for an error
+pub fn show_path(names: list<Token>) -> string {
+    if (names.len == 0) { -> "" }
+    let shown: list<string> = []
+    for (name in names) { shown.push("`{name.value}` at {show_loc(name.loc)}") }
+    -> ", through " + string.join(shown, ", ")
+}
+
+pub fn check_signature(c: *Checker, function: *Function) {
     if (function.receiver.value != "") { check_method(c, function) }
     if (!function.is_extern) { -> }
     for (param in function.params) {
@@ -153,7 +173,7 @@ fn check_c_type(c: *Checker, loc: Loc, type: *Type) {
 }
 
 // Several files may declare the same C function, as long as they agree on it.
-fn is_same_extern(a: *Function, b: *Function) -> bool {
+pub fn is_same_extern(a: *Function, b: *Function) -> bool {
     if (!a.is_extern || !b.is_extern || !same_type(a.ret, b.ret) || a.params.len != b.params.len) { -> false }
     for (i, param in a.params) {
         if (!same_type(param.type, b.params[i].type)) { -> false }
@@ -165,9 +185,16 @@ fn is_same_extern(a: *Function, b: *Function) -> bool {
 fn check_method(c: *Checker, function: *Function) {
     let receiver = function.receiver
     let name = function.name
-    let struct_decl = find_struct(c, receiver.value)
-    if (!struct_decl && !find_enum(c, receiver.value)) {
+    let struct_decl = find_struct(c, null, receiver.value)
+    let enum_decl = find_enum(c, null, receiver.value)
+    if (!struct_decl && !enum_decl) {
         fail(c, receiver.loc, "there is no struct or enum named `{receiver.value}`")
+        ->
+    }
+    let is_own = false
+    if (struct_decl) { is_own = struct_decl.module == c.module } else { is_own = enum_decl.module == c.module }
+    if (!is_own) {
+        fail(c, receiver.loc, "methods have to be in the same file as their type")
         ->
     }
     if (struct_decl) {
