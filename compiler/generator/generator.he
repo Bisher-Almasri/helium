@@ -77,7 +77,7 @@ fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     }
 
     append(g.out, runtime())
-    g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace"])
+    g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "dlopen", "dlsym", "strerror"])
 
     for (module in program.modules) {
         for (function in module.functions) {

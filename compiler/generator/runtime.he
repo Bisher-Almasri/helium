@@ -19,6 +19,31 @@ define internal ptr @helium_arg(i64 %index) \{
   ret ptr %arg
 \}
 
+; What the system says about the last C function that failed. <std.os> declares it. C's `errno` isn't a variable:
+; it is behind a function, which is called something else on macOS than on Linux.
+@helium.errno_macos = private constant [8 x i8] c\"__error\\00\"
+@helium.errno_linux = private constant [17 x i8] c\"__errno_location\\00\"
+declare ptr @dlopen(ptr, i32)
+declare ptr @dlsym(ptr, ptr)
+declare ptr @strerror(i32)
+
+define internal ptr @helium_error_text() \{
+entry:
+  %program = call ptr @dlopen(ptr null, i32 1)
+  %macos = call ptr @dlsym(ptr %program, ptr @helium.errno_macos)
+  %is_macos = icmp ne ptr %macos, null
+  br i1 %is_macos, label %found, label %linux
+linux:
+  %other = call ptr @dlsym(ptr %program, ptr @helium.errno_linux)
+  br label %found
+found:
+  %function = phi ptr [ %macos, %entry ], [ %other, %linux ]
+  %address = call ptr %function()
+  %errno = load i32, ptr %address
+  %text = call ptr @strerror(i32 %errno)
+  ret ptr %text
+\}
+
 ; A function that is running: the frame of its caller, how to show its name, and where it is calling another one
 %helium.frame = type \{ ptr, ptr, ptr \}
 @helium.top_frame = internal global ptr null
