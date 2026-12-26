@@ -1,0 +1,15 @@
+//! error: 8:34: expected int, found string
+//! error: 9:6: test `wrong type` is already declared at program.he:8:6
+//! error: 10:26: a test can't return a value
+//! error: 11:26: `top` is a top-level variable, which functions can't use; pass it as a parameter
+//! error: 14:5: `nope` is not declared
+// Tests are checked even if they don't run.
+let top = 1
+test "wrong type" { let x: int = "a" }
+test "wrong type" {}
+test "can't return" { -> 1 }
+test "variables" { print(top) }
+test "nested" {
+    if (true) { -> }
+    nope()
+}

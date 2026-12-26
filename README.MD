@@ -40,7 +40,12 @@ one to compile it with. Then the result compiles itself twice more, to check tha
 ./build/helium build example.he         # writes the program, example, and example.ll with its LLVM IR
 ./build/helium build -o hi example.he   # the same, but calls it hi
 ./build/helium check example.he         # only looks for errors
+./build/helium test example.he          # runs the tests in it
+./build/helium fmt example.he           # fixes its indentation and spaces
+./build/helium doc -o docs example.he   # makes Markdown pages from the comments above what is `pub`
 ```
+
+`test`, `fmt` and `doc` take any number of files and directories. `fmt` has no options, and keeps your line breaks.
 
 Add `--release` to `run` or `build` for a faster program, which takes longer to build. Anything after the file
 name in `helium run` goes to the program. `helium example.he` is short for `helium build example.he`.
@@ -54,6 +59,19 @@ example.he:3:13: error: `nope` is not declared
   3 | let x = 1 + nope
     |             ^
 ```
+
+**Editors** can use `helium lsp`, a language server. The [extension for VS Code](editors/vscode) does.
+
+**Debuggers** can show the lines and variables of a program that was built with `--debug`:
+
+```bash
+./build/helium build --debug example.he
+lldb -o "command script import editors/lldb/helium.py" example
+(lldb) breakpoint set --file example.he --line 5
+(lldb) run
+```
+
+The script is only needed to show strings, lists and enums the way that Helium writes them.
 
 `helium --dump tokens`, `--dump tree` and `--dump types` show what a stage of the compiler makes of a program.
 
@@ -367,6 +385,20 @@ The library's errors have a `kind` for the program and a `message` for people. Y
 `?` takes the value out of an `Ok`, and returns a `Failed` to the caller. At the top level, it shows the error and
 ends the program with exit code 1, if the error is a string or has a `message`. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
 
+**Tests** can be next to the code that they check. `helium test` runs each one as a program of its own, and the other
+commands leave them out. A test fails if it stops with an error, as `assert_int` does, or with an exit code that isn't 0.
+Its output is only shown if it fails.
+
+```he
+use <std.assert> { assert_int }
+
+fn double(n: int) -> int = n * 2
+
+test "doubles negative numbers" {
+    assert_int(double(-2), -4)
+}
+```
+
 **The library**
 
 | Library | Contains |
@@ -409,7 +441,7 @@ let names = list.copy(ages.keys)
 list.sort(names, string_is_less)
 ```
 
-Each file in [`std/`](std) describes everything in it.
+The [reference](docs/std/README.md) describes everything in it. It is made from the comments in [`std/`](std).
 
 `helium` finds the library in the closest directory above itself that has `std` in it. Set `HELIUM_HOME` to
 use another one.
@@ -449,11 +481,12 @@ python3 tests/run.py                       # compiles and runs every program in 
 python3 tests/run.py build/helium core     # only tests with "core" in their name
 python3 tests/cli.py                       # checks the command line
 python3 tests/dumps.py                     # compares the tokens, tree and types with the expected ones
-node editors/vscode/spec/run.js            # the VS Code extension
+node editors/vscode/spec/run.js            # the language server
 ```
 
 Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments. If you change
-what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check the difference.
+what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check the difference. After changing a comment or a function in `std/`, run
+`helium doc -o docs/std std`. Helium's own source has the layout that `helium fmt` makes.
 
 ## Changing the compiler
 
@@ -479,11 +512,15 @@ The compiler is in `compiler/`:
 - `compiler/checker/` resolves names and checks types
 - `compiler/generator/` turns the tree into LLVM IR
 - `compiler/dump.he` shows the tokens or the tree as text, for `--dump`
+- `compiler/format.he` is `helium fmt`
+- `compiler/describe.he` shows declarations and their comments, for `compiler/doc.he`, which is `helium doc`, and for editors
+- `compiler/server/` is `helium lsp`
 
 The rest:
 
-- `std/` is the standard library, written in Helium
+- `std/` is the standard library, written in Helium, and `docs/std/` its reference
 - `editors/vscode/` is the extension for VS Code
+- `editors/lldb/` shows Helium's values in `lldb`
 
 ## License
 

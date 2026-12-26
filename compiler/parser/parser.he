@@ -3,18 +3,19 @@
 // This file has the start, and what the rest of the parser reads tokens with.
 
 use "../errors.he" { Errors, report }
-use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
+use "declarations.he" { at_test, parse_const, parse_enum, parse_function, parse_struct, parse_test, parse_use }
 use "statements.he" { parse_stmt }
-use "../tokens/token.he" { Tok, Token, show_tok }
-use "../tree/declarations.he" { Module }
-use "../tree/statements.he" { Stmt }
+use "../tokens/source.he" { Source }
+use "../tokens/token.he" { Spacing, Tok, Token, show_tok }
+use "../tree/declarations.he" { Gap, Module, Span }
 use "../tree/types.he" { TypeParam }
 
 pub struct Parser {
-    tokens: list<Token>
+    tokens: list<Token> // those of the module's source
     index: int
     bracket_depth: int // of parentheses and square brackets
     module: *Module // that this is reading
+    start: int      // where the current declaration starts in the text
     is_pub: bool    // whether the current declaration starts with `pub`
     errors: Errors
     // Set after a syntax error. Until `recover` finds a place to continue from, the rest of the parser only
@@ -23,15 +24,18 @@ pub struct Parser {
     type_params: list<*TypeParam> // of the declaration that we are in
 }
 
-// Adds everything in a file to `module`, and its statements to `stmts`.
-pub fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, errors: Errors, is_main: bool) {
+// Adds everything in a file to `module`.
+pub fn parse_file(source: *Source, module: *Module, errors: Errors, is_main: bool) {
+    module.source = source
+    let first = errors.items.len
     let p = new Parser {
-        tokens: tokens, index: 0, bracket_depth: 0, module: module, is_pub: false, errors: errors, is_lost: false
+        tokens: source.tokens, index: 0, bracket_depth: 0, module: module, start: 0, is_pub: false, errors: errors, is_lost: false
         type_params: []
     }
     let has_stmts = false
     while (!at(p, Tok.EndOfFile)) {
         let start = p.index
+        p.start = peek(p, 0).start
         p.is_pub = accept(p, Tok.Pub)
         if (p.is_pub) {
             module.is_pub = true
@@ -47,15 +51,18 @@ pub fn parse_file(tokens: list<Token>, module: *Module, stmts: list<*Stmt>, erro
             module.consts.push(parse_const(p))
         } elif (at(p, Tok.Use)) {
             module.uses.push(parse_use(p))
+        } elif (at_test(p)) {
+            module.tests.push(parse_test(p))
         } else {
             if (!is_main && !has_stmts) {
                 report(errors, peek(p, 0).loc, "a file that is loaded with `use` can only contain declarations, not statements")
                 has_stmts = true
             }
-            stmts.push(parse_stmt(p))
+            module.stmts.push(parse_stmt(p))
         }
         if (p.is_lost) { recover(p, start, 0) }
     }
+    if (errors.items.len > first) { source.has_syntax_errors = true }
 }
 
 // Finds a place to continue after a syntax error in the statement or declaration that started at the token
@@ -67,9 +74,9 @@ pub fn recover(p: *Parser, start: int, bracket_depth: int) {
     let i = start
     while (p.tokens[i].kind != Tok.EndOfFile) {
         let token = p.tokens[i]
-        if (i > start && i >= p.index) {
+        if (i > start) {
             if (starts_top_level(token)) { break }
-            if (depth == 0 && (token.newline_before || token.kind == Tok.CloseBrace)) { break }
+            if (i >= p.index && depth == 0 && (token.newline_before || token.kind == Tok.CloseBrace)) { break }
         }
         if (token.kind == Tok.OpenBrace) { depth += 1 }
         if (token.kind == Tok.CloseBrace && depth > 0) { depth -= 1 }
@@ -112,6 +119,45 @@ pub fn expect(p: *Parser, kind: Tok) -> Token {
     if (!at(p, kind)) { fail_expected(p, show_tok(kind)) }
     -> advance(p)
 }
+
+// Reads a token like `accept`, and says where it has no space around it.
+pub fn accept_spaced(p: *Parser, kind: Tok, spacing: Spacing) -> bool {
+    if (!at(p, kind)) { -> false }
+    set_spacing(p, spacing)
+    advance(p)
+    -> true
+}
+
+pub fn expect_spaced(p: *Parser, kind: Tok, spacing: Spacing) {
+    if (!accept_spaced(p, kind, spacing)) { expect(p, kind) }
+}
+
+// For the next token
+pub fn set_spacing(p: *Parser, spacing: Spacing) {
+    if (!p.is_lost) { p.tokens[p.index].spacing = spacing }
+}
+
+// Marks the next token as the start of a field or statement, which may be in the same line as another.
+pub fn start_part(p: *Parser) {
+    if (p.is_lost || p.index == 0) { -> }
+    let before = p.tokens[p.index - 1].kind
+    if (before == Tok.Comma || before == Tok.OpenBrace || before == Tok.OpenParen || before == Tok.CloseBrace) { -> }
+    set_spacing(p, Spacing.Wide)
+}
+
+// The end of the last token that was read
+pub fn last_end(p: *Parser) -> int {
+    if (p.index == 0) { -> 0 }
+    -> p.tokens[p.index - 1].end
+}
+
+// The start of the next token, also if there was a syntax error at it
+pub fn next_start(p: *Parser) -> int = p.tokens[p.index].start
+
+pub fn next_gap(p: *Parser) -> Gap = Gap { from: last_end(p), to: next_start(p) }
+
+// The declaration that ends here
+pub fn span(p: *Parser) -> Span = Span { start: p.start, end: last_end(p) }
 
 pub fn fail_expected(p: *Parser, what: string) {
     if (p.is_lost) { -> }

@@ -1,0 +1,164 @@
+// Reads and writes the messages of the Language Server Protocol, which are JSON with a header.
+//
+// See https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/
+
+use <std.format> { digit_value }
+use <std.io>
+use <std.json> { Entry, Json }
+use <std.maybe> { Maybe }
+use <std.string>
+use "../tokens/source.he" { Source }
+
+extern fn read(file: c_int, data: *byte, size: int) -> int
+extern fn poll(files: *byte, count: int, milliseconds: c_int) -> c_int
+
+// What was read from stdin, but not used yet
+pub struct Input {
+    text: string
+    is_ended: bool
+}
+
+pub fn new_input() -> *Input = new Input { text: "", is_ended: false }
+
+const CHUNK = 65536
+
+fn read_more(input: *Input) {
+    let chunk = string.repeat("\0", CHUNK)
+    let count = read(0, chunk.ptr, CHUNK)
+    if (count <= 0) { input.is_ended = true } else { input.text += chunk[:count] }
+}
+
+// Whether there is something to read, or will be soon
+pub fn has_input(input: *Input, milliseconds: int) -> bool {
+    if (input.text != "" || input.is_ended) { -> true }
+    // C's `struct pollfd` for stdin: the file, which is 0, and then the events to wait for. POLLIN is 1.
+    let files = "\0\0\0\0" + string(byte(1)) + "\0\0\0"
+    -> poll(files.ptr, 1, milliseconds) != 0
+}
+
+// Waits for the next message. It is None at the end of the input.
+pub fn read_message(input: *Input) -> Maybe<string> {
+    let end = string.index_of(input.text, "\r\n\r\n")
+    while (end == -1) {
+        if (input.is_ended) { -> Maybe.None }
+        read_more(input)
+        end = string.index_of(input.text, "\r\n\r\n")
+    }
+    let length = 0
+    for (line in string.split_lines(input.text[:end])) {
+        if (string.starts_with(string.to_lower(line), "content-length:")) {
+            length = string.parse_int(string.trim(line[15:])).or(0)
+        }
+    }
+    if (length < 0) { -> Maybe.None }
+
+    // Joining a large message one chunk at a time would copy it again for each of them.
+    let rest = input.text[end + 4:]
+    let parts = [rest]
+    let count = rest.len
+    while (count < length && !input.is_ended) {
+        input.text = ""
+        read_more(input)
+        parts.push(input.text)
+        count += input.text.len
+    }
+    let all = string.join(parts, "")
+    if (count < length) { -> Maybe.None }
+    input.text = all[length:]
+    -> Maybe.Some(all[:length])
+}
+
+pub fn write_message(message: Json) {
+    let text = message.to_string()
+    print("Content-Length: {text.len}\r\n\r\n{text}")
+    io.flush()
+}
+
+// --- Building JSON ---
+
+pub fn entry(key: string, value: Json) -> Entry = Entry { key: key, value: value }
+
+pub fn texts(items: list<string>) -> Json {
+    let result: list<Json> = []
+    for (item in items) { result.push(Json.String(item)) }
+    -> Json.Array(result)
+}
+
+// Text for people, in Markdown
+pub fn markdown(text: string) -> Json = Json.Object([entry("kind", Json.String("markdown")), entry("value", Json.String(text))])
+
+// --- Positions ---
+
+// The protocol counts characters in UTF-16, and lines from 0.
+pub fn position(source: *Source, offset: int) -> Json {
+    let line = source.line_of(offset)
+    let character = utf16_length(source.text[source.lines[line]:offset])
+    -> Json.Object([entry("line", Json.Int(line)), entry("character", Json.Int(character))])
+}
+
+pub fn utf16_length(text: string) -> int {
+    let length = 0
+    for (c in text) {
+        if (c < 128 || c >= 192) { length += 1 }
+        if (c >= 240) { length += 1 }
+    }
+    -> length
+}
+
+pub fn range(source: *Source, start: int, end: int) -> Json =
+    Json.Object([entry("start", position(source, start)), entry("end", position(source, end))])
+
+pub fn offset_at(source: *Source, place: Json) -> int {
+    let line = place.get("line").int_or(0)
+    if (line < 0) { -> 0 }
+    if (line >= source.lines.len) { -> source.text.len }
+    let left = place.get("character").int_or(0)
+    let text = source.line_text(line)
+    let i = 0
+    while (i < text.len && left > 0) {
+        let c = text[i]
+        left -= 1
+        if (c >= 240) { left -= 1 }
+        i += 1
+        while (i < text.len && text[i] >= 128 && text[i] < 192) { i += 1 }
+    }
+    -> source.lines[line] + i
+}
+
+// --- URIs ---
+
+pub fn path_of(uri: string) -> string {
+    // Other files, such as those that aren't saved yet, have no path. Their URI can't be mistaken for one.
+    if (!string.starts_with(uri, "file://")) { -> uri }
+    let out: list<byte> = []
+    let i = string.index_of_from(uri, "/", 7)
+    while (i >= 0 && i < uri.len) {
+        if (uri[i] == '%' && i + 2 < uri.len && is_hex(uri[i + 1]) && is_hex(uri[i + 2])) {
+            out.push(byte(digit_value(uri[i + 1]) * 16 + digit_value(uri[i + 2])))
+            i += 3
+        } else {
+            out.push(uri[i])
+            i += 1
+        }
+    }
+    -> string(out)
+}
+
+fn is_hex(c: byte) -> bool = digit_value(c) >= 0 && digit_value(c) < 16
+
+pub fn uri_of(path: string) -> string {
+    if (!string.starts_with(path, "/")) { -> path }
+    let hex = "0123456789ABCDEF"
+    let out = string.new_builder()
+    out.add("file://")
+    for (c in path) {
+        if (string.is_alphanumeric(c) || c == '/' || c == '-' || c == '_' || c == '.' || c == '~') {
+            out.add_byte(c)
+        } else {
+            out.add_byte('%')
+            out.add_byte(hex[c / 16])
+            out.add_byte(hex[c % 16])
+        }
+    }
+    -> out.to_string()
+}

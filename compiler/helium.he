@@ -1,32 +1,46 @@
 // The Helium compiler, written in Helium. `bootstrap.sh` builds it with an older version of itself.
 
+use <std.format>
 use <std.fs>
 use <std.io>
+use <std.map> { string_set }
 use <std.os>
 use <std.path> as paths
 use <std.string>
 use "checker/checker.he" { check_program }
+use "doc.he" { Page, write_docs }
 use "dump.he" { dump_program, dump_tokens }
-use "errors.he" { Errors, new_errors, no_loc, show_errors, stop_if_errors }
-use "generator/generator.he" { generate }
+use "format.he" { format_source, parse_text }
+use "errors.he" { Errors, add_source, internal_error, new_errors, show_errors, stop_if_errors }
+use "generator/generator.he" { Main, Settings, generate }
 use "tree/declarations.he" { Program }
-use "loader.he" { load_program, read_tokens }
+use "loader.he" { full_path_of, library_dir, load_program }
+use "server/server.he" { serve }
+use "tokens/tokenizer.he" { tokenize }
 
 fn usage() -> string = "Usage:
   helium run [--release] <file.he> [arguments]          run a program
-  helium build [--release] [-o <name>] <file.he>        make a program, and <name>.ll with its LLVM IR
+  helium build [--release | --debug] [-o <name>] <file.he>
+                                                        make a program, and <name>.ll with its LLVM IR
   helium build --emit-ir [-o <name>] <file.he>          only make <name>.ll
   helium check <file.he>                                only look for errors
+  helium test <files or directories>                    run the tests that are in them
+  helium fmt <files or directories>                     fix indentation and spaces
+  helium doc [-o <directory>] <files or directories>    make pages from the comments in them, in `docs` if left out
+  helium lsp                                            tell an editor about code, through stdin and stdout
   helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
 
 `helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
-longer to build, and errors don't show how it got there."
+longer to build, and errors don't show how it got there. With `--debug`, debuggers such as `lldb` can show its lines
+and variables."
 
 struct Options {
-    command: string // run, build, check or dump
+    command: string // run, build, check, test, fmt, doc, lsp or dump
     path: string
+    paths: list<string> // to format, test or describe
     output: string  // the name of the program to build, or empty to name it after the file
     release: bool
+    debug: bool
     emit_ir: bool
     stage: string          // to dump
     arguments: list<string> // for the program to run
@@ -41,7 +55,7 @@ fn fail_usage(message: string) {
 
 fn parse_options(words: list<string>) -> Options {
     let options = Options {
-        command: "build", path: "", output: "", release: false, emit_ir: false, stage: "", arguments: []
+        command: "build", path: "", paths: [], output: "", release: false, debug: false, emit_ir: false, stage: "", arguments: []
     }
     let i = 1
     if (words.len > 1) {
@@ -50,9 +64,11 @@ fn parse_options(words: list<string>) -> Options {
             println(usage())
             exit(0)
         }
-        if (first == "run" || first == "build" || first == "check") {
+        if (first == "run" || first == "build" || first == "check" || first == "fmt" || first == "test" || first == "doc") {
             options.command = first
             i = 2
+        } elif (first == "lsp" && words.len == 2) {
+            exit(serve(library_dir()))
         } elif (first == "--dump" && words.len > 2) {
             options.command = "dump"
             options.stage = words[2]
@@ -64,17 +80,23 @@ fn parse_options(words: list<string>) -> Options {
     }
 
     let is_build = options.command == "build"
+    let takes_many = options.command == "fmt" || options.command == "test" || options.command == "doc"
     while (i < words.len) {
         let word = words[i]
         if (word == "--release" && (is_build || options.command == "run")) {
             options.release = true
+        } elif (word == "--debug" && is_build) {
+            options.debug = true
         } elif (word == "--emit-ir" && is_build) {
             options.emit_ir = true
-        } elif (word == "-o" && is_build && i + 1 < words.len) {
+        } elif (word == "-o" && (is_build || options.command == "doc") && i + 1 < words.len) {
             i += 1
             options.output = words[i]
         } elif (word.len > 1 && word[0] == '-') {
             fail_usage("unknown option `" + word + "`")
+        } elif (takes_many) {
+            options.path = word
+            options.paths.push(word)
         } elif (options.path != "") {
             fail_usage("expected only one file, found `" + word + "` too")
         } else {
@@ -88,20 +110,26 @@ fn parse_options(words: list<string>) -> Options {
         i += 1
     }
     if (options.path == "") { fail_usage("") }
+    if (options.release && options.debug) { fail_usage("`--release` and `--debug` can't be used together") }
     -> options
 }
 
 // Reads and checks a program, and returns its IR. Stops if it has errors.
-fn compile(options: Options) -> string {
+fn compile(options: Options, main: Main) -> string {
     let errors = new_errors()
     // Traces make every call a bit slower.
-    -> generate(read_program(options.path, errors), errors, !options.release)
+    let details = Settings { traces: !options.release, debug: options.debug, main: main }
+    let ir = generate(read_program(options.path, errors), errors, details)
+    stop_if_errors(errors)
+    -> ir
 }
 
 fn read_program(path: string, errors: Errors) -> *Program {
     let program = load_program(path, errors)
+    stop_if_errors(errors)
     check_program(program, errors)
-    show_errors(errors)
+    stop_if_errors(errors)
+    show_errors(errors) // the warnings
     -> program
 }
 
@@ -122,6 +150,7 @@ fn build(options: Options, ir: string, output: string) -> bool {
     let clang = "clang"
     if (os.platform() == "macos") { clang = "xcrun clang" }
     if (options.release) { clang += " -O2" }
+    if (options.debug) { clang += " -g" }
 
     // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
     let command = clang + " -Wno-override-module -o " + os.shell_quote(output) + " " + os.shell_quote(ir_path) + " -lm"
@@ -132,16 +161,9 @@ fn build(options: Options, ir: string, output: string) -> bool {
 
 // Builds a program in a temporary directory and runs it. Returns its exit code.
 fn build_and_run(options: Options) -> int {
-    let ir = compile(options)
-    let dir = ""
-    match (os.capture("mktemp -d")) {
-        Ok(made) { dir = string.trim_end(made.output) }
-        Failed(_) {}
-    }
-    if (!fs.is_dir(dir)) {
-        io.eprintln("Error: can't make a temporary directory")
-        -> 1
-    }
+    let ir = compile(options, Main.Program)
+    let dir = make_temporary_dir()
+    if (dir == "") { -> 1 }
 
     let program = paths.join(dir, paths.stem(options.path))
     let code = 1
@@ -152,27 +174,204 @@ fn build_and_run(options: Options) -> int {
         }
         code = os.run(command).or(1)
     }
+    delete_temporary_dir(dir, program)
+    -> code
+}
+
+// Returns an empty string if that doesn't work.
+fn make_temporary_dir() -> string {
+    let dir = ""
+    match (os.capture("mktemp -d")) {
+        Ok(made) { dir = string.trim_end(made.output) }
+        Failed(_) {}
+    }
+    if (!fs.is_dir(dir)) {
+        io.eprintln("Error: can't make a temporary directory")
+        -> ""
+    }
+    -> dir
+}
+
+fn delete_temporary_dir(dir: string, program: string) {
     // If this fails, the system still empties the directory for temporary files at some point.
     let _ = fs.delete(program)
     let _ = fs.delete(program + ".ll")
     let _ = fs.delete_dir(dir)
-    -> code
+}
+
+// The .he files among some names of files and directories
+fn find_files(names: list<string>) -> list<string> {
+    let files: list<string> = []
+    for (name in names) {
+        if (!fs.is_dir(name)) {
+            files.push(name)
+            continue
+        }
+        for (file in fs.list_files(name).or([])) {
+            if (paths.extension(file) == ".he") { files.push(file) }
+        }
+    }
+    -> files
+}
+
+struct Counts {
+    run: int
+    failed: int
+}
+
+// Runs the tests in some files, each in a process of its own, so that one that stops doesn't take others with it.
+// Returns the exit code.
+fn run_tests(options: Options) -> int {
+    let counts = new Counts { run: 0, failed: 0 }
+    let broken = 0
+    for (file in find_files(options.paths)) {
+        // Look first, since building a file takes a while. A directory can also have files that aren't programs.
+        let text = ""
+        match (io.read_file(file)) {
+            Ok(found) { text = found }
+            Failed(error) {
+                io.eprintln("Error: " + error.message)
+                broken += 1
+            }
+        }
+        let tests = parse_text(text, file, new_errors()).tests
+        if (tests.len == 0) { continue }
+
+        options.path = file
+        let ir = compile(options, Main.Tests)
+        let dir = make_temporary_dir()
+        if (dir == "") { -> 1 }
+        let program = paths.join(dir, "tests")
+        println(file)
+        if (build(options, ir, program)) {
+            for (i, test in tests) { run_test(counts, os.shell_quote(program) + " {i}", test.name.value) }
+        } else {
+            broken += 1
+        }
+        delete_temporary_dir(dir, program)
+    }
+    if (counts.run == 0 && broken == 0) {
+        io.eprintln("Error: there are no tests here")
+        -> 1
+    }
+    println("{counts.run - counts.failed} of {format.count(counts.run, "test", "tests")} passed")
+    -> int(counts.failed + broken > 0)
+}
+
+// Shows what a test printed only if it failed.
+fn run_test(counts: *Counts, command: string, name: string) {
+    counts.run += 1
+    let result = os.CommandResult { code: -1, output: "" }
+    match (os.capture(command + " 2>&1")) {
+        Ok(found) { result = found }
+        Failed(_) {}
+    }
+    if (result.code == 0) {
+        println("  ok    {name}")
+        ->
+    }
+    counts.failed += 1
+    println("  FAIL  {name}")
+    for (line in string.split_lines(result.output)) { println("        {line}") }
+    if (result.code != 1) { println("        it stopped with code {result.code}") }
 }
 
 fn dump(path: string, stage: string) {
     let errors = new_errors()
     if (stage == "tokens") {
-        let tokens = read_tokens(path, path, no_loc(), errors)
+        let text = io.read_file(path).or("")
+        add_source(errors, path, text)
+        let source = tokenize(text, path, errors)
         stop_if_errors(errors)
-        print(dump_tokens(tokens))
+        print(dump_tokens(source.tokens))
         ->
     }
     let program = load_program(path, errors)
-    if (stage == "types") { check_program(program, errors) }
+    stop_if_errors(errors)
+    if (stage == "types") {
+        check_program(program, errors)
+        stop_if_errors(errors)
+    }
     print(dump_program(program, stage == "types"))
 }
 
+// Makes a page for each file. Returns the exit code.
+fn write_pages(options: Options) -> int {
+    let library = paths.join(library_dir(), "std")
+    let pages: list<Page> = []
+    let names = string_set()
+    for (file in find_files(options.paths)) {
+        let errors = new_errors()
+        let text = ""
+        match (io.read_file(file)) {
+            Ok(found) { text = found }
+            Failed(error) {
+                io.eprintln("Error: " + error.message)
+                -> 1
+            }
+        }
+        add_source(errors, file, text)
+        let module = parse_text(text, file, errors)
+        stop_if_errors(errors)
+
+        let name = paths.stem(file)
+        while (!names.add(name)) { name += "_" }
+        let title = paths.base_name(file)
+        if (full_path_of(paths.dir_name(file)) == full_path_of(library)) { title = "<std.{paths.stem(file)}>" }
+        pages.push(Page { module: module, title: title, name: name })
+    }
+    let dir = options.output
+    if (dir == "") { dir = "docs" }
+    match (write_docs(pages, dir)) {
+        Ok(_) { -> 0 }
+        Failed(error) { io.eprintln("Error: " + error.message) }
+    }
+    -> 1
+}
+
+// Formats files, and all that are in directories. Returns the exit code.
+fn format_files(names: list<string>) -> int {
+    let code = 0
+    for (file in find_files(names)) {
+        if (!format_file(file)) { code = 1 }
+    }
+    -> code
+}
+
+// Returns whether that worked. A file with syntax errors stays as it is.
+fn format_file(path: string) -> bool {
+    match (io.read_file(path)) {
+        Ok(text) {
+            let errors = new_errors()
+            add_source(errors, path, text)
+            let module = parse_text(text, path, errors)
+            if (errors.items.len > 0) {
+                show_errors(errors)
+                -> false
+            }
+            let result = ""
+            match (format_source(module.source)) {
+                Some(formatted) { result = formatted }
+                None { internal_error("the formatter would change what `{path}` means") }
+            }
+            if (result == text) { -> true }
+            match (io.write_file(path, result)) {
+                Ok(_) {
+                    println("formatted {path}")
+                    -> true
+                }
+                Failed(error) { io.eprintln("Error: " + error.message) }
+            }
+        }
+        Failed(error) { io.eprintln("Error: " + error.message) }
+    }
+    -> false
+}
+
 let options = parse_options(os.args())
+if (options.command == "fmt") { exit(format_files(options.paths)) }
+if (options.command == "doc") { exit(write_pages(options)) }
+if (options.command == "test") { exit(run_tests(options)) }
 if (!fs.is_file(options.path)) {
     io.eprintln("Error: can't open the file " + options.path)
     exit(1)
@@ -181,7 +380,7 @@ if (options.command == "run") {
     exit(build_and_run(options))
 } elif (options.command == "check") {
     // Some errors in generic code only show up when making the copies of it.
-    compile(options)
+    compile(options, Main.ProgramChecked)
 } elif (options.command == "dump") {
     dump(options.path, options.stage)
 } else {
@@ -191,5 +390,5 @@ if (options.command == "run") {
         io.eprintln("Error: the program would replace " + options.path + "; name it with `-o`")
         exit(1)
     }
-    if (!build(options, compile(options), output)) { exit(1) }
+    if (!build(options, compile(options, Main.Program), output)) { exit(1) }
 }

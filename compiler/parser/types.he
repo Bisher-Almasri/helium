@@ -1,12 +1,16 @@
 // Parses types.
 
 use "../errors.he" { report }
-use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
-use "../tokens/token.he" { Tok, Token, named }
+use "parser.he" {
+    Parser, accept, accept_spaced, advance, at, expect, expect_spaced, fail_expected, last_end, next_gap, peek, set_spacing
+}
+use "../tokens/token.he" { Spacing, Tok, Token, named }
+use "../tree/declarations.he" { ParamUse, Qualifier }
 use "../tree/types.he" { Type, TypeKind, TypeParam, new_type, new_type_of, type_of_param }
 
 pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     let token = peek(p, 0)
+    if (!p.is_lost) { p.module.places.types.push(next_gap(p)) }
     if (accept(p, Tok.IntType)) { -> new_type(TypeKind.Int) }
     if (accept(p, Tok.FloatType)) { -> new_type(TypeKind.Float) }
     if (accept(p, Tok.ByteType)) { -> new_type(TypeKind.Byte) }
@@ -16,9 +20,9 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
         -> new_type(TypeKind.String)
     }
     if (accept(p, Tok.BoolType)) { -> new_type(TypeKind.Bool) }
-    if (accept(p, Tok.Star)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
+    if (accept_spaced(p, Tok.Star, Spacing.NoneAfter)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
 
-    if (accept(p, Tok.Question)) {
+    if (accept_spaced(p, Tok.Question, Spacing.NoneAfter)) {
         if (!at(p, Tok.Star)) { fail_expected(p, "`*`, since only a pointer can be null") }
         let type = parse_type(p, false)
         type.is_nullable = true
@@ -35,7 +39,7 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     }
 
     if (accept(p, Tok.Ident)) {
-        if (token.value != "list" || !accept(p, Tok.Less)) { -> parse_named_type(p, token) }
+        if (token.value != "list" || !accept_spaced(p, Tok.Less, Spacing.None)) { -> parse_named_type(p, token) }
 
         let type = new_type_of(TypeKind.List, parse_type(p, false))
         parse_type_end(p)
@@ -49,7 +53,7 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
             type.kind = TypeKind.CFunc
             if (!in_extern) { report(p.errors, token.loc, "`c_func` is only allowed in an `extern fn`; use `func` here") }
         }
-        expect(p, Tok.OpenParen)
+        expect_spaced(p, Tok.OpenParen, Spacing.NoneBefore)
         while (!at(p, Tok.CloseParen)) {
             type.params.push(parse_type(p, is_c))
             if (!accept(p, Tok.Comma)) { break }
@@ -73,16 +77,17 @@ pub fn parse_return_type(p: *Parser, in_extern: bool) -> *Type {
 fn parse_type_end(p: *Parser) {
     // In `let x: list<int>= y`, the tokenizer reads `>=`. Leave the `=` for our caller.
     if (at(p, Tok.GreaterEqual)) {
+        set_spacing(p, Spacing.NoneBefore)
         p.tokens[p.index].kind = Tok.Assign
     } else {
-        expect(p, Tok.Greater)
+        expect_spaced(p, Tok.Greater, Spacing.NoneBefore)
     }
 }
 
 // Parses `<A, B>` in a declaration, if it is there. Until the end of the declaration, these names are types.
 pub fn parse_type_params(p: *Parser) -> list<*TypeParam> {
     let params: list<*TypeParam> = []
-    if (accept(p, Tok.Less)) {
+    if (accept_spaced(p, Tok.Less, Spacing.None)) {
         while (true) {
             let name = expect(p, Tok.Ident)
             for (param in params) {
@@ -91,7 +96,7 @@ pub fn parse_type_params(p: *Parser) -> list<*TypeParam> {
             params.push(new TypeParam { name: name })
             if (!accept(p, Tok.Comma)) { break }
         }
-        expect(p, Tok.Greater)
+        expect_spaced(p, Tok.Greater, Spacing.NoneBefore)
     }
     p.type_params = params
     -> params
@@ -100,15 +105,21 @@ pub fn parse_type_params(p: *Parser) -> list<*TypeParam> {
 // The name was already read. If it is that of a module, a dot and another name follow. Then there may be
 // arguments.
 fn parse_named_type(p: *Parser, name: Token) -> *Type {
-    if (accept(p, Tok.Dot)) { -> parse_type_args(p, new_named_type(name.value, expect(p, Tok.Ident))) }
+    if (accept(p, Tok.Dot)) {
+        p.module.places.qualifiers.push(Qualifier { name: name, dot: last_end(p) - 1 })
+        -> parse_type_args(p, new_named_type(name.value, expect(p, Tok.Ident)))
+    }
     for (param in p.type_params) {
-        if (param.name.value == name.value) { -> type_of_param(param) }
+        if (param.name.value == name.value) {
+            p.module.places.param_uses.push(ParamUse { name: name, param: param })
+            -> type_of_param(param)
+        }
     }
     -> parse_type_args(p, new_named_type("", name))
 }
 
 fn parse_type_args(p: *Parser, type: *Type) -> *Type {
-    if (accept(p, Tok.Less)) {
+    if (accept_spaced(p, Tok.Less, Spacing.None)) {
         while (true) {
             type.args.push(parse_type(p, false))
             if (!accept(p, Tok.Comma)) { break }

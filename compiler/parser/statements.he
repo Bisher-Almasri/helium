@@ -1,16 +1,21 @@
 // Parses statements.
 
 use "../errors.he" { report }
-use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
+use "declarations.he" { at_test, parse_const, parse_enum, parse_function, parse_struct, parse_test, parse_use }
 use "expressions.he" { advance_operator, parse_expr, parse_parenthesized, parse_unary, peek_operator }
-use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek, recover, starts_top_level }
+use "parser.he" {
+    Parser, accept, accept_spaced, advance, at, expect, fail_expected, last_end, next_gap, next_start, peek, recover,
+    start_part, starts_top_level
+}
 use "types.he" { parse_type }
-use "../tokens/token.he" { Tok, Token }
+use "../tokens/token.he" { Spacing, Tok, Token }
+use "../tree/declarations.he" { MatchPlace }
 use "../tree/expressions.he" { Expr }
 use "../tree/statements.he" { ForStmt, LetStmt, MatchArm, MatchStmt, Scope, Stmt, StmtKind, new_stmt }
 use "../tree/types.he" { Type }
 
 pub fn parse_scope(p: *Parser) -> *Scope {
+    let start = next_start(p)
     let open = expect(p, Tok.OpenBrace).loc
     let stmts: list<*Stmt> = []
     while (!at(p, Tok.CloseBrace)) {
@@ -18,16 +23,24 @@ pub fn parse_scope(p: *Parser) -> *Scope {
             fail_expected(p, "`\}` to close the `\{` at " + string(open.line) + ":" + string(open.col))
             break
         }
-        let start = p.index
+        let first = p.index
         let depth = p.bracket_depth
         stmts.push(parse_stmt(p))
-        if (p.is_lost) { recover(p, start, depth) }
+        if (p.is_lost) { recover(p, first, depth) }
     }
+    let end = next_start(p)
     advance(p)
-    -> new Scope { stmts: stmts }
+    -> new Scope { stmts: stmts, start: start, end: end }
 }
 
 pub fn parse_stmt(p: *Parser) -> *Stmt {
+    start_part(p)
+    let stmt = parse_stmt_kind(p)
+    stmt.end = last_end(p)
+    -> stmt
+}
+
+fn parse_stmt_kind(p: *Parser) -> *Stmt {
     let token = peek(p, 0)
     let loc = token.loc
     match (token.kind) {
@@ -67,6 +80,7 @@ pub fn parse_stmt(p: *Parser) -> *Stmt {
         else {}
     }
 
+    if (at_test(p)) { -> misplaced(p, "tests can only be declared at the top level") }
     if (!starts_expr(token.kind)) { fail_expected(p, "a statement") }
     let expr = parse_expr(p)
     if (accept(p, Tok.Assign)) { -> new_stmt(loc, StmtKind.Assign(expr, parse_expr(p))) }
@@ -91,9 +105,11 @@ fn misplaced(p: *Parser, message: string) -> *Stmt {
         Use { parse_use(p) }
         Fn { parse_function(p) }
         Extern { parse_function(p) }
-        else { fail_expected(p, "a declaration after `pub`") }
+        else {
+            if (at_test(p)) { parse_test(p) } else { fail_expected(p, "a declaration after `pub`") }
+        }
     }
-    -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [] }))
+    -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [], start: last_end(p), end: last_end(p) }))
 }
 
 // The operator in one like `+=`. Other tokens are returned as they are.
@@ -180,11 +196,18 @@ fn parse_if(p: *Parser) -> *Stmt {
 
 fn parse_match(p: *Parser) -> *Stmt {
     let loc = expect(p, Tok.Match).loc
+    let start = last_end(p) - 5 // "match"
     let node = new MatchStmt { value: parse_parenthesized(p), arms: [], else_scope: null }
+    let place = new MatchPlace { node: node, start: start, arms: [], close: 0 }
+    p.module.places.matches.push(place)
     expect(p, Tok.OpenBrace)
-    while (!accept(p, Tok.CloseBrace) && !p.is_lost) {
+    while (true) {
+        place.close = next_start(p)
+        if (!p.is_lost) { place.arms.push(next_gap(p)) }
+        if (accept(p, Tok.CloseBrace) || p.is_lost) { break }
         if (accept(p, Tok.Else)) {
             node.else_scope = parse_scope(p)
+            place.close = next_start(p)
             expect(p, Tok.CloseBrace) // `else` comes last
             break
         }
@@ -196,14 +219,14 @@ fn parse_match(p: *Parser) -> *Stmt {
             pattern = parse_unary(p)
         } elif (!accept(p, Tok.Ident)) {
             fail_expected(p, "a variant, a value, `else` or `\}`")
-        } elif (accept(p, Tok.OpenParen)) {
+        } elif (accept_spaced(p, Tok.OpenParen, Spacing.NoneBefore)) {
             bindings.push(expect(p, Tok.Ident))
             while (accept(p, Tok.Comma)) { bindings.push(expect(p, Tok.Ident)) }
             expect(p, Tok.CloseParen)
         }
         let scope = parse_scope(p)
         node.arms.push(new MatchArm {
-            name: name, pattern: pattern, bindings: bindings, scope: scope, variant: null, variables: []
+            name: name, pattern: pattern, written: null, bindings: bindings, scope: scope, variant: null, variables: []
         })
     }
     -> new_stmt(loc, StmtKind.Match(node))

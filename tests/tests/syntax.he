@@ -1,0 +1,7 @@
+//! error: 5:3: tests can only be declared at the top level
+//! error: 6:6: expected a name without values in it, found string literal
+//! error: 7:10: expected `{`, found `=`
+// A test needs a name and a body, at the top level.
+{ test "inside" {} }
+test "a {1}" {}
+test "b" = 1

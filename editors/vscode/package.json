@@ -1,9 +1,9 @@
 {
   "name": "helium-lang",
   "displayName": "Helium",
-  "description": "Language support for Helium: highlighting, errors from the compiler, completion, hover, navigation, rename, formatting, and running files.",
+  "description": "Language support for Helium, from its own compiler: highlighting, errors, completion, hover, navigation, rename, formatting, and running files.",
   "license": "CC-BY-NC-4.0",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "bisher-almasri",
   "private": true,
   "repository": {
@@ -20,12 +20,12 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "Checking, building and running files is off until you trust the workspace, because it runs the workspace's own compiler.",
+      "description": "Until you trust the workspace, only a compiler on the PATH is used for language features, and files can't be built or run.",
       "restrictedConfigurations": ["helium.compilerPath"]
     },
     "virtualWorkspaces": {
       "supported": "limited",
-      "description": "Checking, building and running files needs files on disk."
+      "description": "Everything except highlighting needs files on disk."
     }
   },
   "contributes": {
@@ -54,12 +54,15 @@
     "snippets": [{ "language": "helium", "path": "./snippets/helium.json" }],
     "commands": [
       { "command": "helium.run", "title": "Run File", "category": "Helium", "icon": "$(play)" },
+      { "command": "helium.test", "title": "Run Tests in File", "category": "Helium", "icon": "$(beaker)" },
       { "command": "helium.build", "title": "Build File", "category": "Helium", "icon": "$(tools)" },
-      { "command": "helium.showIR", "title": "Show LLVM IR", "category": "Helium", "icon": "$(file-code)" }
+      { "command": "helium.showIR", "title": "Show LLVM IR", "category": "Helium", "icon": "$(file-code)" },
+      { "command": "helium.restart", "title": "Restart Language Server", "category": "Helium" }
     ],
     "menus": {
       "commandPalette": [
         { "command": "helium.run", "when": "editorLangId == helium" },
+        { "command": "helium.test", "when": "editorLangId == helium" },
         { "command": "helium.build", "when": "editorLangId == helium" },
         { "command": "helium.showIR", "when": "editorLangId == helium" }
       ],

@@ -8,6 +8,7 @@ use "types.he" { Type }
 
 pub struct Stmt {
     loc: Loc
+    end: int // in the text
     kind: StmtKind
 }
 
@@ -28,6 +29,8 @@ pub enum StmtKind {
 
 pub struct Scope {
     stmts: list<*Stmt>
+    start: int // where the braces are in the text
+    end: int
 }
 
 pub struct LetStmt {
@@ -58,6 +61,7 @@ pub struct MatchStmt {
 pub struct MatchArm {
     name: Token    // of a variant
     pattern: ?*Expr // the value to compare with, or null for a variant
+    written: ?*Expr // the pattern as it is in the text; filled in by the checker
     bindings: list<Token> // empty if the variant's values are ignored
     scope: *Scope
     // Filled in by the checker
@@ -65,4 +69,4 @@ pub struct MatchArm {
     variables: list<?*Variable> // one for each binding; null for `_`
 }
 
-pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }
+pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, end: 0, kind: kind }

@@ -37,6 +37,7 @@ pub fn enum_named_by(c: *Checker, expr: *Expr) -> ?*EnumDecl {
 // base.name, when it isn't called
 pub fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, expected: ?*Type) -> *Type {
     let decl = enum_named_by(c, node.base)
+    node.enum_decl = decl
     if (decl) {
         let variant = find_variant(decl, node.name)
         if (!variant) { -> fail_no_variant(c, decl, node.name) }
@@ -151,6 +152,7 @@ pub fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: ?*Type) -> *
         }
         Field(field) {
             let decl = enum_named_by(c, field.base)
+            field.enum_decl = decl
             if (decl) { -> check_variant_call(c, loc, node, field, decl, expected) }
 
             let base = check_expr(c, field.base, null)
@@ -190,13 +192,13 @@ fn check_variant_call(
         fail_no_variant(c, decl, field.name)
         -> check_unknown_args(c, node.args)
     }
+    node.kind = CallKind.Variant
+    field.kind = FieldKind.Variant(variant)
     if (variant.fields.len == 0) {
         fail(c, loc, "`{field.name.value}` has no values; remove the parentheses")
         -> check_unknown_args(c, node.args)
     }
     if (!check_arg_count(c, loc, node.args, variant.fields.len)) { -> new_type(TypeKind.Unknown) }
-    node.kind = CallKind.Variant
-    field.kind = FieldKind.Variant(variant)
     node.callee.type = check_variant(c, loc, decl, variant, node.args, expected)
     -> node.callee.type
 }
@@ -205,10 +207,10 @@ fn check_generic_call(
     c: *Checker, loc: Loc, node: *CallExpr, name: *NameExpr, function: *Function, expected: ?*Type
 ) -> *Type {
     let type = function.type
+    name.function = function
     if (!check_arg_count(c, loc, node.args, type.params.len)) { -> new_type(TypeKind.Unknown) }
     let bindings = new_bindings(function.type_params)
     infer(c, loc, name.name, node.args, type.params, bindings, ret_of(type), expected)
-    name.function = function
     name.type_args = bindings.types
     node.callee.type = substitute(type, bindings)
     -> ret_of(node.callee.type)
@@ -222,6 +224,8 @@ fn check_method_call(
         fail(c, field.name.loc, "`{field.name.value}` is private; to use it here, declare it with `pub`")
         -> check_unknown_args(c, node.args)
     }
+    node.kind = CallKind.Method(method)
+    field.kind = FieldKind.Method
     let type = method.type
     // An error was already reported for a method without `self`.
     if (type.params.len == 0) { -> check_unknown_args(c, node.args) }
@@ -242,9 +246,7 @@ fn check_method_call(
     }
     if (!check_arg_count(c, loc, node.args, types.len)) { -> new_type(TypeKind.Unknown) }
     infer(c, loc, field.name.value, node.args, types, bindings, ret_of(type), expected)
-    node.kind = CallKind.Method(method)
     node.type_args = bindings.types
-    field.kind = FieldKind.Method
     node.callee.type = substitute(type, bindings)
     -> ret_of(node.callee.type)
 }

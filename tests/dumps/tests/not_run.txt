@@ -1,0 +1,102 @@
+=== tokens
+not_run.he:3:1 `fn` newline
+not_run.he:3:4 identifier "test"
+not_run.he:3:8 `(`
+not_run.he:3:9 identifier "n"
+not_run.he:3:10 `:`
+not_run.he:3:12 `int`
+not_run.he:3:15 `)`
+not_run.he:3:17 `->`
+not_run.he:3:20 `int`
+not_run.he:3:24 `=`
+not_run.he:3:26 identifier "n"
+not_run.he:3:28 `+`
+not_run.he:3:30 int literal "1"
+not_run.he:5:1 identifier "test" newline
+not_run.he:5:6 string literal "a test isn't part of the program"
+not_run.he:5:41 `{`
+not_run.he:5:43 `exit`
+not_run.he:5:47 `(`
+not_run.he:5:48 int literal "9"
+not_run.he:5:49 `)`
+not_run.he:5:51 `}`
+not_run.he:7:1 `let` newline
+not_run.he:7:5 identifier "a"
+not_run.he:7:7 `=`
+not_run.he:7:9 int literal "1"
+not_run.he:8:1 `println` newline
+not_run.he:8:8 `(`
+not_run.he:8:9 identifier "test"
+not_run.he:8:13 `(`
+not_run.he:8:14 identifier "a"
+not_run.he:8:15 `)`
+not_run.he:8:16 `)`
+not_run.he:9:1 identifier "test" newline
+not_run.he:9:6 string literal "has its own variables"
+not_run.he:9:30 `{`
+not_run.he:10:5 `let` newline
+not_run.he:10:9 identifier "a"
+not_run.he:10:11 `=`
+not_run.he:10:13 string literal "x"
+not_run.he:11:5 `print` newline
+not_run.he:11:10 `(`
+not_run.he:11:11 identifier "a"
+not_run.he:11:12 `.`
+not_run.he:11:13 identifier "len"
+not_run.he:11:16 `)`
+not_run.he:12:1 `}` newline
+not_run.he:13:1 end of file newline
+=== tree
+not_run.he:3:4 fn test
+  not_run.he:3:9 param n: int
+  not_run.he:3:4 returns int
+  not_run.he:3:26 binary `+` at not_run.he:3:28
+    not_run.he:3:26 name n
+    not_run.he:3:30 int 1
+not_run.he:5:6 test "a test isn't part of the program"
+  not_run.he:5:6 returns void
+  not_run.he:5:43 expression
+    not_run.he:5:43 builtin `exit`
+      not_run.he:5:48 int 9
+not_run.he:9:6 test "has its own variables"
+  not_run.he:9:6 returns void
+  not_run.he:10:9 let a: auto
+    not_run.he:10:13 string "x"
+  not_run.he:11:5 expression
+    not_run.he:11:5 builtin `print`
+      not_run.he:11:11 field len
+        not_run.he:11:11 name a
+not_run.he:7:5 let a: auto
+  not_run.he:7:9 int 1
+not_run.he:8:1 expression
+  not_run.he:8:1 builtin `println`
+    not_run.he:8:9 call
+      not_run.he:8:9 name test
+      not_run.he:8:14 name a
+=== types
+not_run.he:3:4 fn test
+  not_run.he:3:9 param n: int
+  not_run.he:3:4 returns int
+  not_run.he:3:26 binary `+` at not_run.he:3:28 : int
+    not_run.he:3:26 name n (variable) : int
+    not_run.he:3:30 int 1 : int
+not_run.he:5:6 test "a test isn't part of the program"
+  not_run.he:5:6 returns void
+  not_run.he:5:43 expression
+    not_run.he:5:43 builtin `exit` : void
+      not_run.he:5:48 int 9 : int
+not_run.he:9:6 test "has its own variables"
+  not_run.he:9:6 returns void
+  not_run.he:10:9 let a: auto
+    not_run.he:10:13 string "x" : string
+  not_run.he:11:5 expression
+    not_run.he:11:5 builtin `print` : void
+      not_run.he:11:11 field len (length) : int
+        not_run.he:11:11 name a (variable) : string
+not_run.he:7:5 let a: auto
+  not_run.he:7:9 int 1 : int
+not_run.he:8:1 expression
+  not_run.he:8:1 builtin `println` : void
+    not_run.he:8:9 call (function) : int
+      not_run.he:8:9 name test (function) : func(int) -> int
+      not_run.he:8:14 name a (variable) : int

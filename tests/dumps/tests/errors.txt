@@ -1,0 +1,91 @@
+=== tokens
+errors.he:7:1 `let` newline
+errors.he:7:5 identifier "top"
+errors.he:7:9 `=`
+errors.he:7:11 int literal "1"
+errors.he:8:1 identifier "test" newline
+errors.he:8:6 string literal "wrong type"
+errors.he:8:19 `{`
+errors.he:8:21 `let`
+errors.he:8:25 identifier "x"
+errors.he:8:26 `:`
+errors.he:8:28 `int`
+errors.he:8:32 `=`
+errors.he:8:34 string literal "a"
+errors.he:8:38 `}`
+errors.he:9:1 identifier "test" newline
+errors.he:9:6 string literal "wrong type"
+errors.he:9:19 `{`
+errors.he:9:20 `}`
+errors.he:10:1 identifier "test" newline
+errors.he:10:6 string literal "can't return"
+errors.he:10:21 `{`
+errors.he:10:23 `->`
+errors.he:10:26 int literal "1"
+errors.he:10:28 `}`
+errors.he:11:1 identifier "test" newline
+errors.he:11:6 string literal "variables"
+errors.he:11:18 `{`
+errors.he:11:20 `print`
+errors.he:11:25 `(`
+errors.he:11:26 identifier "top"
+errors.he:11:29 `)`
+errors.he:11:31 `}`
+errors.he:12:1 identifier "test" newline
+errors.he:12:6 string literal "nested"
+errors.he:12:15 `{`
+errors.he:13:5 `if` newline
+errors.he:13:8 `(`
+errors.he:13:9 `true`
+errors.he:13:13 `)`
+errors.he:13:15 `{`
+errors.he:13:17 `->`
+errors.he:13:20 `}`
+errors.he:14:5 identifier "nope" newline
+errors.he:14:9 `(`
+errors.he:14:10 `)`
+errors.he:15:1 `}` newline
+errors.he:16:1 end of file newline
+=== tree
+errors.he:8:6 test "wrong type"
+  errors.he:8:6 returns void
+  errors.he:8:25 let x: int
+    errors.he:8:34 string "a"
+errors.he:9:6 test "wrong type"
+  errors.he:9:6 returns void
+errors.he:10:6 test "can't return"
+  errors.he:10:6 returns void
+  errors.he:10:23 return
+    errors.he:10:26 int 1
+errors.he:11:6 test "variables"
+  errors.he:11:6 returns void
+  errors.he:11:20 expression
+    errors.he:11:20 builtin `print`
+      errors.he:11:26 name top
+errors.he:12:6 test "nested"
+  errors.he:12:6 returns void
+  errors.he:13:5 if
+    errors.he:13:9 bool true
+  errors.he:13:5 then
+    errors.he:13:17 return
+  errors.he:14:5 expression
+    errors.he:14:5 call
+      errors.he:14:5 name nope
+errors.he:7:5 let top: auto
+  errors.he:7:11 int 1
+=== types
+errors.he:8:34: error: expected int, found string
+  8 | test "wrong type" { let x: int = "a" }
+    |                                  ^
+errors.he:9:6: error: test `wrong type` is already declared at errors.he:8:6
+  9 | test "wrong type" {}
+    |      ^
+errors.he:10:26: error: a test can't return a value
+  10 | test "can't return" { -> 1 }
+     |                          ^
+errors.he:11:26: error: `top` is a top-level variable, which functions can't use; pass it as a parameter
+  11 | test "variables" { print(top) }
+     |                          ^
+errors.he:14:5: error: `nope` is not declared
+  14 |     nope()
+     |     ^

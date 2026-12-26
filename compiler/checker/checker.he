@@ -6,7 +6,7 @@ use "constants.he" { check_const }
 use "declarations.he" { check_signature, check_sizes, resolve_types }
 use "names.he" { add_used_names, declare, declare_names, pop_scope, push_scope }
 use "statements.he" { check_return_value, check_stmts }
-use "../errors.he" { Errors, Loc, report, stop_if_errors }
+use "../errors.he" { Errors, Loc, report }
 use "../tree/declarations.he" { ConstDecl, Function, Module, Program }
 use "../tree/expressions.he" { Closure, Variable }
 use "../tree/types.he" { Type, TypeKind, new_type }
@@ -37,7 +37,7 @@ pub fn fail(c: *Checker, loc: Loc, message: string) -> *Type {
     -> new_type(TypeKind.Unknown)
 }
 
-// Stops if there are any errors.
+// If there are errors, the tree is only good for looking at.
 pub fn check_program(program: *Program, errors: Errors) {
     let c = new Checker {
         program: program
@@ -68,26 +68,27 @@ pub fn check_program(program: *Program, errors: Errors) {
     }
     check_sizes(c)
     // The rest looks through all fields of a type, which would never end.
-    if (c.has_infinite_type) { stop_if_errors(errors) }
+    if (c.has_infinite_type) { -> }
     for (module in program.modules) {
         c.module = module
         for (function in module.functions) { check_signature(c, function) }
+        for (test in module.tests) { check_signature(c, test) }
     }
     for (module in program.modules) {
         for (decl in module.consts) { check_const(c, decl) }
     }
 
-    c.module = program.modules[0]
-    push_scope(c)
-    check_stmts(c, program.stmts)
-    c.top_level_names.add_all(c.scopes[0].keys)
-    pop_scope(c)
-
     for (module in program.modules) {
         c.module = module
+        push_scope(c)
+        check_stmts(c, module.stmts)
+        c.top_level_names = string_set()
+        c.top_level_names.add_all(c.scopes[0].keys)
+        pop_scope(c)
+        c.not_null = []
         for (function in module.functions) { check_function(c, function) }
+        for (test in module.tests) { check_function(c, test) }
     }
-    stop_if_errors(errors)
 }
 
 fn check_function(c: *Checker, function: *Function) {

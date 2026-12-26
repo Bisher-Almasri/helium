@@ -302,6 +302,7 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
         if (!arm.pattern) { arm.pattern = new_name(arm.name) }
         if (arm.bindings.len > 0) { fail(c, arm.name.loc, "expected a value, since this is a match on " + show_type(type)) }
 
+        arm.written = arm.pattern
         let found = check_expr(c, arm.pattern, type)
         if (!is_number(type) || !is_number(found)) { expect_type(c, arm.pattern, type) }
         if (!is_unknown(found)) {
@@ -366,6 +367,10 @@ pub fn check_return_value(c: *Checker, expr: *Expr) {
     let type = check_expr(c, expr, function.ret)
     if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void && !is_unknown(type)) {
         let name = show_type(type)
+        if (function.is_test) {
+            fail(c, expr.loc, "a test can't return a value")
+            ->
+        }
         fail(c, expr.loc, "`" + function.name.value + "` has no return type, but this is " + name + "; add `-> " + name + "` to its signature")
     }
     expect_type(c, expr, function.ret)

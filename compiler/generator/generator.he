@@ -5,9 +5,10 @@
 
 use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
-use "../errors.he" { Errors }
+use "../errors.he" { Errors, Loc }
 use "collector.he" { collector }
-use "functions.he" { gen_extern_function, gen_frame, gen_function }
+use "debug.he" { Debug, describe_function, gen_debug_nodes, new_debug }
+use "functions.he" { gen_extern_function, gen_frame, gen_function, gen_test_call }
 use "instructions.he" { emit, end_block, finish_function, start_function }
 use "runtime.he" { runtime }
 use "statements.he" { gen_stmts }
@@ -19,6 +20,7 @@ pub struct Generator {
     program: *Program
     errors: Errors
     has_traces: bool      // whether errors show how the program got there
+    debug: ?*Debug        // null if there is no information for a debugger
     out: list<byte>       // the finished part of the output
     declared: Set<string> // the C functions that are already declared
     types: Set<string>    // the structs and enums that are already defined, by their name in LLVM
@@ -41,11 +43,30 @@ pub struct Generator {
     block: string      // the label of the current block
     is_ended: bool     // whether the current block already ended, e.g. with a return
     loops: list<Loop>  // innermost last
+
+    // For a debugger. These numbers are those of nodes.
+    subprogram: string // what refers to the current function, or empty
+    scope: int
+    file: int
+    line: int     // of the current statement
+    place: string // what to add to each instruction
 }
 
 pub struct Copy {
     function: *Function
     type_args: list<*Type>
+}
+
+pub enum Main {
+    Program       // runs the statements of the main file
+    Tests         // runs one of the main file's tests: the program's argument is its number
+    ProgramChecked // as Program, but the tests are generated too, to find the errors in them
+}
+
+pub struct Settings {
+    traces: bool // whether errors show how the program got there
+    debug: bool  // whether to describe the program for a debugger
+    main: Main
 }
 
 // The labels to jump to
@@ -54,12 +75,15 @@ pub struct Loop {
     end: string
 }
 
-// Stops with an error if it would never end.
-pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
+// Reports an error if it would never end. The result is then of no use.
+pub fn generate(program: *Program, errors: Errors, settings: Settings) -> string {
+    let debug: ?*Debug = null
+    if (settings.debug) { debug = new_debug(program.modules[0].source.file) }
     let g = new Generator {
         program: program
         errors: errors
-        has_traces: has_traces
+        has_traces: settings.traces
+        debug: debug
         out: []
         declared: string_set()
         types: string_set()
@@ -79,6 +103,11 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
         block: ""
         is_ended: false
         loops: []
+        subprogram: ""
+        scope: 0
+        file: 0
+        line: 0
+        place: ""
     }
 
     string.append(g.out, runtime())
@@ -97,15 +126,21 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
         }
     }
 
+    let main_module = program.modules[0]
+    if (settings.main != Main.Program) {
+        for (test in main_module.tests) { gen_function(g, test) }
+    }
+
     start_function(g)
     g.function = null
+    describe_function(g, "main", Loc { file: main_module.source.file, line: 1, col: 1 })
     emit(g, "%frame = call ptr @llvm.frameaddress.p0(i32 0)")
     emit(g, "call void @helium.start(ptr %frame)")
-    gen_frame(g)
+    if (settings.main != Main.Tests) { gen_frame(g) } // the trace of a test starts at the test
     emit(g, "%argc.int = sext i32 %argc to i64")
     emit(g, "store i64 %argc.int, ptr @helium.argc")
     emit(g, "store ptr %argv, ptr @helium.argv")
-    gen_stmts(g, program.stmts)
+    if (settings.main == Main.Tests) { gen_test_call(g, main_module.tests) } else { gen_stmts(g, main_module.stmts) }
     if (!g.is_ended) { end_block(g, "ret i32 0") }
     finish_function(g, "define i32 @main(i32 %argc, ptr %argv)")
 
@@ -116,5 +151,6 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     }
 
     gen_constants(g)
+    gen_debug_nodes(g)
     -> string(g.out)
 }

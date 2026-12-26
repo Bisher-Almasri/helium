@@ -2,18 +2,21 @@
 
 use <std.string>
 use "../errors.he" { Errors, Loc, report }
-use "token.he" { Tok, Token, keywords, symbols, tok_text }
+use "source.he" { Comment, Source, line_starts }
+use "token.he" { Spacing, Tok, Token, keywords, symbols, tok_text }
 
 struct Tokenizer {
     text: string
     index: int
     loc: Loc
     start: Loc           // where the current token starts
+    start_index: int
     newline_before: bool // whether a newline came before the current token
     newline: bool        // whether a newline was read since the last token
     keywords: list<Tok>
     symbols: list<Tok>
     tokens: list<Token>
+    comments: list<Comment>
     errors: Errors
     // Where a string or comment starts that goes on until the end of the file, or null. The end is then
     // reported to be there, so that nothing else that is unfinished causes another error.
@@ -21,18 +24,21 @@ struct Tokenizer {
 }
 
 // Skips anything it can't read. The result always ends with an EndOfFile token.
-pub fn tokenize(text: string, file: string, errors: Errors) -> list<Token> {
+pub fn tokenize(text: string, file: string, errors: Errors) -> *Source {
+    let first = errors.items.len
     let start = Loc { file: file, line: 1, col: 1 }
     let t = new Tokenizer {
         text: text
         index: 0
         loc: start
         start: start
+        start_index: 0
         newline_before: false
         newline: false
         keywords: keywords()
         symbols: symbols()
         tokens: []
+        comments: []
         errors: errors
         unterminated: null
     }
@@ -40,13 +46,17 @@ pub fn tokenize(text: string, file: string, errors: Errors) -> list<Token> {
     while (start_token(t)) { read_token(t) }
     if (t.unterminated) { t.start = *t.unterminated }
     add_token(t, Tok.EndOfFile, "")
-    -> t.tokens
+    -> new Source {
+        file: file, text: text, tokens: t.tokens, comments: t.comments, lines: line_starts(text)
+        has_syntax_errors: errors.items.len > first
+    }
 }
 
 // Goes to the start of the next token. Returns whether there is one.
 fn start_token(t: *Tokenizer) -> bool {
     skip_space_and_comments(t)
     t.start = t.loc
+    t.start_index = t.index
     t.newline_before = t.newline
     -> !at_end(t)
 }
@@ -89,7 +99,10 @@ fn take(t: *Tokenizer) -> byte {
 }
 
 fn add_token(t: *Tokenizer, kind: Tok, value: string) {
-    t.tokens.push(Token { kind: kind, loc: t.start, value: value, newline_before: t.newline_before })
+    t.tokens.push(Token {
+        kind: kind, loc: t.start, value: value, newline_before: t.newline_before, start: t.start_index, end: t.index
+        spacing: Spacing.Normal
+    })
     t.newline = false
 }
 
@@ -100,21 +113,26 @@ fn skip_space_and_comments(t: *Tokenizer) {
         if (string.is_space(look(t, 0))) {
             take(t)
         } elif (look(t, 0) == '/' && look(t, 1) == '/') {
+            let from = t.index
             while (!at_end(t) && look(t, 0) != '\n') { take(t) }
+            t.comments.push(Comment { start: from, end: t.index })
         } elif (look(t, 0) == '/' && look(t, 1) == '*') {
             let start = t.loc
+            let from = t.index
             take(t)
             take(t)
             while (look(t, 0) != '*' || look(t, 1) != '/') {
                 if (at_end(t)) {
                     report(t.errors, start, "unterminated comment")
                     t.unterminated = new start
+                    t.comments.push(Comment { start: from, end: t.index })
                     ->
                 }
                 take(t)
             }
             take(t)
             take(t)
+            t.comments.push(Comment { start: from, end: t.index })
         } else {
             ->
         }
@@ -182,6 +200,8 @@ fn read_string(t: *Tokenizer) {
             report(t.errors, t.loc, "this `\{` isn't closed on the same line; write `\\\{` if it is part of the text")
             value.push(take(t))
         } else {
+            let end = closing_brace(t, t.index + 1)
+            take(t)
             if (kind == Tok.StringLit) {
                 add_token(t, Tok.TextStart, string(value))
             } else {
@@ -191,8 +211,6 @@ fn read_string(t: *Tokenizer) {
             value = []
 
             // The tokens of the expression
-            let end = closing_brace(t, t.index + 1)
-            take(t)
             while (start_token(t) && t.index < end) { read_token(t) }
             take(t)
         }

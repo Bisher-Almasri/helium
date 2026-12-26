@@ -1,0 +1,371 @@
+// Answers questions about code: errors, what is where, and what it means.
+
+use <std.json> { Entry, Json }
+use <std.list>
+use <std.path> as paths
+use <std.string>
+use "../describe.he" { to_markdown }
+use "../errors.he" { Loc }
+use "../format.he" { format_source }
+use "index.he" {
+    Analysis, Index, Reference, Symbol, SymbolKind, describe, doc_of, index_of, reference_at, same_symbol
+}
+use "protocol.he" { entry, markdown, offset_at, position, range }
+use "../tokens/source.he" { Source }
+use "../tokens/token.he" { Tok }
+use "../tree/declarations.he" { Module, Use }
+use "../tree/types.he" { TypeKind, show_type }
+use "workspace.he" { Document, Workspace, find_use, source_of }
+
+pub fn main_index(analysis: *Analysis) -> *Index = index_of(analysis, analysis.program.modules[0])
+
+// What the name at the cursor refers to. `request` has a position.
+pub fn reference_for(analysis: *Analysis, request: Json) -> ?*Reference =
+    reference_at(main_index(analysis), offset_at(source_of(analysis), request.get("position")))
+
+pub fn place(workspace: *Workspace, module: *Module, start: int, end: int) -> Json = Json.Object([
+    entry("uri", Json.String(workspace.uri(module))), entry("range", range(module.source, start, end))
+])
+
+// --- Errors ---
+
+pub fn diagnostics(workspace: *Workspace, analysis: *Analysis) -> Json {
+    let main = analysis.program.modules[0]
+    let source = main.source
+    let result: list<Json> = []
+    for (error in analysis.errors.items) {
+        let loc = error.loc
+        let severity = 1
+        if (error.is_warning) { severity = 2 }
+        let entries = [entry("severity", Json.Int(severity)), entry("source", Json.String("helium"))]
+        if (loc.file == source.file) {
+            entries.push(entry("range", error_range(source, loc)))
+            entries.push(entry("message", Json.String(error.message)))
+            result.push(Json.Object(entries))
+            continue
+        }
+
+        // An error in another file is shown at the `use` that leads to it.
+        let shown = Json.Null
+        let node = find_use(main, loc.file)
+        if (node) { shown = use_range(source, node) } else { shown = range(source, 0, 0) }
+        entries.push(entry("range", shown))
+        entries.push(entry("message", Json.String("{paths.base_name(loc.file)}:{loc.line}:{loc.col}: {error.message}")))
+        for (module in analysis.program.modules) {
+            if (module.source.file == loc.file) {
+                let location = Json.Object([
+                    entry("uri", Json.String(workspace.uri(module))), entry("range", error_range(module.source, loc))
+                ])
+                let related = Json.Object([entry("location", location), entry("message", Json.String(error.message))])
+                entries.push(entry("relatedInformation", Json.Array([related])))
+            }
+        }
+        result.push(Json.Object(entries))
+    }
+    -> Json.Array(result)
+}
+
+// An error only says where it starts. Underline the token there.
+fn error_range(source: *Source, loc: Loc) -> Json {
+    let start = source.offset_of(loc)
+    let token = source.tokens[source.token_after(start)]
+    if (token.start <= start && start < token.end) { -> range(source, start, token.end) }
+    let end = start + 1
+    if (end > source.text.len) { end = start }
+    -> range(source, start, end)
+}
+
+// Where the name of the file is
+fn use_range(source: *Source, node: *Use) -> Json = range(source, node.path_start, node.path_end)
+
+// --- Finding things ---
+
+pub fn hover(analysis: *Analysis, request: Json) -> Json {
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> Json.Null }
+    let text = "```helium\n{describe(reference.symbol)}\n```"
+    let doc = doc_of(reference.symbol)
+    if (doc != "") { text += "\n\n" + to_markdown(doc) }
+    -> Json.Object([
+        entry("contents", markdown(text)), entry("range", range(source_of(analysis), reference.start, reference.end))
+    ])
+}
+
+pub fn definition(workspace: *Workspace, analysis: *Analysis, request: Json) -> Json {
+    let source = source_of(analysis)
+    let offset = offset_at(source, request.get("position"))
+    for (node in analysis.program.modules[0].uses) {
+        if (node.module && node.path_start <= offset && offset <= node.path_end) { -> place(workspace, node.module, 0, 0) }
+    }
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> Json.Null }
+    let symbol = reference.symbol
+    let used = symbol.used
+    if (used) {
+        if (used.module) { -> place(workspace, used.module, 0, 0) }
+        -> Json.Null
+    }
+    -> place(workspace, symbol.module, symbol.start, symbol.end)
+}
+
+pub fn links(workspace: *Workspace, analysis: *Analysis) -> Json {
+    let result: list<Json> = []
+    for (node in analysis.program.modules[0].uses) {
+        if (node.module) {
+            result.push(Json.Object([
+                entry("range", use_range(source_of(analysis), node)), entry("target", Json.String(workspace.uri(node.module)))
+            ]))
+        }
+    }
+    -> Json.Array(result)
+}
+
+pub struct Occurrence {
+    module: *Module
+    start: int
+    end: int
+}
+
+// Everywhere that something is used, in all files
+pub fn find_references(analysis: *Analysis, symbol: *Symbol) -> list<Occurrence> {
+    let found: list<Occurrence> = []
+    for (module in analysis.program.modules) {
+        // Most files don't have the name in them.
+        if (symbol.kind != SymbolKind.File && !string.contains(module.source.text, symbol.name)) { continue }
+        for (reference in index_of(analysis, module).references) {
+            if (same_symbol(reference.symbol, symbol)) {
+                found.push(Occurrence { module: module, start: reference.start, end: reference.end })
+            }
+        }
+    }
+    -> found
+}
+
+pub fn references(workspace: *Workspace, analysis: *Analysis, request: Json) -> Json {
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> Json.Array([]) }
+    let symbol = reference.symbol
+    let with_declaration = request.get("context").get("includeDeclaration").bool_or(true)
+    let result: list<Json> = []
+    for (found in find_references(workspace.analyze_all(), symbol)) {
+        let is_declaration = found.start == symbol.start && found.module.full_path == symbol.module.full_path
+        if (with_declaration || !is_declaration) { result.push(place(workspace, found.module, found.start, found.end)) }
+    }
+    -> Json.Array(result)
+}
+
+pub fn highlights(analysis: *Analysis, request: Json) -> Json {
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> Json.Null }
+    let result: list<Json> = []
+    for (other in main_index(analysis).references) {
+        if (!same_symbol(other.symbol, reference.symbol)) { continue }
+        let kind = 2
+        if (other.is_write) { kind = 3 }
+        result.push(Json.Object([
+            entry("range", range(source_of(analysis), other.start, other.end)), entry("kind", Json.Int(kind))
+        ]))
+    }
+    -> Json.Array(result)
+}
+
+// --- Overviews ---
+
+fn symbol_kind(kind: SymbolKind) -> int {
+    match (kind) {
+        Function { -> 12 }
+        Method { -> 6 }
+        Variable { -> 13 }
+        Parameter { -> 13 }
+        Constant { -> 14 }
+        Struct { -> 23 }
+        Enum { -> 10 }
+        Variant { -> 22 }
+        Field { -> 8 }
+        TypeParameter { -> 26 }
+        File { -> 2 }
+        Test { -> 12 }
+    }
+}
+
+fn short_detail(symbol: *Symbol) -> string {
+    if (symbol.kind == SymbolKind.Test || !symbol.type) { -> "" }
+    let type = show_type(symbol.type)
+    if (symbol.type.kind == TypeKind.Func && symbol.function != null) {
+        type = string.remove_suffix(string.remove_prefix(type, "func"), " -> void")
+    }
+    -> type
+}
+
+// The declarations in a file, and the variables at its top level. Fields, variants and methods are in their types.
+pub fn outline(analysis: *Analysis) -> Json {
+    let index = main_index(analysis)
+    let module = analysis.program.modules[0]
+    let symbols: list<*Symbol> = []
+    for (symbol in index.symbols) { symbols.push(symbol) }
+    for (local in index.locals) {
+        if (local.is_top_level) { symbols.push(local.symbol) }
+    }
+    list.sort(symbols, fn (a, b) = a.start < b.start)
+
+    let result: list<Json> = []
+    for (symbol in symbols) {
+        if (symbol.owner == null && symbol.start < symbol.end) { result.push(outline_item(module.source, symbol, symbols)) }
+    }
+    -> Json.Array(result)
+}
+
+fn outline_item(source: *Source, symbol: *Symbol, symbols: list<*Symbol>) -> Json {
+    let children: list<Json> = []
+    for (other in symbols) {
+        if (other.owner && other.start < other.end) {
+            if (same_symbol(other.owner, symbol)) { children.push(outline_item(source, other, [])) }
+        }
+    }
+    let name = symbol.name
+    if (symbol.kind == SymbolKind.Test) { name = "test \"{name}\"" }
+    let end = symbol.span.end
+    if (end < symbol.end) { end = symbol.end }
+    -> Json.Object([
+        entry("name", Json.String(name)), entry("detail", Json.String(short_detail(symbol))),
+        entry("kind", Json.Int(symbol_kind(symbol.kind))), entry("range", range(source, symbol.span.start, end)),
+        entry("selectionRange", range(source, symbol.start, symbol.end)), entry("children", Json.Array(children))
+    ])
+}
+
+pub fn find_symbols(workspace: *Workspace, request: Json) -> Json {
+    let wanted = string.to_lower(request.get("query").string_or(""))
+    let analysis = workspace.analyze_all()
+    let result: list<Json> = []
+    for (module in analysis.program.modules) {
+        if (workspace.is_in_library(module)) { continue }
+        for (symbol in index_of(analysis, module).symbols) {
+            if (symbol.start == symbol.end || !string.contains(string.to_lower(symbol.name), wanted)) { continue }
+            let owner = ""
+            if (symbol.owner) { owner = symbol.owner.name }
+            result.push(Json.Object([
+                entry("name", Json.String(symbol.name)), entry("kind", Json.Int(symbol_kind(symbol.kind))),
+                entry("containerName", Json.String(owner)), entry("location", place(workspace, module, symbol.start, symbol.end))
+            ]))
+            if (result.len == 1000) { -> Json.Array(result) }
+        }
+    }
+    -> Json.Array(result)
+}
+
+// --- Decorations ---
+
+pub fn token_types() -> list<string> = [
+    "function", "method", "variable", "parameter", "struct", "enum", "enumMember", "property", "typeParameter", "namespace"
+]
+
+pub fn token_modifiers() -> list<string> = ["declaration", "readonly"]
+
+fn token_type(kind: SymbolKind) -> int {
+    match (kind) {
+        Function { -> 0 }
+        Method { -> 1 }
+        Variable { -> 2 }
+        Parameter { -> 3 }
+        Constant { -> 2 }
+        Struct { -> 4 }
+        Enum { -> 5 }
+        Variant { -> 6 }
+        Field { -> 7 }
+        TypeParameter { -> 8 }
+        File { -> 9 }
+        Test { -> 0 }
+    }
+}
+
+// Five numbers for each name: where it is from the one before, its length, its type and its modifiers.
+pub fn semantic_tokens(analysis: *Analysis) -> Json {
+    let source = source_of(analysis)
+    let result: list<Json> = []
+    let last_line = 0
+    let last_character = 0
+    let last_start = -1
+    for (reference in main_index(analysis).references) {
+        // A name can refer to both a type and a function.
+        if (reference.start == last_start) { continue }
+        last_start = reference.start
+        let place = position(source, reference.start)
+        let line = place.get("line").int_or(0)
+        let character = place.get("character").int_or(0)
+        let symbol = reference.symbol
+        let modifiers = int(symbol.start == reference.start && symbol.module == analysis.program.modules[0])
+        if (symbol.kind == SymbolKind.Constant) { modifiers += 2 }
+        if (line != last_line) { last_character = 0 }
+        result.push(Json.Int(line - last_line))
+        result.push(Json.Int(character - last_character))
+        result.push(Json.Int(reference.end - reference.start)) // names are plain ASCII
+        result.push(Json.Int(token_type(symbol.kind)))
+        result.push(Json.Int(modifiers))
+        last_line = line
+        last_character = character
+    }
+    -> Json.Object([entry("data", Json.Array(result))])
+}
+
+// The types that `let x = ...` and `fn (x) = ...` leave out
+pub fn inlay_hints(analysis: *Analysis, request: Json) -> Json {
+    let source = source_of(analysis)
+    let from = offset_at(source, request.get("range").get("start"))
+    let to = offset_at(source, request.get("range").get("end"))
+    let result: list<Json> = []
+    for (symbol in main_index(analysis).lets) {
+        if (!symbol.type || symbol.end < from || symbol.end > to) { continue }
+        let type = show_type(symbol.type)
+        // Unless there is an error in it, a `?` in a type is always followed by a `*`.
+        let is_known = !string.contains(string.replace(type, "?*", ""), "?") && !string.contains(type, "auto")
+        if (symbol.type.kind == TypeKind.Void || !is_known) { continue }
+        result.push(Json.Object([
+            entry("position", position(source, symbol.end)), entry("label", Json.String(": " + type)), entry("kind", Json.Int(1))
+        ]))
+    }
+    -> Json.Array(result)
+}
+
+// --- Formatting ---
+
+pub fn formatting(document: *Document, analysis: *Analysis) -> Json {
+    let source = source_of(analysis)
+    // Syntax errors are the only ones that keep the formatter from understanding the file.
+    if (source.has_syntax_errors) { -> Json.Null }
+    let text = format_source(source).or(source.text)
+    if (text == document.text) { -> Json.Array([]) }
+
+    // Changing only the lines that are different keeps the cursor in its place.
+    let before = string.split(source.text, "\n")
+    let after = string.split(text, "\n")
+    if (before.len != after.len) {
+        -> Json.Array([Json.Object([entry("range", range(source, 0, source.text.len)), entry("newText", Json.String(text))])])
+    }
+    let result: list<Json> = []
+    for (i, line in before) {
+        if (line == after[i]) { continue }
+        let start = source.lines[i]
+        result.push(Json.Object([
+            entry("range", range(source, start, start + line.len)), entry("newText", Json.String(after[i]))
+        ]))
+    }
+    -> Json.Array(result)
+}
+
+// Whether an offset is in a comment, or in the text of a string
+pub fn is_in_text(source: *Source, offset: int) -> bool {
+    for (comment in source.comments) {
+        let is_line = source.text[comment.start + 1] == '/'
+        if (comment.start < offset && (offset < comment.end || (is_line && offset == comment.end))) { -> true }
+    }
+    let token = source.tokens[source.token_after(offset)]
+    if (offset <= token.start) { -> false }
+    match (token.kind) {
+        StringLit { -> true }
+        CharLit { -> true }
+        TextStart { -> true }
+        TextMiddle { -> true }
+        TextEnd { -> true }
+        else { -> false }
+    }
+}

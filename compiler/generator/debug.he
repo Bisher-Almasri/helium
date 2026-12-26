@@ -1,0 +1,253 @@
+// Describes the program for a debugger, with `--debug`: which line each instruction comes from, and where the variables
+// are.
+//
+// This is LLVM metadata: numbered nodes at the end of the output, which refer to each other. See
+// https://llvm.org/docs/SourceLevelDebugging.html. LLVM turns it into DWARF, which is what debuggers read.
+
+use <std.map> { Map, string_map }
+use <std.string>
+use "../errors.he" { Loc }
+use "generator.he" { Generator }
+use "instructions.he" { allocate, store }
+use "strings.he" { escape_constant }
+use "types.he" { concrete, enum_words }
+use "../tree/declarations.he" { FieldDecl, Function, field_types, full_name }
+use "../tree/expressions.he" { Variable }
+use "../tree/types.he" { Type, TypeKind, bindings_of, elem_of, enum_of, new_type, show_type, struct_of, type_key }
+
+pub struct Debug {
+    nodes: list<string>
+    files: Map<string, int>
+    types: Map<string, int>
+}
+
+const UNIT = 0
+
+pub fn new_debug(main_file: string) -> *Debug {
+    let debug = new Debug { nodes: [""], files: string_map(), types: string_map() }
+    let file = file_node(debug, main_file)
+    // There is no number for Helium. Debuggers know what to do with C.
+    debug.nodes[UNIT] = "distinct !DICompileUnit(language: DW_LANG_C99, file: !{file}, producer: \"helium\", " +
+        "isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)"
+    -> debug
+}
+
+fn add_node(debug: *Debug, node: string) -> int {
+    debug.nodes.push(node)
+    -> debug.nodes.len - 1
+}
+
+fn quoted(text: string) -> string = "\"" + escape_constant(text) + "\""
+
+fn file_node(debug: *Debug, file: string) -> int {
+    let node = debug.files.get_or(file, -1)
+    if (node == -1) {
+        // Paths are relative to where the compiler ran. Without any directory, the linker of macOS ignores all of this.
+        node = add_node(debug, "!DIFile(filename: {quoted(file)}, directory: \".\")")
+        debug.files.set(file, node)
+    }
+    -> node
+}
+
+pub fn gen_debug_nodes(g: *Generator) {
+    let debug = g.debug
+    if (!debug) { -> }
+    let version = add_node(debug, "!\{i32 2, !\"Debug Info Version\", i32 3\}")
+    let dwarf = add_node(debug, "!\{i32 7, !\"Dwarf Version\", i32 4\}")
+    string.append(g.out, "declare void @llvm.dbg.declare(metadata, metadata, metadata)\n\n")
+    string.append(g.out, "!llvm.dbg.cu = !\{!{UNIT}\}\n!llvm.module.flags = !\{!{version}, !{dwarf}\}\n")
+    for (i, node in debug.nodes) { string.append(g.out, "!{i} = {node}\n") }
+}
+
+// --- Places ---
+
+// Starts describing a function. The instructions that set it up, before the first statement, have no place, so that a
+// debugger stops after them.
+pub fn describe_function(g: *Generator, name: string, loc: Loc) {
+    let debug = g.debug
+    if (!debug) { -> }
+    let file = file_node(debug, loc.file)
+    let type = add_node(debug, "!DISubroutineType(types: !\{null\})")
+    let node = add_node(debug, "distinct !DISubprogram(name: {quoted(name)}, scope: !{file}, file: !{file}, line: {loc.line}, " +
+        "type: !{type}, scopeLine: {loc.line}, spFlags: DISPFlagLocalToUnit | DISPFlagDefinition, unit: !{UNIT}, retainedNodes: !\{\})")
+    g.subprogram = " !dbg !{node}"
+    g.scope = node
+    g.file = file
+    g.line = loc.line
+}
+
+pub fn debug_name(function: *Function) -> string {
+    if (function.is_test) { -> "test " + function.name.value }
+    -> full_name(function)
+}
+
+// Says that the next instructions come from here.
+pub fn set_place(g: *Generator, line: int, col: int) {
+    if (!g.debug) { -> }
+    g.line = line
+    g.place = place_of(g, line, col)
+}
+
+fn place_of(g: *Generator, line: int, col: int) -> string =
+    ", !dbg !DILocation(line: {line}, column: {col}, scope: !{g.scope})"
+
+// Starts a block with variables of its own. Returns the one around it, for `leave_scope`.
+pub fn enter_scope(g: *Generator, loc: Loc) -> int {
+    let outer = g.scope
+    let debug = g.debug
+    if (debug) {
+        g.scope = add_node(debug, "distinct !DILexicalBlock(scope: !{outer}, file: !{g.file}, line: {loc.line}, column: {loc.col})")
+    }
+    -> outer
+}
+
+pub fn leave_scope(g: *Generator, outer: int) {
+    g.scope = outer
+}
+
+// --- Variables ---
+
+// Says where a variable is. `param` is its number if it is a parameter, from 1, and 0 for others.
+pub fn describe_variable(g: *Generator, variable: *Variable, param: int) {
+    let debug = g.debug
+    if (!debug) { -> }
+    let address = variable.slot
+    let expression = "!DIExpression()"
+    if (variable.is_captured) {
+        // Its address is only a value, which may not stay in the same place. So keep it on the stack.
+        address = allocate(g, "ptr")
+        store(g, "ptr", variable.slot, address)
+        expression = "!DIExpression(DW_OP_deref)"
+    }
+    let arg = ""
+    if (param > 0) { arg = "arg: {param}, " }
+    let type = type_node(g, debug, variable.type)
+    let node = add_node(debug, "!DILocalVariable(name: {quoted(variable.name)}, {arg}scope: !{g.scope}, file: !{g.file}, line: {g.line}, type: !{type})")
+    string.append(g.body, "  call void @llvm.dbg.declare(metadata ptr {address}, metadata !{node}, metadata {expression})" + place_of(g, g.line, 1) + "\n")
+}
+
+// How many bytes a value takes up in memory, and what its address is a multiple of. LLVM decides this in the same way for
+// the 64-bit systems that Helium runs on.
+struct Layout {
+    size: int
+    align: int
+}
+
+fn layout_of(type: *Type) -> Layout {
+    match (type.kind) {
+        Byte { -> Layout { size: 1, align: 1 } }
+        Bool { -> Layout { size: 1, align: 1 } }
+        String { -> Layout { size: 16, align: 8 } }
+        Struct { -> layout_of_fields(field_types(struct_of(type).fields, bindings_of(type))) }
+        Enum { -> Layout { size: 8 + 8 * enum_words(type), align: 8 } }
+        else { -> Layout { size: 8, align: 8 } }
+    }
+}
+
+fn layout_of_fields(fields: list<*Type>) -> Layout {
+    let size = 0
+    let align = 1
+    for (field in fields) {
+        let layout = layout_of(field)
+        size = round_up(size, layout.align) + layout.size
+        if (layout.align > align) { align = layout.align }
+    }
+    -> Layout { size: round_up(size, align), align: align }
+}
+
+fn round_up(size: int, align: int) -> int = (size + align - 1) / align * align
+
+fn type_node(g: *Generator, debug: *Debug, declared: *Type) -> int {
+    let type = concrete(g, declared)
+    let key = type_key(type)
+    let node = debug.types.get_or(key, -1)
+    if (node != -1) { -> node }
+
+    // Reserve the number first, since a type can contain pointers to itself.
+    node = add_node(debug, "")
+    debug.types.set(key, node)
+    debug.nodes[node] = describe_type(g, debug, type)
+    -> node
+}
+
+fn describe_type(g: *Generator, debug: *Debug, type: *Type) -> string {
+    match (type.kind) {
+        Int { -> "!DIBasicType(name: \"int\", size: 64, encoding: DW_ATE_signed)" }
+        Float { -> "!DIBasicType(name: \"float\", size: 64, encoding: DW_ATE_float)" }
+        Byte { -> "!DIBasicType(name: \"byte\", size: 8, encoding: DW_ATE_unsigned)" }
+        Bool { -> "!DIBasicType(name: \"bool\", size: 8, encoding: DW_ATE_boolean)" }
+        String {
+            let ptr = member(debug, "ptr", pointer_to(debug, type_node(g, debug, byte_type())), 0, 64)
+            let len = member(debug, "len", type_node(g, debug, int_type()), 64, 64)
+            -> composite("string", 128, [ptr, len])
+        }
+        Pointer { -> pointer_type(type_node(g, debug, elem_of(type))) }
+        List {
+            let ptr = member(debug, "ptr", pointer_to(debug, type_node(g, debug, elem_of(type))), 0, 64)
+            let len = member(debug, "len", type_node(g, debug, int_type()), 64, 64)
+            -> pointer_type(add_node(debug, composite(show_type(type), 192, [ptr, len])))
+        }
+        Struct {
+            let size = layout_of(type).size * 8
+            -> composite(show_type(type), size, members(g, debug, struct_of(type).fields, type))
+        }
+        Enum { -> describe_enum(g, debug, type) }
+        else { -> "!DIDerivedType(tag: DW_TAG_pointer_type, name: {quoted(show_type(type))}, baseType: null, size: 64)" }
+    }
+}
+
+// An enum is the number of its variant, and then the values of one of them.
+fn describe_enum(g: *Generator, debug: *Debug, type: *Type) -> string {
+    let name = show_type(type)
+    let numbers: list<int> = []
+    let values: list<int> = []
+    let size = 64 * enum_words(type)
+    for (variant in enum_of(type).variants) {
+        numbers.push(add_node(debug, "!DIEnumerator(name: {quoted(variant.name.value)}, value: {variant.index})"))
+        if (variant.fields.len > 0) {
+            let layout = layout_of_fields(field_types(variant.fields, bindings_of(type)))
+            let fields = composite(name + "." + variant.name.value, layout.size * 8, members(g, debug, variant.fields, type))
+            values.push(member(debug, variant.name.value, add_node(debug, fields), 0, layout.size * 8))
+        }
+    }
+    let base = type_node(g, debug, int_type())
+    let tag = "!DICompositeType(tag: DW_TAG_enumeration_type, name: {quoted(name)}, baseType: !{base}, size: 64, elements: {node_list(numbers)})"
+    if (values.len == 0) { -> tag }
+    let contents = "!DICompositeType(tag: DW_TAG_union_type, name: {quoted(name + ".values")}, size: {size}, elements: {node_list(values)})"
+    tag = string.replace(tag, "name: {quoted(name)}", "name: {quoted(name + ".variant")}")
+    -> composite(name, 64 + size, [
+        member(debug, "variant", add_node(debug, tag), 0, 64), member(debug, "values", add_node(debug, contents), 64, size)
+    ])
+}
+
+fn members(g: *Generator, debug: *Debug, fields: list<FieldDecl>, type: *Type) -> list<int> {
+    let nodes: list<int> = []
+    let offset = 0
+    for (i, field in field_types(fields, bindings_of(type))) {
+        let layout = layout_of(concrete(g, field))
+        offset = round_up(offset, layout.align)
+        nodes.push(member(debug, fields[i].name.value, type_node(g, debug, field), offset * 8, layout.size * 8))
+        offset += layout.size
+    }
+    -> nodes
+}
+
+// The numbers are in bits.
+fn member(debug: *Debug, name: string, type: int, offset: int, size: int) -> int =
+    add_node(debug, "!DIDerivedType(tag: DW_TAG_member, name: {quoted(name)}, baseType: !{type}, size: {size}, offset: {offset})")
+
+fn composite(name: string, size: int, members: list<int>) -> string =
+    "!DICompositeType(tag: DW_TAG_structure_type, name: {quoted(name)}, size: {size}, elements: {node_list(members)})"
+
+fn node_list(nodes: list<int>) -> string {
+    let shown: list<string> = []
+    for (node in nodes) { shown.push("!{node}") }
+    -> "!\{" + string.join(shown, ", ") + "\}"
+}
+
+fn pointer_to(debug: *Debug, type: int) -> int = add_node(debug, pointer_type(type))
+
+fn pointer_type(type: int) -> string = "!DIDerivedType(tag: DW_TAG_pointer_type, baseType: !{type}, size: 64)"
+
+fn byte_type() -> *Type = new_type(TypeKind.Byte)
+fn int_type() -> *Type = new_type(TypeKind.Int)
