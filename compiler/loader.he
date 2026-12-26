@@ -13,7 +13,9 @@ use "tokens/token.he" { Token }
 use "tokens/tokenizer.he" { tokenize }
 use "tree/declarations.he" { Module, Program, new_module }
 
-extern fn realpath(path: string, buffer: *byte) -> string
+extern fn realpath(path: string, buffer: ?*byte) -> ?*byte
+extern fn strlen(text: *byte) -> int
+extern fn free(data: *byte)
 
 struct Loader {
     program: *Program
@@ -32,15 +34,15 @@ pub fn load_program(path: string, errors: Errors) -> *Program {
 
 // `shown` is what errors and traces call the file. For the library, that leaves out where it is installed, so that
 // programs come out the same everywhere. Returns null if the file can't be read.
-fn load_file(loader: Loader, path: string, shown: string, used_at: Loc, is_main: bool) -> *Module {
+fn load_file(loader: Loader, path: string, shown: string, used_at: Loc, is_main: bool) -> ?*Module {
     if (!fs.is_file(path)) {
         report(loader.errors, used_at, "can't find `{shown}`")
         -> null
     }
 
     // Load each file once, even if two files use each other.
-    let full_path = realpath(path, null)
-    let first = loader.loaded.get_or(full_path, null)
+    let full_path = full_path_of(path)
+    let first = loader.loaded.get(full_path).or_null()
     if (first) { -> first }
 
     let module = new_module(unique_name(loader.program, paths.stem(path)))
@@ -105,6 +107,15 @@ fn library_dir() -> string {
     exit(1)
 }
 
+// Without any links in it
+fn full_path_of(path: string) -> string {
+    let full_path = realpath(path, null)
+    if (!full_path) { -> path }
+    let copy = "" + string(full_path, strlen(full_path))
+    free(full_path)
+    -> copy
+}
+
 fn program_path() -> string {
     let name = os.args()[0]
     // Without a slash, the shell found it through the PATH.
@@ -114,5 +125,5 @@ fn program_path() -> string {
             Failed(_) {}
         }
     }
-    -> realpath(name, null)
+    -> full_path_of(name)
 }

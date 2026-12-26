@@ -12,51 +12,51 @@ use "../tree/types.he" { Type }
 // The names that a file can use, or that it declares for others. In all of these functions, `module` is the one
 // that a name is in, as in `math.max`, or null for a name on its own. They return null if there is no such name,
 // or if it is private.
-pub fn find_struct(c: *Checker, module: *Module, name: string) -> *StructDecl {
-    let decl = names_in(c, module).structs.get_or(name, null)
+pub fn find_struct(c: *Checker, module: ?*Module, name: string) -> ?*StructDecl {
+    let decl = names_in(c, module).structs.get(name).or_null()
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-pub fn find_enum(c: *Checker, module: *Module, name: string) -> *EnumDecl {
-    let decl = names_in(c, module).enums.get_or(name, null)
+pub fn find_enum(c: *Checker, module: ?*Module, name: string) -> ?*EnumDecl {
+    let decl = names_in(c, module).enums.get(name).or_null()
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-pub fn find_const(c: *Checker, module: *Module, name: string) -> *ConstDecl {
-    let decl = names_in(c, module).consts.get_or(name, null)
+pub fn find_const(c: *Checker, module: ?*Module, name: string) -> ?*ConstDecl {
+    let decl = names_in(c, module).consts.get(name).or_null()
     if (!decl) { -> null }
     if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
     -> decl
 }
 
-pub fn find_function(c: *Checker, module: *Module, name: string) -> *Function {
-    let function = names_in(c, module).functions.get_or(name, null)
+pub fn find_function(c: *Checker, module: ?*Module, name: string) -> ?*Function {
+    let function = names_in(c, module).functions.get(name).or_null()
     if (!function) { -> null }
     if (!can_use(c, module, function.module, function.is_pub)) { -> null }
     -> function
 }
 
-fn names_in(c: *Checker, module: *Module) -> Names {
+fn names_in(c: *Checker, module: ?*Module) -> Names {
     if (module) { -> module.names }
     -> c.module.names
 }
 
 // Whether the current file can use something as `module.name`. `owner` is the file that it is declared in, which
 // is another one if `module` only uses it too.
-fn can_use(c: *Checker, module: *Module, owner: *Module, is_pub: bool) -> bool =
+fn can_use(c: *Checker, module: ?*Module, owner: *Module, is_pub: bool) -> bool =
     !module || module == c.module || (module == owner && is_pub)
 
 // If an expression is just the name of a module, returns that module, and null otherwise.
-fn module_named_by(c: *Checker, expr: *Expr) -> *Module {
+fn module_named_by(c: *Checker, expr: *Expr) -> ?*Module {
     match (expr.kind) {
         Name(node) {
             if (node.module || find_variable(c, node.name) || find_const(c, null, node.name)) { -> null }
             if (find_enum(c, null, node.name)) { -> null }
-            -> c.module.names.modules.get_or(node.name, null)
+            -> c.module.names.modules.get(node.name).or_null()
         }
         else { -> null }
     }
@@ -79,10 +79,10 @@ pub fn resolve_module(c: *Checker, expr: *Expr) {
     }
 }
 
-pub fn find_variable(c: *Checker, name: string) -> *Variable {
+pub fn find_variable(c: *Checker, name: string) -> ?*Variable {
     let depth = c.scopes.len - 1
     while (depth >= 0) {
-        let found = c.scopes[depth].get_or(name, null)
+        let found = c.scopes[depth].get(name).or_null()
         if (found) {
             capture(c, found, depth)
             -> found
@@ -114,7 +114,8 @@ pub fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     if (scope.has(name.value)) {
         fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
     }
-    let variable = new Variable { name: name.value, type: type, is_captured: false, slot: "" }
+    c.variable_count += 1
+    let variable = new Variable { id: c.variable_count, name: name.value, type: type, is_captured: false, slot: "" }
     scope.set(name.value, variable)
     -> variable
 }
@@ -137,19 +138,19 @@ pub fn missing_in(module: *Module, name: string) -> string {
 // Whether a file itself declares a name
 fn declares(module: *Module, name: string, only_pub: bool) -> bool {
     let names = module.names
-    let struct_decl = names.structs.get_or(name, null)
+    let struct_decl = names.structs.get(name).or_null()
     if (struct_decl) {
         if (struct_decl.module == module && (struct_decl.is_pub || !only_pub)) { -> true }
     }
-    let enum_decl = names.enums.get_or(name, null)
+    let enum_decl = names.enums.get(name).or_null()
     if (enum_decl) {
         if (enum_decl.module == module && (enum_decl.is_pub || !only_pub)) { -> true }
     }
-    let const_decl = names.consts.get_or(name, null)
+    let const_decl = names.consts.get(name).or_null()
     if (const_decl) {
         if (const_decl.module == module && (const_decl.is_pub || !only_pub)) { -> true }
     }
-    let function = names.functions.get_or(name, null)
+    let function = names.functions.get(name).or_null()
     if (function) {
         if (function.module == module && (function.is_pub || !only_pub)) { -> true }
     }
@@ -192,7 +193,7 @@ pub fn declare_names(c: *Checker) {
     }
     for (function in module.functions) {
         let name = full_name(function)
-        let first = names.functions.get_or(name, null)
+        let first = names.functions.get(name).or_null()
         if (first) {
             if (!is_same_extern(first, function)) { fail_declared_twice(c, "function", function.name, first.name) }
             function.is_repeated = true
@@ -202,8 +203,8 @@ pub fn declare_names(c: *Checker) {
     }
     for (decl in module.consts) {
         let name = decl.name
-        let first = names.consts.get_or(name.value, null)
-        let function = names.functions.get_or(name.value, null)
+        let first = names.consts.get(name.value).or_null()
+        let function = names.functions.get(name.value).or_null()
         if (first) {
             fail_declared_twice(c, "constant", name, first.name)
         } elif (function) {
@@ -221,7 +222,7 @@ pub fn add_used_names(c: *Checker) {
         if (!node.module) { continue }
         let name = node.name
         if (name.value != "") {
-            let first = modules.get_or(name.value, null)
+            let first = modules.get(name.value).or_null()
             if (first && first != node.module) {
                 fail(c, name.loc, "another file is already called `{name.value}` here; write `as` and another name after this one")
             }
@@ -240,21 +241,23 @@ fn add_used_name(c: *Checker, module: *Module, name: Token) {
     let enum_decl = find_enum(c, module, name.value)
     if (struct_decl || enum_decl) {
         found = true
-        let first_struct = names.structs.get_or(name.value, null)
-        let first_enum = names.enums.get_or(name.value, null)
+        let first_struct = names.structs.get(name.value).or_null()
+        let first_enum = names.enums.get(name.value).or_null()
         is_taken = (first_struct && first_struct != struct_decl) || (first_enum && first_enum != enum_decl)
-        if (struct_decl) { names.structs.set(name.value, struct_decl) } else { names.enums.set(name.value, enum_decl) }
+        if (struct_decl) { names.structs.set(name.value, struct_decl) }
+        if (enum_decl) { names.enums.set(name.value, enum_decl) }
     }
 
     let const_decl = find_const(c, module, name.value)
     let function = find_function(c, module, name.value)
     if (const_decl || function) {
         found = true
-        let first_const = names.consts.get_or(name.value, null)
-        let first_function = names.functions.get_or(name.value, null)
+        let first_const = names.consts.get(name.value).or_null()
+        let first_function = names.functions.get(name.value).or_null()
         is_taken = is_taken || (first_const && first_const != const_decl) ||
             (first_function && first_function != function)
-        if (const_decl) { names.consts.set(name.value, const_decl) } else { names.functions.set(name.value, function) }
+        if (const_decl) { names.consts.set(name.value, const_decl) }
+        if (function) { names.functions.set(name.value, function) }
     }
 
     if (!found) { fail(c, name.loc, missing_in(module, name.value)) }

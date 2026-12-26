@@ -6,6 +6,9 @@ use <std.math>
 use <std.result> { Error, ErrorKind, Result, failed }
 use <std.string>
 
+// The compiler defines this in every program.
+extern fn helium_float_fixed(value: c_double, decimals: int) -> string
+
 // Replaces each `{}` with the next value: format("{} is {}", ["x", string(42)]). Write `{{` and `}}` for
 // actual braces. There have to be exactly as many values as there are `{}`.
 pub fn fill(template: string, values: list<string>) -> string {
@@ -45,8 +48,14 @@ pub fn group_digits(value: int) -> string {
     -> string(out)
 }
 
-// Puts a decimal point before the last `decimals` digits: format_fixed(1234, 2) is "12.34". Helium has no
-// floats, so this is how to show an amount that you count in cents.
+// A float with this many decimals, rounded: decimal(2.0 / 3.0, 2) is "0.67".
+pub fn decimal(value: float, decimals: int) -> string {
+    if (decimals < 0 || decimals > 100) { panic("format.decimal: can't show {decimals} decimals") }
+    -> helium_float_fixed(value, decimals)
+}
+
+// Puts a decimal point before the last `decimals` digits: fixed(1234, 2) is "12.34". For amounts that are counted in
+// small units, like cents.
 pub fn fixed(value: int, decimals: int) -> string {
     if (decimals <= 0) { -> string(value) }
     let digits = string.pad_left(string.remove_prefix(string(value), "-"), decimals + 1, '0')

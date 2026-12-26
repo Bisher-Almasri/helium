@@ -71,7 +71,7 @@ pub fn parse_const(p: *Parser) -> *ConstDecl {
     let is_pub = p.is_pub
     expect(p, Tok.Const)
     let name = expect(p, Tok.Ident)
-    let type: *Type = null
+    let type: ?*Type = null
     if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
     expect(p, Tok.Assign)
     -> new ConstDecl {

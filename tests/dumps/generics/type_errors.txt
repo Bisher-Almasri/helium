@@ -347,7 +347,7 @@ type_errors.he:24:15: error: there is no type named `Missing`
 type_errors.he:25:9: error: there is no type named `T`
   25 | fn f(x: T) {}
      |         ^
-type_errors.he:27:22: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+type_errors.he:27:22: error: can't tell what type this `null` has; write it out, as in `let p: ?*int = null`
   27 | let g = Box { value: null }
      |                      ^
 type_errors.he:28:9: error: can't tell what `T` is in `None`; write out the type of the result, as in `let x: list<int> = ...`

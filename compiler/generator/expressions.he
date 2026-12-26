@@ -1,6 +1,7 @@
 // Generates expressions. Most functions in here return the result as an operand: the name of a value, or a
 // constant. It is empty for expressions of type void.
 
+use <std.assert> { not_null }
 use <std.string>
 use "../errors.he" { Loc, internal_error, show_loc }
 use "builtins.he" { gen_exit, gen_print }
@@ -18,9 +19,27 @@ use "types.he" { concrete, fields_type, is_plain, llvm_type, size_of, string_typ
 use "../tokens/token.he" { Tok }
 use "../tree/declarations.he" { Function, Variant, field_types }
 use "../tree/expressions.he" { CallExpr, Expr, FieldExpr, is_addressable }
-use "../tree/types.he" { Type, TypeKind, bindings_of }
+use "../tree/types.he" { Type, TypeKind, bindings_of, elem_of, enum_of, ret_of, struct_of }
 
 pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
+    let value = gen_value(g, expr)
+    // The checker relied on an earlier check. Only a variable that nothing else can change is sure to be the same.
+    if (expr.is_narrowed && !is_private_variable(expr)) { check_not_null(g, value, expr.loc) }
+    -> value
+}
+
+fn is_private_variable(expr: *Expr) -> bool {
+    match (expr.kind) {
+        Name(node) {
+            let variable = node.variable
+            if (variable) { -> !variable.is_captured }
+        }
+        else {}
+    }
+    -> false
+}
+
+fn gen_value(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Int(value) { -> string(value) }
         Float(value) { -> float_constant(value) }
@@ -36,13 +55,14 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
         }
         Null { -> "null" }
         Name(node) {
-            if (node.constant) { -> gen_expr(g, node.constant.value) }
+            if (node.constant) { -> gen_expr(g, not_null(node.constant.value)) }
             if (node.function) {
                 let function = use_function(g, node.function, node.type_args)
-                if (expr.type.kind == TypeKind.CFunc) { -> use_c_callback(g, function, expr.type) }
+                if (expr.type.kind == TypeKind.CFunc) { -> use_c_callback(g, expr.loc, function, expr.type) }
                 -> use_function_value(g, function, expr.type)
             }
-            -> load(g, llvm_type(g, node.variable.type), node.variable.slot)
+            let variable = not_null(node.variable)
+            -> load(g, llvm_type(g, variable.type), variable.slot)
         }
         Field(node) { -> gen_field(g, expr, node) }
         Index(base, index) {
@@ -104,11 +124,9 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
 // Where the value of an expression is stored. It has to be one that is_addressable accepts.
 pub fn gen_address(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
-        Name(node) { -> node.variable.slot }
+        Name(node) { -> not_null(node.variable).slot }
         Unary(_, operand) {
-            let pointer = gen_expr(g, operand)
-            check_not_null(g, pointer, expr.loc)
-            -> pointer
+            -> gen_expr(g, operand)
         }
         Index(base, index) {
             let list_value = gen_expr(g, base)
@@ -121,9 +139,8 @@ pub fn gen_address(g: *Generator, expr: *Expr) -> string {
             let type = node.base.type
             let base = ""
             if (type.kind == TypeKind.Pointer) {
-                type = type.elem
+                type = elem_of(type)
                 base = gen_expr(g, node.base)
-                check_not_null(g, base, node.name.loc)
             } else {
                 base = gen_address(g, node.base)
             }
@@ -159,7 +176,7 @@ fn gen_field(g: *Generator, expr: *Expr, node: *FieldExpr) -> string {
 }
 
 // The result shares its bytes with the original, which is safe since strings can't change.
-fn gen_slice(g: *Generator, loc: Loc, base: *Expr, from: *Expr, to: *Expr) -> string {
+fn gen_slice(g: *Generator, loc: Loc, base: *Expr, from: ?*Expr, to: ?*Expr) -> string {
     let text = gen_expr(g, base)
     let length = extract(g, string_type(), text, 1)
     let start = "0"
@@ -251,15 +268,14 @@ fn gen_self(g: *Generator, field: *FieldExpr, method: *Function) -> string {
 
     let value = gen_expr(g, base)
     if (wants_pointer || !is_pointer) { -> value }
-    check_not_null(g, value, field.name.loc)
-    -> load(g, llvm_type(g, base.type.elem), value)
+    -> load(g, llvm_type(g, elem_of(base.type)), value)
 }
 
 // value?, which is the value of an `Ok`. A `Failed` makes the function return.
 fn gen_try(g: *Generator, expr: *Expr) -> string {
     let type = concrete(g, expr.type)
-    let ok = type.enum_decl.variants[0]
-    let failed = type.enum_decl.variants[1]
+    let ok = enum_of(type).variants[0]
+    let failed = enum_of(type).variants[1]
     let memory = allocate(g, llvm_type(g, type))
     let value = gen_expr(g, expr)
     store(g, llvm_type(g, type), value, memory)
@@ -271,13 +287,13 @@ fn gen_try(g: *Generator, expr: *Expr) -> string {
     start_block(g, failed_label)
     let error = load_variant_value(g, type, failed, memory)
     if (g.function) {
-        let ret = concrete(g, g.function.type.ret)
-        gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, ret.enum_decl.variants[1], [error]))
+        let ret = concrete(g, ret_of(g.function.type))
+        gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, enum_of(ret).variants[1], [error]))
     } else {
         // The checker made sure that it is a string, or a struct with a message.
         let error_type = concrete(g, field_types(failed.fields, bindings_of(type))[0])
         if (error_type.kind == TypeKind.Struct) {
-            for (i, field in error_type.struct_decl.fields) {
+            for (i, field in struct_of(error_type).fields) {
                 if (field.name.value == "message") {
                     error = extract(g, llvm_type(g, error_type), error, i)
                     break
@@ -314,8 +330,8 @@ fn gen_function_call(
     if (g.has_traces) {
         store(g, "ptr", gen_constant(g, show_loc(loc)), field_address(g, "%helium.frame", g.frame, 2))
     }
-    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + string.join(args, ", ") + ")"
-    if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
+    let call = "call " + llvm_type(g, ret_of(type)) + " " + callee + "(" + string.join(args, ", ") + ")"
+    if (ret_of(type).kind != TypeKind.Void) { -> emit_value(g, call) }
     emit(g, call)
     -> ""
 }
@@ -351,6 +367,10 @@ fn gen_float_to_int(g: *Generator, loc: Loc, value: string) -> string {
 
 // LLVM needs a dot in every float.
 fn float_constant(text: string) -> string {
+    // LLVM only reads these, which constants can be, as the bits they are made of.
+    if (text == "inf") { -> "0x7FF0000000000000" }
+    if (text == "-inf") { -> "0xFFF0000000000000" }
+    if (string.ends_with(text, "nan")) { -> "0x7FF8000000000000" }
     if (string.contains(text, ".")) { -> text }
     let end = string.index_of(string.to_lower(text), "e")
     -> text[:end] + ".0" + text[end:]

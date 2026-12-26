@@ -1,0 +1,78 @@
+=== tokens
+float_constant_errors.he:7:1 `const` newline
+float_constant_errors.he:7:7 identifier "A"
+float_constant_errors.he:7:9 `=`
+float_constant_errors.he:7:11 `int`
+float_constant_errors.he:7:14 `(`
+float_constant_errors.he:7:15 float literal "1e300"
+float_constant_errors.he:7:20 `)`
+float_constant_errors.he:8:1 `const` newline
+float_constant_errors.he:8:7 identifier "B"
+float_constant_errors.he:8:9 `=`
+float_constant_errors.he:8:11 `int`
+float_constant_errors.he:8:14 `(`
+float_constant_errors.he:8:15 float literal "0.0"
+float_constant_errors.he:8:19 `/`
+float_constant_errors.he:8:21 float literal "0.0"
+float_constant_errors.he:8:24 `)`
+float_constant_errors.he:9:1 `const` newline
+float_constant_errors.he:9:7 identifier "C"
+float_constant_errors.he:9:9 `=`
+float_constant_errors.he:9:11 float literal "1e999"
+float_constant_errors.he:10:1 `println` newline
+float_constant_errors.he:10:8 `(`
+float_constant_errors.he:10:9 `-`
+float_constant_errors.he:10:10 float literal "1e999"
+float_constant_errors.he:10:15 `)`
+float_constant_errors.he:11:1 `const` newline
+float_constant_errors.he:11:7 identifier "D"
+float_constant_errors.he:11:8 `:`
+float_constant_errors.he:11:10 `int`
+float_constant_errors.he:11:14 `=`
+float_constant_errors.he:11:16 float literal "1.5"
+float_constant_errors.he:12:1 `const` newline
+float_constant_errors.he:12:7 identifier "E"
+float_constant_errors.he:12:9 `=`
+float_constant_errors.he:12:11 float literal "1.5"
+float_constant_errors.he:12:15 `+`
+float_constant_errors.he:12:17 int literal "1"
+float_constant_errors.he:13:1 end of file newline
+=== tree
+float_constant_errors.he:7:7 const A: auto
+  float_constant_errors.he:7:11 cast int
+    float_constant_errors.he:7:15 float 1e300
+float_constant_errors.he:8:7 const B: auto
+  float_constant_errors.he:8:11 cast int
+    float_constant_errors.he:8:15 binary `/` at float_constant_errors.he:8:19
+      float_constant_errors.he:8:15 float 0.0
+      float_constant_errors.he:8:21 float 0.0
+float_constant_errors.he:9:7 const C: auto
+  float_constant_errors.he:9:11 float 1e999
+float_constant_errors.he:11:7 const D: int
+  float_constant_errors.he:11:16 float 1.5
+float_constant_errors.he:12:7 const E: auto
+  float_constant_errors.he:12:11 binary `+` at float_constant_errors.he:12:15
+    float_constant_errors.he:12:11 float 1.5
+    float_constant_errors.he:12:17 int 1
+float_constant_errors.he:10:1 expression
+  float_constant_errors.he:10:1 builtin `println`
+    float_constant_errors.he:10:9 float -1e999
+=== types
+float_constant_errors.he:7:11: error: this float doesn't fit in an int
+  7 | const A = int(1e300)
+    |           ^
+float_constant_errors.he:8:11: error: this float doesn't fit in an int
+  8 | const B = int(0.0 / 0.0)
+    |           ^
+float_constant_errors.he:9:11: error: this number is too large for a float
+  9 | const C = 1e999
+    |           ^
+float_constant_errors.he:10:9: error: this number is too large for a float
+  10 | println(-1e999)
+     |         ^
+float_constant_errors.he:11:16: error: expected int, found float
+  11 | const D: int = 1.5
+     |                ^
+float_constant_errors.he:12:15: error: `+` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+  12 | const E = 1.5 + 1
+     |               ^

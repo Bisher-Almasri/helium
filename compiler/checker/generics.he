@@ -9,12 +9,13 @@ use "../errors.he" { Loc }
 use "../tree/declarations.he" { Function }
 use "../tree/expressions.he" { Expr, NameExpr }
 use "../tree/types.he" {
-    Bindings, Type, TypeKind, TypeParam, find_param, is_unknown, new_type, same_type, substitute
+    Bindings, Type, TypeKind, TypeParam, elem_of, enum_of, find_param, is_nullable, is_unknown, new_type,
+    param_of, ret_of, same_type, struct_of, substitute, with_nullable
 }
 
 pub fn new_bindings(params: list<*TypeParam>) -> Bindings {
     let types: list<*Type> = []
-    for (_ in params) { types.push(null) }
+    for (_ in params) { types.push(new_type(TypeKind.Auto)) }
     -> Bindings { params: params, types: types }
 }
 
@@ -23,24 +24,40 @@ pub fn new_bindings(params: list<*TypeParam>) -> Bindings {
 pub fn unify(pattern: *Type, actual: *Type, bindings: Bindings) -> bool {
     if (is_unknown(actual) || is_unknown(pattern)) { -> true }
     if (pattern.kind == TypeKind.Param) {
-        let i = find_param(bindings, pattern.param)
+        let i = find_param(bindings, param_of(pattern))
         if (i != -1) {
             if (actual.kind == TypeKind.Void) { -> false }
-            if (bindings.types[i]) { -> same_type(bindings.types[i], actual) }
+            if (is_known(bindings.types[i])) { -> same_type(bindings.types[i], actual) }
             bindings.types[i] = actual
             -> true
         }
     }
     if (pattern.kind != actual.kind) { -> false }
     match (pattern.kind) {
-        Pointer { -> unify(pattern.elem, actual.elem, bindings) }
-        List { -> unify(pattern.elem, actual.elem, bindings) }
-        Func { -> unify_all(pattern.params, actual.params, bindings) && unify(pattern.ret, actual.ret, bindings) }
-        Struct { -> pattern.struct_decl == actual.struct_decl && unify_all(pattern.args, actual.args, bindings) }
-        Enum { -> pattern.enum_decl == actual.enum_decl && unify_all(pattern.args, actual.args, bindings) }
+        Pointer { -> pattern.is_nullable == actual.is_nullable && unify(elem_of(pattern), elem_of(actual), bindings) }
+        List { -> unify(elem_of(pattern), elem_of(actual), bindings) }
+        Func { -> unify_all(pattern.params, actual.params, bindings) && unify(ret_of(pattern), ret_of(actual), bindings) }
+        Struct { -> struct_of(pattern) == struct_of(actual) && unify_all(pattern.args, actual.args, bindings) }
+        Enum { -> enum_of(pattern) == enum_of(actual) && unify_all(pattern.args, actual.args, bindings) }
         else { -> same_type(pattern, actual) }
     }
 }
+
+// The same for a value, which can be a `*T` where a `?*T` is needed. That doesn't go for what is in a type: something
+// else could put a null in a `list<?*T>`.
+pub fn unify_value(pattern: *Type, actual: *Type, bindings: Bindings) -> bool {
+    if (is_nullable(pattern)) { -> unify(pattern, with_nullable(actual, true), bindings) }
+    if (pattern.kind == TypeKind.Param) {
+        let i = find_param(bindings, param_of(pattern))
+        if (i != -1) {
+            if (is_nullable(bindings.types[i])) { -> unify(pattern, with_nullable(actual, true), bindings) }
+        }
+    }
+    -> unify(pattern, actual, bindings)
+}
+
+// Whether a type parameter is bound to this. If not, it is Auto.
+fn is_known(type: *Type) -> bool = type.kind != TypeKind.Auto
 
 fn unify_all(patterns: list<*Type>, actuals: list<*Type>, bindings: Bindings) -> bool {
     if (patterns.len != actuals.len) { -> false }
@@ -54,13 +71,13 @@ fn unify_all(patterns: list<*Type>, actuals: list<*Type>, bindings: Bindings) ->
 fn is_bound(type: *Type, bindings: Bindings) -> bool {
     match (type.kind) {
         Param {
-            let i = find_param(bindings, type.param)
+            let i = find_param(bindings, param_of(type))
             if (i == -1) { -> true }
-            -> bindings.types[i] != null
+            -> is_known(bindings.types[i])
         }
-        Pointer { -> is_bound(type.elem, bindings) }
-        List { -> is_bound(type.elem, bindings) }
-        Func { -> are_bound(type.params, bindings) && is_bound(type.ret, bindings) }
+        Pointer { -> is_bound(elem_of(type), bindings) }
+        List { -> is_bound(elem_of(type), bindings) }
+        Func { -> are_bound(type.params, bindings) && is_bound(ret_of(type), bindings) }
         else { -> are_bound(type.args, bindings) }
     }
 }
@@ -99,7 +116,7 @@ pub fn needs_type(c: *Checker, expr: *Expr) -> bool {
 }
 
 // The generic function that a name refers to, or null if it is anything else.
-pub fn generic_function(c: *Checker, node: *NameExpr) -> *Function {
+pub fn generic_function(c: *Checker, node: *NameExpr) -> ?*Function {
     if (!node.module && find_variable(c, node.name)) { -> null }
     if (find_const(c, node.module, node.name)) { -> null }
     let function = find_function(c, node.module, node.name)
@@ -115,7 +132,7 @@ pub fn generic_function(c: *Checker, node: *NameExpr) -> *Function {
 // `name` is what is being called, for errors.
 pub fn infer(
     c: *Checker, loc: Loc, name: string, args: list<*Expr>, types: list<*Type>, found: Bindings, result: *Type,
-    expected: *Type
+    expected: ?*Type
 ) {
     if (found.params.len == 0) {
         for (i, arg in args) { check_expecting(c, arg, types[i]) }
@@ -140,9 +157,9 @@ pub fn infer(
     }
 
     for (i, param in found.params) {
-        if (found.types[i]) { continue }
+        if (is_known(found.types[i])) { continue }
         found.types[i] = hints.types[i]
-        if (found.types[i]) { continue }
+        if (is_known(found.types[i])) { continue }
         found.types[i] = new_type(TypeKind.Unknown)
         if (!has_error) {
             fail(c, loc, "can't tell what `{param.name.value}` is in `{name}`; write out the type of the result, as in `let x: list<int> = ...`")
@@ -154,37 +171,36 @@ pub fn infer(
 fn infer_from(c: *Checker, arg: *Expr, type: *Type, found: Bindings, hints: Bindings) -> bool {
     let known = Bindings { params: found.params, types: [] }
     for (i, bound in found.types) {
-        if (!bound) { bound = hints.types[i] }
+        if (!is_known(bound)) { bound = hints.types[i] }
         known.types.push(bound)
     }
-    let hint: *Type = null
+    let hint: ?*Type = null
     if (is_bound(type, known)) {
         hint = substitute(type, known)
     } elif (type.kind == TypeKind.Func && needs_type(c, arg)) {
         // A part of the type can be enough for a generic function.
         for (i, bound in known.types) {
-            if (!bound) { known.types[i] = new_type(TypeKind.Unknown) }
+            if (!is_known(bound)) { known.types[i] = new_type(TypeKind.Unknown) }
         }
         hint = substitute(type, known)
     }
 
     let actual = check_expr(c, arg, hint)
     if (is_unknown(actual)) { -> false }
-    if (unify(type, actual, found)) {
+    if (unify_value(type, actual, found)) {
         // A function with an error in it may not say what it returns.
-        -> actual.kind != TypeKind.Func || !is_unknown(actual.ret)
+        -> actual.kind != TypeKind.Func || !is_unknown(ret_of(actual))
     }
     fail_type(c, arg.loc, substitute(type, found), actual)
     -> false
 }
 
 // The type of a generic function that is used as a value
-pub fn check_generic_value(c: *Checker, loc: Loc, node: *NameExpr, expected: *Type) -> *Type {
-    let function = node.function
+pub fn check_generic_value(c: *Checker, loc: Loc, node: *NameExpr, function: *Function, expected: ?*Type) -> *Type {
     let bindings = new_bindings(function.type_params)
     if (expected) { unify(function.type, expected, bindings) }
     for (type in bindings.types) {
-        if (!type) {
+        if (!is_known(type)) {
             -> fail(c, loc, "`{node.name}` is generic, so it can only be used as a value where its type is known; write it out, as in `let f: func(int) -> int = ...`")
         }
     }

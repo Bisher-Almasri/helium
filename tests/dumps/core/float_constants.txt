@@ -1,0 +1,310 @@
+=== tokens
+float_constants.he:6:1 `const` newline
+float_constants.he:6:7 identifier "HALF"
+float_constants.he:6:12 `=`
+float_constants.he:6:14 float literal "0.5"
+float_constants.he:7:1 `const` newline
+float_constants.he:7:7 identifier "TAX"
+float_constants.he:7:11 `=`
+float_constants.he:7:13 float literal "1.0"
+float_constants.he:7:17 `+`
+float_constants.he:7:19 identifier "HALF"
+float_constants.he:7:24 `*`
+float_constants.he:7:26 float literal "0.4"
+float_constants.he:8:1 `const` newline
+float_constants.he:8:7 identifier "SECONDS"
+float_constants.he:8:15 `=`
+float_constants.he:8:17 int literal "60"
+float_constants.he:8:20 `*`
+float_constants.he:8:22 int literal "60"
+float_constants.he:9:1 `const` newline
+float_constants.he:9:7 identifier "HOURS"
+float_constants.he:9:12 `:`
+float_constants.he:9:14 `float`
+float_constants.he:9:20 `=`
+float_constants.he:9:22 `float`
+float_constants.he:9:27 `(`
+float_constants.he:9:28 identifier "SECONDS"
+float_constants.he:9:35 `)`
+float_constants.he:9:37 `/`
+float_constants.he:9:39 float literal "7200.0"
+float_constants.he:10:1 `const` newline
+float_constants.he:10:7 identifier "ROUNDED"
+float_constants.he:10:15 `=`
+float_constants.he:10:17 `int`
+float_constants.he:10:20 `(`
+float_constants.he:10:21 `-`
+float_constants.he:10:22 float literal "2.9"
+float_constants.he:10:25 `)`
+float_constants.he:11:1 `const` newline
+float_constants.he:11:7 identifier "TEXT"
+float_constants.he:11:12 `=`
+float_constants.he:11:14 string literal
+float_constants.he:11:16 identifier "TAX"
+float_constants.he:11:19 `}` in a string " "
+float_constants.he:11:22 float literal "0.1"
+float_constants.he:11:26 `+`
+float_constants.he:11:28 float literal "0.2"
+float_constants.he:11:31 `}` in a string " "
+float_constants.he:11:35 `+`
+float_constants.he:11:37 `string`
+float_constants.he:11:43 `(`
+float_constants.he:11:44 float literal "1e21"
+float_constants.he:11:48 `)`
+float_constants.he:12:1 `const` newline
+float_constants.he:12:7 identifier "INFINITE"
+float_constants.he:12:16 `=`
+float_constants.he:12:18 float literal "1.0"
+float_constants.he:12:22 `/`
+float_constants.he:12:24 float literal "0.0"
+float_constants.he:13:1 `const` newline
+float_constants.he:13:7 identifier "LOW"
+float_constants.he:13:11 `=`
+float_constants.he:13:13 `-`
+float_constants.he:13:14 identifier "INFINITE"
+float_constants.he:14:1 `const` newline
+float_constants.he:14:7 identifier "NOTHING"
+float_constants.he:14:15 `=`
+float_constants.he:14:17 identifier "INFINITE"
+float_constants.he:14:26 `-`
+float_constants.he:14:28 identifier "INFINITE"
+float_constants.he:15:1 `const` newline
+float_constants.he:15:7 identifier "LEFT"
+float_constants.he:15:12 `=`
+float_constants.he:15:14 `-`
+float_constants.he:15:15 float literal "7.5"
+float_constants.he:15:19 `%`
+float_constants.he:15:21 float literal "2.0"
+float_constants.he:16:1 `const` newline
+float_constants.he:16:7 identifier "IS_LESS"
+float_constants.he:16:15 `=`
+float_constants.he:16:17 identifier "HALF"
+float_constants.he:16:22 `<`
+float_constants.he:16:24 identifier "TAX"
+float_constants.he:16:28 `&&`
+float_constants.he:16:31 `!`
+float_constants.he:16:32 `(`
+float_constants.he:16:33 identifier "HALF"
+float_constants.he:16:38 `==`
+float_constants.he:16:41 identifier "TAX"
+float_constants.he:16:44 `)`
+float_constants.he:17:1 `println` newline
+float_constants.he:17:8 `(`
+float_constants.he:17:9 string literal
+float_constants.he:17:11 identifier "HALF"
+float_constants.he:17:15 `}` in a string " "
+float_constants.he:17:18 identifier "TAX"
+float_constants.he:17:21 `}` in a string " "
+float_constants.he:17:24 identifier "HOURS"
+float_constants.he:17:29 `}` in a string " "
+float_constants.he:17:32 identifier "ROUNDED"
+float_constants.he:17:39 `}` in a string " "
+float_constants.he:17:42 identifier "TEXT"
+float_constants.he:17:46 `}` in a string
+float_constants.he:17:48 `)`
+float_constants.he:18:1 `println` newline
+float_constants.he:18:8 `(`
+float_constants.he:18:9 string literal
+float_constants.he:18:11 identifier "INFINITE"
+float_constants.he:18:19 `}` in a string " "
+float_constants.he:18:22 identifier "LOW"
+float_constants.he:18:25 `}` in a string " "
+float_constants.he:18:28 identifier "NOTHING"
+float_constants.he:18:36 `!=`
+float_constants.he:18:39 identifier "NOTHING"
+float_constants.he:18:46 `}` in a string " "
+float_constants.he:18:49 identifier "LEFT"
+float_constants.he:18:53 `}` in a string " "
+float_constants.he:18:56 identifier "IS_LESS"
+float_constants.he:18:63 `}` in a string
+float_constants.he:18:65 `)`
+float_constants.he:19:1 `println` newline
+float_constants.he:19:8 `(`
+float_constants.he:19:9 identifier "TAX"
+float_constants.he:19:13 `*`
+float_constants.he:19:15 float literal "2.0"
+float_constants.he:19:18 `)`
+float_constants.he:20:1 `let` newline
+float_constants.he:20:5 identifier "x"
+float_constants.he:20:7 `=`
+float_constants.he:20:9 float literal "0.1"
+float_constants.he:21:1 `const` newline
+float_constants.he:21:7 identifier "SUM"
+float_constants.he:21:11 `=`
+float_constants.he:21:13 float literal "0.1"
+float_constants.he:21:17 `+`
+float_constants.he:21:19 float literal "0.2"
+float_constants.he:22:1 `println` newline
+float_constants.he:22:8 `(`
+float_constants.he:22:9 identifier "SUM"
+float_constants.he:22:13 `==`
+float_constants.he:22:16 identifier "x"
+float_constants.he:22:18 `+`
+float_constants.he:22:20 float literal "0.2"
+float_constants.he:22:23 `)`
+float_constants.he:23:1 end of file newline
+=== tree
+float_constants.he:6:7 const HALF: auto
+  float_constants.he:6:14 float 0.5
+float_constants.he:7:7 const TAX: auto
+  float_constants.he:7:13 binary `+` at float_constants.he:7:17
+    float_constants.he:7:13 float 1.0
+    float_constants.he:7:19 binary `*` at float_constants.he:7:24
+      float_constants.he:7:19 name HALF
+      float_constants.he:7:26 float 0.4
+float_constants.he:8:7 const SECONDS: auto
+  float_constants.he:8:17 binary `*` at float_constants.he:8:20
+    float_constants.he:8:17 int 60
+    float_constants.he:8:22 int 60
+float_constants.he:9:7 const HOURS: float
+  float_constants.he:9:22 binary `/` at float_constants.he:9:37
+    float_constants.he:9:22 cast float
+      float_constants.he:9:28 name SECONDS
+    float_constants.he:9:39 float 7200.0
+float_constants.he:10:7 const ROUNDED: auto
+  float_constants.he:10:17 cast int
+    float_constants.he:10:21 float -2.9
+float_constants.he:11:7 const TEXT: auto
+  float_constants.he:11:14 binary `+` at float_constants.he:11:35
+    float_constants.he:11:14 text
+      float_constants.he:11:16 name TAX
+      float_constants.he:11:19 string " "
+      float_constants.he:11:22 binary `+` at float_constants.he:11:26
+        float_constants.he:11:22 float 0.1
+        float_constants.he:11:28 float 0.2
+      float_constants.he:11:31 string " "
+    float_constants.he:11:37 cast string
+      float_constants.he:11:44 float 1e21
+float_constants.he:12:7 const INFINITE: auto
+  float_constants.he:12:18 binary `/` at float_constants.he:12:22
+    float_constants.he:12:18 float 1.0
+    float_constants.he:12:24 float 0.0
+float_constants.he:13:7 const LOW: auto
+  float_constants.he:13:13 unary `-`
+    float_constants.he:13:14 name INFINITE
+float_constants.he:14:7 const NOTHING: auto
+  float_constants.he:14:17 binary `-` at float_constants.he:14:26
+    float_constants.he:14:17 name INFINITE
+    float_constants.he:14:28 name INFINITE
+float_constants.he:15:7 const LEFT: auto
+  float_constants.he:15:14 binary `%` at float_constants.he:15:19
+    float_constants.he:15:14 float -7.5
+    float_constants.he:15:21 float 2.0
+float_constants.he:16:7 const IS_LESS: auto
+  float_constants.he:16:17 binary `&&` at float_constants.he:16:28
+    float_constants.he:16:17 binary `<` at float_constants.he:16:22
+      float_constants.he:16:17 name HALF
+      float_constants.he:16:24 name TAX
+    float_constants.he:16:31 unary `!`
+      float_constants.he:16:33 binary `==` at float_constants.he:16:38
+        float_constants.he:16:33 name HALF
+        float_constants.he:16:41 name TAX
+float_constants.he:21:7 const SUM: auto
+  float_constants.he:21:13 binary `+` at float_constants.he:21:17
+    float_constants.he:21:13 float 0.1
+    float_constants.he:21:19 float 0.2
+float_constants.he:17:1 expression
+  float_constants.he:17:1 builtin `println`
+    float_constants.he:17:9 text
+      float_constants.he:17:11 name HALF
+      float_constants.he:17:15 string " "
+      float_constants.he:17:18 name TAX
+      float_constants.he:17:21 string " "
+      float_constants.he:17:24 name HOURS
+      float_constants.he:17:29 string " "
+      float_constants.he:17:32 name ROUNDED
+      float_constants.he:17:39 string " "
+      float_constants.he:17:42 name TEXT
+float_constants.he:18:1 expression
+  float_constants.he:18:1 builtin `println`
+    float_constants.he:18:9 text
+      float_constants.he:18:11 name INFINITE
+      float_constants.he:18:19 string " "
+      float_constants.he:18:22 name LOW
+      float_constants.he:18:25 string " "
+      float_constants.he:18:28 binary `!=` at float_constants.he:18:36
+        float_constants.he:18:28 name NOTHING
+        float_constants.he:18:39 name NOTHING
+      float_constants.he:18:46 string " "
+      float_constants.he:18:49 name LEFT
+      float_constants.he:18:53 string " "
+      float_constants.he:18:56 name IS_LESS
+float_constants.he:19:1 expression
+  float_constants.he:19:1 builtin `println`
+    float_constants.he:19:9 binary `*` at float_constants.he:19:13
+      float_constants.he:19:9 name TAX
+      float_constants.he:19:15 float 2.0
+float_constants.he:20:5 let x: auto
+  float_constants.he:20:9 float 0.1
+float_constants.he:22:1 expression
+  float_constants.he:22:1 builtin `println`
+    float_constants.he:22:9 binary `==` at float_constants.he:22:13
+      float_constants.he:22:9 name SUM
+      float_constants.he:22:16 binary `+` at float_constants.he:22:18
+        float_constants.he:22:16 name x
+        float_constants.he:22:20 float 0.2
+=== types
+float_constants.he:6:7 const HALF: float
+  float_constants.he:6:14 float 0.5 : float
+float_constants.he:7:7 const TAX: float
+  float_constants.he:7:13 float 1.2 : float
+float_constants.he:8:7 const SECONDS: int
+  float_constants.he:8:17 int 3600 : int
+float_constants.he:9:7 const HOURS: float
+  float_constants.he:9:22 float 0.5 : float
+float_constants.he:10:7 const ROUNDED: int
+  float_constants.he:10:17 int -2 : int
+float_constants.he:11:7 const TEXT: string
+  float_constants.he:11:14 string "1.2 0.30000000000000004 1e+21" : string
+float_constants.he:12:7 const INFINITE: float
+  float_constants.he:12:18 float inf : float
+float_constants.he:13:7 const LOW: float
+  float_constants.he:13:13 float -inf : float
+float_constants.he:14:7 const NOTHING: float
+  float_constants.he:14:17 float nan : float
+float_constants.he:15:7 const LEFT: float
+  float_constants.he:15:14 float -1.5 : float
+float_constants.he:16:7 const IS_LESS: bool
+  float_constants.he:16:17 bool true : bool
+float_constants.he:21:7 const SUM: float
+  float_constants.he:21:13 float 0.30000000000000004 : float
+float_constants.he:17:1 expression
+  float_constants.he:17:1 builtin `println` : void
+    float_constants.he:17:9 text : string
+      float_constants.he:17:11 name HALF (constant) : float
+      float_constants.he:17:15 string " " : string
+      float_constants.he:17:18 name TAX (constant) : float
+      float_constants.he:17:21 string " " : string
+      float_constants.he:17:24 name HOURS (constant) : float
+      float_constants.he:17:29 string " " : string
+      float_constants.he:17:32 name ROUNDED (constant) : int
+      float_constants.he:17:39 string " " : string
+      float_constants.he:17:42 name TEXT (constant) : string
+float_constants.he:18:1 expression
+  float_constants.he:18:1 builtin `println` : void
+    float_constants.he:18:9 text : string
+      float_constants.he:18:11 name INFINITE (constant) : float
+      float_constants.he:18:19 string " " : string
+      float_constants.he:18:22 name LOW (constant) : float
+      float_constants.he:18:25 string " " : string
+      float_constants.he:18:28 binary `!=` at float_constants.he:18:36 : bool
+        float_constants.he:18:28 name NOTHING (constant) : float
+        float_constants.he:18:39 name NOTHING (constant) : float
+      float_constants.he:18:46 string " " : string
+      float_constants.he:18:49 name LEFT (constant) : float
+      float_constants.he:18:53 string " " : string
+      float_constants.he:18:56 name IS_LESS (constant) : bool
+float_constants.he:19:1 expression
+  float_constants.he:19:1 builtin `println` : void
+    float_constants.he:19:9 binary `*` at float_constants.he:19:13 : float
+      float_constants.he:19:9 name TAX (constant) : float
+      float_constants.he:19:15 float 2.0 : float
+float_constants.he:20:5 let x: auto
+  float_constants.he:20:9 float 0.1 : float
+float_constants.he:22:1 expression
+  float_constants.he:22:1 builtin `println` : void
+    float_constants.he:22:9 binary `==` at float_constants.he:22:13 : bool
+      float_constants.he:22:9 name SUM (constant) : float
+      float_constants.he:22:16 binary `+` at float_constants.he:22:18 : float
+        float_constants.he:22:16 name x (variable) : float
+        float_constants.he:22:20 float 0.2 : float

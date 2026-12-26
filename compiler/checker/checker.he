@@ -18,8 +18,10 @@ pub struct Checker {
     busy_consts: list<*ConstDecl> // the ones whose value is being worked out, each used by the one before it
     top_level_names: Set<string>
     scopes: list<Map<string, *Variable>> // innermost last
-    function: *Function         // null in top-level code
+    function: ?*Function        // null in top-level code
     closures: list<OpenClosure> // the functions around the current code that are values; innermost last
+    variable_count: int
+    not_null: list<string>      // see nulls.he
     loop_has_break: list<bool>  // one item per enclosing loop
     has_infinite_type: bool
 }
@@ -46,6 +48,8 @@ pub fn check_program(program: *Program, errors: Errors) {
         scopes: []
         function: null
         closures: []
+        variable_count: 0
+        not_null: []
         loop_has_break: []
         has_infinite_type: false
     }
@@ -88,6 +92,7 @@ pub fn check_program(program: *Program, errors: Errors) {
 
 fn check_function(c: *Checker, function: *Function) {
     c.function = function
+    c.not_null = []
     check_body(c, function)
     c.function = null
 }

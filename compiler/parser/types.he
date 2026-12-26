@@ -20,7 +20,9 @@ pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
 
     if (accept(p, Tok.Question)) {
         if (!at(p, Tok.Star)) { fail_expected(p, "`*`, since only a pointer can be null") }
-        -> parse_type(p, false)
+        let type = parse_type(p, false)
+        type.is_nullable = true
+        -> type
     }
 
     if (accept(p, Tok.CDoubleType)) {

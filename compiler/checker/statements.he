@@ -1,5 +1,6 @@
 // Checks statements. These functions return whether execution can continue past the end of the statement.
 
+use <std.assert> { not_null }
 use <std.map> { string_set }
 use <std.string>
 use "calls.he" { fail_no_variant, find_variant }
@@ -7,13 +8,16 @@ use "checker.he" { Checker, fail }
 use "constants.he" { evaluate, show_constant }
 use "expressions.he" { check_condition, check_expecting, check_expr, expect_type, result_types, show_count }
 use "names.he" { declare, find_const, find_function, find_variable, pop_scope, push_scope, resolve_module }
+use "nulls.he" { assigned, assume, both, fail_null, forget_assigned, learn, widen }
 use "operators.he" { is_number, operator_type }
 use "../errors.he" { Loc, warn }
 use "../tokens/token.he" { Tok, Token, tok_text }
 use "../tree/declarations.he" { field_types }
 use "../tree/expressions.he" { Expr, Variable, is_addressable, new_name }
 use "../tree/statements.he" { ForStmt, MatchArm, MatchStmt, Scope, Stmt }
-use "../tree/types.he" { Type, TypeKind, bindings_of, is_unknown, new_type, same_type, show_type }
+use "../tree/types.he" {
+    Type, TypeKind, bindings_of, elem_of, enum_of, is_nullable, is_unknown, new_type, same_type, show_type
+}
 
 pub fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
     let falls_through = true
@@ -41,12 +45,19 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             } elif (type.kind == TypeKind.Void) {
                 type = fail(c, node.value.loc, "this has no value to store")
             }
-            node.variable = declare_unless_ignored(c, node.name, type)
+            let variable = declare_unless_ignored(c, node.name, type)
+            node.variable = variable
+            if (variable) {
+                if (is_nullable(type) && !is_nullable(node.value.type)) { learn(c, variable) }
+            }
             -> true
         }
         Assign(target, value) {
             check_target(c, target)
-            check_expecting(c, value, target.type)
+            check_expr(c, value, target.type)
+            let type = value.type
+            expect_type(c, value, target.type)
+            assigned(c, target, type)
             -> true
         }
         Update(op, target, value) {
@@ -100,16 +111,29 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
         Block(scope) { -> check_scope(c, scope) }
         If(cond, scope, else_stmt) {
             check_condition(c, cond)
+            let before = c.not_null
+            assume(c, cond, true)
             let then_falls = check_scope(c, scope)
+            let after_then = c.not_null
+
+            c.not_null = before
+            assume(c, cond, false)
             let else_falls = true
             if (else_stmt) { else_falls = check_stmt(c, else_stmt) }
+            if (then_falls && else_falls) { c.not_null = both(after_then, c.not_null) }
+            if (then_falls && !else_falls) { c.not_null = after_then }
             -> then_falls || else_falls
         }
         While(cond, scope) {
+            forget_assigned(c, scope)
+            let before = c.not_null
             check_condition(c, cond)
+            assume(c, cond, true)
             c.loop_has_break.push(false)
             check_scope(c, scope)
             let has_break = c.loop_has_break.pop()
+            c.not_null = before
+            if (!has_break) { assume(c, cond, false) }
 
             // `while (true)` only ends through a break.
             match (cond.kind) {
@@ -133,7 +157,7 @@ fn check_for(c: *Checker, node: *ForStmt) {
     } else {
         let items = check_expr(c, node.items, null)
         if (items.kind == TypeKind.List) {
-            type = items.elem
+            type = elem_of(items)
         } elif (items.kind == TypeKind.String) {
             type = new_type(TypeKind.Byte)
         } elif (is_unknown(items)) {
@@ -146,6 +170,8 @@ fn check_for(c: *Checker, node: *ForStmt) {
     }
 
     // The body shares a scope with the names.
+    forget_assigned(c, node.scope)
+    let before = c.not_null
     push_scope(c)
     if (node.index.value != "") { node.index_variable = declare_unless_ignored(c, node.index, new_type(TypeKind.Int)) }
     node.variable = declare_unless_ignored(c, node.name, type)
@@ -153,18 +179,20 @@ fn check_for(c: *Checker, node: *ForStmt) {
     check_stmts(c, node.scope.stmts)
     c.loop_has_break.pop()
     pop_scope(c)
+    c.not_null = before
 }
 
 // Returns null for the name `_`.
-fn declare_unless_ignored(c: *Checker, name: Token, type: *Type) -> *Variable {
+fn declare_unless_ignored(c: *Checker, name: Token, type: *Type) -> ?*Variable {
     if (name.value == "_") { -> null }
     -> declare(c, name, type)
 }
 
 fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
     let type = check_expr(c, node.value, null)
+    if (is_nullable(type)) { type = fail_null(c, node.value.loc, node.value) }
     if (type.kind == TypeKind.Pointer) {
-        if (type.elem.kind == TypeKind.Enum) { type = type.elem }
+        if (elem_of(type).kind == TypeKind.Enum) { type = elem_of(type) }
     }
     if (type.kind == TypeKind.Enum) { -> check_variant_match(c, loc, node, type) }
 
@@ -194,8 +222,31 @@ fn check_arm(c: *Checker, arm: *MatchArm, types: list<*Type>) -> bool {
     -> falls_through
 }
 
+// What is known after a match: whatever is, after each arm that continues there.
+struct Arms {
+    before: list<string>
+    after: ?*AfterArms // null until there is one
+}
+
+struct AfterArms { not_null: list<string> }
+
+// Checks one branch of a match with `check`, which returns whether it falls through.
+fn check_branch(c: *Checker, arms: *Arms, check: func() -> bool) -> bool {
+    c.not_null = arms.before
+    if (!check()) { -> false }
+    let after = arms.after
+    if (after) { after.not_null = both(after.not_null, c.not_null) } else { arms.after = new AfterArms { not_null: c.not_null } }
+    -> true
+}
+
+fn finish_arms(c: *Checker, arms: *Arms) {
+    let after = arms.after
+    if (after) { c.not_null = after.not_null } else { c.not_null = arms.before }
+}
+
 fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
-    let decl = type.enum_decl
+    let decl = enum_of(type)
+    let arms = new Arms { before: c.not_null, after: null }
     let falls_through = false
     let is_known = true // whether every arm has a variant that exists
     let covered: list<bool> = []
@@ -222,10 +273,16 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> 
                 fail(c, arm.name.loc, "`" + name + "` has " + show_count(types.len, "value") + ", not " + string(arm.bindings.len))
             }
         }
-        if (check_arm(c, arm, types)) { falls_through = true }
+        if (check_branch(c, arms, fn () = check_arm(c, arm, types))) { falls_through = true }
     }
 
-    if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
+    let else_scope = node.else_scope
+    if (else_scope) {
+        if (check_branch(c, arms, fn () = check_scope(c, else_scope))) { falls_through = true }
+        finish_arms(c, arms)
+        -> falls_through
+    }
+    finish_arms(c, arms)
 
     let missing: list<string> = []
     for (i, is_covered in covered) {
@@ -237,6 +294,7 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> 
 
 // A match on a number or string
 fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
+    let arms = new Arms { before: c.not_null, after: null }
     let falls_through = false
     let seen = string_set()
     for (arm in node.arms) {
@@ -253,10 +311,16 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
                 if (!seen.add(value)) { fail(c, arm.name.loc, value + " is already handled above") }
             }
         }
-        if (check_arm(c, arm, [])) { falls_through = true }
+        if (check_branch(c, arms, fn () = check_arm(c, arm, []))) { falls_through = true }
     }
 
-    if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
+    let else_scope = node.else_scope
+    if (else_scope) {
+        if (check_branch(c, arms, fn () = check_scope(c, else_scope))) { falls_through = true }
+        finish_arms(c, arms)
+        -> falls_through
+    }
+    c.not_null = arms.before
     fail(c, loc, "a match on " + show_type(type) + " needs an `else`")
     -> true
 }
@@ -268,7 +332,7 @@ fn check_target(c: *Checker, target: *Expr) {
         Name(node) {
             let what = ""
             if (find_const(c, node.module, node.name)) { what = "constant" } elif (find_function(c, node.module, node.name)) { what = "function" }
-            let variable: *Variable = null
+            let variable: ?*Variable = null
             if (!node.module) { variable = find_variable(c, node.name) }
             if (!variable && what != "") {
                 target.type = fail(c, target.loc, "can't assign to the " + what + " `" + node.name + "`")
@@ -278,7 +342,9 @@ fn check_target(c: *Checker, target: *Expr) {
         else {}
     }
 
-    if (is_unknown(check_expr(c, target, null))) { -> }
+    let type = check_expr(c, target, null)
+    widen(target)
+    if (is_unknown(type)) { -> }
     match (target.kind) {
         Index(base, _) {
             if (base.type.kind == TypeKind.String) {
@@ -291,7 +357,7 @@ fn check_target(c: *Checker, target: *Expr) {
 }
 
 pub fn check_return_value(c: *Checker, expr: *Expr) {
-    let function = c.function
+    let function = not_null(c.function)
     if (function.ret.kind == TypeKind.Auto) {
         let type = check_expr(c, expr, null)
         function.ret = type

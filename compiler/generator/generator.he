@@ -31,7 +31,7 @@ pub struct Generator {
     // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its
     // variables have to be allocated at its start: in a loop, they would take up more of the stack each time.
     bindings: Bindings
-    function: *Function // null in top-level code
+    function: ?*Function // null in top-level code
     frame: string       // the address of its %helium.frame, if there are traces
     caller: string      // that of the function that called it
     allocations: list<byte>

@@ -1,5 +1,6 @@
 // The types that a program uses.
 
+use <std.assert> { not_null }
 use <std.string>
 use "../errors.he" { Loc, no_loc }
 use "../tokens/token.he" { Token }
@@ -45,18 +46,19 @@ pub struct Type {
     kind: TypeKind
     // Only used by Func and CFunc
     params: list<*Type>
-    ret: *Type
+    ret: ?*Type
     // What a Pointer points to, or what a List contains
-    elem: *Type
+    elem: ?*Type
+    is_nullable: bool // whether a Pointer is written `?*T`, and may be null
     // Only used by Named, Struct, Enum and Param
     name: string
     qualifier: string // the `map` in `map.Map`, or empty; only used by Named
     loc: Loc
     args: list<*Type> // what the type parameters of the declaration stand for
-    struct_decl: *StructDecl
-    enum_decl: *EnumDecl
+    struct_decl: ?*StructDecl
+    enum_decl: ?*EnumDecl
     // Only used by Param
-    param: *TypeParam
+    param: ?*TypeParam
 }
 
 pub fn new_type(kind: TypeKind) -> *Type = new Type {
@@ -64,6 +66,7 @@ pub fn new_type(kind: TypeKind) -> *Type = new Type {
     params: []
     ret: null
     elem: null
+    is_nullable: false
     name: ""
     qualifier: ""
     loc: no_loc()
@@ -87,11 +90,28 @@ pub fn new_type_of(kind: TypeKind, elem: *Type) -> *Type {
     -> type
 }
 
+// These are for a type of the right kind: a Pointer or List, a Func or CFunc, a Struct, an Enum, and a Param.
+pub fn elem_of(type: *Type) -> *Type = not_null(type.elem)
+pub fn ret_of(type: *Type) -> *Type = not_null(type.ret)
+pub fn struct_of(type: *Type) -> *StructDecl = not_null(type.struct_decl)
+pub fn enum_of(type: *Type) -> *EnumDecl = not_null(type.enum_decl)
+pub fn param_of(type: *Type) -> *TypeParam = not_null(type.param)
+
 pub fn new_func_type(params: list<*Type>, ret: *Type) -> *Type {
     let type = new_type(TypeKind.Func)
     type.params = params
     type.ret = ret
     -> type
+}
+
+pub fn is_nullable(type: *Type) -> bool = type.kind == TypeKind.Pointer && type.is_nullable
+
+// A pointer type that may be null, or not. Other types stay the same.
+pub fn with_nullable(type: *Type, is_nullable: bool) -> *Type {
+    if (type.kind != TypeKind.Pointer || type.is_nullable == is_nullable) { -> type }
+    let result = new *type
+    result.is_nullable = is_nullable
+    -> result
 }
 
 pub fn is_unknown(type: *Type) -> bool = type.kind == TypeKind.Unknown
@@ -100,13 +120,13 @@ pub fn same_type(a: *Type, b: *Type) -> bool {
     if (is_unknown(a) || is_unknown(b)) { -> true }
     if (a.kind != b.kind) { -> false }
     match (a.kind) {
-        Pointer { -> same_type(a.elem, b.elem) }
-        List { -> same_type(a.elem, b.elem) }
+        Pointer { -> a.is_nullable == b.is_nullable && same_type(elem_of(a), elem_of(b)) }
+        List { -> same_type(elem_of(a), elem_of(b)) }
         Struct { -> a.struct_decl == b.struct_decl && same_types(a.args, b.args) }
         Enum { -> a.enum_decl == b.enum_decl && same_types(a.args, b.args) }
         Param { -> a.param == b.param }
-        Func { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
-        CFunc { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
+        Func { -> same_type(ret_of(a), ret_of(b)) && same_types(a.params, b.params) }
+        CFunc { -> same_type(ret_of(a), ret_of(b)) && same_types(a.params, b.params) }
         else { -> true }
     }
 }
@@ -134,7 +154,7 @@ fn count_types(type: *Type, count: int) -> int {
     -> count
 }
 
-// What type parameters stand for: `types[i]` is for `params[i]`, and is null if that isn't known yet.
+// What type parameters stand for: `types[i]` is for `params[i]`, and is Auto if that isn't known yet.
 pub struct Bindings {
     params: list<*TypeParam>
     types: list<*Type>
@@ -163,9 +183,9 @@ pub fn substitute(type: *Type, bindings: Bindings) -> *Type {
     if (bindings.params.len == 0) { -> type }
     match (type.kind) {
         Param {
-            let i = find_param(bindings, type.param)
+            let i = find_param(bindings, param_of(type))
             if (i == -1) { -> type }
-            if (!bindings.types[i]) { -> type }
+            if (bindings.types[i].kind == TypeKind.Auto) { -> type }
             -> bindings.types[i]
         }
         Pointer { -> substitute_elem(type, bindings) }
@@ -175,7 +195,7 @@ pub fn substitute(type: *Type, bindings: Bindings) -> *Type {
         Func {
             let result = new_type(TypeKind.Func)
             result.params = substitute_all(type.params, bindings)
-            result.ret = substitute(type.ret, bindings)
+            result.ret = substitute(ret_of(type), bindings)
             -> result
         }
         else { -> type }
@@ -189,9 +209,11 @@ pub fn substitute_all(types: list<*Type>, bindings: Bindings) -> list<*Type> {
 }
 
 fn substitute_elem(type: *Type, bindings: Bindings) -> *Type {
-    let elem = substitute(type.elem, bindings)
+    let elem = substitute(elem_of(type), bindings)
     if (elem == type.elem) { -> type }
-    -> new_type_of(type.kind, elem)
+    let result = new *type
+    result.elem = elem
+    -> result
 }
 
 fn substitute_args(type: *Type, bindings: Bindings) -> *Type {
@@ -217,10 +239,14 @@ fn describe_type(type: *Type, with_modules: bool) -> string {
         CInt { -> "c_int" }
         Unknown { -> "?" }
         Auto { -> "auto" }
-        Pointer { -> "*" + describe_type(type.elem, with_modules) }
-        List { -> "list<" + describe_type(type.elem, with_modules) + ">" }
-        Func { -> "func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(type.ret, with_modules) }
-        CFunc { -> "c_func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(type.ret, with_modules) }
+        Pointer {
+            let start = "*"
+            if (type.is_nullable) { start = "?*" }
+            -> start + describe_type(elem_of(type), with_modules)
+        }
+        List { -> "list<" + describe_type(elem_of(type), with_modules) + ">" }
+        Func { -> "func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(ret_of(type), with_modules) }
+        CFunc { -> "c_func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(ret_of(type), with_modules) }
         else {
             let name = type.name
             if (with_modules && type.struct_decl) { name = type.struct_decl.module.name + "." + name }

@@ -1,0 +1,120 @@
+//! out: 1 0 2 0
+//! out: 2 1 0
+//! out: 2 2 1
+//! out: 3 77 1 2 -1
+//! out: 3
+//! out: 2
+//! out: 1 5 0
+//! out: 2
+//! out: 1
+//! out: true
+//! out: true
+//! out: 3
+
+// All the ways to find out that a pointer isn't null
+struct Node { value: int  next: ?*Node }
+fn list_of(count: int) -> ?*Node {
+    let first: ?*Node = null
+    for (i in 0..count) { first = new Node { value: count - i, next: first } }
+    -> first
+}
+
+fn in_if(p: ?*Node) -> int {
+    if (p) { -> p.value }
+    -> 0
+}
+fn early(p: ?*Node) -> int {
+    if (!p) { -> 0 }
+    let sure: *Node = p
+    -> sure.value + p.value
+}
+fn compared(p: ?*Node) -> int {
+    if (p == null) { -> 0 } elif (null != p.next) { -> p.next.value }
+    -> p.value
+}
+fn combined(a: ?*Node, b: ?*Node) -> int {
+    if (a && b && a.value < b.value) { -> 1 }
+    if (!a || !b) { -> 2 }
+    if (!(a.next == null || a.next.value == 2)) { -> 3 }
+    -> a.value + b.value
+}
+fn length(p: ?*Node) -> int {
+    let count = 0
+    while (p) {
+        count += 1
+        p = p.next
+    }
+    -> count
+}
+fn last(p: *Node) -> *Node {
+    while (p.next) { p = p.next }
+    -> p
+}
+fn last_or_new(p: ?*Node) -> *Node {
+    if (!p) { p = new Node { value: 77, next: null } }
+    -> p
+}
+fn first_large(p: ?*Node) -> int {
+    while (true) {
+        if (!p) { break }
+        if (p.value > 1) { -> p.value }
+        p = p.next
+    }
+    -> -1
+}
+fn skip(items: list<?*Node>) -> int {
+    let sum = 0
+    for (item in items) {
+        if (!item) { continue }
+        sum += item.value
+    }
+    -> sum
+}
+fn matched(n: int, p: ?*Node) -> int {
+    match (n) {
+        1 { if (!p) { -> 0 } }
+        2 { p = new Node { value: 5, next: null } }
+        else { exit(1) }
+    }
+    -> p.value
+}
+let three = list_of(3)
+println("{in_if(three)} {in_if(null)} {early(three)} {early(null)}")
+println("{compared(three)} {compared(list_of(1))} {compared(null)}")
+println("{combined(three, list_of(1))} {combined(null, three)} {combined(list_of(1), new Node { value: 9, next: null })}")
+println("{length(three)} {last_or_new(null).value} {last_or_new(three).value} {first_large(three)} {first_large(null)}")
+if (three) { println(last(three).value) }
+println(skip([three, null, three]))
+println("{matched(1, three)} {matched(2, null)} {matched(1, null)}")
+
+// Methods, matches and copies
+enum Tree { Leaf  Branch(left: ?*Tree, right: ?*Tree) }
+fn Tree.size(self: *Tree) -> int {
+    match (self) {
+        Leaf { -> 1 }
+        Branch(left, right) {
+            let size = 1
+            if (left) { size += left.size() }
+            if (right) { size += right.size() }
+            -> size
+        }
+    }
+}
+let tree = new Tree.Branch(new Tree.Leaf, null)
+println(tree.size())
+let copy = three
+if (copy) { println((*copy).value) }
+
+// Pointers of both kinds can be compared, and one that is sure fits where the other is needed.
+let sure = new 1
+let maybe: ?*int = sure
+println(maybe == sure)
+let two: list<?*int> = [sure, null]
+println(two[1] == null)
+
+// Functions that are values
+let kept: ?*int = new 3
+if (kept) {
+    let get = fn () = *kept
+    println(get())
+}

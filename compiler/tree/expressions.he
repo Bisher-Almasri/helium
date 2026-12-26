@@ -3,11 +3,12 @@
 use "../errors.he" { Loc }
 use "../tokens/token.he" { Tok, Token }
 use "declarations.he" { ConstDecl, Function, Module, Variant }
-use "types.he" { Type, TypeKind }
+use "types.he" { Type, TypeKind, new_type }
 
 // One declared variable or parameter. The checker links every use of a name to its Variable, so the
 // generator never has to look names up.
 pub struct Variable {
+    id: int // a different one for each variable
     name: string
     type: *Type
     // Whether a function that is a value uses it, and so may need it after its own function returned; filled in by
@@ -19,7 +20,9 @@ pub struct Variable {
 pub struct Expr {
     loc: Loc
     kind: ExprKind
-    type: *Type // filled in by the checker
+    // Filled in by the checker
+    type: *Type       // Auto until then
+    is_narrowed: bool // whether it is a `?*T` that counts as a `*T`, because of a check around it
 }
 
 pub enum ExprKind {
@@ -33,7 +36,7 @@ pub enum ExprKind {
     Name(node: *NameExpr)
     Field(node: *FieldExpr)
     Index(base: *Expr, index: *Expr)
-    Slice(base: *Expr, from: *Expr, to: *Expr) // `from` and `to` are null if they are left out
+    Slice(base: *Expr, from: ?*Expr, to: ?*Expr) // `from` and `to` are null if they are left out
     Call(node: *CallExpr)
     Builtin(function: Tok, arg: *Expr) // exit, print or println
     Cast(type: *Type, args: list<*Expr>)
@@ -47,12 +50,12 @@ pub enum ExprKind {
 }
 
 pub struct NameExpr {
-    module: *Module // the one that it is in, for `math.max`; null for a name without a dot
+    module: ?*Module // the one that it is in, for `math.max`; null for a name without a dot
     name: string
     // Filled in by the checker. Exactly one is set, unless this is the name of an enum.
-    variable: *Variable
-    constant: *ConstDecl
-    function: *Function
+    variable: ?*Variable
+    constant: ?*ConstDecl
+    function: ?*Function
     type_args: list<*Type> // what the type parameters of the function stand for
 }
 
@@ -106,7 +109,7 @@ pub struct Closure {
     captures: list<*Variable> // those variables; filled in by the checker
 }
 
-pub fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
+pub fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: new_type(TypeKind.Auto), is_narrowed: false }
 
 pub fn new_name(name: Token) -> *Expr =
     new_expr(name.loc, ExprKind.Name(new NameExpr { module: null, name: name.value, variable: null, constant: null, function: null, type_args: [] }))

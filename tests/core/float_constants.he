@@ -1,0 +1,22 @@
+//! out: 0.5 1.2 0.5 -2 1.2 0.30000000000000004 1e+21
+//! out: inf -inf true -1.5 true
+//! out: 2.4
+//! out: true
+
+const HALF = 0.5
+const TAX = 1.0 + HALF * 0.4
+const SECONDS = 60 * 60
+const HOURS: float = float(SECONDS) / 7200.0
+const ROUNDED = int(-2.9)
+const TEXT = "{TAX} {0.1 + 0.2} " + string(1e21)
+const INFINITE = 1.0 / 0.0
+const LOW = -INFINITE
+const NOTHING = INFINITE - INFINITE
+const LEFT = -7.5 % 2.0
+const IS_LESS = HALF < TAX && !(HALF == TAX)
+println("{HALF} {TAX} {HOURS} {ROUNDED} {TEXT}")
+println("{INFINITE} {LOW} {NOTHING != NOTHING} {LEFT} {IS_LESS}")
+println(TAX * 2.0)
+let x = 0.1
+const SUM = 0.1 + 0.2
+println(SUM == x + 0.2)

@@ -6,7 +6,7 @@ use "tokens/token.he" { Tok, Token, show_tok }
 use "tree/declarations.he" { FieldDecl, Function, Module, Program, full_name }
 use "tree/expressions.he" { Expr }
 use "tree/statements.he" { MatchStmt, Stmt }
-use "tree/types.he" { Type, show_type, show_type_params, show_types }
+use "tree/types.he" { Type, TypeKind, show_type, show_type_params, show_types }
 
 fn quote(text: string) -> string {
     let hex = "0123456789abcdef"
@@ -68,7 +68,8 @@ fn dump_module(d: Dumper, module: *Module) {
         let type = "auto"
         if (decl.type) { type = show_type(decl.type) }
         dump_line(d, 0, decl.name.loc, "const " + decl.name.value + ": " + type)
-        dump_expr(d, 1, decl.value)
+        let value = decl.value
+        if (value) { dump_expr(d, 1, value) }
     }
 
     for (function in module.functions) {
@@ -211,10 +212,10 @@ fn dump_expr(d: Dumper, depth: int, expr: *Expr) {
     let text = describe_expr(d, expr)
     if (d.types) {
         text += " : "
-        if (expr.type) {
-            text += show_type(expr.type)
-        } else {
+        if (expr.type.kind == TypeKind.Auto) {
             text += "none"
+        } else {
+            text += show_type(expr.type)
         }
     }
     dump_line(d, depth, expr.loc, text)

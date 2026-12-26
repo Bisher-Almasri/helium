@@ -1,8 +1,9 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
-use <std.bits>
+use <std.assert> { not_null }
 use <std.math>
+use <std.string>
 use "checker.he" { Checker, fail }
 use "declarations.he" { show_path }
 use "expressions.he" { check_expr, expect_type }
@@ -16,7 +17,8 @@ use "../tree/types.he" { Type, TypeKind, is_unknown }
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
 // another one.
 pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
-    if (decl.progress == Progress.Done) { -> decl.type }
+    let known = decl.type
+    if (known && decl.progress == Progress.Done) { -> known }
     if (decl.progress == Progress.Busy) {
         let path: list<Token> = [] // from this one back to itself
         let is_between = false
@@ -31,18 +33,23 @@ pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
     let outer = c.module
     c.module = decl.module
 
-    let type = check_expr(c, decl.value, decl.type)
-    if (decl.type) { expect_type(c, decl.value, decl.type) } else { decl.type = type }
-    if (is_unknown(type)) { decl.value = null } else { decl.value = evaluate(c, decl.value) }
+    let value = not_null(decl.value) // this is the first time that anything looks at it
+    let type = check_expr(c, value, known)
+    if (known) {
+        expect_type(c, value, known)
+        type = known
+    }
+    decl.type = type
+    if (is_unknown(value.type)) { decl.value = null } else { decl.value = evaluate(c, value) }
     decl.progress = Progress.Done
     c.busy_consts.pop()
     c.module = outer
-    -> decl.type
+    -> type
 }
 
 // Returns a literal with the value of an expression that was already checked. If it isn't constant, this
 // reports an error and returns null.
-pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
+pub fn evaluate(c: *Checker, expr: *Expr) -> ?*Expr {
     match (expr.kind) {
         Int(_) { -> expr }
         Float(_) { -> expr }
@@ -76,16 +83,31 @@ pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
                 if (!value) { -> null }
                 if (type.kind == TypeKind.String) { -> literal(expr, ExprKind.String(string_value(value))) }
                 if (type.kind == TypeKind.Byte) { -> literal(expr, ExprKind.Byte(byte(int_constant(value)))) }
+                let is_from_float = args[0].type.kind == TypeKind.Float
+                if (type.kind == TypeKind.Float) {
+                    if (is_from_float) { -> value }
+                    -> float_literal(expr, float(int_constant(value)))
+                }
+                if (is_from_float) {
+                    let x = float_constant(value)
+                    // The first float that is too large is 2 to the power of 63.
+                    if (!(x >= -9223372036854775808.0 && x < 9223372036854775808.0)) {
+                        fail(c, expr.loc, "this float doesn't fit in an int")
+                        -> null
+                    }
+                    -> literal(expr, ExprKind.Int(int(x)))
+                }
                 -> literal(expr, ExprKind.Int(int_constant(value)))
             }
         }
         Unary(op, operand) {
-            if (op != Tok.Star && operand.type.kind != TypeKind.Float) {
+            if (op != Tok.Star) {
                 let value = evaluate(c, operand)
                 if (!value) { -> null }
+                if (operand.type.kind == TypeKind.Float) { -> float_literal(expr, -float_constant(value)) }
                 if (op == Tok.Not) { -> literal(expr, ExprKind.Bool(!is_true(value))) }
                 let x = int_constant(value)
-                if (op == Tok.BitNot) { -> literal(expr, ExprKind.Int(bits.not(x))) }
+                if (op == Tok.BitNot) { -> literal(expr, ExprKind.Int(~x)) }
                 if (!math.subtract_fits(0, x)) { -> too_large(c, expr.loc, "-") }
                 -> literal(expr, ExprKind.Int(-x))
             }
@@ -103,14 +125,11 @@ pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
     -> null
 }
 
-fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *Expr {
+fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> ?*Expr {
     if (op.kind == Tok.And) { -> literal(expr, ExprKind.Bool(is_true(a) && is_true(b))) }
     if (op.kind == Tok.Or) { -> literal(expr, ExprKind.Bool(is_true(a) || is_true(b))) }
 
-    if (a.type.kind == TypeKind.Float) {
-        fail(c, op.loc, "this isn't constant; it has to be known when the program is compiled")
-        -> null
-    }
+    if (a.type.kind == TypeKind.Float) { -> evaluate_floats(expr, op.kind, float_constant(a), float_constant(b)) }
     if (!is_number(a.type)) {
         if (op.kind == Tok.Plus) { -> literal(expr, ExprKind.String(string_value(a) + string_value(b))) }
         let same = show_constant(a) == show_constant(b)
@@ -138,11 +157,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         Star { -> literal(expr, ExprKind.Int(x * y)) }
         Slash { -> literal(expr, ExprKind.Int(x / y)) }
         Percent { -> literal(expr, ExprKind.Int(x % y)) }
-        BitAnd { -> literal(expr, ExprKind.Int(bits.and(x, y))) }
-        BitOr { -> literal(expr, ExprKind.Int(bits.or(x, y))) }
-        BitXor { -> literal(expr, ExprKind.Int(bits.xor(x, y))) }
-        ShiftLeft { -> literal(expr, ExprKind.Int(bits.shift_left(x, y))) }
-        ShiftRight { -> literal(expr, ExprKind.Int(bits.shift_right(x, y))) }
+        BitAnd { -> literal(expr, ExprKind.Int(x & y)) }
+        BitOr { -> literal(expr, ExprKind.Int(x | y)) }
+        BitXor { -> literal(expr, ExprKind.Int(x ^ y)) }
+        ShiftLeft { -> literal(expr, ExprKind.Int(x << y)) }
+        ShiftRight { -> literal(expr, ExprKind.Int(x >> y)) }
         Equal { -> literal(expr, ExprKind.Bool(x == y)) }
         NotEqual { -> literal(expr, ExprKind.Bool(x != y)) }
         Less { -> literal(expr, ExprKind.Bool(x < y)) }
@@ -154,12 +173,30 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
     -> null
 }
 
-fn too_large(c: *Checker, loc: Loc, op: string) -> *Expr {
+fn evaluate_floats(expr: *Expr, op: Tok, x: float, y: float) -> *Expr {
+    match (op) {
+        Plus { -> float_literal(expr, x + y) }
+        Minus { -> float_literal(expr, x - y) }
+        Star { -> float_literal(expr, x * y) }
+        Slash { -> float_literal(expr, x / y) }
+        Percent { -> float_literal(expr, x % y) }
+        Equal { -> literal(expr, ExprKind.Bool(x == y)) }
+        NotEqual { -> literal(expr, ExprKind.Bool(x != y)) }
+        Less { -> literal(expr, ExprKind.Bool(x < y)) }
+        Greater { -> literal(expr, ExprKind.Bool(x > y)) }
+        LessEqual { -> literal(expr, ExprKind.Bool(x <= y)) }
+        GreaterEqual { -> literal(expr, ExprKind.Bool(x >= y)) }
+        else { internal_error("unknown float operator in a constant") }
+    }
+    -> expr
+}
+
+fn too_large(c: *Checker, loc: Loc, op: string) -> ?*Expr {
     fail(c, loc, "the result of `{op}` doesn't fit in an int")
     -> null
 }
 
-fn bad_shift(c: *Checker, loc: Loc, count: int) -> *Expr {
+fn bad_shift(c: *Checker, loc: Loc, count: int) -> ?*Expr {
     fail(c, loc, "can't shift by {count}; it has to be from 0 to 63")
     -> null
 }
@@ -169,6 +206,26 @@ fn literal(expr: *Expr, kind: ExprKind) -> *Expr {
     let result = new_expr(expr.loc, kind)
     result.type = expr.type
     -> result
+}
+
+fn float_literal(expr: *Expr, value: float) -> *Expr = literal(expr, ExprKind.Float(string(value)))
+
+fn float_constant(expr: *Expr) -> float {
+    match (expr.kind) {
+        Float(text) { -> read_float(text) }
+        else { -> 0.0 }
+    }
+}
+
+// The value of a float literal, or of a constant, which can also be `inf` or `nan`.
+pub fn read_float(text: string) -> float {
+    match (string.parse_float(text)) {
+        Ok(value) { -> value }
+        Failed(_) {}
+    }
+    if (text == "nan") { -> 0.0 / 0.0 }
+    if (text[0] == '-') { -> -1.0 / 0.0 }
+    -> 1.0 / 0.0
 }
 
 fn int_constant(expr: *Expr) -> int {
@@ -186,6 +243,7 @@ fn string_value(expr: *Expr) -> string {
         Int(value) { -> string(value) }
         Byte(value) { -> string(value) }
         Bool(value) { -> string(value) }
+        Float(text) { -> string(read_float(text)) }
         String(value) { -> value }
         else { -> "" }
     }

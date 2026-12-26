@@ -1,7 +1,5 @@
-//! out: before
-//! err: program.he:7:9: runtime error: null pointer
-//! exit: 1
+//! error: 5:7: `q` may be null; check it first, as in `if (q) { ... }`
 struct P { x: int }
-let p: *P = null
+let p: ?*P = null
 println("before") let q = p
 print(q.x)

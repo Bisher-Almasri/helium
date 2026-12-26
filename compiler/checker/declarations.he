@@ -10,8 +10,8 @@ use "../errors.he" { Loc, show_loc }
 use "../tokens/token.he" { Token }
 use "../tree/declarations.he" { FieldDecl, Function, Module }
 use "../tree/types.he" {
-    Type, TypeKind, TypeParam, bindings_of, is_huge, is_unknown, same_type, show_type, show_type_params,
-    substitute, type_key
+    Type, TypeKind, TypeParam, bindings_of, enum_of, is_huge, is_unknown, ret_of, same_type, show_type,
+    show_type_params, struct_of, substitute, type_key
 }
 
 pub fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
@@ -22,9 +22,9 @@ pub fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token)
 pub fn resolve_types(c: *Checker) {
     for (type in c.module.named_types) {
         type.kind = TypeKind.Unknown
-        let module: *Module = null
+        let module: ?*Module = null
         if (type.qualifier != "") {
-            module = c.module.names.modules.get_or(type.qualifier, null)
+            module = c.module.names.modules.get(type.qualifier).or_null()
             if (!module) {
                 fail(c, type.loc, "no file called `{type.qualifier}` is used here")
                 continue
@@ -34,17 +34,17 @@ pub fn resolve_types(c: *Checker) {
         type.enum_decl = find_enum(c, module, type.name)
         if (type.struct_decl) {
             type.kind = TypeKind.Struct
-            check_type_args(c, type, type.struct_decl.type_params)
+            check_type_args(c, type, struct_of(type).type_params)
         } elif (type.enum_decl) {
             type.kind = TypeKind.Enum
-            check_type_args(c, type, type.enum_decl.type_params)
+            check_type_args(c, type, enum_of(type).type_params)
         } else {
             fail_no_type(c, type.loc, module, type.name)
         }
     }
 }
 
-pub fn fail_no_type(c: *Checker, loc: Loc, module: *Module, name: string) -> *Type {
+pub fn fail_no_type(c: *Checker, loc: Loc, module: ?*Module, name: string) -> *Type {
     if (module) { -> fail(c, loc, missing_in(module, name)) }
     -> fail(c, loc, "there is no type named `{name}`{suggest(c, name)}")
 }
@@ -117,9 +117,9 @@ fn check_size(c: *Checker, type: *Type, finite: Set<string>, outer: list<*Type>)
     outer.push(type)
     let bindings = bindings_of(type)
     if (type.kind == TypeKind.Struct) {
-        for (field in type.struct_decl.fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
+        for (field in struct_of(type).fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
     } else {
-        for (variant in type.enum_decl.variants) {
+        for (variant in enum_of(type).variants) {
             for (field in variant.fields) { check_size(c, substitute(field.type, bindings), finite, outer) }
         }
     }
@@ -128,13 +128,13 @@ fn check_size(c: *Checker, type: *Type, finite: Set<string>, outer: list<*Type>)
 }
 
 fn is_infinite(type: *Type) -> bool {
-    if (type.kind == TypeKind.Struct) { -> type.struct_decl.is_infinite }
-    -> type.enum_decl.is_infinite
+    if (type.kind == TypeKind.Struct) { -> struct_of(type).is_infinite }
+    -> enum_of(type).is_infinite
 }
 
 fn fail_infinite(c: *Checker, type: *Type, between: list<*Type>) {
     let name = name_of(type)
-    if (type.kind == TypeKind.Struct) { type.struct_decl.is_infinite = true } else { type.enum_decl.is_infinite = true }
+    if (type.kind == TypeKind.Struct) { struct_of(type).is_infinite = true } else { enum_of(type).is_infinite = true }
     let path: list<Token> = []
     for (other in between) {
         if (name_of(other).loc.file != name.loc.file) { path.push(name_of(other)) }
@@ -145,8 +145,8 @@ fn fail_infinite(c: *Checker, type: *Type, between: list<*Type>) {
 
 // Where a struct or enum is declared
 fn name_of(type: *Type) -> Token {
-    if (type.kind == TypeKind.Struct) { -> type.struct_decl.name }
-    -> type.enum_decl.name
+    if (type.kind == TypeKind.Struct) { -> struct_of(type).name }
+    -> enum_of(type).name
 }
 
 // What something depends on itself through, for an error
@@ -175,9 +175,9 @@ fn check_c_type(c: *Checker, loc: Loc, type: *Type, is_result: bool) {
     }
     if (type.kind == TypeKind.CFunc) {
         if (is_result) { fail(c, loc, "a c_func can only be a parameter") }
-        check_c_type(c, loc, type.ret, true)
+        check_c_type(c, loc, ret_of(type), true)
         for (param in type.params) { check_c_type(c, loc, param, true) }
-        if (type.ret.kind == TypeKind.String) { fail(c, loc, "C can't take a string from a function; use `*byte`") }
+        if (ret_of(type).kind == TypeKind.String) { fail(c, loc, "C can't take a string from a function; use `*byte`") }
         for (param in type.params) {
             if (param.kind == TypeKind.String) { fail(c, loc, "C can't pass a string to a function; use `*byte`") }
         }
@@ -203,9 +203,10 @@ fn check_method(c: *Checker, function: *Function) {
         fail(c, receiver.loc, "there is no struct or enum named `{receiver.value}`")
         ->
     }
-    let is_own = false
-    if (struct_decl) { is_own = struct_decl.module == c.module } else { is_own = enum_decl.module == c.module }
-    if (!is_own) {
+    let owner: ?*Module = null
+    if (struct_decl) { owner = struct_decl.module }
+    if (enum_decl) { owner = enum_decl.module }
+    if (owner != c.module) {
         fail(c, receiver.loc, "methods have to be in the same file as their type")
         ->
     }

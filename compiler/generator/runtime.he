@@ -92,6 +92,21 @@ define internal void @helium.overflow(ptr %loc, ptr %operator) cold noinline nor
   unreachable
 \}
 
+@helium.from_c_format = private constant [23 x i8] c\"%s: runtime error: %s\\0A\\00\"
+
+; Checks a pointer that C said is never null.
+define internal void @helium.check_from_c(ptr %pointer, ptr %loc, ptr %message) \{
+  %is_null = icmp eq ptr %pointer, null
+  br i1 %is_null, label %fail, label %end
+fail:
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.from_c_format, ptr %loc, ptr %message)
+  call void @helium_trace()
+  call void @exit(i32 1)
+  unreachable
+end:
+  ret void
+\}
+
 ; Arithmetic that doesn't stop, which <std.bits> declares
 define internal i64 @helium_wrapping_add(i64 %a, i64 %b) \{
   %result = add i64 %a, %b

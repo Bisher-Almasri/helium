@@ -21,6 +21,13 @@ pub fn assert_int(actual: int, expected: int) {
     }
 }
 
+// Two floats are rarely equal after a calculation. For those, use assert() with math.is_close().
+pub fn assert_float(actual: float, expected: float) {
+    if (actual != expected) {
+        panic("expected " + string(expected) + ", got " + string(actual))
+    }
+}
+
 pub fn assert_bool(actual: bool, expected: bool) {
     if (actual != expected) {
         panic("expected " + string(expected) + ", got " + string(actual))
@@ -31,4 +38,11 @@ pub fn assert_string(actual: string, expected: string) {
     if (actual != expected) {
         panic("expected \"" + expected + "\", got \"" + actual + "\"")
     }
+}
+
+// For a pointer that can't be null, for a reason that the compiler doesn't know.
+pub fn not_null<T>(pointer: ?*T) -> *T {
+    if (pointer) { -> pointer }
+    panic("a pointer is null")
+    exit(1)
 }

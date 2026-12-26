@@ -110,17 +110,18 @@ pub fn parse_unary(p: *Parser) -> *Expr {
 // base[index] or base[from:to]. The `[` was already read.
 fn parse_index(p: *Parser, base: *Expr) -> *Expr {
     p.bracket_depth += 1
-    let from: *Expr = null
+    let from: ?*Expr = null
     if (!at(p, Tok.Colon)) { from = parse_expr(p) }
-    let kind = ExprKind.Index(base, from)
-    if (accept(p, Tok.Colon)) {
-        let to: *Expr = null
+    let is_index = from != null && !at(p, Tok.Colon)
+    let to: ?*Expr = null
+    if (!is_index) {
+        expect(p, Tok.Colon)
         if (!at(p, Tok.CloseSquare)) { to = parse_expr(p) }
-        kind = ExprKind.Slice(base, from, to)
     }
     p.bracket_depth -= 1
     expect(p, Tok.CloseSquare)
-    -> new_expr(base.loc, kind)
+    if (from && is_index) { -> new_expr(base.loc, ExprKind.Index(base, from)) }
+    -> new_expr(base.loc, ExprKind.Slice(base, from, to))
 }
 
 // Parses expressions separated by commas, up to and including `close`.

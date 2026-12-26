@@ -1,28 +1,26 @@
 === tokens
-null_dereference.he:3:1 `let` newline
-null_dereference.he:3:5 identifier "p"
-null_dereference.he:3:6 `:`
-null_dereference.he:3:8 `*`
-null_dereference.he:3:9 `int`
-null_dereference.he:3:13 `=`
-null_dereference.he:3:15 `null`
-null_dereference.he:5:1 `print` newline
-null_dereference.he:5:6 `(`
-null_dereference.he:5:7 `*`
-null_dereference.he:5:8 identifier "p"
-null_dereference.he:5:9 `)`
-null_dereference.he:6:1 end of file newline
+null_dereference.he:2:1 `let` newline
+null_dereference.he:2:5 identifier "p"
+null_dereference.he:2:6 `:`
+null_dereference.he:2:8 `?`
+null_dereference.he:2:9 `*`
+null_dereference.he:2:10 `int`
+null_dereference.he:2:14 `=`
+null_dereference.he:2:16 `null`
+null_dereference.he:4:1 `print` newline
+null_dereference.he:4:6 `(`
+null_dereference.he:4:7 `*`
+null_dereference.he:4:8 identifier "p"
+null_dereference.he:4:9 `)`
+null_dereference.he:5:1 end of file newline
 === tree
-null_dereference.he:3:5 let p: *int
-  null_dereference.he:3:15 null
-null_dereference.he:5:1 expression
-  null_dereference.he:5:1 builtin `print`
-    null_dereference.he:5:7 unary `*`
-      null_dereference.he:5:8 name p
+null_dereference.he:2:5 let p: ?*int
+  null_dereference.he:2:16 null
+null_dereference.he:4:1 expression
+  null_dereference.he:4:1 builtin `print`
+    null_dereference.he:4:7 unary `*`
+      null_dereference.he:4:8 name p
 === types
-null_dereference.he:3:5 let p: *int
-  null_dereference.he:3:15 null : *int
-null_dereference.he:5:1 expression
-  null_dereference.he:5:1 builtin `print` : void
-    null_dereference.he:5:7 unary `*` : int
-      null_dereference.he:5:8 name p (variable) : *int
+null_dereference.he:4:7: error: `p` may be null; check it first, as in `if (p) { ... }`
+  4 | print(*p)
+    |       ^

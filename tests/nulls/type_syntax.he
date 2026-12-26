@@ -1,0 +1,3 @@
+//! error: 2:9: expected `*`, since only a pointer can be null, found `int`
+let n: ?int = 5
+let m: ?*int = null

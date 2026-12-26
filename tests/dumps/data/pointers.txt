@@ -7,8 +7,9 @@ pointers.he:9:10 `:`
 pointers.he:9:12 `int`
 pointers.he:10:5 identifier "next" newline
 pointers.he:10:9 `:`
-pointers.he:10:11 `*`
-pointers.he:10:12 identifier "Node"
+pointers.he:10:11 `?`
+pointers.he:10:12 `*`
+pointers.he:10:13 identifier "Node"
 pointers.he:11:1 `}` newline
 pointers.he:13:1 `let` newline
 pointers.he:13:5 identifier "p"
@@ -64,10 +65,11 @@ pointers.he:22:19 `)`
 pointers.he:24:1 `let` newline
 pointers.he:24:5 identifier "list"
 pointers.he:24:9 `:`
-pointers.he:24:11 `*`
-pointers.he:24:12 identifier "Node"
-pointers.he:24:17 `=`
-pointers.he:24:19 `null`
+pointers.he:24:11 `?`
+pointers.he:24:12 `*`
+pointers.he:24:13 identifier "Node"
+pointers.he:24:18 `=`
+pointers.he:24:20 `null`
 pointers.he:25:1 `let` newline
 pointers.he:25:5 identifier "i"
 pointers.he:25:7 `=`
@@ -143,7 +145,7 @@ pointers.he:37:1 end of file newline
 === tree
 pointers.he:8:8 struct Node
   pointers.he:9:5 field value: int
-  pointers.he:10:5 field next: *Node
+  pointers.he:10:5 field next: ?*Node
 pointers.he:13:5 let p: auto
   pointers.he:13:9 new
     pointers.he:13:13 int 1
@@ -184,8 +186,8 @@ pointers.he:22:1 expression
       pointers.he:22:9 name p
       pointers.he:22:14 new
         pointers.he:22:18 int 5
-pointers.he:24:5 let list: *Node
-  pointers.he:24:19 null
+pointers.he:24:5 let list: ?*Node
+  pointers.he:24:20 null
 pointers.he:25:5 let i: auto
   pointers.he:25:9 int 3
 pointers.he:26:1 while
@@ -238,7 +240,7 @@ pointers.he:36:1 then
 === types
 pointers.he:8:8 struct Node
   pointers.he:9:5 field value: int
-  pointers.he:10:5 field next: *Node
+  pointers.he:10:5 field next: ?*Node
 pointers.he:13:5 let p: auto
   pointers.he:13:9 new : *int
     pointers.he:13:13 int 1 : int
@@ -279,8 +281,8 @@ pointers.he:22:1 expression
       pointers.he:22:9 name p (variable) : *int
       pointers.he:22:14 new : *int
         pointers.he:22:18 int 5 : int
-pointers.he:24:5 let list: *Node
-  pointers.he:24:19 null : *Node
+pointers.he:24:5 let list: ?*Node
+  pointers.he:24:20 null : ?*Node
 pointers.he:25:5 let i: auto
   pointers.he:25:9 int 3 : int
 pointers.he:26:1 while
@@ -289,20 +291,20 @@ pointers.he:26:1 while
     pointers.he:26:12 int 0 : int
 pointers.he:26:1 do
   pointers.he:27:5 assign
-    pointers.he:27:5 name list (variable) : *Node
+    pointers.he:27:5 name list (variable) : ?*Node
     pointers.he:27:12 new : *Node
       pointers.he:27:16 struct Node : Node
         pointers.he:27:23 set value (0)
           pointers.he:27:30 name i (variable) : int
         pointers.he:27:33 set next (1)
-          pointers.he:27:39 name list (variable) : *Node
+          pointers.he:27:39 name list (variable) : ?*Node
   pointers.he:28:5 assign
     pointers.he:28:5 name i (variable) : int
     pointers.he:28:9 binary `-` at pointers.he:28:11 : int
       pointers.he:28:9 name i (variable) : int
       pointers.he:28:13 int 1 : int
 pointers.he:30:1 while
-  pointers.he:30:8 name list (variable) : *Node
+  pointers.he:30:8 name list (variable) : ?*Node
 pointers.he:30:1 do
   pointers.he:31:5 expression
     pointers.he:31:5 builtin `print` : void
@@ -312,8 +314,8 @@ pointers.he:30:1 do
     pointers.he:32:5 builtin `print` : void
       pointers.he:32:11 string " " : string
   pointers.he:33:5 assign
-    pointers.he:33:5 name list (variable) : *Node
-    pointers.he:33:12 field next (field 1) : *Node
+    pointers.he:33:5 name list (variable) : ?*Node
+    pointers.he:33:12 field next (field 1) : ?*Node
       pointers.he:33:12 name list (variable) : *Node
 pointers.he:35:1 expression
   pointers.he:35:1 builtin `println` : void
@@ -321,11 +323,11 @@ pointers.he:35:1 expression
 pointers.he:36:1 if
   pointers.he:36:5 binary `&&` at pointers.he:36:18 : bool
     pointers.he:36:5 binary `==` at pointers.he:36:10 : bool
-      pointers.he:36:5 name list (variable) : *Node
-      pointers.he:36:13 null : *Node
+      pointers.he:36:5 name list (variable) : ?*Node
+      pointers.he:36:13 null : ?*Node
     pointers.he:36:21 binary `==` at pointers.he:36:26 : bool
-      pointers.he:36:21 null : *Node
-      pointers.he:36:29 name list (variable) : *Node
+      pointers.he:36:21 null : ?*Node
+      pointers.he:36:29 name list (variable) : ?*Node
 pointers.he:36:1 then
   pointers.he:36:37 expression
     pointers.he:36:37 builtin `println` : void

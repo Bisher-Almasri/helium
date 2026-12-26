@@ -104,6 +104,7 @@ test('survives half-typed code', () => {
     assert.strictEqual(definitionLine('fn f() {\n print("abc)\n}\nfn g() {}\n|g()'), 4);
     let whole = 'const N = 1\nfor (i, x in 0..N) { x += "a {i + "{x}"} b" }\nuse <std.io> { a, b }\nuse "a.he" as c\npub enum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
         " match (x) { A(n) { -> n } else {} }\n let q = (new S { a: 1 }).a[1:2]?.x\n c.T { a: c.f }\n}\nlet y: list<int>= [1, '\\n']\ny.push(1)\n";
+    whole += 'let f = fn (a, b: ?*int) -> float { -> 1.5e3 } x >>= ~1 << 2\ny.sort(fn (a) = a >> 1)\n';
     whole += 'fn S.get<T>(self: *S, x: list<T>) -> Maybe<T> = Maybe.Some(x[0])\nenum Maybe<T> { None, Some(x: T) }\nlet z: Maybe<Maybe<int>>= S { a: 1 }.get([Maybe.Some(1)])\n';
     for (let i = 0; i <= whole.length; i++) {
         he.analyze(whole.slice(0, i));
@@ -182,6 +183,41 @@ test('understands generics and methods', () => {
     assert.strictEqual(typeOf(types + 'match (first([Maybe.Some("")])) { Some(x) {} None {} }', 'x'), 'string');
     assert.strictEqual(typeOf(types + 'let x: Pair<int, list<Maybe<int>>>= 1', 'x'), 'Pair<int, list<Maybe<int>>>');
     assert.strictEqual(typeOf('fn f<T>(x: *T) { let y = *x }', 'y'), 'T');
+});
+
+test('understands floats and bit operators', () => {
+    const texts = (source) => he.tokenize(source).tokens.map((t) => `${t.type} ${t.text}`).slice(0, -1);
+    assert.deepStrictEqual(texts('1.5e-3 2e9 0..3'), ['float 1.5e-3', 'float 2e9', 'int 0', 'symbol ..', 'int 3']);
+    assert.strictEqual(typeOf('let x = -1.5 * float(2)', 'x'), 'float');
+    assert.strictEqual(typeOf('let x = int(1.5) + 1', 'x'), 'int');
+    assert.strictEqual(typeOf('let x = 1.5 < 2.0', 'x'), 'bool');
+    assert.strictEqual(typeOf('let x = ~1 >> 2 | 3 << 4 & 5', 'x'), 'int');
+    assert.strictEqual(typeOf('let x = 6 & 3 == 2', 'x'), 'bool');
+    assert.strictEqual(typeOf('let y: list<list<int>> = []\ny[0][0] >>= 1\nlet x = y[0]', 'x'), 'list<int>');
+    assert.strictEqual(typeOf('extern fn sqrt(x: c_double) -> c_double\nlet x = sqrt(2.0)', 'x'), 'float');
+});
+
+test('understands pointers that may be null', () => {
+    const node = 'struct Node { next: ?*Node }\n';
+    assert.strictEqual(typeOf(node + 'fn f(n: *Node) -> ?*Node = n.next\nlet x = f(new Node { next: null })', 'x'), '?*Node');
+    assert.strictEqual(typeOf(node + 'let x: list<?*Node>= []', 'x'), 'list<?*Node>');
+    // It can't tell whether `n.next` was checked, so it shows no type.
+    const { lets } = he.analyze(node + 'fn f(n: *Node) {\n if (n.next) { let x = n.next }\n}');
+    assert.strictEqual(lets.length, 0);
+});
+
+test('understands functions that are values', () => {
+    const map = 'fn map<A, B>(xs: list<A>, change: func(A) -> B) -> list<B> = []\n';
+    assert.strictEqual(typeOf(map + 'let x = map(["a"], fn (s) = s.len)', 'x'), 'list<int>');
+    assert.strictEqual(typeOf(map + 'let y = map(["a"], fn (s) = s.len)', 's'), 'string');
+    assert.strictEqual(typeOf(map + 'let x = map([1], fn (n) {\n if (n > 1) { -> 1.5 }\n -> 2.0\n})', 'x'), 'list<float>');
+    assert.strictEqual(typeOf('let x = fn (a: int, b: string) -> bool { -> a > b.len }', 'x'), 'func(int, string) -> bool');
+    assert.strictEqual(typeOf('let x: func(int) -> int = fn (a) = a\nlet y = x(1)', 'a'), 'int');
+    assert.strictEqual(typeOf('fn add(n: int) -> func(int) -> int = fn (m) = n + m\nlet x = add(1)(2)', 'm'), 'int');
+    assert.strictEqual(definitionLine('let k = 1\nlet f = fn (x: int) = x + |k'), 1);
+    assert.strictEqual(renamed('let |k = 1\nlet f = fn (x: int) = x + k', 'n'), 'let n = 1\nlet f = fn (x: int) = x + n');
+    assert.throws(() => renamed('let |k = 1\nlet f = fn (x: int) = x + k', 'x'), /already used/);
+    assert.strictEqual(typeOf('extern fn sort(compare: c_func(*int, *int) -> c_int)\nlet f = sort', 'f'), 'func(func(*int, *int) -> int) -> void');
 });
 
 test('renames methods and type parameters', () => {
@@ -341,7 +377,7 @@ if (helium) {
                     if (token.type === 'ident' && !analysis.uses.some((u) => u.start <= token.start && token.end <= u.end)) assert(resolved.has(token.start), `${file}: ${token.text} at ${token.start}`);
                 }
                 for (const symbol of analysis.symbols.filter((s) => s.kind !== 'module')) {
-                    assert(!he.typeToString(symbol.type).includes('?'), `${file}: type of ${symbol.name}`);
+                    assert(!he.typeToString(symbol.type).replaceAll('?*', '*').includes('?'), `${file}: type of ${symbol.name}`);
                 }
             } finally {
                 compiler.removeScratch(scratch);

@@ -1,120 +1,42 @@
-// Bitwise operations on ints, as 64-bit two's complement numbers. Helium has no operators for these,
-// so they are computed with arithmetic: fine for flags and hashes, slow for heavy number crunching.
+// Working with single bits of an int, which is a 64-bit two's complement number. The operators `&`, `|`, `^`, `~`,
+// `<<` and `>>` do most of it.
 
-use <std.math>
-
-const SMALLEST = -9223372036854775808 // only the sign bit
-
-pub fn and(a: int, b: int) -> int {
-    let result = 0
-    // Take off the sign bits, so that the rest is simple.
-    if (a < 0 && b < 0) { result = SMALLEST }
-    if (a < 0) { a -= SMALLEST }
-    if (b < 0) { b -= SMALLEST }
-
-    let place = 1
-    while (true) {
-        if (a % 2 + b % 2 == 2) { result += place }
-        a /= 2
-        b /= 2
-        if (a == 0 || b == 0) { -> result }
-        place *= 2
-    }
-}
-
-// These subtract the bits that both have first, so that nothing on the way is too large.
-pub fn or(a: int, b: int) -> int = a + (b - and(a, b))
-
-pub fn xor(a: int, b: int) -> int {
-    let both = and(a, b)
-    -> (a - both) + (b - both)
-}
-
-pub fn not(a: int) -> int = -1 - a
+// The compiler defines these in every program.
+extern fn helium_wrapping_add(a: int, b: int) -> int
+extern fn helium_wrapping_subtract(a: int, b: int) -> int
+extern fn helium_wrapping_multiply(a: int, b: int) -> int
 
 // 2 to the power of `count`, which is 0 to 63. For 63, that is the sign bit.
-pub fn power_of_two(count: int) -> int {
-    if (count >= 63) { -> SMALLEST }
-    let result = 1
-    while (count > 0) {
-        result *= 2
-        count -= 1
-    }
-    -> result
-}
+pub fn power_of_two(count: int) -> int = 1 << count
 
-// Shifting by 64 or more leaves nothing. A negative count shifts by nothing.
-pub fn shift_left(a: int, count: int) -> int {
-    if (count >= 64) { -> 0 }
-    if (count <= 0) { -> a }
-    // Only the lowest bits stay. The highest one of those becomes the sign.
-    let kept = 64 - count
-    if (kept == 1) { -> int(a % 2 != 0) * SMALLEST }
-    let sign = power_of_two(kept - 1)
-    let rest = a % sign
-    if (rest < 0) { rest += sign }
-    if (has(a, kept - 1)) { rest -= sign }
-    -> rest * power_of_two(count)
-}
-
-// Fills the top with copies of the sign bit, so this divides by a power of two, rounding down.
-pub fn shift_right(a: int, count: int) -> int {
-    if (count <= 0) { -> a }
-    if (count >= 63) { -> -int(a < 0) }
-    if (a >= 0) { -> a / power_of_two(count) }
-    -> (a + 1) / power_of_two(count) - 1
-}
-
-// Fills the top with zeros.
+// `>>` fills the top with copies of the sign bit. This fills it with zeros. `count` is 0 to 63.
 pub fn shift_right_unsigned(a: int, count: int) -> int {
-    if (count <= 0) { -> a }
-    if (count >= 64) { -> 0 }
-    if (a >= 0) { -> shift_right(a, count) }
-    -> shift_right(a - SMALLEST, count) + power_of_two(63 - count)
+    if (count == 0) { -> a }
+    -> (a >> count) & ~(-1 << (64 - count))
 }
 
 // Bits are numbered from 0, the lowest, to 63.
-pub fn has(a: int, index: int) -> bool = shift_right(a, index) % 2 != 0
-
-pub fn set(a: int, index: int) -> int = or(a, shift_left(1, index))
-
-pub fn clear(a: int, index: int) -> int = and(a, not(shift_left(1, index)))
+pub fn has(a: int, index: int) -> bool = (a >> index) & 1 == 1
+pub fn set(a: int, index: int) -> int = a | 1 << index
+pub fn clear(a: int, index: int) -> int = a & ~(1 << index)
 
 // How many bits are 1.
 pub fn count(a: int) -> int {
     let count = 0
-    for (i in 0..64) {
-        if (a % 2 != 0) { count += 1 }
-        a = shift_right(a, 1)
+    while (a != 0) {
+        a &= helium_wrapping_subtract(a, 1) // takes away the lowest one
+        count += 1
     }
     -> count
 }
+
+// Moves the bits of a 32-bit number to the right. The ones that fall off come back at the left. `count` is 0 to 32.
+pub fn rotate_right_32(a: int, count: int) -> int = (a >> count | a << (32 - count)) & 4294967295
 
 // --- Arithmetic that wraps around ---
 // If the result doesn't fit in an int, these keep the lowest 64 bits of it, where `+`, `-` and `*` stop the program.
 // Hashes and random numbers need that.
 
-pub fn wrapping_add(a: int, b: int) -> int {
-    if (math.add_fits(a, b)) { -> a + b }
-    // Both have the same sign. Move each half of the way around.
-    if (a > 0) { -> (a + SMALLEST) + (b + SMALLEST) }
-    -> (a - SMALLEST) + (b - SMALLEST)
-}
-
-pub fn wrapping_subtract(a: int, b: int) -> int {
-    if (math.subtract_fits(a, b)) { -> a - b }
-    -> wrapping_add(wrapping_add(a, not(b)), 1)
-}
-
-pub fn wrapping_multiply(a: int, b: int) -> int {
-    if (math.multiply_fits(a, b)) { -> a * b }
-    // Multiply in parts that fit, as on paper.
-    let half = 4294967296
-    let a_high = math.floor_div(a, half)
-    let a_low = math.modulo(a, half)
-    let b_high = math.floor_div(b, half)
-    let b_low = math.modulo(b, half)
-    let middle = wrapping_add(a_high * b_low, a_low * b_high)
-    let low = wrapping_add(shift_left(a_low / 65536 * b_low, 16), a_low % 65536 * b_low)
-    -> wrapping_add(shift_left(middle, 32), low)
-}
+pub fn wrapping_add(a: int, b: int) -> int = helium_wrapping_add(a, b)
+pub fn wrapping_subtract(a: int, b: int) -> int = helium_wrapping_subtract(a, b)
+pub fn wrapping_multiply(a: int, b: int) -> int = helium_wrapping_multiply(a, b)

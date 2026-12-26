@@ -137,6 +137,11 @@ def main():
     test.out = "a  3\nb  2\nc  2\n"
     tests["examples/top_words"] = test
 
+    # The results that the Computer Language Benchmarks Game gives for 1000 steps
+    test = Test((TESTS.parent / "examples/n_body.he").read_text())
+    test.out = "-0.169075164\n-0.169087605\n"
+    tests["examples/n_body"] = test
+
     names = sorted(name for name in tests if name_filter in name)
     with ThreadPoolExecutor() as pool:
         problems = list(pool.map(lambda name: check(compiler, tests[name]), names))

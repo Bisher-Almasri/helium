@@ -6,7 +6,7 @@
 //! out:   ],
 //! out:   "none": []
 //! out: }
-use <std.assert> { assert_bool, assert_int, assert_string }
+use <std.assert> { assert_bool, assert_float, assert_int, assert_string }
 use <std.json>
 use <std.string>
 
@@ -20,7 +20,10 @@ fn same(text: string) = assert_string(round_trip(text), text)
 
 same("null")
 same("[true,false,-12,\"x\"]")
-same("[1.5,-0.25e+10,1E5,-0,9223372036854775808,-9223372036854775808]")
+same("[1.5,1e-07,-9223372036854775808]")
+assert_string(round_trip("[-0.25e+10,1E5,-0,9223372036854775808]"), "[-2500000000.0,100000.0,-0.0,9.223372036854776e+18]")
+assert_string(round_trip("[1, 1e999]"), "a number that is too large at line 1, column 5")
+assert_string(json.Json.Array([json.Json.Float(1.0 / 0.0), json.Json.Float(2.0)]).to_string(), "[null,2.0]")
 same("\{\"a\":\{\"b\":[[],{}]},\"\":null}")
 same("\"\\\"\\\\\\n\\t\\r\\u0001 é😀\"")
 assert_string(round_trip(" [ 1 , 2 ] \n"), "[1,2]")
@@ -51,6 +54,9 @@ let value = json.parse("\{\"name\":\"helium\",\"n\":1,\"n\":2,\"ok\":true,\"list
 assert_string(value.get("name").string_or(""), "helium")
 assert_int(value.get("n").int_or(0), 2)
 assert_int(value.get("name").int_or(-1), -1)
+assert_float(value.get("n").float_or(0.5), 2.0)
+assert_float(json.Json.Float(2.5).float_or(0.5), 2.5)
+assert_float(value.get("name").float_or(0.5), 0.5)
 assert_bool(value.get("ok").bool_or(false), true)
 assert_int(value.get("list").items().len, 3)
 assert_int(value.items().len, 0)

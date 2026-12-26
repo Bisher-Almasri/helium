@@ -1,0 +1,16 @@
+//! out: 2
+//! err: program.he:13:17: runtime error: null pointer
+//! err:   called from program.he:16:1
+//! exit: 1
+
+// Another function can change a field after the check, so that is checked again.
+struct Node { value: int  next: ?*Node }
+fn cut(node: *Node) { node.next = null }
+fn test(node: *Node) {
+    if (node.next) {
+        println(node.next.value)
+        cut(node)
+        println(node.next.value)
+    }
+}
+test(new Node { value: 1, next: new Node { value: 2, next: null } })

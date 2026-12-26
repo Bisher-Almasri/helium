@@ -4,6 +4,7 @@
 use <std.string>
 
 pub fn int_is_less(a: int, b: int) -> bool = a < b
+pub fn float_is_less(a: float, b: float) -> bool = a < b
 pub fn string_is_less(a: string, b: string) -> bool = string.compare(a, b) < 0
 
 pub fn same_int(a: int, b: int) -> bool = a == b

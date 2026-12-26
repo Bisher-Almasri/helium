@@ -1,0 +1,12 @@
+//! error: 7:11: this float doesn't fit in an int
+//! error: 8:11: this float doesn't fit in an int
+//! error: 9:11: this number is too large for a float
+//! error: 10:9: this number is too large for a float
+//! error: 11:16: expected int, found float
+//! error: 12:15: `+` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+const A = int(1e300)
+const B = int(0.0 / 0.0)
+const C = 1e999
+println(-1e999)
+const D: int = 1.5
+const E = 1.5 + 1

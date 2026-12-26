@@ -12,17 +12,17 @@ extern fn helium_error_text() -> string
 extern fn strerror(code: c_int) -> *byte
 
 extern fn system(command: string) -> c_int
-extern fn fflush(file: *byte) -> c_int
-extern fn popen(command: string, mode: string) -> *byte
+extern fn fflush(file: ?*byte) -> c_int
+extern fn popen(command: string, mode: string) -> ?*byte
 extern fn pclose(file: *byte) -> c_int
 extern fn fread(data: *byte, size: int, count: int, file: *byte) -> int
-extern fn realloc(data: *byte, size: int) -> *byte
+extern fn realloc(data: ?*byte, size: int) -> ?*byte
 extern fn free(data: *byte)
 extern fn strlen(text: *byte) -> int
-extern fn getenv(name: string) -> *byte
+extern fn getenv(name: string) -> ?*byte
 extern fn setenv(name: string, value: string, overwrite: c_int) -> c_int
 extern fn unsetenv(name: string) -> c_int
-extern fn getcwd(buffer: *byte, size: int) -> *byte
+extern fn getcwd(buffer: ?*byte, size: int) -> ?*byte
 extern fn chdir(path: string) -> c_int
 extern fn getpid() -> c_int
 extern fn uname(info: *byte) -> c_int

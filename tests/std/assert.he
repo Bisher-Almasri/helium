@@ -1,6 +1,6 @@
 //! out: fine
 //! err: panic: expected "b", got "a"
-//! err:   called from std/assert.he:32:9, in `assert_string`
+//! err:   called from std/assert.he:39:9, in `assert_string`
 //! err:   called from program.he:13:1
 //! exit: 1
 

@@ -1,7 +1,6 @@
-//! err: program.he:7:11: runtime error: null pointer
-//! exit: 1
+//! error: 6:9: `p` may be null; check it first, as in `if (p) { ... }`
 struct Point { x: int }
 fn Point.get(self: Point) -> int = self.x
 
-let p: *Point = null
+let p: ?*Point = null
 println(p.get())

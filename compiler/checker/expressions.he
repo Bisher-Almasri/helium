@@ -1,25 +1,28 @@
 // Finds the type of every expression.
 
+use <std.math>
 use "calls.he" { check_args, check_call, check_field, check_unknown_args, type_of_struct }
 use "checker.he" { Checker, OpenClosure, check_body, fail }
-use "constants.he" { check_const }
+use "constants.he" { check_const, read_float }
 use "declarations.he" { fail_no_type }
 use "generics.he" { check_generic_value, infer, new_bindings }
 use "names.he" {
     fail_undeclared, find_const, find_enum, find_function, find_struct, find_variable, resolve_module
 }
+use "nulls.he" { fail_null, fits, narrow, widen }
 use "operators.he" { check_binary, is_number }
 use "../errors.he" { Loc }
 use "../tokens/token.he" { Tok }
 use "../tree/declarations.he" { Function, Module, StructDecl, visible_type }
 use "../tree/expressions.he" { Closure, Expr, StructExpr }
 use "../tree/types.he" {
-    Type, TypeKind, bindings_of, is_unknown, new_func_type, new_type, new_type_of, same_type, show_type, substitute,
-    type_key
+    Type, TypeKind, bindings_of, elem_of, enum_of, is_nullable, is_unknown, new_func_type, new_type,
+    new_type_of, ret_of, same_type, show_type, struct_of, substitute, type_key
 }
 
 pub fn expect_type(c: *Checker, expr: *Expr, expected: *Type) {
-    if (!same_type(expr.type, expected)) { fail_type(c, expr.loc, expected, expr.type) }
+    if (is_nullable(expected)) { widen(expr) }
+    if (!fits(expected, expr.type)) { fail_type(c, expr.loc, expected, expr.type) }
 }
 
 pub fn fail_type(c: *Checker, loc: Loc, expected: *Type, found: *Type) {
@@ -30,7 +33,9 @@ pub fn fail_type(c: *Checker, loc: Loc, expected: *Type, found: *Type) {
         wanted = type_key(expected)
         actual = type_key(found)
     }
-    fail(c, loc, "expected {wanted}, found {actual}")
+    let hint = ""
+    if (fits(found, expected)) { hint = ", which may be null; check it first" }
+    fail(c, loc, "expected {wanted}, found {actual}{hint}")
 }
 
 pub fn check_expecting(c: *Checker, expr: *Expr, expected: *Type) {
@@ -47,6 +52,10 @@ pub fn check_condition(c: *Checker, expr: *Expr) {
     if (kind != TypeKind.Bool && !is_number(type) && kind != TypeKind.String && kind != TypeKind.Pointer) {
         fail(c, expr.loc, show_type(type) + " can't be used as a condition")
     }
+    widen(expr)
+    if (kind == TypeKind.Pointer && !is_nullable(expr.type)) {
+        fail(c, expr.loc, "this is never null, since it is a {show_type(type)} and not a ?{show_type(type)}")
+    }
 }
 
 pub fn show_count(count: int, what: string) -> string {
@@ -56,17 +65,22 @@ pub fn show_count(count: int, what: string) -> string {
 
 // `expected` is the type that the context asks for, or null. It is only a hint, for expressions like `null`
 // and `[]` that have no type of their own; the caller still has to compare types.
-pub fn check_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
-    expr.type = type_of_expr(c, expr, expected)
+pub fn check_expr(c: *Checker, expr: *Expr, expected: ?*Type) -> *Type {
+    let type = type_of_expr(c, expr, expected)
+    expr.type = type
+    if (is_nullable(type)) { narrow(c, expr) }
     -> expr.type
 }
 
-fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
+fn type_of_expr(c: *Checker, expr: *Expr, expected: ?*Type) -> *Type {
     let loc = expr.loc
     resolve_module(c, expr)
     match (expr.kind) {
         Int(_) { -> new_type(TypeKind.Int) }
-        Float(_) { -> new_type(TypeKind.Float) }
+        Float(text) {
+            if (math.is_infinite(read_float(text))) { fail(c, expr.loc, "this number is too large for a float") }
+            -> new_type(TypeKind.Float)
+        }
         Byte(_) { -> new_type(TypeKind.Byte) }
         Bool(_) { -> new_type(TypeKind.Bool) }
         String(_) { -> new_type(TypeKind.String) }
@@ -79,11 +93,15 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
         }
         Null {
             if (!expected) {
-                -> fail(c, loc, "can't tell what type this `null` has; write it out, as in `let p: *int = null`")
+                -> fail(c, loc, "can't tell what type this `null` has; write it out, as in `let p: ?*int = null`")
             }
             if (expected.kind != TypeKind.Pointer) {
                 if (is_unknown(expected)) { -> expected }
                 -> fail(c, loc, "expected " + show_type(expected) + ", found null")
+            }
+            if (!expected.is_nullable) {
+                let name = show_type(expected)
+                -> fail(c, loc, "a {name} is never null; if this one can be, make its type ?{name}")
             }
             -> expected
         }
@@ -97,7 +115,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             if (expected) {
                 if (expected.kind == TypeKind.CFunc) { -> check_c_callback(c, loc, node.function, expected) }
             }
-            if (node.function.type_params.len > 0) { -> check_generic_value(c, loc, node, expected) }
+            if (node.function.type_params.len > 0) { -> check_generic_value(c, loc, node, node.function, expected) }
             -> node.function.type
         }
         Field(node) { -> check_field(c, loc, node, expected) }
@@ -109,7 +127,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
                 -> fail(c, loc, "can't index " + show_type(type))
             }
             if (type.kind == TypeKind.String) { -> new_type(TypeKind.Byte) }
-            -> type.elem
+            -> elem_of(type)
         }
         Slice(base, from, to) {
             let type = check_expr(c, base, null)
@@ -138,9 +156,9 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             -> node.type
         }
         New(value) {
-            let hint: *Type = null
+            let hint: ?*Type = null
             if (expected) {
-                if (expected.kind == TypeKind.Pointer) { hint = expected.elem }
+                if (expected.kind == TypeKind.Pointer) { hint = elem_of(expected) }
             }
             let type = check_expr(c, value, hint)
             if (type.kind == TypeKind.Void) { -> fail(c, value.loc, "this has no value to store") }
@@ -159,7 +177,8 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
                 if (type.kind != TypeKind.Pointer) {
                     -> fail(c, loc, "can't follow a " + show_type(type) + "; it isn't a pointer")
                 }
-                -> type.elem
+                if (type.is_nullable) { -> fail_null(c, loc, operand) }
+                -> elem_of(type)
             }
             if (type.kind == TypeKind.Float && op == Tok.Minus) { -> type }
             expect_type(c, operand, new_type(TypeKind.Int))
@@ -177,13 +196,13 @@ fn is_printable(type: *Type) -> bool =
 fn check_c_callback(c: *Checker, loc: Loc, function: *Function, expected: *Type) -> *Type {
     let params: list<*Type> = []
     for (param in expected.params) { params.push(visible_type(param)) }
-    let wanted = new_func_type(params, visible_type(expected.ret))
+    let wanted = new_func_type(params, visible_type(ret_of(expected)))
     if (function.type_params.len > 0 || !same_type(function.type, wanted)) { fail_type(c, loc, wanted, function.type) }
     -> expected
 }
 
 // A function that is a value. What is left out of its signature comes from `expected`.
-fn check_closure(c: *Checker, node: *Closure, expected: *Type) -> *Type {
+fn check_closure(c: *Checker, node: *Closure, expected: ?*Type) -> *Type {
     let function = node.function
     let hint = function.type
     let count = function.params.len
@@ -214,17 +233,19 @@ fn check_closure(c: *Checker, node: *Closure, expected: *Type) -> *Type {
         types.push(type)
     }
     // If the context doesn't say what it returns, its first `->` does.
-    if (function.ret.kind == TypeKind.Auto && !is_unknown(hint.ret)) { function.ret = hint.ret }
+    if (function.ret.kind == TypeKind.Auto && !is_unknown(ret_of(hint))) { function.ret = ret_of(hint) }
     function.type = new_func_type(types, function.ret)
 
     let outer_function = c.function
     let outer_loops = c.loop_has_break
+    let outer_not_null = c.not_null
     c.function = function
     c.loop_has_break = []
     c.closures.push(OpenClosure { node: node, depth: c.scopes.len })
     check_body(c, function)
     c.closures.pop()
     c.loop_has_break = outer_loops
+    c.not_null = outer_not_null
     c.function = outer_function
 
     function.type.ret = function.ret
@@ -238,10 +259,10 @@ fn unknown_function(count: int) -> *Type {
     -> new_func_type(params, new_type(TypeKind.Auto))
 }
 
-fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Type {
-    let elem: *Type = null
+fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: ?*Type) -> *Type {
+    let elem: ?*Type = null
     if (expected) {
-        if (expected.kind == TypeKind.List) { elem = expected.elem }
+        if (expected.kind == TypeKind.List) { elem = elem_of(expected) }
         if (is_unknown(expected)) { elem = expected }
     }
 
@@ -259,12 +280,12 @@ fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Ty
     -> new_type_of(TypeKind.List, elem)
 }
 
-fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr, expected: *Type) -> *Type {
+fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr, expected: ?*Type) -> *Type {
     let name = node.type.name
-    let module: *Module = null
+    let module: ?*Module = null
     let qualifier = node.type.qualifier
-    if (qualifier != "") { module = c.module.names.modules.get_or(qualifier, null) }
-    let decl: *StructDecl = null
+    if (qualifier != "") { module = c.module.names.modules.get(qualifier).or_null() }
+    let decl: ?*StructDecl = null
     if (module || qualifier == "") { decl = find_struct(c, module, name) }
     if (!decl) {
         if (!module && qualifier != "") {
@@ -311,7 +332,7 @@ fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr, expected: *Type) 
 // Any enum called Result that has these two variants will do, not only the one in <std.result>.
 pub fn result_types(type: *Type) -> list<*Type> {
     if (type.kind != TypeKind.Enum) { -> [] }
-    let variants = type.enum_decl.variants
+    let variants = enum_of(type).variants
     if (type.name != "Result" || variants.len != 2) { -> [] }
     if (variants[0].name.value != "Ok" || variants[1].name.value != "Failed") { -> [] }
     if (variants[0].fields.len != 1 || variants[1].fields.len != 1) { -> [] }
@@ -322,7 +343,7 @@ pub fn result_types(type: *Type) -> list<*Type> {
 // Whether an error can be shown: it is a string, or a struct with a string that is called `message`.
 fn has_message(error: *Type) -> bool {
     if (error.kind == TypeKind.Struct) {
-        for (field in error.struct_decl.fields) {
+        for (field in struct_of(error).fields) {
             if (field.name.value == "message") { -> field.type.kind == TypeKind.String }
         }
     }
@@ -379,7 +400,7 @@ fn check_cast(c: *Checker, loc: Loc, type: *Type, args: list<*Expr>) {
     let ok = is_number(from) || is_unknown(from)
     if (to_string) {
         if (from.kind == TypeKind.Bool) { ok = true }
-        if (from.kind == TypeKind.List) { ok = from.elem.kind == TypeKind.Byte }
+        if (from.kind == TypeKind.List) { ok = elem_of(from).kind == TypeKind.Byte }
     } elif (type.kind == TypeKind.Int && from.kind == TypeKind.Bool) {
         ok = true
     }

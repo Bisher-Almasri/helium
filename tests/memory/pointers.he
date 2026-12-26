@@ -9,7 +9,7 @@ use <std.list>
 use <std.memory>
 use <std.string>
 
-enum Shape { Nothing, Named(name: string, inner: *Shape), Many(items: list<Shape>) }
+enum Shape { Nothing, Named(name: string, inner: ?*Shape), Many(items: list<Shape>) }
 struct Holder { small: byte, shape: Shape, call: func(int) -> string }
 
 fn number(i: int) -> string = "number {i}"
@@ -40,7 +40,7 @@ let last = holders.pop()
 garbage()
 println(part)
 let count = 0
-let next = shapes
+let next: ?*Shape = shapes
 while (next) {
     match (next) {
         Named(name, inner) {

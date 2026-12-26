@@ -1,0 +1,11 @@
+//! out: 1
+//! err: program.he:10:14: runtime error: null pointer
+//! exit: 1
+
+let p: ?*int = new 1
+let clear = fn () { p = null }
+if (p) {
+    println(*p)
+    clear()
+    println(*p)
+}

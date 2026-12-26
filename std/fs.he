@@ -8,7 +8,7 @@ use <std.path> as paths
 use <std.result> { Error, ErrorKind, Nothing, Result, done, failed }
 
 extern fn strlen(text: *byte) -> int
-extern fn fopen(path: string, mode: string) -> *byte
+extern fn fopen(path: string, mode: string) -> ?*byte
 extern fn fclose(file: *byte) -> c_int
 extern fn access(path: string, mode: c_int) -> c_int
 extern fn mkdir(path: string, mode: c_int) -> c_int
@@ -18,8 +18,8 @@ extern fn rename(from: string, to: string) -> c_int
 extern fn readlink(path: string, buffer: *byte, size: int) -> int
 extern fn fseek(file: *byte, offset: int, origin: c_int) -> c_int
 extern fn ftell(file: *byte) -> int
-extern fn opendir(path: string) -> *byte
-extern fn readdir(dir: *byte) -> *byte
+extern fn opendir(path: string) -> ?*byte
+extern fn readdir(dir: *byte) -> ?*byte
 extern fn closedir(dir: *byte) -> c_int
 
 // Whether there is anything at `path`. For a link, that means what it leads to.

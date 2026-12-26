@@ -10,7 +10,7 @@ use "types.he" { Bindings, Type, TypeKind, TypeParam, new_func_type, new_type, s
 pub struct Param {
     name: Token
     type: *Type
-    variable: *Variable // filled in by the checker
+    variable: ?*Variable // filled in by the checker
 }
 
 pub struct Function {
@@ -26,8 +26,8 @@ pub struct Function {
     type: *Type
     is_extern: bool
     // Exactly one is set, or neither for an extern function.
-    body: *Scope
-    body_expr: *Expr // fn f() -> int = expr
+    body: ?*Scope
+    body_expr: ?*Expr // fn f() -> int = expr
     // Whether this repeats an earlier `extern fn`; filled in by the checker
     is_repeated: bool
     copies: int // how many the generator has made, if it is generic
@@ -73,9 +73,9 @@ pub struct ConstDecl {
     module: *Module
     is_pub: bool
     name: Token
-    type: *Type // null if it should be inferred
+    type: ?*Type // null if it should be inferred
     // The checker works this out, and replaces it with a literal. It is null if there was an error in it.
-    value: *Expr
+    value: ?*Expr
     progress: Progress
 }
 
@@ -156,7 +156,7 @@ pub struct Use {
     is_library: bool
     name: Token        // what this file calls it; the value is empty if it only gets some names from it
     names: list<Token> // those names
-    module: *Module    // null if it can't be loaded
+    module: ?*Module    // null if it can't be loaded
 }
 
 // The whole program: the main file is the first module, and the only one with statements.

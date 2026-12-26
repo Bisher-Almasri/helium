@@ -17,7 +17,7 @@ struct Tokenizer {
     errors: Errors
     // Where a string or comment starts that goes on until the end of the file, or null. The end is then
     // reported to be there, so that nothing else that is unfinished causes another error.
-    unterminated: *Loc
+    unterminated: ?*Loc
 }
 
 // Skips anything it can't read. The result always ends with an EndOfFile token.

@@ -333,8 +333,12 @@
     "types": {
       "patterns": [
         {
+          "name": "storage.modifier.nullable.helium",
+          "match": "\\?(?=\\*)"
+        },
+        {
           "name": "storage.type.helium",
-          "match": "\\b(int|string(?!\\.)|bool|void|func|c_int|auto|byte)\\b"
+          "match": "\\b(int|float|string(?!\\.)|bool|void|func|c_int|c_double|c_func|auto|byte)\\b"
         },
         {
           "name": "storage.type.helium",
@@ -393,6 +397,10 @@
     "numbers": {
       "patterns": [
         {
+          "name": "constant.numeric.float.helium",
+          "match": "\\b[0-9]+(?:\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[eE][-+]?[0-9]+)\\b"
+        },
+        {
           "name": "invalid.illegal.number.helium",
           "match": "\\b[0-9]+[A-Za-z_][A-Za-z0-9_]*"
         },
@@ -425,6 +433,10 @@
           "match": "\\.\\."
         },
         {
+          "name": "keyword.operator.bitwise.shift.helium",
+          "match": "<<=?|(?<=\\s)>>=?(?=\\s)"
+        },
+        {
           "name": "keyword.operator.comparison.helium",
           "match": "==|!=|<=|>=|<|>"
         },
@@ -434,7 +446,11 @@
         },
         {
           "name": "keyword.operator.assignment.helium",
-          "match": "[-+*/%]?="
+          "match": "[-+*/%&|^]?="
+        },
+        {
+          "name": "keyword.operator.bitwise.helium",
+          "match": "[&|^~]"
         },
         {
           "name": "keyword.operator.arithmetic.helium",

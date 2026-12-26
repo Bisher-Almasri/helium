@@ -70,10 +70,11 @@ const.he:19:23 identifier "Red"
 const.he:20:1 `const` newline
 const.he:20:7 identifier "NOTHING"
 const.he:20:14 `:`
-const.he:20:16 `*`
-const.he:20:17 `int`
-const.he:20:21 `=`
-const.he:20:23 `null`
+const.he:20:16 `?`
+const.he:20:17 `*`
+const.he:20:18 `int`
+const.he:20:22 `=`
+const.he:20:24 `null`
 const.he:21:1 `const` newline
 const.he:21:7 identifier "MINUTE"
 const.he:21:14 `=`
@@ -237,8 +238,8 @@ const.he:17:7 const LETTER: auto
 const.he:19:7 const DEFAULT: auto
   const.he:19:17 field Red
     const.he:19:17 name Color
-const.he:20:7 const NOTHING: *int
-  const.he:20:23 null
+const.he:20:7 const NOTHING: ?*int
+  const.he:20:24 null
 const.he:21:7 const MINUTE: auto
   const.he:21:16 int 60
 const.he:23:4 fn double
@@ -337,8 +338,8 @@ const.he:17:7 const LETTER: byte
 const.he:19:7 const DEFAULT: Color
   const.he:19:17 field Red (variant 0) : Color
     const.he:19:17 name Color (type) : none
-const.he:20:7 const NOTHING: *int
-  const.he:20:23 null : *int
+const.he:20:7 const NOTHING: ?*int
+  const.he:20:24 null : ?*int
 const.he:21:7 const MINUTE: int
   const.he:21:16 int 60 : int
 const.he:23:4 fn double
@@ -410,8 +411,8 @@ const.he:37:1 expression
         const.he:37:29 int 1 : int
 const.he:38:1 if
   const.he:38:5 binary `==` at const.he:38:13 : bool
-    const.he:38:5 name NOTHING (constant) : *int
-    const.he:38:16 null : *int
+    const.he:38:5 name NOTHING (constant) : ?*int
+    const.he:38:16 null : ?*int
 const.he:38:1 then
   const.he:38:24 expression
     const.he:38:24 builtin `println` : void

@@ -9,15 +9,18 @@
 
 const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'for', 'break', 'continue', 'fn', 'extern',
     'struct', 'enum', 'match', 'use', 'pub', 'const', 'new', 'null', 'true', 'false']);
-const TYPES = new Set(['int', 'byte', 'string', 'bool', 'void', 'func', 'c_int', 'auto']);
-const CASTS = new Set(['int', 'byte', 'string']); // types that can be called to convert a value
+const TYPES = new Set(['int', 'byte', 'string', 'bool', 'void', 'func', 'float', 'c_int', 'c_double', 'c_func', 'auto']);
+const CASTS = new Set(['int', 'float', 'byte', 'string']); // types that can be called to convert a value
 const BUILTINS = new Set(['exit', 'print', 'println']);
 const RESERVED = new Set([...KEYWORDS, ...TYPES, ...BUILTINS]);
 
-const SYMBOLS = ['->', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '..'];
+// `>>` and `>>=` aren't here, since `list<list<int>>` ends with two `>`; see operator().
+const SYMBOLS = ['<<=', '->', '==', '!=', '<=', '>=', '&&', '||', '<<', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '..'];
 const PRECEDENCE = {
-    '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6,
+    '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '|': 5, '^': 6, '&': 7, '<<': 8, '>>': 8,
+    '+': 9, '-': 9, '*': 10, '/': 10, '%': 10,
 };
+const ASSIGNMENTS = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=']);
 
 // --- Tokens ---
 
@@ -67,9 +70,8 @@ function tokenize(text) {
             while (end < text.length && /\w/.test(text[end])) end++;
             add(RESERVED.has(text.slice(i, end)) ? 'keyword' : 'ident', end);
         } else if (/[0-9]/.test(c)) {
-            let end = i + 1;
-            while (end < text.length && /\w/.test(text[end])) end++;
-            add('int', end);
+            const [whole, fraction, exponent] = /^\d+(\.\d+)?([eE][-+]?\d+)?\w*/.exec(text.slice(i, i + 400));
+            add(fraction || exponent ? 'float' : 'int', i + whole.length);
         } else if (c === '"') {
             addString();
         } else if (c === '}' && depths[depths.length - 1] === 0) {
@@ -140,17 +142,18 @@ function closingQuote(text, start) {
 
 const simple = (k) => ({ k });
 const INT = simple('int');
+const FLOAT = simple('float');
 const BOOL = simple('bool');
 const STRING = simple('string');
 const VOID = simple('void');
 const BYTE = simple('byte');
-const pointerTo = (of) => ({ k: 'pointer', of });
+const pointerTo = (of, nullable = false) => ({ k: 'pointer', of, nullable }); // `nullable` for a `?*T`
 
 function typeToString(type) {
     if (!type) return '?';
     switch (type.k) {
         case 'func': return `func(${type.params.map(typeToString).join(', ')}) -> ${typeToString(type.ret)}`;
-        case 'pointer': return `*${typeToString(type.of)}`;
+        case 'pointer': return `${type.nullable ? '?' : ''}*${typeToString(type.of)}`;
         case 'list': return `list<${typeToString(type.of)}>`;
         case 'named': return type.args.length ? `${type.name}<${type.args.map(typeToString).join(', ')}>` : type.name;
         case 'param': return type.symbol.name;
@@ -216,7 +219,7 @@ function substitute(type, bindings) {
         case 'func': return { k: 'func', params: type.params.map((t) => substitute(t, bindings)), ret: substitute(type.ret, bindings) };
         case 'named': return type.args.length ? { ...type, args: type.args.map((t) => substitute(t, bindings)) } : type;
         case 'pointer':
-        case 'list': return { k: type.k, of: substitute(type.of, bindings) };
+        case 'list': return { ...type, of: substitute(type.of, bindings) };
         default: return type;
     }
 }
@@ -256,8 +259,8 @@ function infer(patterns, args, bindings) {
     return bindings;
 }
 
-// Inside the language, C's `c_int` is an `int`.
-const visible = (type) => (type && type.k === 'c_int' ? INT : type);
+// Inside the language, C's `c_int` is an `int`, and its `c_double` is a `float`.
+const visible = (type) => (type && type.k === 'c_int' ? INT : type && type.k === 'c_double' ? FLOAT : type);
 
 // --- Analysis ---
 
@@ -298,6 +301,8 @@ function analyze(text, link = () => null) {
     let outer = null; // the top-level scope, while inside a function
     let pos = 0;
     let parens = 0;
+    let expected = null; // the type that the expression to read next should have, if that is known
+    let ret = null; // what the function that we are in returns: { type }
 
     const peek = (n = 0) => tokens[Math.min(pos + n, tokens.length - 1)];
     const next = () => tokens[pos < tokens.length - 1 ? pos++ : pos];
@@ -465,7 +470,7 @@ function analyze(text, link = () => null) {
         scopes = [];
         symbol.valueAt = undefined;
         const annotated = accept(':') ? parseType() : null;
-        const value = accept('=') ? parseExpression() : null;
+        const value = accept('=') ? parseExpecting(annotated) : null;
         symbol.type = annotated || value;
         symbol.detail = `const ${symbol.name}: ${typeToString(symbol.type)}`;
         // The value is read again later, in its own place.
@@ -560,8 +565,13 @@ function analyze(text, link = () => null) {
     function parseType() {
         const token = peek();
         if (accept('*')) return pointerTo(parseType());
-        if (is('func')) {
-            next();
+        if (is('?') && is('*', 1)) {
+            pos += 2;
+            return pointerTo(parseType(), true);
+        }
+        if (is('func') || is('c_func')) {
+            // A `c_func` takes the name of a function, whose type doesn't mention C's types.
+            const isC = next().text === 'c_func';
             const params = [];
             if (accept('(')) {
                 while (!atEnd() && !is(')')) {
@@ -571,7 +581,8 @@ function analyze(text, link = () => null) {
                 }
                 accept(')');
             }
-            return { k: 'func', params, ret: accept('->') ? parseType() : VOID };
+            const type = { k: 'func', params, ret: accept('->') ? parseType() : VOID };
+            return isC ? { k: 'func', params: params.map(visible), ret: visible(type.ret) } : type;
         }
         // <std.string> has the name of a type.
         if (token.type === 'keyword' && TYPES.has(token.text) && !(token.text === 'string' && is('.', 1))) {
@@ -640,6 +651,8 @@ function analyze(text, link = () => null) {
         const saved = scopes;
         const savedOuter = outer;
         const savedParens = parens;
+        const savedRet = ret;
+        ret = { type: symbol.type.ret };
         outer = outer || scopes[0];
         scopes = [];
         parens = 0;
@@ -656,7 +669,7 @@ function analyze(text, link = () => null) {
         }
 
         const isExpression = !symbol.isExtern && !!accept('=');
-        if (isExpression) parseExpression();
+        if (isExpression) parseExpecting(ret.type);
         else if (!symbol.isExtern && accept('{')) parseBlock();
         symbol.declEnd = lastEnd();
         symbol.bodyEnd = scopeLimit(isExpression);
@@ -666,6 +679,7 @@ function analyze(text, link = () => null) {
         scopes = saved;
         outer = savedOuter;
         parens = savedParens;
+        ret = savedRet;
     }
 
     // --- Statements ---
@@ -681,7 +695,7 @@ function analyze(text, link = () => null) {
     }
 
     const afterPub = () => (is('pub') ? 1 : 0);
-    const atFn = () => is('fn', afterPub()) || (is('extern', afterPub()) && is('fn', afterPub() + 1));
+    const atFn = () => (is('fn', afterPub()) && !is('(', afterPub() + 1)) || (is('extern', afterPub()) && is('fn', afterPub() + 1));
 
     function parseScope() {
         if (!accept('{')) return;
@@ -710,7 +724,10 @@ function analyze(text, link = () => null) {
         } else if (is('{')) {
             parseScope();
         } else if (accept('->')) {
-            if (!peek().nl && !is('}')) parseExpression();
+            if (!peek().nl && !is('}')) {
+                const type = parseExpecting(ret && ret.type);
+                if (ret && !isKnown(ret.type)) ret.type = type;
+            }
         } else if (is('match')) {
             parseMatch();
         } else if (is('use')) {
@@ -719,13 +736,13 @@ function analyze(text, link = () => null) {
             pos = use ? use.endAt : pos + 1;
         } else {
             const lhs = refs.length;
-            parseExpression();
-            if (/^[-+*/%]?=$/.test(peek().text) && !peek().nl) {
+            const type = parseExpression();
+            if (ASSIGNMENTS.has(operator()) && !peek().nl) {
                 // `x = 1` writes x. In `a.b = 1`, only the last name is written.
                 const target = refs.slice(lhs).reverse().find((r) => r.end === tokens[pos - 1].end);
                 if (target) target.write = true;
-                next();
-                parseExpression();
+                nextOperator();
+                parseExpecting(type);
             }
         }
         if (pos === start) next();
@@ -776,16 +793,18 @@ function analyze(text, link = () => null) {
             inferred = is('auto');
             type = parseType();
         }
-        const literal = is('=') && (['int', 'string', 'char'].includes(peek(1).type) || is('true', 1) || is('false', 1));
+        const literal = is('=') && (['int', 'float', 'string', 'char'].includes(peek(1).type) || is('true', 1) || is('false', 1));
         let value = null;
-        if (accept('=')) value = parseExpression();
+        if (accept('=')) value = parseExpecting(type);
         if (inferred) type = value;
 
         const symbol = declare('variable', name, start, type, {
             topLevel: outer === null && scopes.length === 1, scopeStart: lastEnd(), declEnd: lastEnd(),
             detail: `let ${name.text}: ${typeToString(type)}`, doc: docAbove(start),
         });
-        if (inferred && isKnown(type)) lets.push({ symbol, literal, annotated: text.slice(name.end, lastEnd()).trimStart().startsWith(':') });
+        // For the compiler, a variable or field that was checked is a `*T`. This doesn't follow those checks, so it can't tell.
+        const isUnsure = type && type.nullable && tokens[pos - 1].type === 'ident';
+        if (inferred && isKnown(type) && !isUnsure) lets.push({ symbol, literal, annotated: text.slice(name.end, lastEnd()).trimStart().startsWith(':') });
     }
 
     // use <std.math>, use "file.he" as name, or use <std.math> { max, min }
@@ -912,16 +931,31 @@ function analyze(text, link = () => null) {
     // A newline ends an expression, unless it is inside parentheses.
     const exprEnded = () => peek().nl && parens === 0;
 
+    // The operator that comes next. Two `>` without a space between them are one, unless they end a type.
+    const adjacent = (text) => is('>') && is(text, 1) && peek(1).start === peek().end;
+    const operator = () => (adjacent('>') ? '>>' : adjacent('>=') ? '>>=' : peek().type === 'symbol' ? peek().text : '');
+    const nextOperator = () => { pos += operator().startsWith('>>') ? 2 : 1; };
+
+    // What is left out of the signature of a function in here comes from `type`.
+    function parseExpecting(type) {
+        expected = type;
+        const found = parseExpression();
+        expected = null;
+        return found;
+    }
+
     function parseExpression(minPrec = 0) {
         let lhs = parseUnary();
         while (!exprEnded() && peek().type === 'symbol') {
-            const op = peek().text;
+            const op = operator();
             const prec = PRECEDENCE[op];
             if (!prec || prec < minPrec) break;
-            next();
+            nextOperator();
             const rhs = parseExpression(prec + 1);
             const known = lhs || rhs;
             if (prec <= PRECEDENCE['<']) lhs = BOOL;
+            else if (prec < PRECEDENCE['+']) lhs = INT;
+            else if (known && known.k === 'float') lhs = FLOAT;
             else if (op === '+') lhs = known && (known.k === 'string' ? STRING : INT);
             else lhs = INT;
         }
@@ -929,6 +963,9 @@ function analyze(text, link = () => null) {
     }
 
     function parseUnary() {
+        const hint = expected;
+        expected = null;
+        if (is('fn') && is('(', 1)) return parseClosure(hint);
         if (accept('new')) {
             const type = parseUnary();
             return type && pointerTo(type);
@@ -938,6 +975,10 @@ function analyze(text, link = () => null) {
             return BOOL;
         }
         if (accept('-')) {
+            const type = parseUnary();
+            return type && type.k === 'float' ? FLOAT : INT;
+        }
+        if (accept('~')) {
             parseUnary();
             return INT;
         }
@@ -969,6 +1010,42 @@ function analyze(text, link = () => null) {
                 break;
             }
         }
+        return type;
+    }
+
+    // fn (x) = x + 1, or fn (x: int) -> int { ... }
+    function parseClosure(hint) {
+        next();
+        next();
+        const known = hint && hint.k === 'func' ? hint : { params: [], ret: null };
+        const params = [];
+        pushScope();
+        while (peek().type === 'ident') {
+            const name = next();
+            const written = accept(':') ? parseType() : null;
+            const type = written || known.params[params.length] || null;
+            params.push(type);
+            if (name.text !== '_') {
+                const symbol = declare('parameter', name, name.start, type, { detail: `${name.text}: ${typeToString(type)}`, declEnd: lastEnd() });
+                if (!written && isKnown(type)) lets.push({ symbol, literal: false, annotated: false });
+            }
+            if (!accept(',')) break;
+        }
+        accept(')');
+
+        const saved = [ret, parens];
+        ret = { type: accept('->') ? parseType() : known.ret };
+        const isExpression = !!accept('=');
+        if (isExpression) {
+            const type = parseExpecting(ret.type);
+            if (!isKnown(ret.type)) ret.type = type;
+        } else if (accept('{')) {
+            parens = 0;
+            parseBlock();
+        }
+        const type = { k: 'func', params, ret: ret.type || VOID };
+        [ret, parens] = saved;
+        popScope(scopeLimit(isExpression));
         return type;
     }
 
@@ -1045,7 +1122,9 @@ function analyze(text, link = () => null) {
             const start = pos;
             // Stop at a new statement: the `)` hasn't been typed yet.
             if (peek().type === 'keyword' && !startsExpression(peek().text)) break;
-            args.push(parseExpression());
+            // The arguments before this one may say what the type parameters are.
+            const param = type && type.k === 'func' && type.params[args.length];
+            args.push(parseExpecting(param && substitute(param, infer(type.params.slice(0, args.length), args, unbound(type.generic)))));
             if (is(',')) call.commas.push(next().start);
             else if (pos === start || !is(')')) break;
         }
@@ -1054,13 +1133,14 @@ function analyze(text, link = () => null) {
         return args;
     }
 
-    const startsExpression = (word) => ['true', 'false', 'null', 'new'].includes(word) || BUILTINS.has(word) || CASTS.has(word);
+    const startsExpression = (word) => ['true', 'false', 'null', 'new', 'fn'].includes(word) || BUILTINS.has(word) || CASTS.has(word);
 
     function parseTerm() {
         const token = peek();
         const result = (type, callee = null) => ({ type, callee });
         switch (token.type) {
             case 'int': next(); return result(INT);
+            case 'float': next(); return result(FLOAT);
             case 'string': {
                 parens++;
                 while (next().opens) {
@@ -1153,7 +1233,7 @@ function analyze(text, link = () => null) {
             const field = next();
             const member = memberOf(struct, field.text);
             addRef(field, member);
-            if (accept(':')) infer([member && member.type], [parseExpression()], bindings);
+            if (accept(':')) infer([member && member.type], [parseExpecting(member && substitute(member.type, bindings))], bindings);
             accept(',');
         }
         accept('}');
@@ -1195,12 +1275,13 @@ const builtin = (name, params, ret, doc, detail) => ({
 const param = (text, type = null) => ({ text, type });
 
 const BUILTIN_SYMBOLS = {
-    print: builtin('print', [param('x: int | byte | bool | string')], VOID, 'Prints a value.'),
-    println: builtin('println', [param('x: int | byte | bool | string')], VOID, 'Prints a value, then a newline.'),
+    print: builtin('print', [param('x: int | float | byte | bool | string')], VOID, 'Prints a value.'),
+    println: builtin('println', [param('x: int | float | byte | bool | string')], VOID, 'Prints a value, then a newline.'),
     exit: builtin('exit', [param('code: int', INT)], VOID, 'Ends the program with this exit code.'),
-    int: builtin('int', [param('x: int | byte | bool')], INT, 'Converts a value to an int.'),
+    int: builtin('int', [param('x: int | float | byte | bool')], INT, 'Converts a value to an int. A float is rounded towards zero.'),
+    float: builtin('float', [param('x: int | byte')], FLOAT, 'Converts a number to a float.'),
     byte: builtin('byte', [param('x: int | byte')], BYTE, 'Converts a number to a byte.'),
-    string: builtin('string', [param('x: int | byte | bool | list<byte>')], STRING,
+    string: builtin('string', [param('x: int | float | byte | bool | list<byte>')], STRING,
         'Converts a value to a string. `string(pointer, length)` makes one from a `*byte` and an `int`.'),
 };
 

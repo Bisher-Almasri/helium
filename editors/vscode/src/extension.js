@@ -272,7 +272,7 @@ function completion(document, position) {
 
     const visible = he.visibleAt(analysis, offset);
     if (TYPE_POSITION.some((pattern) => pattern.test(before))) {
-        const types = [...he.TYPES, 'list'].filter((t) => t !== 'c_int' || /\bextern\b/.test(before));
+        const types = [...he.TYPES, 'list'].filter((t) => !t.startsWith('c_') || /\bextern\b/.test(before));
         return [
             ...types.map((t) => new vscode.CompletionItem(t, vscode.CompletionItemKind.Keyword)),
             ...visible.filter((s) => ['struct', 'enum', 'typeParameter', 'module'].includes(s.kind)).map(completionItem),

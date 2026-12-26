@@ -13,7 +13,7 @@ use "types.he" { concrete, enum_words, fields_type, llvm_type, string_type }
 use "../tokens/token.he" { Tok, Token, show_tok }
 use "../tree/declarations.he" { field_types }
 use "../tree/expressions.he" { Expr }
-use "../tree/types.he" { Type, TypeKind, bindings_of }
+use "../tree/types.he" { Type, TypeKind, bindings_of, enum_of, struct_of }
 
 pub fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
     if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
@@ -81,7 +81,7 @@ fn gen_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     type = concrete(g, type)
     match (type.kind) {
         String { -> gen_strings_equal(g, a, b) }
-        Struct { -> gen_fields_equal(g, field_types(type.struct_decl.fields, bindings_of(type)), llvm_type(g, type), a, b) }
+        Struct { -> gen_fields_equal(g, field_types(struct_of(type).fields, bindings_of(type)), llvm_type(g, type), a, b) }
         Enum { -> gen_enums_equal(g, type, a, b) }
         Float { -> emit_value(g, "fcmp oeq double " + a + ", " + b) }
         else { -> emit_value(g, "icmp eq " + llvm_type(g, type) + " " + a + ", " + b) }
@@ -115,7 +115,7 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     branch(g, same_tag, same_label, end_label)
 
     start_block(g, same_label)
-    let variants = type.enum_decl.variants
+    let variants = enum_of(type).variants
     let labels: list<string> = []
     let cases = ""
     for (i, variant in variants) {

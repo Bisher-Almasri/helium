@@ -19,3 +19,11 @@ pub fn Maybe.is_some<T>(self: Maybe<T>) -> bool {
         None { -> false }
     }
 }
+
+// A pointer that is null if there is nothing.
+pub fn Maybe.or_null<T>(self: Maybe<*T>) -> ?*T {
+    match (self) {
+        Some(value) { -> value }
+        None { -> null }
+    }
+}
