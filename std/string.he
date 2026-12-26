@@ -1,0 +1,52 @@
+// Working with text.
+//
+// To build a string piece by piece, use a list<byte>. Adding to a string with `+` in a loop copies
+// everything so far each time; this doesn't:
+//
+//     let out: list<byte> = []
+//     append(out, "x = ")
+//     append(out, string(42))
+//     out.push('\n')
+//     let text = string(out)
+
+fn append(out: list<byte>, text: string) {
+    let i = 0
+    while (i < text.len) {
+        out.push(text[i])
+        i = i + 1
+    }
+}
+
+fn is_digit(c: byte) -> bool = c >= '0' && c <= '9'
+
+fn is_letter(c: byte) -> bool = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+
+fn is_space(c: byte) -> bool = c == ' ' || (c >= '\t' && c <= '\r')
+
+enum ParsedInt {
+    Ok(value: int)
+    Invalid
+}
+
+// Reads a whole number, such as "42" or "-7". It is Invalid if there is anything else in the text,
+// or if it doesn't fit in an int.
+fn parse_int(text: string) -> ParsedInt {
+    let smallest = -9223372036854775808
+    let negative = text.len > 0 && text[0] == '-'
+    let i = int(negative)
+    if (i == text.len) { -> ParsedInt.Invalid }
+
+    // Count down from zero, since the smallest int has no positive counterpart.
+    let value = 0
+    while (i < text.len) {
+        if (!is_digit(text[i])) { -> ParsedInt.Invalid }
+        let digit = text[i] - '0'
+        if (value < (smallest + digit) / 10) { -> ParsedInt.Invalid }
+        value = value * 10 - digit
+        i = i + 1
+    }
+
+    if (negative) { -> ParsedInt.Ok(value) }
+    if (value == smallest) { -> ParsedInt.Invalid }
+    -> ParsedInt.Ok(-value)
+}

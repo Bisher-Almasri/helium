@@ -1,0 +1,12 @@
+//! out: 3
+enum E { Go, Stop }
+let i = 0
+while (true) {
+    let e = E.Go
+    if (i == 3) { e = E.Stop }
+    match (e) {
+        Go { i = i + 1 }
+        Stop { break }
+    }
+}
+println(i)

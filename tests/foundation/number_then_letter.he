@@ -1,0 +1,2 @@
+//! error: 2:10: unexpected `a` in a number
+let x = 1a

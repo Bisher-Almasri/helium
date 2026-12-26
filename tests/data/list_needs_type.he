@@ -1,0 +1,2 @@
+//! error: 2:10: can't tell what type this list has; write it out, as in `let xs: list<int> = []`
+let xs = []

@@ -1,0 +1,2 @@
+//! error: 2:14: expected int, found string
+let xs = [1, "a"]

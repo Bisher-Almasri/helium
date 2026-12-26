@@ -1,0 +1,5 @@
+//! err: program.he:5:7: runtime error: null pointer
+//! exit: 1
+let p: *int = null
+
+print(*p)

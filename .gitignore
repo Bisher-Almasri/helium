@@ -10,5 +10,6 @@ build/
 *.s
 *.S
 test*
+!tests/
 
 .cache

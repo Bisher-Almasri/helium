@@ -1,0 +1,30 @@
+// The command line and other programs. To end the program, use the built-in exit.
+
+// The compiler defines these two in every program.
+extern fn helium_arg_count() -> int
+extern fn helium_arg(index: int) -> string
+
+extern fn system(command: string) -> c_int
+extern fn fflush(file: *byte) -> c_int
+
+// The command line. The first item is the program itself.
+fn args() -> list<string> {
+    let result: list<string> = []
+    let i = 0
+    while (i < helium_arg_count()) {
+        result.push(helium_arg(i))
+        i = i + 1
+    }
+    -> result
+}
+
+// Runs a shell command, waits for it, and returns its exit code. As in a shell, that is 128 plus the
+// signal if one killed it. If the shell couldn't be started, it is -1.
+fn run(command: string) -> int {
+    fflush(null) // so that our output so far comes before the command's
+    let status = system(command)
+    if (status == -1) { -> -1 }
+    let signal = status % 128
+    if (signal != 0) { -> 128 + signal }
+    -> status / 256 % 256
+}

@@ -1,0 +1,2 @@
+//! error: 2:14: `+` doesn't work on bool and int
+println(true + 1)

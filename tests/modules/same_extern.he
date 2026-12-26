@@ -1,0 +1,4 @@
+//! out: 3
+use <std.os>
+extern fn system(command: string) -> c_int
+println(run("exit 3"))

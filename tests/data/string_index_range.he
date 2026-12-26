@@ -1,0 +1,5 @@
+//! err: program.he:5:9: runtime error: index 3 is out of range (the length is 3)
+//! exit: 1
+let s = "abc"
+let i = 3
+print(s[i])

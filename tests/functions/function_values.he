@@ -1,0 +1,15 @@
+//! out: 10
+//! out: 6
+//! out: 25
+fn double(x: int) -> int = x * 2
+fn inc(x: int) -> int = x + 1
+fn pick(d: bool) -> func(int) -> int {
+    if (d) { -> double }
+    -> inc
+}
+
+let f = double
+println(f(5))
+f = inc
+println(f(5))
+println(pick(false)(4) * pick(true)(2) + 5)

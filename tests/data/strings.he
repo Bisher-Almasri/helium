@@ -1,0 +1,30 @@
+//! out: 5
+//! out: h
+//! out: ell
+//! out: he
+//! out: llo
+//! out: hello
+//! out: hello world
+//! out: true
+//! out: false
+//! out: true
+//! out: true
+//! out: 0
+//! out: 42|-9223372036854775808|true|x
+//! out: 11
+let s = "hello"
+println(s.len)
+println(s[0])
+println(s[1:4])
+println(s[:2])
+println(s[2:])
+println(s[:])
+let t = s + " " + "world"
+println(t)
+println(t[:5] == s)
+println(t == s)
+println(s != "hellp")
+println("" == s[5:])
+println(s[3:3].len)
+println(string(42) + "|" + string(-9223372036854775808) + "|" + string(1 == 1) + "|" + string('x'))
+println(("a\0b" + t[2:]).len + 0 - 1)

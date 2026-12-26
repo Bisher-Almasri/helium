@@ -1,0 +1,13 @@
+//! out: 1000000
+// Building structs, enums and matches in a loop must not grow the stack.
+struct Big { a: string, b: string, c: string, d: string }
+enum E { A(big: Big), B }
+let i = 0
+let big = Big { a: "", b: "", c: "", d: "" }
+while (i < 1000000) {
+    match (E.A(big)) {
+        A(b) { i = i + 1 + b.a.len }
+        B {}
+    }
+}
+println(i)

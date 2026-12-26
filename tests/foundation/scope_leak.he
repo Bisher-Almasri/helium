@@ -1,0 +1,3 @@
+//! exit: 5
+{ let q: int = 8 { } } let q: int = 5
+exit(q)

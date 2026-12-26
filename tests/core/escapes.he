@@ -1,0 +1,7 @@
+//! out: a
+//! out: b"c\d
+//! out: '	|
+//! out: 10
+println("a\nb\"c\\d")
+println("\'\t|")
+println("end\0hidden".len)

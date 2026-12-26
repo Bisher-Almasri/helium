@@ -1,0 +1,2 @@
+//! error: 2:8: there is no type named `Nope`
+let x: Nope = 1

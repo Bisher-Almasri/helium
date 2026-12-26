@@ -1,0 +1,6 @@
+// These two files use each other.
+use "sounds.he"
+
+enum Animal { Cat, Dog }
+
+fn describe(animal: Animal) -> string = name(animal) + " says " + sound(animal)

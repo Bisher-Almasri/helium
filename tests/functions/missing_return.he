@@ -1,0 +1,4 @@
+//! error: 2:4: not every path through `f` returns a value
+fn f(x: int) -> int {
+    if (x) { -> 1 } elif (x == 0) { -> 2 }
+}

@@ -1,0 +1,2 @@
+//! error: 2:9: this has no value to store
+let x = print(1)

@@ -1,0 +1,4 @@
+//! error: 4:3: P has no field `z`
+struct P { x: int }
+let p = P { x: 1 }
+p.z = 1

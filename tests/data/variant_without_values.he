@@ -1,0 +1,3 @@
+//! error: 3:9: `B` has no values; remove the parentheses
+enum E { A(x: int), B }
+let e = E.B()

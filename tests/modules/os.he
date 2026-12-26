@@ -1,0 +1,15 @@
+//! args: one two
+//! out: 3
+//! out: one two
+//! out: from the shell
+//! out: after
+//! out: 3
+//! out: 137
+use <std.os>
+let a = args()
+println(a.len)
+println(a[1] + " " + a[2])
+let code = run("echo from the shell; exit 3")
+println("after")
+println(code)
+println(run("kill -9 $$"))

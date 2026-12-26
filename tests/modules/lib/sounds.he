@@ -1,0 +1,13 @@
+use "animals.he"
+
+fn name(animal: Animal) -> string {
+    match (animal) {
+        Cat { -> "cat" }
+        Dog { -> "dog" }
+    }
+}
+
+fn sound(animal: Animal) -> string {
+    if (animal == Animal.Cat) { -> "meow" }
+    -> "woof"
+}

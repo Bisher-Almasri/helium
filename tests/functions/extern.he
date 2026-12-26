@@ -1,0 +1,22 @@
+//! out: -5
+//! out: -7
+//! out: 5
+//! out: true
+//! out: no such variable
+extern fn atoi(s: string) -> c_int
+extern fn abs(x: c_int) -> c_int
+extern fn labs(x: int) -> int
+extern fn strlen(s: string) -> int
+extern fn getenv(name: string) -> string
+extern fn malloc(size: int) -> int
+extern fn free(pointer: int)
+extern fn system(command: string) -> c_int
+
+println(atoi("-5"))
+println(-abs(-7))
+println(strlen("hello"))
+let pointer = malloc(16)
+println(pointer != 0)
+free(pointer)
+if (!getenv("HELIUM_SURELY_NOT_SET")) { println("no such variable") }
+if (system("exit 0") != 0) { exit(1) }

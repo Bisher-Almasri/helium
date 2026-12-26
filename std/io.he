@@ -1,0 +1,57 @@
+// Files and stderr. For stdout, use the built-in print and println.
+
+extern fn fopen(path: string, mode: string) -> *byte
+extern fn fclose(file: *byte) -> c_int
+extern fn fread(data: *byte, size: int, count: int, file: *byte) -> int
+extern fn fwrite(data: *byte, size: int, count: int, file: *byte) -> int
+extern fn ferror(file: *byte) -> c_int
+extern fn realloc(data: *byte, size: int) -> *byte
+extern fn write(fd: c_int, data: *byte, size: int) -> int
+
+enum FileText {
+    Ok(text: string)
+    Failed
+}
+
+// Reads a whole file. It is Failed if the file doesn't exist or can't be read.
+fn read_file(path: string) -> FileText {
+    let file = fopen(path, "rb")
+    if (file == null) { -> FileText.Failed }
+
+    let text = ""
+    let size = 65536
+    while (true) {
+        let chunk = realloc(null, size)
+        if (chunk == null) {
+            fclose(file)
+            -> FileText.Failed
+        }
+        let count = fread(chunk, 1, size, file)
+        if (count == 0) { break }
+        text = text + string(chunk, count)
+        // Doubling keeps the total amount of copying proportional to the size of the file.
+        size = size * 2
+    }
+
+    let failed = ferror(file) != 0
+    fclose(file)
+    if (failed) { -> FileText.Failed }
+    -> FileText.Ok(text)
+}
+
+// Replaces the contents of a file, creating it if needed. Returns whether that worked.
+fn write_file(path: string, text: string) -> bool {
+    let file = fopen(path, "wb")
+    if (file == null) { -> false }
+    let written = fwrite(text.ptr, 1, text.len, file)
+    // Closing writes out whatever is still buffered, so it can fail too.
+    let closed = fclose(file) == 0
+    -> closed && written == text.len
+}
+
+fn eprint(text: string) {
+    let stderr = 2
+    write(stderr, text.ptr, text.len)
+}
+
+fn eprintln(text: string) = eprint(text + "\n")

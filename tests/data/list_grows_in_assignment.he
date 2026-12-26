@@ -1,0 +1,10 @@
+//! out: 7
+// Pushing moves the items, so the address of xs[0] has to be computed after the right side.
+fn grow(xs: list<int>) -> int {
+    let i = 0
+    while (i < 100) { xs.push(i) i = i + 1 }
+    -> 7
+}
+let xs = [1]
+xs[0] = grow(xs)
+println(xs[0])

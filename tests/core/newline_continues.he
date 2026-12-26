@@ -1,0 +1,9 @@
+//! out: 6
+//! out: 3
+let x = 1 +
+    2 +
+    3
+println(x)
+let y = (1
+    + 2)
+println(y)

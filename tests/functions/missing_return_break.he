@@ -1,0 +1,4 @@
+//! error: 2:4: not every path through `f` returns a value
+fn f(x: int) -> int {
+    while (true) { if (x) { break } }
+}

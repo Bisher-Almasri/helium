@@ -1,0 +1,4 @@
+//! exit: 3
+let my_var = 1
+let _x2 = 2
+exit(my_var + _x2)

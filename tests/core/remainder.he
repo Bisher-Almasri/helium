@@ -1,0 +1,6 @@
+//! out: 1
+//! out: -1
+//! out: 5
+println(7 % 3)
+println(-7 % 3)
+println(3 + 10 % 4)

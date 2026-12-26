@@ -1,0 +1,19 @@
+//! out: a
+//! out: 97
+//! out: 7
+//! out: true
+//! out: true
+//! out: 1
+//! out: 255
+//! out: '
+//! out: zero
+let c = 'a'
+println(c)
+println(int(c))
+println('7' - '0')
+println('a' < 'b')
+println(byte(200) > 'a')
+println(byte(257) + 0)
+println(int(byte(-1)))
+println('\'')
+if (!'\0') { println("zero") }

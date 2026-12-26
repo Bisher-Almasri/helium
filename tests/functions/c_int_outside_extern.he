@@ -1,0 +1,2 @@
+//! error: 2:9: `c_int` is only allowed in an `extern fn`
+fn f(x: c_int) {}

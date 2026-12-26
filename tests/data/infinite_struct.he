@@ -1,0 +1,3 @@
+//! error: 2:8: `A` contains itself, so it would be infinitely large; use a pointer (`*A`)
+struct A { b: B }
+enum B { None, Some(a: A) }

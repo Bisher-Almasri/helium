@@ -1,0 +1,2 @@
+//! error: 2:13: `f` has no return type, but this is int; add `-> int` to its signature
+fn f()    = 3

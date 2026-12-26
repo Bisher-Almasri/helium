@@ -1,0 +1,4 @@
+//! error: 4:1: can't assign to this
+struct P { x: int }
+fn f() -> P = P { x: 1 }
+f().x = 2

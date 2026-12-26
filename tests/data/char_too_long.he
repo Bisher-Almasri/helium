@@ -1,0 +1,2 @@
+//! error: 2:9: a character literal must be one byte, followed by `'`; use a string for anything longer
+let c = 'ab'
