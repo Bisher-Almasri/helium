@@ -102,8 +102,8 @@ test('offers the names in scope', () => {
 test('survives half-typed code', () => {
     assert.deepStrictEqual(names('fn f(a: int) {\n if (a > \n |\nfn g(b: int) {}'), ['a', 'f', 'g']);
     assert.strictEqual(definitionLine('fn f() {\n print("abc)\n}\nfn g() {}\n|g()'), 4);
-    let whole = 'const N = 1\nfor (i, x in 0..N) { x += "a {i + "{x}"} b" }\nuse <std.io>\nuse "a.he"\nenum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
-        " match (x) { A(n) { -> n } else {} }\n let q = (new S { a: 1 }).a[1:2]\n}\nlet y: list<int>= [1, '\\n']\ny.push(1)\n";
+    let whole = 'const N = 1\nfor (i, x in 0..N) { x += "a {i + "{x}"} b" }\nuse <std.io> { a, b }\nuse "a.he" as c\npub enum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
+        " match (x) { A(n) { -> n } else {} }\n let q = (new S { a: 1 }).a[1:2]?.x\n c.T { a: c.f }\n}\nlet y: list<int>= [1, '\\n']\ny.push(1)\n";
     whole += 'fn S.get<T>(self: *S, x: list<T>) -> Maybe<T> = Maybe.Some(x[0])\nenum Maybe<T> { None, Some(x: T) }\nlet z: Maybe<Maybe<int>>= S { a: 1 }.get([Maybe.Some(1)])\n';
     for (let i = 0; i <= whole.length; i++) {
         he.analyze(whole.slice(0, i));
@@ -189,8 +189,8 @@ test('renames methods and type parameters', () => {
     assert.strictEqual(renamed(source, 'read'), source.replace('|get', 'read').replace('}.get', '}.read'));
     assert.throws(() => renamed(source, 'x'), /already used/);
     assert.strictEqual(renamed('fn f<|T>(x: T) -> T { let y: T = x }\nstruct T {}', 'U'), 'fn f<U>(x: U) -> U { let y: U = x }\nstruct T {}');
-    assert.deepStrictEqual(renameIn('use "lib.he"\nP {}.|get()', 'h', { '/lib.he': 'struct P {}\nfn P.get(self: P) {}' }), {
-        '/main.he': 'use "lib.he"\nP {}.h()', '/lib.he': 'struct P {}\nfn P.h(self: P) {}',
+    assert.deepStrictEqual(renameIn('use "lib.he"\nlib.P {}.|get()', 'h', { '/lib.he': 'pub struct P {}\npub fn P.get(self: P) {}' }), {
+        '/main.he': 'use "lib.he"\nlib.P {}.h()', '/lib.he': 'pub struct P {}\npub fn P.h(self: P) {}',
     });
 });
 
@@ -215,28 +215,61 @@ test('offers members after a dot', () => {
 
 test('follows use between files', () => {
     const files = {
-        '/main.he': 'use "lib/a.he"\nuse <std.io>\nlet x = make().x\nlet y = read()',
-        '/lib/a.he': 'use "b.he"\nfn make() -> P = P { x: 1 }',
-        '/lib/b.he': 'use "a.he"\nstruct P { x: int }',
-        '/home/std/io.he': 'fn read() -> string = ""',
+        '/main.he': 'use "lib/a.he"\nuse <std.io> { read }\nlet x = a.make().x\nlet y = read()',
+        '/lib/a.he': 'use "b.he"\npub fn make() -> b.P = b.P { x: 1 }',
+        '/lib/b.he': 'use "a.he"\npub struct P { x: int }',
+        '/home/std/io.he': 'pub fn read() -> string = ""',
     };
     const project = projectOf(files);
     assert.deepStrictEqual(project.files('/main.he').sort(), Object.keys(files).sort());
     const { symbols, refs } = project.analyze('/main.he');
-    assert.deepStrictEqual(symbols.map((s) => he.typeToString(s.type)), ['int', 'string']);
+    assert.deepStrictEqual(symbols.filter((s) => s.kind === 'variable').map((s) => he.typeToString(s.type)), ['int', 'string']);
     const [field] = refs.filter((r) => r.symbol.kind === 'field');
     assert.strictEqual(field.symbol.file, '/lib/b.he');
     assert.strictEqual(project.references(field.symbol, Object.keys(files)).length, 3);
 });
 
+test('gives each file its own names', () => {
+    const files = {
+        '/a.he': 'pub const N = 1\npub struct P { x: int }\npub enum E { A(p: P) }\npub fn f() -> list<P> = []\nfn P.get(self: P) -> int = 1',
+        '/b.he': 'pub struct P { x: string }',
+        '/home/std/string.he': 'pub fn trim(text: string) -> string = text',
+        '/home/std/result.he': 'pub enum Result<T, E> { Ok(value: T), Failed(error: E) }',
+    };
+    const type = (value) => {
+        const source = `use "a.he"\nuse "b.he" as other\nuse "a.he" { E }\nuse <std.string>\nuse <std.result> { Result }\nfn load() -> Result<a.P, string> = 1\nlet x = ${value}`;
+        const { symbols } = projectOf({ ...files, '/main.he': source }).analyze('/main.he');
+        return he.typeToString(symbols.find((s) => s.name === 'x').type);
+    };
+    assert.strictEqual(type('a.N'), 'int');
+    assert.strictEqual(type('a.f()[0].x'), 'int');
+    assert.strictEqual(type('other.P { x: "" }.x'), 'string');
+    assert.strictEqual(type('a.P { x: 1 }.x'), 'int');
+    assert.strictEqual(type('a.f()[0].get()'), 'int');
+    assert.strictEqual(type('a.E.A(1)'), 'E');
+    assert.strictEqual(type('E.A(1)'), 'E');
+    assert.strictEqual(type('string.trim("")'), 'string');
+    assert.strictEqual(type('load()?.x'), 'int');
+    assert.strictEqual(type('N'), '?');
+    const project = projectOf({ ...files, '/main.he': 'use "a.he"\nlet x: a. = 1\na.' });
+    assert.deepStrictEqual(project.analyze('/main.he').members.map((m) => m.options.map((o) => o.name)), [['P', 'E'], ['f', 'N', 'P', 'E'].sort((p, q) => 'NfPE'.indexOf(p) - 'NfPE'.indexOf(q))]);
+});
+
 test('renames across files', () => {
-    const lib = 'fn f() {}\nfn g() = f()';
-    assert.deepStrictEqual(renameIn('use "lib.he"\n|f()', 'h', { '/lib.he': lib, '/other.he': 'fn f() {}' }), {
-        '/main.he': 'use "lib.he"\nh()', '/lib.he': 'fn h() {}\nfn g() = h()', '/other.he': 'fn f() {}',
+    const lib = 'pub fn f() {}\npub fn g() = f()';
+    assert.deepStrictEqual(renameIn('use "lib.he"\nlib.|f()', 'h', { '/lib.he': lib, '/other.he': 'fn f() {}' }), {
+        '/main.he': 'use "lib.he"\nlib.h()', '/lib.he': 'pub fn h() {}\npub fn g() = h()', '/other.he': 'fn f() {}',
     });
-    assert.throws(() => renameIn('use "lib.he"\n|f()', 'g', { '/lib.he': lib }), /already used/);
-    assert.throws(() => renameIn('use "lib.he"\nlet h = 1\n|f()', 'h', { '/lib.he': lib }), /already used/);
-    assert.throws(() => renameIn('use <std.io>\n|read()', 'h', { '/home/std/io.he': 'fn read() {}' }), /library/);
+    assert.deepStrictEqual(renameIn('use "lib.he" { f }\n|f()', 'h', { '/lib.he': lib }), {
+        '/main.he': 'use "lib.he" { h }\nh()', '/lib.he': 'pub fn h() {}\npub fn g() = h()',
+    });
+    // Other files can have the same names.
+    assert.strictEqual(renameIn('use "lib.he"\nfn h() = lib.|f()', 'h', { '/lib.he': lib })['/main.he'], 'use "lib.he"\nfn h() = lib.h()');
+    assert.throws(() => renameIn('use "lib.he"\nlib.|f()', 'g', { '/lib.he': lib }), /already used/);
+    assert.throws(() => renameIn('use "lib.he" { f }\nlet h = 1\n|f()', 'h', { '/lib.he': lib }), /already used/);
+    assert.throws(() => renameIn('use <std.io>\nio.|read()', 'h', { '/home/std/io.he': 'pub fn read() {}' }), /library/);
+    assert.strictEqual(renameIn('use "lib.he" as a\n|a.f()', 'b', { '/lib.he': lib })['/main.he'], 'use "lib.he" as b\nb.f()');
+    assert.throws(() => renameIn('use "lib.he"\n|lib.f()', 'b', { '/lib.he': lib }), /write `as`/);
 });
 
 test('formats', () => {
@@ -287,6 +320,8 @@ if (helium) {
             const input = compiler.mirror(scratch, file, program, project.home);
             try {
                 const result = await compiler.compile(helium, input, { mode: 'ir' });
+                const warnings = [...text.matchAll(/^\/\/! warning: (\d+):(\d+): /gm)];
+                assert.deepStrictEqual(result.warnings.map((e) => [e.line, e.col]), warnings.map((e) => [+e[1], +e[2]]), file);
                 // tests/run.py checks the messages.
                 const expected = [...text.matchAll(/^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /gm)];
                 if (expected.length) {
@@ -305,7 +340,7 @@ if (helium) {
                     if (token.text === '_' || (token.text === 'list' && analysis.tokens[i + 1].text === '<')) continue;
                     if (token.type === 'ident' && !analysis.uses.some((u) => u.start <= token.start && token.end <= u.end)) assert(resolved.has(token.start), `${file}: ${token.text} at ${token.start}`);
                 }
-                for (const symbol of analysis.symbols) {
+                for (const symbol of analysis.symbols.filter((s) => s.kind !== 'module')) {
                     assert(!he.typeToString(symbol.type).includes('?'), `${file}: type of ${symbol.name}`);
                 }
             } finally {

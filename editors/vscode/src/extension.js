@@ -135,6 +135,10 @@ function definition(document, position) {
         return target && new vscode.Location(target, new vscode.Position(0, 0));
     }
     const ref = he.refAt(analysis, offset);
+    if (ref && ref.symbol.kind === 'module') {
+        const target = useTarget(document, ref.symbol.use);
+        if (target) return new vscode.Location(target, new vscode.Position(0, 0));
+    }
     return ref && ref.symbol.file ? locate(ref.symbol.file, ref.symbol.start, ref.symbol.end) : null;
 }
 
@@ -171,12 +175,12 @@ function highlights(document, position) {
 }
 
 const TOKEN_TYPES = ['function', 'variable', 'parameter', 'struct', 'enum', 'enumMember', 'property', 'method',
-    'typeParameter'];
+    'typeParameter', 'namespace'];
 const LEGEND = new vscode.SemanticTokensLegend(TOKEN_TYPES, ['declaration', 'defaultLibrary', 'readonly']);
 
 function semanticTokens(document) {
     const builder = new vscode.SemanticTokensBuilder(LEGEND);
-    const kinds = { constant: 'variable', field: 'property', variant: 'enumMember', builtin: 'function', builtinField: 'property' };
+    const kinds = { constant: 'variable', field: 'property', variant: 'enumMember', builtin: 'function', builtinField: 'property', module: 'namespace' };
     for (const ref of analysisOf(document).refs) {
         const { symbol } = ref;
         if (he.CASTS.has(symbol.name) && !symbol.file) continue; // looks better as a type
@@ -211,6 +215,7 @@ const COMPLETION_KINDS = {
     struct: vscode.CompletionItemKind.Struct,
     enum: vscode.CompletionItemKind.Enum,
     typeParameter: vscode.CompletionItemKind.TypeParameter,
+    module: vscode.CompletionItemKind.Module,
     field: vscode.CompletionItemKind.Field,
     variant: vscode.CompletionItemKind.EnumMember,
     builtinField: vscode.CompletionItemKind.Field,
@@ -238,7 +243,15 @@ function completion(document, position) {
 
     if (/\.\s*\w*$/.test(before)) {
         const member = analysis.members.find((m) => m.dot < offset && offset <= m.end);
-        return member ? member.options.map(completionItem) : [];
+        return member ? member.options.filter(canUse).map(completionItem) : [];
+    }
+
+    const use = analysis.uses.find((u) => u.open && u.open <= offset && offset <= u.close);
+    if (use) {
+        const other = currentProject().link(fileOf(document), use);
+        const taken = use.names.filter((n) => offset < n.start || n.end < offset).map((n) => n.text);
+        return (other ? other.declared() : []).filter((s) => canUse(s) && !taken.includes(s.name))
+            .map((s) => Object.assign(new vscode.CompletionItem(s.name, COMPLETION_KINDS[s.kind]), { detail: s.detail, documentation: s.doc }));
     }
 
     const match = analysis.matches.find((m) => m.type && m.patterns.some((p) => p.start < offset && offset <= p.end));
@@ -257,12 +270,12 @@ function completion(document, position) {
         ];
     }
 
-    const visible = he.visibleAt(analysis, offset, currentProject().imports(fileOf(document)));
+    const visible = he.visibleAt(analysis, offset);
     if (TYPE_POSITION.some((pattern) => pattern.test(before))) {
         const types = [...he.TYPES, 'list'].filter((t) => t !== 'c_int' || /\bextern\b/.test(before));
         return [
             ...types.map((t) => new vscode.CompletionItem(t, vscode.CompletionItemKind.Keyword)),
-            ...visible.filter((s) => ['struct', 'enum', 'typeParameter'].includes(s.kind)).map(completionItem),
+            ...visible.filter((s) => ['struct', 'enum', 'typeParameter', 'module'].includes(s.kind)).map(completionItem),
         ];
     }
     return [
@@ -270,6 +283,12 @@ function completion(document, position) {
         ...Object.values(he.BUILTIN_SYMBOLS).map(completionItem),
         ...visible.map(completionItem),
     ];
+
+    // Other files only offer what is `pub`.
+    function canUse(symbol) {
+        const canBePub = ['function', 'method', 'constant', 'struct', 'enum'].includes(symbol.kind);
+        return !canBePub || symbol.isPub || symbol.file === fileOf(document);
+    }
 
     function completionItem(symbol) {
         const item = new vscode.CompletionItem(symbol.name, COMPLETION_KINDS[symbol.kind]);
@@ -325,7 +344,7 @@ function signatureHelp(document, position) {
 function renameTarget(document, position) {
     const ref = he.refAt(analysisOf(document), document.offsetAt(position));
     if (!ref) throw new Error('Only declared names can be renamed.');
-    if (ref.symbol.kind === 'builtin') throw new Error('Built-in functions can\'t be renamed.');
+    if (['builtin', 'builtinField'].includes(ref.symbol.kind)) throw new Error('Built-in functions can\'t be renamed.');
     return ref;
 }
 
@@ -372,6 +391,9 @@ function codeActions(document, range, context) {
             if (alone) add(diagnostic, 'Add the missing cases', document.offsetAt(close.range.start), arms);
             else add(diagnostic, 'Add the missing cases', match.bodyEnd, eol + arms + indent);
         }
+
+        const meant = /^(?:`(\w+)` is not declared|there is no type named `(\w+)`); did you mean `([\w.]+)`\?$/.exec(diagnostic.message);
+        if (meant) add(diagnostic, `Write \`${meant[3]}\``, offset, meant[3].slice(0, -(meant[1] || meant[2]).length));
 
         const returned = /^`(\w+)` has no return type.*; add `(-> .+)` to its signature$/.exec(diagnostic.message);
         const fn = returned && analysis.symbols.find((s) => ['function', 'method'].includes(s.kind) && s.start < offset && offset <= s.declEnd && s.name === returned[1]);
@@ -469,13 +491,14 @@ class Compiler {
         return toolchain.mirror(scratch, main, files.map((file) => [file, readFile(file)]), currentProject().home);
     }
 
-    // An error in a file that this one uses is shown at the `use`.
+    // An error or warning in a file that this one uses is shown at the `use`.
     report(document, result) {
         const main = fileOf(document);
         const { uses } = analysisOf(document);
-        this.diagnostics.set(document.uri, result.errors.map((error) => {
+        this.diagnostics.set(document.uri, [...result.errors, ...result.warnings].map((error) => {
+            const severity = error.isWarning ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Error;
             if (error.file === null || error.file === main) {
-                return this.diagnostic(this.errorRange(document, error), error.message);
+                return this.diagnostic(this.errorRange(document, error), error.message, severity);
             }
             const use = uses.find((u) => {
                 const target = currentProject().resolve(main, u);
@@ -483,7 +506,7 @@ class Compiler {
             });
             const diagnostic = this.diagnostic(
                 use ? rangeOf(document, use.start, use.end) : new vscode.Range(0, 0, 0, 0),
-                `${path.basename(error.file)}:${error.line}:${error.col}: ${error.message}`);
+                `${path.basename(error.file)}:${error.line}:${error.col}: ${error.message}`, severity);
             const position = new vscode.Position(error.line - 1, error.col - 1);
             diagnostic.relatedInformation = [
                 new vscode.DiagnosticRelatedInformation(new vscode.Location(uriOf(error.file), position), error.message),
@@ -492,8 +515,8 @@ class Compiler {
         }));
     }
 
-    diagnostic(range, message) {
-        const diagnostic = new vscode.Diagnostic(range, message, vscode.DiagnosticSeverity.Error);
+    diagnostic(range, message, severity) {
+        const diagnostic = new vscode.Diagnostic(range, message, severity);
         diagnostic.source = 'helium';
         return diagnostic;
     }
