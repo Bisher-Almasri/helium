@@ -1,0 +1,641 @@
+// Helps with writing code: completion, parameters, renames and quick fixes.
+
+use <std.json> { Entry, Json }
+use <std.map> { Map, string_map, string_set }
+use <std.maybe> { Maybe }
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+use "../checker/calls.he" { pointee }
+use "../describe.he" { Signature, signature_of, to_markdown }
+use "index.he" {
+    Analysis, Symbol, SymbolKind, const_symbol, describe, doc_of, enum_symbol, field_symbol, function_symbol, index_of, is_in
+    locals_at, same_symbol, struct_symbol, use_symbol, variant_symbol
+}
+use "protocol.he" { entry, markdown, offset_at, range }
+use "reading.he" { Occurrence, find_references, is_in_text, main_index, reference_for }
+use "../tokens/source.he" { Source }
+use "../tokens/token.he" { Tok, Token, keywords, tok_text }
+use "../tree/declarations.he" { CallPlace, Gap, MatchPlace, Module, Span }
+use "../tree/expressions.he" { Expr, FieldExpr }
+use "../tree/statements.he" { MatchStmt }
+use "../tree/types.he" { Type, TypeKind, show_type }
+use "workspace.he" { Workspace, source_of }
+
+// --- Completion ---
+
+struct Completer {
+    analysis: *Analysis
+    module: *Module
+    source: *Source
+    offset: int
+    start: int // of the word before the cursor
+    has_call: bool // whether a `(` follows already
+    items: list<Json>
+}
+
+pub fn completion(analysis: *Analysis, request: Json) -> Json {
+    let source = source_of(analysis)
+    let offset = offset_at(source, request.get("position"))
+    let start = offset
+    while (start > 0 && is_name_byte(source.text[start - 1])) { start -= 1 }
+    let end = offset
+    while (end < source.text.len && is_name_byte(source.text[end])) { end += 1 }
+    let c = new Completer {
+        analysis: analysis, module: analysis.program.modules[0], source: source, offset: offset, start: start
+        has_call: string.starts_with(source.text[end:], "("), items: []
+    }
+    complete(c)
+    -> Json.Array(c.items)
+}
+
+fn is_name_byte(c: byte) -> bool = string.is_alphanumeric(c) || c == '_'
+
+fn complete(c: *Completer) {
+    // `{}` in a string is only text, but the editor adds the `}` before there is anything in it.
+    let text = c.source.text
+    let is_in_braces = c.offset > 1 && c.offset < text.len && text[c.offset - 1] == '\{' && text[c.offset] == '}' &&
+        text[c.offset - 2] != '\\'
+    if ((is_in_text(c.source, c.offset) && !is_in_braces) || is_new_name(c)) { -> }
+    let places = c.module.places
+
+    for (node in places.fields) {
+        if (node.dot < c.start && string.trim(c.source.text[node.dot + 1:c.start]) == "") {
+            add_members(c, node)
+            ->
+        }
+    }
+    for (qualifier in places.qualifiers) {
+        if (qualifier.dot < c.start && string.trim(c.source.text[qualifier.dot + 1:c.start]) == "") {
+            let module = c.module.names.modules.get(qualifier.name.value).or_null()
+            if (module) { add_declared(c, module, true) }
+            ->
+        }
+    }
+    let before = token_before(c, 0)
+    if (before.kind == Tok.Dot) { -> }
+
+    for (node in c.module.uses) {
+        if (node.names_start > 0 && node.names_start <= c.start && c.offset <= node.names_end) {
+            if (!node.module) { -> }
+            let taken = string_set()
+            for (name in node.names) {
+                if (name.start != c.start) { taken.add(name.value) }
+            }
+            c.has_call = true // so that these are only names
+            let all = c.items
+            add_declared(c, node.module, false)
+            c.items = []
+            for (item in all) {
+                if (!taken.has(item.get("label").string_or(""))) { c.items.push(item) }
+            }
+            ->
+        }
+    }
+
+    for (place in places.matches) {
+        if (has_start(c, place.arms) && add_arms(c, place)) { -> }
+    }
+
+    if (has_start(c, places.types)) {
+        add_types(c)
+        ->
+    }
+    for (keyword in keywords()) { add_word(c, tok_text(keyword)) }
+    for (function in builtins()) {
+        let insert = function.name + "($0)"
+        if (c.has_call) { insert = function.name }
+        add_item(c, function.name, 3, function.signature.label, function.doc, insert)
+    }
+    for (symbol in visible(c)) { add_symbol(c, symbol) }
+}
+
+fn has_start(c: *Completer, gaps: list<Gap>) -> bool {
+    for (gap in gaps) {
+        if (gap.from <= c.start && c.start <= gap.to) { -> true }
+    }
+    -> false
+}
+
+// The token that is `count` places before the one before the cursor
+fn token_before(c: *Completer, count: int) -> Token {
+    let i = c.source.token_after(c.start)
+    // The word itself isn't one of them.
+    while (i > 0 && c.source.tokens[i].start >= c.start) { i -= 1 }
+    if (i < count) { -> c.source.tokens[c.source.tokens.len - 1] }
+    -> c.source.tokens[i - count]
+}
+
+// Whether the cursor is where something gets a new name
+fn is_new_name(c: *Completer) -> bool {
+    let before = token_before(c, 0)
+    if (before.end > c.start) { -> false }
+    match (before.kind) {
+        Let { -> true }
+        Const { -> true }
+        Fn { -> true }
+        Struct { -> true }
+        Enum { -> true }
+        Ident { -> before.value == "as" && token_before(c, 1).kind == Tok.Greater }
+        OpenParen { -> token_before(c, 1).kind == Tok.For }
+        Comma { -> token_before(c, 2).kind == Tok.OpenParen && token_before(c, 3).kind == Tok.For }
+        Dot { -> token_before(c, 2).kind == Tok.Fn }
+        else { -> false }
+    }
+}
+
+fn add_item(c: *Completer, label: string, kind: int, detail: string, doc: string, insert: string) {
+    let entries = [entry("label", Json.String(label)), entry("kind", Json.Int(kind))]
+    if (detail != "") { entries.push(entry("detail", Json.String(detail))) }
+    if (doc != "") { entries.push(entry("documentation", markdown(to_markdown(doc)))) }
+    if (insert != label) {
+        entries.push(entry("insertText", Json.String(insert)))
+        entries.push(entry("insertTextFormat", Json.Int(2)))
+    }
+    c.items.push(Json.Object(entries))
+}
+
+fn add_word(c: *Completer, word: string) = add_item(c, word, 14, "", "", word)
+
+fn item_kind(kind: SymbolKind) -> int {
+    match (kind) {
+        Function { -> 3 }
+        Method { -> 2 }
+        Variable { -> 6 }
+        Parameter { -> 6 }
+        Constant { -> 21 }
+        Struct { -> 22 }
+        Enum { -> 13 }
+        Variant { -> 20 }
+        Field { -> 5 }
+        TypeParameter { -> 25 }
+        File { -> 9 }
+        Test { -> 3 }
+    }
+}
+
+fn add_symbol(c: *Completer, symbol: *Symbol) {
+    let insert = symbol.name
+    let count = -1 // of the arguments, if it can be called
+    if (symbol.function) {
+        count = symbol.function.params.len
+        // The value before the dot is the first one of a method.
+        if (symbol.kind == SymbolKind.Method) { count -= 1 }
+    }
+    if (symbol.variant) {
+        if (symbol.variant.fields.len > 0) { count = symbol.variant.fields.len }
+    }
+    // Passing a function as a value is rarer than calling it, and undoing the parentheses is easy.
+    if (count == 0 && !c.has_call) { insert += "()$0" }
+    if (count > 0 && !c.has_call) { insert += "($0)" }
+    add_item(c, symbol.name, item_kind(symbol.kind), describe(symbol), doc_of(symbol), insert)
+}
+
+fn add_members(c: *Completer, node: *FieldExpr) {
+    if (node.module) {
+        add_declared(c, node.module, true)
+        ->
+    }
+    let decl = node.enum_decl
+    if (decl) {
+        for (variant in decl.variants) { add_symbol(c, variant_symbol(c.analysis, decl, variant)) }
+        ->
+    }
+
+    let base = node.base.type
+    if (base.kind == TypeKind.String || base.kind == TypeKind.List) { add_item(c, "len", 5, "len: int", "", "len") }
+    if (base.kind == TypeKind.String) { add_item(c, "ptr", 5, "ptr: *byte", "The address of its first byte.", "ptr") }
+    if (base.kind == TypeKind.List && base.elem) {
+        let elem = show_type(base.elem)
+        if (c.has_call) {
+            add_item(c, "push", 2, "push(value: {elem})", "Adds a value to the end.", "push")
+        } else {
+            add_item(c, "push", 2, "push(value: {elem})", "Adds a value to the end.", "push($0)")
+        }
+        add_item(c, "pop", 2, "pop() -> {elem}", "Removes the last value, and returns it.", "pop()")
+    }
+
+    let type = pointee(base)
+    let owner: ?*Module = null
+    if (type.struct_decl) {
+        owner = type.struct_decl.module
+        let symbol = struct_symbol(c.analysis, type.struct_decl)
+        for (field in type.struct_decl.fields) {
+            add_symbol(c, field_symbol(c.analysis, type.struct_decl.module, field, symbol))
+        }
+    }
+    if (type.enum_decl) { owner = type.enum_decl.module }
+    if (!owner) { -> }
+    for (function in owner.functions) {
+        if (function.receiver.value == type.name && (function.is_pub || owner == c.module)) {
+            add_symbol(c, function_symbol(c.analysis, function))
+        }
+    }
+}
+
+// What other files can use from a module
+fn add_declared(c: *Completer, module: *Module, with_all: bool) {
+    let types_only = with_all && has_start_of_qualified_type(c)
+    for (decl in module.structs) {
+        if (decl.is_pub) { add_symbol(c, struct_symbol(c.analysis, decl)) }
+    }
+    for (decl in module.enums) {
+        if (decl.is_pub) { add_symbol(c, enum_symbol(c.analysis, decl)) }
+    }
+    if (types_only) { -> }
+    for (decl in module.consts) {
+        if (decl.is_pub) { add_symbol(c, const_symbol(c.analysis, decl)) }
+    }
+    for (function in module.functions) {
+        if (function.is_pub && function.receiver.value == "") { add_symbol(c, function_symbol(c.analysis, function)) }
+    }
+}
+
+// Whether the cursor is after the dot of `x: map.`, where only a type can follow
+fn has_start_of_qualified_type(c: *Completer) -> bool {
+    for (qualifier in c.module.places.qualifiers) {
+        if (qualifier.dot < c.start && string.trim(c.source.text[qualifier.dot + 1:c.start]) == "") {
+            for (gap in c.module.places.types) {
+                if (gap.to == qualifier.name.start) { -> true }
+            }
+        }
+    }
+    -> false
+}
+
+// Everything that has a name here, without what is hidden by another one
+fn visible(c: *Completer) -> list<*Symbol> {
+    let found: Map<string, *Symbol> = string_map()
+    let names = c.module.names
+    for (node in c.module.uses) {
+        if (node.name.value != "" && node.module != null) { found.set(node.name.value, use_symbol(c.analysis, c.module, node)) }
+    }
+    for (decl in names.structs.values) { found.set(decl.name.value, struct_symbol(c.analysis, decl)) }
+    for (decl in names.enums.values) { found.set(decl.name.value, enum_symbol(c.analysis, decl)) }
+    for (decl in names.consts.values) { found.set(decl.name.value, const_symbol(c.analysis, decl)) }
+    for (function in names.functions.values) {
+        if (function.receiver.value == "") { found.set(function.name.value, function_symbol(c.analysis, function)) }
+    }
+    for (symbol in locals_at(main_index(c.analysis), c.module, c.start)) { found.set(symbol.name, symbol) }
+    -> found.values
+}
+
+fn add_types(c: *Completer) {
+    let is_extern = false
+    for (token in c.source.tokens) {
+        if (token.start >= c.start) { break }
+        if (token.loc.col == 1) { is_extern = token.kind == Tok.Extern }
+    }
+    for (word in ["int", "float", "byte", "bool", "string", "list", "func", "void", "auto"]) { add_word(c, word) }
+    if (is_extern) {
+        for (word in ["c_int", "c_double", "c_func"]) { add_word(c, word) }
+    }
+    for (function in c.module.functions) {
+        if (is_in(function, c.start)) {
+            for (param in function.type_params) { add_item(c, param.name.value, 25, "", "", param.name.value) }
+        }
+    }
+    for (node in c.module.uses) {
+        if (node.name.value != "" && node.module != null) { add_symbol(c, use_symbol(c.analysis, c.module, node)) }
+    }
+    for (decl in c.module.names.structs.values) { add_symbol(c, struct_symbol(c.analysis, decl)) }
+    for (decl in c.module.names.enums.values) { add_symbol(c, enum_symbol(c.analysis, decl)) }
+}
+
+// The names of the variants that a match has no arm for, ignoring an arm that starts at an offset, as patterns
+fn missing_arms(node: *MatchStmt, ignored: int) -> list<string> {
+    let missing: list<string> = []
+    let decl = pointee(node.value.type).enum_decl
+    if (!decl) { -> missing }
+    for (variant in decl.variants) {
+        let is_covered = false
+        for (arm in node.arms) {
+            is_covered = is_covered || (arm.name.value == variant.name.value && arm.name.start != ignored)
+        }
+        if (is_covered) { continue }
+        let names: list<string> = []
+        for (field in variant.fields) { names.push(field.name.value) }
+        let pattern = variant.name.value
+        if (names.len > 0) { pattern += "(" + string.join(names, ", ") + ")" }
+        missing.push(pattern)
+    }
+    -> missing
+}
+
+// Returns false if this isn't a match on an enum.
+fn add_arms(c: *Completer, place: *MatchPlace) -> bool {
+    let decl = pointee(place.node.value.type).enum_decl
+    if (!decl) { -> false }
+    for (pattern in missing_arms(place.node, c.start)) {
+        for (variant in decl.variants) {
+            if (string.split(pattern, "(")[0] == variant.name.value) {
+                let symbol = variant_symbol(c.analysis, decl, variant)
+                add_item(c, symbol.name, 20, describe(symbol), doc_of(symbol), pattern + " \{\n\t$0\n\}")
+            }
+        }
+    }
+    add_word(c, "else")
+    -> true
+}
+
+// --- Parameters ---
+
+struct Builtin {
+    name: string
+    signature: Signature
+    doc: string
+}
+
+fn builtins() -> list<Builtin> = [
+    builtin("print", "value", "Shows a value."), builtin("println", "value", "Shows a value and a newline."),
+    builtin("exit", "code: int", "Ends the program.")
+]
+
+fn builtin(name: string, param: string, doc: string) -> Builtin {
+    let start = name.len + 1
+    let signature = Signature { label: "{name}({param})", params: [Span { start: start, end: start + param.len }] }
+    -> Builtin { name: name, signature: signature, doc: doc }
+}
+
+pub fn signature_help(analysis: *Analysis, request: Json) -> Json {
+    let source = source_of(analysis)
+    let offset = offset_at(source, request.get("position"))
+    let call: ?*CallPlace = null
+    for (place in analysis.program.modules[0].places.calls) {
+        if (place.open <= offset && offset <= place.close) {
+            // The innermost one starts last.
+            if (call) {
+                if (place.open > call.open) { call = place }
+            } else {
+                call = place
+            }
+        }
+    }
+    if (!call) { -> Json.Null }
+
+    let signature = Signature { label: "", params: [] }
+    let doc = ""
+    let argument = 0
+    for (comma in call.commas) { argument += int(comma < offset) }
+    let is_method = false
+    match (call.callee.kind) {
+        Builtin(function, _) {
+            for (known in builtins()) {
+                if (known.name == tok_text(function)) {
+                    signature = known.signature
+                    doc = known.doc
+                }
+            }
+        }
+        else {
+            let name = callee_name(call.callee)
+            for (reference in main_index(analysis).references) {
+                if (!name || reference.start != name.start) { continue }
+                let symbol = reference.symbol
+                if (symbol.function) {
+                    signature = signature_of(symbol.function)
+                    is_method = symbol.kind == SymbolKind.Method
+                }
+                if (symbol.variant) { signature = signature_of_text(describe(symbol)) }
+                if (signature.label != "") { doc = doc_of(symbol) }
+            }
+            if (signature.label == "" && call.callee.type.kind == TypeKind.Func) {
+                signature = signature_of_type(call.callee.type)
+            }
+        }
+    }
+    if (signature.label == "") { -> Json.Null }
+
+    let params: list<Json> = []
+    for (param in signature.params) {
+        params.push(Json.Object([entry("label", Json.Array([Json.Int(param.start), Json.Int(param.end)]))]))
+    }
+    let entries = [entry("label", Json.String(signature.label)), entry("parameters", Json.Array(params))]
+    if (doc != "") { entries.push(entry("documentation", markdown(to_markdown(doc)))) }
+    // The value before the dot is the first one of a method.
+    -> Json.Object([
+        entry("signatures", Json.Array([Json.Object(entries)])), entry("activeSignature", Json.Int(0)),
+        entry("activeParameter", Json.Int(argument + int(is_method)))
+    ])
+}
+
+fn callee_name(callee: *Expr) -> ?*Token {
+    match (callee.kind) {
+        Name(node) { -> new node.token }
+        Field(node) { -> new node.name }
+        else { -> null }
+    }
+}
+
+// Finds the parameters in something like `Shape.Circle(center: Point, radius: int)`, where no type has a comma outside
+// of brackets.
+fn signature_of_text(label: string) -> Signature {
+    let params: list<Span> = []
+    let depth = 0
+    let start = 0
+    for (i, c in label) {
+        if (c == ')' || c == '>') { depth -= int(!(c == '>' && label[i - 1] == '-')) }
+        if (depth == 0 && c == ')' || depth == 1 && c == ',') { params.push(Span { start: start, end: i }) }
+        if (c == ',' && depth == 1) { start = i + 2 }
+        if (c == '(' || c == '<') {
+            depth += 1
+            if (depth == 1) { start = i + 1 }
+        }
+    }
+    -> Signature { label: label, params: params }
+}
+
+fn signature_of_type(type: *Type) -> Signature {
+    let label = "func("
+    let params: list<Span> = []
+    for (i, param in type.params) {
+        if (i > 0) { label += ", " }
+        let start = label.len
+        label += show_type(param)
+        params.push(Span { start: start, end: label.len })
+    }
+    let end = ")"
+    if (type.ret) {
+        if (type.ret.kind != TypeKind.Void) { end += " -> " + show_type(type.ret) }
+    }
+    -> Signature { label: label + end, params: params }
+}
+
+// --- Renaming ---
+
+fn refuse<T>(message: string) -> Result<T, Error> = failed(ErrorKind.Other, message)
+
+// What is at the cursor, if it can have another name
+fn rename_target(workspace: *Workspace, analysis: *Analysis, request: Json) -> Result<*Symbol, Error> {
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> refuse("only declared names can be renamed") }
+    let symbol = reference.symbol
+    if (symbol.kind == SymbolKind.File && symbol.start == -1) {
+        -> refuse("this is the name of the file; write `as` and another name after the `use`")
+    }
+    if (workspace.is_in_library(symbol.module)) { -> refuse("`{symbol.name}` is part of the standard library") }
+    -> Result.Ok(symbol)
+}
+
+pub fn prepare_rename(workspace: *Workspace, analysis: *Analysis, request: Json) -> Result<Json, Error> {
+    rename_target(workspace, analysis, request)?
+    let reference = reference_for(analysis, request)
+    if (!reference) { -> Result.Ok(Json.Null) }
+    -> Result.Ok(range(source_of(analysis), reference.start, reference.end))
+}
+
+pub fn rename(workspace: *Workspace, analysis: *Analysis, request: Json) -> Result<Json, Error> {
+    let name = request.get("newName").string_or("")
+    if (name == "" || string.is_digit(name[0]) || name == "_") { -> refuse("`{name}` is not a valid name") }
+    for (c in name) {
+        if (!is_name_byte(c)) { -> refuse("`{name}` is not a valid name") }
+    }
+    for (keyword in keywords()) {
+        if (tok_text(keyword) == name) { -> refuse("`{name}` is a reserved word") }
+    }
+
+    let symbol = rename_target(workspace, analysis, request)?
+    let whole = workspace.analyze_all()
+    let places = find_references(whole, symbol)
+    let texts = renamed_texts(places, name)
+    if (!same_meaning(whole, workspace.analyze_with(texts), places, name)) {
+        -> refuse("`{name}` is already used for something else")
+    }
+
+    let changes: list<Entry> = []
+    for (module in whole.program.modules) {
+        let edits: list<Json> = []
+        for (place in places) {
+            if (place.module == module) {
+                let where = range(module.source, place.start, place.end)
+                edits.push(Json.Object([entry("range", where), entry("newText", Json.String(name))]))
+            }
+        }
+        if (edits.len > 0) { changes.push(entry(workspace.uri(module), Json.Array(edits))) }
+    }
+    -> Result.Ok(Json.Object([entry("changes", Json.Object(changes))]))
+}
+
+// The new text of each file that changes, by its full path. The places in a file are in order.
+fn renamed_texts(places: list<Occurrence>, name: string) -> Map<string, string> {
+    let texts: Map<string, string> = string_map()
+    for (i, place in places) {
+        let path = place.module.full_path
+        if (texts.has(path)) { continue }
+        let out = string.new_builder()
+        let last = 0
+        for (other in places) {
+            if (other.module != place.module || other.start < last) { continue }
+            out.add(place.module.source.text[last:other.start])
+            out.add(name)
+            last = other.end
+        }
+        out.add(place.module.source.text[last:])
+        texts.set(path, out.to_string())
+    }
+    -> texts
+}
+
+// Whether every name still refers to the same thing after a rename. This is simpler than knowing all the ways in which it
+// could not, and can't miss one.
+fn same_meaning(before: *Analysis, after: *Analysis, places: list<Occurrence>, name: string) -> bool {
+    if (before.errors.items.len != after.errors.items.len || before.program.modules.len != after.program.modules.len) { -> false }
+    for (i, module in before.program.modules) {
+        let old = index_of(before, module).references
+        let changed = index_of(after, after.program.modules[i]).references
+        if (old.len != changed.len) { -> false }
+        for (k, reference in old) {
+            let symbol = reference.symbol
+            let other = changed[k].symbol
+            if (changed[k].start != moved(places, module, reference.start, name)) { -> false }
+            if (other.start != moved(places, symbol.module, symbol.start, name)) { -> false }
+            if (other.module.full_path != symbol.module.full_path) { -> false }
+        }
+    }
+    -> true
+}
+
+// Where an offset is after the rename
+fn moved(places: list<Occurrence>, module: *Module, offset: int, name: string) -> int {
+    let result = offset
+    let last = -1
+    for (place in places) {
+        if (place.module.full_path == module.full_path && place.start < offset && place.start > last) {
+            result += name.len - (place.end - place.start)
+            last = place.start
+        }
+    }
+    -> result
+}
+
+// --- Quick fixes ---
+
+pub fn code_actions(analysis: *Analysis, uri: string, request: Json) -> Json {
+    let module = analysis.program.modules[0]
+    let source = module.source
+    let result: list<Json> = []
+    for (diagnostic in request.get("context").get("diagnostics").items()) {
+        let message = diagnostic.get("message").string_or("")
+        let offset = offset_at(source, diagnostic.get("range").get("start"))
+        if (string.starts_with(message, "this match doesn't handle ")) {
+            for (place in module.places.matches) {
+                if (place.start == offset) { result.push(add_missing_arms(source, uri, diagnostic, place)) }
+            }
+        }
+
+        let meant = quoted_after(message, "; did you mean `")
+        if (meant != "") {
+            let name = string.split(meant, ".")
+            let prefix = string.remove_suffix(meant, name[name.len - 1])
+            result.push(quick_fix(source, uri, diagnostic, "Write `{meant}`", offset, prefix))
+        }
+
+        let ret = quoted_after(message, "; add `")
+        if (ret != "" && string.ends_with(message, "to its signature")) {
+            for (function in module.functions) {
+                if (function.span.start < offset && offset <= function.span.end && !has_return_type(source, function.signature_end)) {
+                    result.push(quick_fix(source, uri, diagnostic, "Add `{ret}`", function.signature_end, " " + ret))
+                }
+            }
+        }
+    }
+    -> Json.Array(result)
+}
+
+// With an explicit `-> void`, there is already a type to change.
+fn has_return_type(source: *Source, signature_end: int) -> bool = string.ends_with(source.text[:signature_end], "void")
+
+// The text between backticks that follows `start` in a message, where `start` ends with the first one
+fn quoted_after(message: string, start: string) -> string {
+    let from = string.index_of(message, start)
+    if (from == -1) { -> "" }
+    from += start.len
+    let to = string.index_of_from(message, "`", from)
+    if (to == -1) { -> "" }
+    -> message[from:to]
+}
+
+fn quick_fix(source: *Source, uri: string, diagnostic: Json, title: string, offset: int, text: string) -> Json {
+    let edit = Json.Object([entry("range", range(source, offset, offset)), entry("newText", Json.String(text))])
+    -> Json.Object([
+        entry("title", Json.String(title)), entry("kind", Json.String("quickfix")), entry("isPreferred", Json.Bool(true)),
+        entry("diagnostics", Json.Array([diagnostic])),
+        entry("edit", Json.Object([entry("changes", Json.Object([entry(uri, Json.Array([edit]))]))]))
+    ])
+}
+
+fn add_missing_arms(source: *Source, uri: string, diagnostic: Json, place: *MatchPlace) -> Json {
+    let newline = "\n"
+    if (string.contains(source.text, "\r\n")) { newline = "\r\n" }
+    let line = source.line_text(source.line_of(place.start))
+    let indent = line[:line.len - string.trim_start(line).len]
+    let arms = ""
+    for (pattern in missing_arms(place.node, -1)) {
+        arms += "{indent}    {pattern} \{{newline}{indent}    \}{newline}"
+    }
+    // If the `\}` is on its own line, the arms go before that line.
+    let start = source.lines[source.line_of(place.close)]
+    if (string.trim(source.text[start:place.close]) == "") {
+        -> quick_fix(source, uri, diagnostic, "Add the missing cases", start, arms)
+    }
+    -> quick_fix(source, uri, diagnostic, "Add the missing cases", place.close, newline + arms + indent)
+}

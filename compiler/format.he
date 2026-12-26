@@ -3,8 +3,9 @@
 // It never joins or splits lines, since a newline ends a statement, and where to break a line is best left to whoever
 // writes it. It also keeps the spaces before a comment at the end of a line, which may line it up with others.
 
+use <std.maybe> { Maybe }
 use <std.string>
-use "errors.he" { Errors, internal_error, new_errors }
+use "errors.he" { Errors, new_errors }
 use "parser/parser.he" { parse_file }
 use "tokens/source.he" { Source }
 use "tokens/token.he" { Spacing, Tok, Token }
@@ -16,7 +17,7 @@ const INDENT = 4
 // Reads a single file, without the ones that it uses.
 pub fn parse_text(text: string, file: string, errors: Errors) -> *Module {
     let module = new_module("file")
-    parse_file(tokenize(text, file, errors), module, [], errors, true)
+    parse_file(tokenize(text, file, errors), module, errors, true)
     -> module
 }
 
@@ -45,8 +46,9 @@ struct Formatter {
     is_continued: bool // whether the last line ended in the middle of a statement
 }
 
-// The text of a file in the standard layout. The parser must have read it, without any errors.
-pub fn format_source(source: *Source) -> string {
+// The text of a file in the standard layout. The parser must have read it, without any errors. If the new text would mean
+// something else, which is a mistake in here, this is None.
+pub fn format_source(source: *Source) -> Maybe<string> {
     let f = new Formatter {
         source: source, items: items_of(source), out: string.new_builder(), newline: "\n", open: [], line: 0, indent: 0
         is_continued: false
@@ -68,8 +70,8 @@ pub fn format_source(source: *Source) -> string {
     if (f.items.len > 0) { f.out.add(f.newline) }
 
     let result = f.out.to_string()
-    if (!same_tokens(source, result)) { internal_error("the formatter would change what {source.file} means") }
-    -> result
+    if (!same_tokens(source, result)) { -> Maybe.None }
+    -> Maybe.Some(result)
 }
 
 fn items_of(source: *Source) -> list<Item> {
@@ -298,8 +300,8 @@ fn same_tokens(source: *Source, text: string) -> bool {
 
 fn parts(source: *Source) -> list<string> {
     let result: list<string> = []
-    for (token in source.tokens) {
-        if (token.newline_before) { result.push("\n") }
+    for (i, token in source.tokens) {
+        if (token.newline_before && i > 0 && token.kind != Tok.EndOfFile) { result.push("\n") }
         let text = source.text[token.start:token.end]
         if (text == ">=") {
             // This may be split, as above.

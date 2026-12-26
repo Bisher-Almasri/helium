@@ -12,6 +12,7 @@ pub struct Source {
     tokens: list<Token>
     comments: list<Comment>
     lines: list<int> // the offset at which each line starts
+    has_syntax_errors: bool
 }
 
 pub struct Comment {
@@ -19,7 +20,7 @@ pub struct Comment {
     end: int
 }
 
-pub fn empty_source() -> *Source = new Source { file: "", text: "", tokens: [], comments: [], lines: [0] }
+pub fn empty_source() -> *Source = new Source { file: "", text: "", tokens: [], comments: [], lines: [0], has_syntax_errors: false }
 
 pub fn line_starts(text: string) -> list<int> {
     let lines = [0]
@@ -85,6 +86,17 @@ pub fn Source.doc_above(self: *Source, offset: int) -> string {
     let ordered: list<string> = []
     while (parts.len > 0) { ordered.push(parts.pop()) }
     -> string.join(ordered, "\n")
+}
+
+// The comment at the end of the line that an offset is in
+pub fn Source.doc_after(self: *Source, offset: int) -> string {
+    let line = self.line_of(offset)
+    for (comment in self.comments) {
+        if (comment.start >= offset && self.line_of(comment.start) == line) {
+            -> comment_text(self.text[comment.start:comment.end])
+        }
+    }
+    -> ""
 }
 
 // The comment that a file starts with, if it isn't about its first declaration

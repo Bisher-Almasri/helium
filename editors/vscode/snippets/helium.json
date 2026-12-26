@@ -4,6 +4,7 @@
   "Short function": {"prefix": "fn=", "body": "fn ${1:name}(${2:x: int}) -> ${3:int} = ${0:x}", "description": "Declare a single-expression function"},
   "C function": {"prefix": "extern", "body": "extern fn ${1:name}(${2:x: c_int}) -> ${3:c_int}", "description": "Declare a C function"},
   "Public function": {"prefix": "pubfn", "body": ["pub fn ${1:name}(${2:x: int}) -> ${3:int} {", "    $0", "}"], "description": "Declare a function for other files"},
+  "Test": {"prefix": "test", "body": ["test \"${1:name}\" {", "    $0", "}"], "description": "Declare a test, for `helium test`"},
   "If": {"prefix": "if", "body": ["if (${1:condition}) {", "    $0", "}"], "description": "if"},
   "If / else": {"prefix": "ifelse", "body": ["if (${1:condition}) {", "    $2", "} else {", "    $0", "}"], "description": "if / else"},
   "Elif": {"prefix": "elif", "body": ["elif (${1:condition}) {", "    $0", "}"], "description": "elif"},

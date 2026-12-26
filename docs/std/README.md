@@ -1,0 +1,26 @@
+# Contents
+
+- [`<std.assert>`](assert.md): Stopping the program when something is wrong
+- [`<std.bits>`](bits.md): Working with single bits of an int, which is a 64-bit two's complement number
+- [`<std.color>`](color.md): Colors and styles for text in a terminal
+- [`<std.compare>`](compare.md): Functions that compare two values, to pass to sort() and others that work with any type
+- [`<std.csv>`](csv.md): Tables as comma-separated values (RFC 4180), as spreadsheets use them
+- [`<std.encoding>`](encoding.md): Writing any bytes as plain text, and reading them back
+- [`<std.flags>`](flags.md): Reading command-line options
+- [`<std.format>`](format.md): Turning values into text for people to read, and numbers in other bases
+- [`<std.fs>`](fs.md): Files and directories
+- [`<std.hash>`](hash.md): Turning text into numbers that identify it
+- [`<std.io>`](io.md): Files, stdin and stderr
+- [`<std.json>`](json.md): Reading and writing JSON (RFC 8259)
+- [`<std.list>`](list.md): Working with lists
+- [`<std.map>`](map.md): Tables from keys to values, and sets
+- [`<std.math>`](math.md): Math with ints, and with floats
+- [`<std.maybe>`](maybe.md): A value that may be missing
+- [`<std.memory>`](memory.md): Memory is freed on its own: a garbage collector finds what the program can't reach anymore, and reuses it
+- [`<std.os>`](os.md): The command line, the environment and other programs
+- [`<std.path>`](path.md): Taking file paths apart and putting them together
+- [`<std.queue>`](queue.md): Queues, where the first item in is the first one out, and a priority queue
+- [`<std.random>`](random.md): Random numbers for games, tests and simulations
+- [`<std.result>`](result.md): What a function returns if it can fail
+- [`<std.string>`](string.md): Working with text
+- [`<std.time>`](time.md): Clocks, waiting and dates

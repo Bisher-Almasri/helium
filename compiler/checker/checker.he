@@ -78,14 +78,14 @@ pub fn check_program(program: *Program, errors: Errors) {
         for (decl in module.consts) { check_const(c, decl) }
     }
 
-    c.module = program.modules[0]
-    push_scope(c)
-    check_stmts(c, program.stmts)
-    c.top_level_names.add_all(c.scopes[0].keys)
-    pop_scope(c)
-
     for (module in program.modules) {
         c.module = module
+        push_scope(c)
+        check_stmts(c, module.stmts)
+        c.top_level_names = string_set()
+        c.top_level_names.add_all(c.scopes[0].keys)
+        pop_scope(c)
+        c.not_null = []
         for (function in module.functions) { check_function(c, function) }
         for (test in module.tests) { check_function(c, test) }
     }

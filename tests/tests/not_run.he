@@ -1,0 +1,12 @@
+// `helium run` doesn't run tests. `test` is still a name like any other.
+//! out: 2
+fn test(n: int) -> int = n + 1
+
+test "a test isn't part of the program" { exit(9) }
+
+let a = 1
+println(test(a))
+test "has its own variables" {
+    let a = "x"
+    print(a.len)
+}

@@ -367,6 +367,10 @@ pub fn check_return_value(c: *Checker, expr: *Expr) {
     let type = check_expr(c, expr, function.ret)
     if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void && !is_unknown(type)) {
         let name = show_type(type)
+        if (function.is_test) {
+            fail(c, expr.loc, "a test can't return a value")
+            ->
+        }
         fail(c, expr.loc, "`" + function.name.value + "` has no return type, but this is " + name + "; add `-> " + name + "` to its signature")
     }
     expect_type(c, expr, function.ret)

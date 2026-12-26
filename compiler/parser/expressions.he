@@ -8,7 +8,7 @@ use "parser.he" {
 use "statements.he" { parse_scope }
 use "types.he" { new_named_type, parse_return_type, parse_type }
 use "../tokens/token.he" { Spacing, Tok, Token, named, show_tok }
-use "../tree/declarations.he" { CallPlace, Param, Qualifier, new_function }
+use "../tree/declarations.he" { CallPlace, Param, Qualifier, Span, new_function }
 use "../tree/types.he" { TypeKind, new_type }
 use "../tree/expressions.he" {
     CallExpr, CallKind, Closure, Expr, ExprKind, FieldExpr, FieldKind, StructExpr, StructExprField, new_expr,
@@ -244,6 +244,7 @@ fn parse_closure(p: *Parser) -> *Expr {
     if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, false) }
 
     let function = new_function(p.module, named(start), params, ret)
+    function.signature_end = last_end(p)
     if (accept(p, Tok.Assign)) {
         function.body_expr = parse_expr(p)
     } elif (at(p, Tok.OpenBrace)) {
@@ -255,6 +256,7 @@ fn parse_closure(p: *Parser) -> *Expr {
     } else {
         fail_expected(p, "`\{` or `=`")
     }
+    function.span = Span { start: start.start, end: last_end(p) }
     -> new_expr(start.loc, ExprKind.Closure(new Closure { function: function, captures: [] }))
 }
 

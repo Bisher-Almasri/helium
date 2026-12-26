@@ -15,6 +15,7 @@ use "../tree/statements.he" { ForStmt, LetStmt, MatchArm, MatchStmt, Scope, Stmt
 use "../tree/types.he" { Type }
 
 pub fn parse_scope(p: *Parser) -> *Scope {
+    let start = next_start(p)
     let open = expect(p, Tok.OpenBrace).loc
     let stmts: list<*Stmt> = []
     while (!at(p, Tok.CloseBrace)) {
@@ -22,18 +23,24 @@ pub fn parse_scope(p: *Parser) -> *Scope {
             fail_expected(p, "`\}` to close the `\{` at " + string(open.line) + ":" + string(open.col))
             break
         }
-        let start = p.index
+        let first = p.index
         let depth = p.bracket_depth
         stmts.push(parse_stmt(p))
-        if (p.is_lost) { recover(p, start, depth) }
+        if (p.is_lost) { recover(p, first, depth) }
     }
     let end = next_start(p)
     advance(p)
-    -> new Scope { stmts: stmts, end: end }
+    -> new Scope { stmts: stmts, start: start, end: end }
 }
 
 pub fn parse_stmt(p: *Parser) -> *Stmt {
     start_part(p)
+    let stmt = parse_stmt_kind(p)
+    stmt.end = last_end(p)
+    -> stmt
+}
+
+fn parse_stmt_kind(p: *Parser) -> *Stmt {
     let token = peek(p, 0)
     let loc = token.loc
     match (token.kind) {
@@ -102,7 +109,7 @@ fn misplaced(p: *Parser, message: string) -> *Stmt {
             if (at_test(p)) { parse_test(p) } else { fail_expected(p, "a declaration after `pub`") }
         }
     }
-    -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [], end: last_end(p) }))
+    -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [], start: last_end(p), end: last_end(p) }))
 }
 
 // The operator in one like `+=`. Other tokens are returned as they are.

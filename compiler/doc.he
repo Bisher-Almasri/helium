@@ -1,0 +1,105 @@
+// `helium doc`: makes Markdown pages from the comments above what files declare.
+
+use <std.fs>
+use <std.io>
+use <std.path> as paths
+use <std.result> { Error, Nothing, Result, done }
+use <std.string>
+use "describe.he" { declaration_text, show_function, to_markdown }
+use "tree/declarations.he" { Function, Module, Span }
+
+// A file to describe, and the name of its page without `.md`
+pub struct Page {
+    module: *Module
+    title: string
+    name: string
+}
+
+// Writes a page for each file to a directory, and one that lists them.
+pub fn write_docs(pages: list<Page>, dir: string) -> Result<Nothing, Error> {
+    fs.make_dirs(dir)?
+    let index = "# Contents\n\n"
+    for (page in pages) {
+        io.write_file(paths.join(dir, page.name + ".md"), page_text(page))?
+        index += "- [`{page.title}`]({page.name}.md)"
+        let sentence = to_markdown(first_sentence(page.module.source.file_doc()))
+        if (sentence != "") { index += ": " + sentence }
+        index += "\n"
+    }
+    io.write_file(paths.join(dir, "README.md"), index)?
+    -> done()
+}
+
+fn first_sentence(text: string) -> string {
+    let paragraph = string.replace(string.split(text, "\n\n")[0], "\n", " ")
+    let end = string.index_of(paragraph, ". ")
+    if (end != -1) { -> paragraph[:end] }
+    -> string.remove_suffix(string.remove_suffix(paragraph, "."), ":")
+}
+
+fn page_text(page: Page) -> string {
+    let module = page.module
+    let out = string.new_builder()
+    out.add("# `{page.title}`\n")
+    add_doc(out, module.source.file_doc())
+
+    // A file without any `pub` can't be used by others, so describe all of it.
+    let all = !module.is_pub
+    let has_types = false
+    for (decl in module.structs) {
+        if (decl.is_pub || all) { has_types = start_section(out, "Types", has_types) }
+        if (decl.is_pub || all) { add_type(out, module, decl.name.value, decl.span, all) }
+    }
+    for (decl in module.enums) {
+        if (decl.is_pub || all) { has_types = start_section(out, "Types", has_types) }
+        if (decl.is_pub || all) { add_type(out, module, decl.name.value, decl.span, all) }
+    }
+
+    let has_functions = false
+    for (function in module.functions) {
+        if (function.receiver.value == "" && (function.is_pub || all) && !function.is_extern) {
+            has_functions = start_section(out, "Functions", has_functions)
+            add_function(out, module, function)
+        }
+    }
+
+    let has_consts = false
+    for (decl in module.consts) {
+        if (decl.is_pub || all) {
+            has_consts = start_section(out, "Constants", has_consts)
+            out.add("\n### `{decl.name.value}`\n")
+            add_code(out, declaration_text(module, decl.span))
+            add_doc(out, module.source.doc_above(decl.span.start))
+        }
+    }
+    -> out.to_string()
+}
+
+// Returns true.
+fn start_section(out: string.Builder, title: string, is_started: bool) -> bool {
+    if (!is_started) { out.add("\n## {title}\n") }
+    -> true
+}
+
+// A struct or enum, with its methods
+fn add_type(out: string.Builder, module: *Module, name: string, span: Span, all: bool) {
+    out.add("\n### `{name}`\n")
+    add_code(out, declaration_text(module, span))
+    add_doc(out, module.source.doc_above(span.start))
+    for (function in module.functions) {
+        if (function.receiver.value == name && (function.is_pub || all)) { add_function(out, module, function) }
+    }
+}
+
+fn add_function(out: string.Builder, module: *Module, function: *Function) {
+    let name = function.name.value
+    if (function.receiver.value == "") { out.add("\n### `{name}`\n") } else { out.add("\n#### `{function.receiver.value}.{name}`\n") }
+    add_code(out, show_function(function))
+    add_doc(out, module.source.doc_above(function.span.start))
+}
+
+fn add_code(out: string.Builder, code: string) = out.add("\n```he\n{code}\n```\n")
+
+fn add_doc(out: string.Builder, doc: string) {
+    if (doc != "") { out.add("\n{to_markdown(doc)}\n") }
+}

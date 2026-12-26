@@ -46,7 +46,7 @@ pub fn dump_program(program: *Program, types: bool) -> string {
     let d = Dumper { out: [], types: types }
 
     for (module in program.modules) { dump_module(d, module) }
-    dump_stmts(d, 0, program.stmts)
+    dump_stmts(d, 0, program.modules[0].stmts)
     -> string(d.out)
 }
 

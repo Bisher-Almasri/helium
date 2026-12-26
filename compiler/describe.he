@@ -1,0 +1,66 @@
+// Describes declarations for people to read: in an editor, and on the pages that `helium doc` makes.
+
+use <std.string>
+use "tree/declarations.he" { Function, Module, Span, full_name }
+use "tree/types.he" { TypeKind, show_type, show_type_params }
+
+// `f(a: int) -> int`, and where each parameter is in it
+pub struct Signature {
+    label: string
+    params: list<Span>
+}
+
+pub fn signature_of(function: *Function) -> Signature {
+    let label = full_name(function) + show_type_params(function.type_params) + "("
+    let params: list<Span> = []
+    for (i, param in function.params) {
+        if (i > 0) { label += ", " }
+        let start = label.len
+        label += "{param.name.value}: {show_type(param.type)}"
+        params.push(Span { start: start, end: label.len })
+    }
+    label += ")"
+    if (function.ret.kind != TypeKind.Void) { label += " -> " + show_type(function.ret) }
+    -> Signature { label: label, params: params }
+}
+
+pub fn show_function(function: *Function) -> string {
+    let start = "fn "
+    if (function.is_extern) { start = "extern fn " }
+    -> start + signature_of(function).label
+}
+
+// A declaration as it is in the file, without the `pub`
+pub fn declaration_text(module: *Module, span: Span) -> string =
+    string.remove_prefix(module.source.text[span.start:span.end], "pub ")
+
+// Turns the text of a comment into Markdown. Comments already use backticks for code, and indentation for examples.
+pub fn to_markdown(text: string) -> string {
+    let out = string.new_builder()
+    let was_example = false
+    let was_empty = true
+    for (line in string.split_lines(text)) {
+        if (line == "") {
+            was_empty = true
+            continue
+        }
+        // Markdown needs an empty line around an example.
+        let is_example = string.starts_with(line, "    ")
+        if (out.len() > 0 && (was_empty || is_example != was_example)) { out.add("\n") }
+        if (is_example) { out.add(line) } else { add_escaped(out, line) }
+        out.add("\n")
+        was_example = is_example
+        was_empty = false
+    }
+    -> string.trim_end(out.to_string())
+}
+
+// Escapes what means something in Markdown, except in code.
+fn add_escaped(out: string.Builder, line: string) {
+    let is_code = false
+    for (c in line) {
+        if (c == '`') { is_code = !is_code }
+        if (!is_code && (c == '<' || c == '*' || c == '_' || c == '[')) { out.add("\\") }
+        out.add_byte(c)
+    }
+}

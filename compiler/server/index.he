@@ -1,0 +1,595 @@
+// Finds what every name in a file refers to, from the tree that the parser and the checker made.
+
+use <std.list>
+use <std.map> { Map, int_map, string_map }
+use <std.string>
+use "../checker/calls.he" { pointee }
+use "../describe.he" { declaration_text, show_function }
+use "../errors.he" { Errors }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" {
+    ConstDecl, EnumDecl, FieldDecl, Function, Module, Program, Span, StructDecl, Use, Variant
+}
+use "../tree/expressions.he" { Closure, Expr, FieldExpr, NameExpr, Variable }
+use "../tree/statements.he" { Scope, Stmt }
+use "../tree/types.he" { Type, TypeKind, TypeParam, is_unknown, show_type, show_types }
+
+pub enum SymbolKind { Function, Method, Variable, Parameter, Constant, Struct, Enum, Variant, Field, TypeParameter, File, Test }
+
+// Something that a name can refer to
+pub struct Symbol {
+    kind: SymbolKind
+    name: string
+    module: *Module // that it is declared in
+    // Where its name is. For a file that is used without a name of its own, both are -1.
+    start: int
+    end: int
+    span: Span // the whole declaration
+    is_pub: bool
+    type: ?*Type
+    owner: ?*Symbol // the struct of a field or method, or the enum of a variant or method
+    // What it is, for some kinds
+    function: ?*Function
+    variant: ?*Variant
+    used: ?*Use
+}
+
+pub struct Reference {
+    start: int
+    end: int
+    symbol: *Symbol
+    is_write: bool
+}
+
+// A variable or parameter, and the part of the text where it can be used
+pub struct Local {
+    symbol: *Symbol
+    from: int
+    to: int
+    is_top_level: bool // which functions can't use
+}
+
+// What is in one file
+pub struct Index {
+    symbols: list<*Symbol>      // everything that it declares, except for local variables
+    references: list<Reference> // in the order of the text; this includes declarations
+    locals: list<Local>
+    lets: list<*Symbol>   // the variables and parameters without a written type
+}
+
+// A checked program
+pub struct Analysis {
+    program: *Program
+    errors: Errors // those to show
+    symbols: Map<string, *Symbol> // by place
+    indexes: Map<string, *Index>  // by the full path of the file
+}
+
+struct Indexer {
+    analysis: *Analysis
+    module: *Module
+    index: *Index
+    variables: Map<int, *Symbol> // by the number of the variable
+    depth: int // how many functions and blocks are around the current place
+}
+
+pub fn index_of(analysis: *Analysis, module: *Module) -> *Index {
+    let known = analysis.indexes.get(module.full_path).or_null()
+    if (known) { -> known }
+    let index = new Index { symbols: [], references: [], locals: [], lets: [] }
+    analysis.indexes.set(module.full_path, index)
+    let x = new Indexer { analysis: analysis, module: module, index: index, variables: int_map(), depth: 0 }
+
+    for (node in module.uses) { add_use(x, node) }
+    for (decl in module.structs) {
+        let symbol = struct_symbol(analysis, decl)
+        add_declaration(x, symbol)
+        add_type_params(x, decl.type_params)
+        for (field in decl.fields) { add_declaration(x, field_symbol(analysis, module, field, symbol)) }
+    }
+    for (decl in module.enums) {
+        let symbol = enum_symbol(analysis, decl)
+        add_declaration(x, symbol)
+        add_type_params(x, decl.type_params)
+        for (variant in decl.variants) { add_declaration(x, variant_symbol(analysis, decl, variant)) }
+    }
+    for (decl in module.consts) {
+        add_declaration(x, const_symbol(analysis, decl))
+        walk(x, decl.written)
+    }
+    for (function in module.functions) {
+        let receiver = function.receiver
+        if (receiver.value != "") { add_type_name(x, receiver.start, receiver.value, module) }
+        add_declaration(x, function_symbol(analysis, function))
+        add_type_params(x, function.type_params)
+        add_function(x, function)
+    }
+    for (test in module.tests) {
+        let symbol = function_symbol(analysis, test)
+        index.symbols.push(symbol)
+        add_function(x, test)
+    }
+    walk_stmts(x, module.stmts, module.source.text.len)
+    add_types(x)
+    for (node in module.places.fields) { add_field(x, node) }
+
+    list.sort(index.references, fn (a, b) = a.start < b.start)
+    -> index
+}
+
+// --- Symbols ---
+
+// There is one for each declaration, so they can be compared.
+fn symbol_at(a: *Analysis, kind: SymbolKind, module: *Module, name: Token) -> *Symbol {
+    let key = "{module.full_path}:{name.start}"
+    let known = a.symbols.get(key).or_null()
+    if (known) { -> known }
+    let symbol = new Symbol {
+        kind: kind, name: name.value, module: module, start: name.start, end: name.end
+        span: Span { start: name.start, end: name.end }, is_pub: true, type: null, owner: null, function: null, variant: null
+        used: null
+    }
+    a.symbols.set(key, symbol)
+    -> symbol
+}
+
+pub fn struct_symbol(a: *Analysis, decl: *StructDecl) -> *Symbol {
+    let symbol = symbol_at(a, SymbolKind.Struct, decl.module, decl.name)
+    symbol.span = decl.span
+    symbol.is_pub = decl.is_pub
+    -> symbol
+}
+
+pub fn enum_symbol(a: *Analysis, decl: *EnumDecl) -> *Symbol {
+    let symbol = symbol_at(a, SymbolKind.Enum, decl.module, decl.name)
+    symbol.span = decl.span
+    symbol.is_pub = decl.is_pub
+    -> symbol
+}
+
+pub fn field_symbol(a: *Analysis, module: *Module, field: FieldDecl, owner: *Symbol) -> *Symbol {
+    let symbol = symbol_at(a, SymbolKind.Field, module, field.name)
+    symbol.type = field.type
+    symbol.owner = owner
+    -> symbol
+}
+
+pub fn variant_symbol(a: *Analysis, decl: *EnumDecl, variant: *Variant) -> *Symbol {
+    let symbol = symbol_at(a, SymbolKind.Variant, decl.module, variant.name)
+    symbol.owner = enum_symbol(a, decl)
+    symbol.variant = variant
+    -> symbol
+}
+
+pub fn const_symbol(a: *Analysis, decl: *ConstDecl) -> *Symbol {
+    let symbol = symbol_at(a, SymbolKind.Constant, decl.module, decl.name)
+    symbol.span = decl.span
+    symbol.is_pub = decl.is_pub
+    symbol.type = decl.type
+    -> symbol
+}
+
+pub fn function_symbol(a: *Analysis, function: *Function) -> *Symbol {
+    let kind = SymbolKind.Function
+    if (function.receiver.value != "") { kind = SymbolKind.Method }
+    if (function.is_test) { kind = SymbolKind.Test }
+    let symbol = symbol_at(a, kind, function.module, function.name)
+    symbol.span = function.span
+    symbol.is_pub = function.is_pub
+    symbol.type = function.type
+    symbol.function = function
+    if (function.receiver.value != "") {
+        let struct_decl = function.module.names.structs.get(function.receiver.value).or_null()
+        let enum_decl = function.module.names.enums.get(function.receiver.value).or_null()
+        if (struct_decl) { symbol.owner = struct_symbol(a, struct_decl) } elif (enum_decl) { symbol.owner = enum_symbol(a, enum_decl) }
+    }
+    -> symbol
+}
+
+// The name that a file has in the one that uses it
+pub fn use_symbol(a: *Analysis, module: *Module, node: *Use) -> *Symbol {
+    let name = node.name
+    let is_written = name.end > 0
+    if (!is_written) { name.start = node.path_start } // to tell it from the others
+    let symbol = symbol_at(a, SymbolKind.File, module, name)
+    if (!is_written) {
+        symbol.start = -1
+        symbol.end = -1
+    }
+    symbol.used = node
+    -> symbol
+}
+
+pub fn same_symbol(a: *Symbol, b: *Symbol) -> bool {
+    if (a == b) { -> true }
+    if (a.start != b.start || a.module.full_path != b.module.full_path) { -> false }
+    if (a.start != -1) { -> true }
+    let first = a.used
+    let second = b.used
+    -> first != null && second != null && first.path_start == second.path_start
+}
+
+// What an editor shows for it
+pub fn describe(symbol: *Symbol) -> string {
+    let type = ""
+    if (symbol.type) { type = show_type(symbol.type) }
+    let owner = ""
+    if (symbol.owner) { owner = symbol.owner.name + "." }
+    match (symbol.kind) {
+        Function { if (symbol.function) { -> show_function(symbol.function) } }
+        Method { if (symbol.function) { -> show_function(symbol.function) } }
+        Test { -> "test \"{symbol.name}\"" }
+        Variable { -> "let {symbol.name}: {type}" }
+        Parameter { -> "{symbol.name}: {type}" }
+        Constant {
+            let text = declaration_text(symbol.module, symbol.span)
+            let value = string.index_of(text, "=")
+            if (value == -1) { -> text }
+            -> "const {symbol.name}: {type} " + string.join(string.split_words(text[value:]), " ")
+        }
+        Struct { -> declaration_text(symbol.module, symbol.span) }
+        Enum { -> declaration_text(symbol.module, symbol.span) }
+        Variant { if (symbol.variant) { -> owner + show_variant(symbol.variant) } }
+        Field { -> "{owner}{symbol.name}: {type}" }
+        TypeParameter { -> symbol.name }
+        File { if (symbol.used) { -> "use " + show_path(symbol.used) } }
+    }
+    -> symbol.name
+}
+
+fn show_variant(variant: *Variant) -> string {
+    if (variant.fields.len == 0) { -> variant.name.value }
+    let fields: list<string> = []
+    for (field in variant.fields) { fields.push("{field.name.value}: {show_type(field.type)}") }
+    -> "{variant.name.value}({string.join(fields, ", ")})"
+}
+
+pub fn show_path(node: *Use) -> string {
+    if (!node.is_library) { -> "\"{node.path}\"" }
+    -> "<" + string.replace(string.remove_suffix(node.path, ".he"), "/", ".") + ">"
+}
+
+// The comment about it
+pub fn doc_of(symbol: *Symbol) -> string {
+    let source = symbol.module.source
+    match (symbol.kind) {
+        Variable { -> "" }
+        Parameter { -> "" }
+        TypeParameter { -> "" }
+        File {
+            let node = symbol.used
+            if (node && node.module) { -> node.module.source.file_doc() }
+            -> ""
+        }
+        else {}
+    }
+    let doc = source.doc_above(symbol.span.start)
+    if (doc != "") { -> doc }
+    match (symbol.kind) {
+        Field { -> source.doc_after(symbol.end) }
+        Variant { -> source.doc_after(symbol.end) }
+        else { -> "" }
+    }
+}
+
+// --- References ---
+
+fn refer(x: *Indexer, start: int, end: int, symbol: *Symbol) {
+    // After a syntax error, a name can be missing.
+    if (start < end) { x.index.references.push(Reference { start: start, end: end, symbol: symbol, is_write: false }) }
+}
+
+fn add_declaration(x: *Indexer, symbol: *Symbol) {
+    x.index.symbols.push(symbol)
+    refer(x, symbol.start, symbol.end, symbol)
+}
+
+fn add_use(x: *Indexer, node: *Use) {
+    let name = use_symbol(x.analysis, x.module, node)
+    refer(x, name.start, name.end, name)
+    for (used in node.names) {
+        if (!node.module) { break }
+        add_type_name(x, used.start, used.value, node.module)
+        let function = node.module.names.functions.get(used.value).or_null()
+        let decl = node.module.names.consts.get(used.value).or_null()
+        if (function) { refer(x, used.start, used.end, function_symbol(x.analysis, function)) }
+        if (decl) { refer(x, used.start, used.end, const_symbol(x.analysis, decl)) }
+    }
+}
+
+// The name of a struct or enum in the names of a file
+fn add_type_name(x: *Indexer, start: int, name: string, module: *Module) {
+    let struct_decl = module.names.structs.get(name).or_null()
+    let enum_decl = module.names.enums.get(name).or_null()
+    if (struct_decl) {
+        refer(x, start, start + name.len, struct_symbol(x.analysis, struct_decl))
+    } elif (enum_decl) {
+        refer(x, start, start + name.len, enum_symbol(x.analysis, enum_decl))
+    }
+}
+
+fn add_type_params(x: *Indexer, params: list<*TypeParam>) {
+    for (param in params) {
+        refer(x, param.name.start, param.name.end, symbol_at(x.analysis, SymbolKind.TypeParameter, x.module, param.name))
+    }
+}
+
+fn add_types(x: *Indexer) {
+    let source = x.module.source
+    for (type in x.module.named_types) {
+        let start = source.offset_of(type.loc)
+        if (type.struct_decl) { refer(x, start, start + type.name.len, struct_symbol(x.analysis, type.struct_decl)) }
+        if (type.enum_decl) { refer(x, start, start + type.name.len, enum_symbol(x.analysis, type.enum_decl)) }
+    }
+    for (place in x.module.places.param_uses) {
+        let symbol = symbol_at(x.analysis, SymbolKind.TypeParameter, x.module, place.param.name)
+        refer(x, place.name.start, place.name.end, symbol)
+    }
+    for (place in x.module.places.qualifiers) { add_file_name(x, place.name) }
+}
+
+fn add_file_name(x: *Indexer, name: Token) {
+    for (node in x.module.uses) {
+        if (node.name.value == name.value && node.module != null) {
+            refer(x, name.start, name.end, use_symbol(x.analysis, x.module, node))
+            ->
+        }
+    }
+}
+
+// What comes after a dot, and what comes before it if that isn't a value
+fn add_field(x: *Indexer, node: *FieldExpr) {
+    match (node.base.kind) {
+        Name(base) {
+            if (node.module) {
+                add_file_name(x, base.token)
+                ->
+            }
+            if (node.enum_decl) { refer(x, base.token.start, base.token.end, enum_symbol(x.analysis, node.enum_decl)) }
+        }
+        else {}
+    }
+    match (node.kind) {
+        Variant(variant) {
+            if (node.enum_decl) { refer(x, node.name.start, node.name.end, variant_symbol(x.analysis, node.enum_decl, variant)) }
+            ->
+        }
+        else {}
+    }
+    add_member(x, node.name, pointee(node.base.type))
+}
+
+// A field or method of a type
+fn add_member(x: *Indexer, name: Token, type: *Type) {
+    let owner: ?*Module = null
+    if (type.struct_decl) {
+        owner = type.struct_decl.module
+        for (field in type.struct_decl.fields) {
+            if (field.name.value == name.value) {
+                let symbol = field_symbol(x.analysis, type.struct_decl.module, field, struct_symbol(x.analysis, type.struct_decl))
+                refer(x, name.start, name.end, symbol)
+                ->
+            }
+        }
+    }
+    if (type.enum_decl) { owner = type.enum_decl.module }
+    if (owner) {
+        let method = owner.names.functions.get(type.name + "." + name.value).or_null()
+        if (method) { refer(x, name.start, name.end, function_symbol(x.analysis, method)) }
+    }
+}
+
+fn declare(x: *Indexer, kind: SymbolKind, name: Token, variable: ?*Variable, from: int, to: int) -> ?*Symbol {
+    if (!variable || name.start == name.end) { -> null }
+    let symbol = symbol_at(x.analysis, kind, x.module, name)
+    symbol.type = variable.type
+    x.variables.set(variable.id, symbol)
+    refer(x, name.start, name.end, symbol)
+    let is_top_level = x.depth == 0 && kind == SymbolKind.Variable
+    x.index.locals.push(Local { symbol: symbol, from: from, to: to, is_top_level: is_top_level })
+    -> symbol
+}
+
+// The parameters and body of a function
+fn add_function(x: *Indexer, function: *Function) {
+    for (param in function.params) {
+        let symbol = declare(x, SymbolKind.Parameter, param.name, param.variable, function.signature_end, end_of(function))
+        if (symbol && param.type.kind == TypeKind.Auto) { x.index.lets.push(symbol) }
+    }
+    x.depth += 1
+    if (function.body) { walk_stmts(x, function.body.stmts, function.body.end) }
+    walk(x, function.body_expr)
+    x.depth -= 1
+}
+
+// `end` is where the variables that these declare end.
+fn walk_stmts(x: *Indexer, stmts: list<*Stmt>, end: int) {
+    for (stmt in stmts) { walk_stmt(x, stmt, end) }
+}
+
+fn walk_scope(x: *Indexer, scope: *Scope) {
+    x.depth += 1
+    walk_stmts(x, scope.stmts, scope.end)
+    x.depth -= 1
+}
+
+fn walk_stmt(x: *Indexer, stmt: *Stmt, end: int) {
+    match (stmt.kind) {
+        Let(node) {
+            walk(x, node.value)
+            let symbol = declare(x, SymbolKind.Variable, node.name, node.variable, stmt.end, end)
+            if (symbol && node.type == null && !is_literal(node.value)) { x.index.lets.push(symbol) }
+            if (symbol) { symbol.span = Span { start: x.module.source.offset_of(stmt.loc), end: stmt.end } }
+        }
+        Assign(target, value) {
+            walk_target(x, target)
+            walk(x, value)
+        }
+        Update(_, target, value) {
+            walk_target(x, target)
+            walk(x, value)
+        }
+        Expression(expr) { walk(x, expr) }
+        Return(value) { walk(x, value) }
+        Block(scope) { walk_scope(x, scope) }
+        If(cond, scope, else_stmt) {
+            walk(x, cond)
+            walk_scope(x, scope)
+            if (else_stmt) { walk_stmt(x, else_stmt, end) }
+        }
+        While(cond, scope) {
+            walk(x, cond)
+            walk_scope(x, scope)
+        }
+        For(node) {
+            walk(x, node.items)
+            walk(x, node.end)
+            x.depth += 1
+            if (node.index.value != "") {
+                declare(x, SymbolKind.Variable, node.index, node.index_variable, node.scope.start, node.scope.end)
+            }
+            declare(x, SymbolKind.Variable, node.name, node.variable, node.scope.start, node.scope.end)
+            walk_scope(x, node.scope)
+            x.depth -= 1
+        }
+        Match(node) {
+            walk(x, node.value)
+            let type = pointee(node.value.type)
+            for (arm in node.arms) {
+                if (arm.variant && type.enum_decl) {
+                    refer(x, arm.name.start, arm.name.end, variant_symbol(x.analysis, type.enum_decl, arm.variant))
+                }
+                walk(x, arm.written)
+                x.depth += 1
+                for (i, binding in arm.bindings) {
+                    if (i < arm.variables.len) {
+                        declare(x, SymbolKind.Variable, binding, arm.variables[i], arm.scope.start, arm.scope.end)
+                    }
+                }
+                walk_scope(x, arm.scope)
+                x.depth -= 1
+            }
+            if (node.else_scope) { walk_scope(x, node.else_scope) }
+        }
+        else {}
+    }
+}
+
+fn is_literal(expr: *Expr) -> bool {
+    match (expr.kind) {
+        Int(_) { -> true }
+        Float(_) { -> true }
+        Byte(_) { -> true }
+        Bool(_) { -> true }
+        String(_) { -> true }
+        Text(_) { -> true }
+        Struct(_) { -> true }
+        else { -> false }
+    }
+}
+
+fn walk_target(x: *Indexer, target: *Expr) {
+    let first = x.index.references.len
+    walk(x, target)
+    match (target.kind) {
+        Name(_) { if (x.index.references.len > first) { x.index.references[first].is_write = true } }
+        else {}
+    }
+}
+
+fn walk_all(x: *Indexer, exprs: list<*Expr>) {
+    for (expr in exprs) { walk(x, expr) }
+}
+
+fn walk(x: *Indexer, expr: ?*Expr) {
+    if (!expr) { -> }
+    match (expr.kind) {
+        Text(parts) { walk_all(x, parts) }
+        Name(node) { add_name(x, node) }
+        Field(node) { walk(x, node.base) } // the rest is in `places`
+        Index(base, index) {
+            walk(x, base)
+            walk(x, index)
+        }
+        Slice(base, from, to) {
+            walk(x, base)
+            walk(x, from)
+            walk(x, to)
+        }
+        Call(node) {
+            walk(x, node.callee)
+            walk_all(x, node.args)
+        }
+        Builtin(_, arg) { walk(x, arg) }
+        Cast(_, args) { walk_all(x, args) }
+        List(items) { walk_all(x, items) }
+        Struct(node) {
+            let start = x.module.source.offset_of(expr.loc)
+            if (node.type.struct_decl) {
+                refer(x, start, start + node.type.name.len, struct_symbol(x.analysis, node.type.struct_decl))
+            }
+            for (field in node.fields) {
+                add_member(x, field.name, node.type)
+                walk(x, field.value)
+            }
+        }
+        New(value) { walk(x, value) }
+        Closure(node) { add_function(x, node.function) }
+        Try(value, _) { walk(x, value) }
+        Unary(_, operand) { walk(x, operand) }
+        Binary(_, lhs, rhs) {
+            walk(x, lhs)
+            walk(x, rhs)
+        }
+        else {}
+    }
+}
+
+fn add_name(x: *Indexer, node: *NameExpr) {
+    let token = node.token
+    if (node.variable) {
+        let symbol = x.variables.get(node.variable.id).or_null()
+        if (symbol) { refer(x, token.start, token.end, symbol) }
+    }
+    if (node.constant) { refer(x, token.start, token.end, const_symbol(x.analysis, node.constant)) }
+    if (node.function) { refer(x, token.start, token.end, function_symbol(x.analysis, node.function)) }
+}
+
+// --- Looking things up ---
+
+// The reference at or right before an offset
+pub fn reference_at(index: *Index, offset: int) -> ?*Reference {
+    let found: ?*Reference = null
+    for (reference in index.references) {
+        if (reference.start > offset) { break }
+        if (offset < reference.end) { -> new reference }
+        if (offset == reference.end) { found = new reference }
+    }
+    -> found
+}
+
+// The variables that can be used at an offset, innermost last. Those with a name that is used again are there too.
+pub fn locals_at(index: *Index, module: *Module, offset: int) -> list<*Symbol> {
+    let is_in_function = false
+    for (function in module.functions) { is_in_function = is_in_function || is_in(function, offset) }
+    for (test in module.tests) { is_in_function = is_in_function || is_in(test, offset) }
+    let found: list<*Symbol> = []
+    for (local in index.locals) {
+        if (local.from <= offset && offset <= local.to && !(local.is_top_level && is_in_function)) { found.push(local.symbol) }
+    }
+    -> found
+}
+
+pub fn is_in(function: *Function, offset: int) -> bool = function.span.start < offset && offset <= end_of(function)
+
+// Where a function ends, with the space after it: something may be missing there, as in `fn f(a: int) -> int = `.
+fn end_of(function: *Function) -> int {
+    let text = function.module.source.text
+    let end = function.span.end
+    // Without its `}`, the lines after it belong to it too.
+    let is_open = function.body != null && end > 0 && text[end - 1] != '}'
+    while (end < text.len && (text[end] == ' ' || text[end] == '\t' || (is_open && text[end] <= ' '))) { end += 1 }
+    // What comes next starts at `end`, so that is outside.
+    if (is_open && end < text.len && text[end - 1] == '\n') { end -= 1 }
+    -> end
+}

@@ -31,10 +31,15 @@ pub fn load_program(path: string, errors: Errors) -> *Program = load_program_fro
 // The same, with another way to read files: an editor has some that aren't saved.
 pub fn load_program_from(
     path: string, errors: Errors, library: string, read: func(string) -> Result<string, Error>
+) -> *Program = load_files([path], errors, library, read)
+
+// The same for several files, which are all treated as main files. This is for looking at them, not for running them.
+pub fn load_files(
+    files: list<string>, errors: Errors, library: string, read: func(string) -> Result<string, Error>
 ) -> *Program {
-    let program = new Program { modules: [], stmts: [] }
+    let program = new Program { modules: [] }
     let loader = Loader { program: program, loaded: string_map(), errors: errors, library: library, read: read }
-    load_file(loader, path, path, no_loc(), true)
+    for (path in files) { load_file(loader, path, path, no_loc(), true) }
     -> program
 }
 
@@ -62,10 +67,11 @@ fn load_file(loader: Loader, path: string, shown: string, used_at: Loc, is_main:
 
     let module = new_module(unique_name(loader.program, paths.stem(path)))
     module.path = path
+    module.full_path = full_path
     loader.loaded.set(full_path, module)
     loader.program.modules.push(module)
     add_source(loader.errors, shown, text)
-    parse_file(tokenize(text, shown, loader.errors), module, loader.program.stmts, loader.errors, is_main)
+    parse_file(tokenize(text, shown, loader.errors), module, loader.errors, is_main)
     for (file in module.uses) {
         let file_path = paths.join(paths.dir_name(path), file.path)
         let file_shown = paths.join(paths.dir_name(shown), file.path)

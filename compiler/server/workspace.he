@@ -1,0 +1,164 @@
+// The files that are open in the editor, and what the compiler knows about them.
+
+use <std.fs>
+use <std.io>
+use <std.map> { Map, string_map }
+use <std.path> as paths
+use <std.result> { Error, Result }
+use <std.string>
+use "../checker/checker.he" { check_program }
+use "../errors.he" { new_errors }
+use "../generator/generator.he" { Main, Settings, generate }
+use "index.he" { Analysis }
+use "../loader.he" { full_path_of, load_files }
+use "protocol.he" { path_of, uri_of }
+use "../tokens/source.he" { Source }
+use "../tree/declarations.he" { Module, Use }
+
+// An open file, which may have changes that aren't saved
+pub struct Document {
+    uri: string
+    path: string
+    text: string
+    is_changed: bool // whether its errors have to be found again
+}
+
+pub struct Workspace {
+    documents: Map<string, *Document> // by the full path
+    folders: list<string>
+    library: string // the directory with `std` in it
+    analyses: Map<string, *Analysis> // of the open files; dropped whenever anything changes
+    whole: ?*Analysis // of all files in the folders
+}
+
+pub fn new_workspace(library: string) -> *Workspace = new Workspace {
+    documents: string_map(), folders: [], library: library, analyses: string_map(), whole: null
+}
+
+pub fn Workspace.document(self: *Workspace, uri: string) -> ?*Document = self.documents.get(full_path_of(path_of(uri))).or_null()
+
+pub fn Workspace.open(self: *Workspace, uri: string, text: string) {
+    let path = path_of(uri)
+    self.documents.set(full_path_of(path), new Document { uri: uri, path: path, text: text, is_changed: true })
+    self.changed()
+}
+
+pub fn Workspace.close(self: *Workspace, uri: string) {
+    self.documents.remove(full_path_of(path_of(uri)))
+    self.changed()
+}
+
+// Forgets everything that was found out so far. Any file may use the one that changed.
+pub fn Workspace.changed(self: *Workspace) {
+    self.analyses = string_map()
+    self.whole = null
+}
+
+fn read(self: *Workspace, path: string) -> Result<string, Error> {
+    let document = self.documents.get(full_path_of(path)).or_null()
+    if (document) { -> Result.Ok(document.text) }
+    -> io.read_file(path)
+}
+
+pub fn Workspace.uri(self: *Workspace, module: *Module) -> string {
+    let document = self.documents.get(module.full_path).or_null()
+    if (document) { -> document.uri }
+    -> uri_of(module.path)
+}
+
+// What there is to know about an open file, which is treated as the main file of a program
+pub fn Workspace.analyze(self: *Workspace, document: *Document) -> *Analysis {
+    let known = self.analyses.get(document.path).or_null()
+    if (known) { -> known }
+    let analysis = analyze(self, [document.path], fn (path) = read(self, path))
+    self.analyses.set(document.path, analysis)
+    -> analysis
+}
+
+// The same for all files in the folders of the editor
+pub fn Workspace.analyze_all(self: *Workspace) -> *Analysis {
+    let known = self.whole
+    if (known) { -> known }
+    let analysis = analyze(self, self.files(), fn (path) = read(self, path))
+    self.whole = analysis
+    -> analysis
+}
+
+// The same if some files had another text. `texts` is by the full path.
+pub fn Workspace.analyze_with(self: *Workspace, texts: Map<string, string>) -> *Analysis =
+    analyze(self, self.files(), fn (path) {
+        let full_path = full_path_of(path)
+        if (texts.has(full_path)) { -> Result.Ok(texts.get_or(full_path, "")) }
+        -> read(self, path)
+    })
+
+fn analyze(self: *Workspace, files: list<string>, read_text: func(string) -> Result<string, Error>) -> *Analysis {
+    let errors = new_errors()
+    let program = load_files(files, errors, self.library, read_text)
+    let analysis = new Analysis { program: program, errors: errors, symbols: string_map(), indexes: string_map() }
+    if (program.modules.len == 0) { -> analysis }
+
+    // As on the command line, syntax errors come first: they can cause others. The tree is still useful after them.
+    if (errors.items.len > 0) {
+        check_program(program, new_errors())
+        -> analysis
+    }
+    check_program(program, errors)
+    let has_errors = false
+    for (error in errors.items) { has_errors = has_errors || !error.is_warning }
+    // Some errors in generic code only show up when making the copies of it.
+    if (!has_errors && files.len == 1) { generate(program, errors, Settings { traces: false, debug: false, main: Main.ProgramChecked }) }
+    -> analysis
+}
+
+// The paths of all .he files in the folders, and of the open files
+pub fn Workspace.files(self: *Workspace) -> list<string> {
+    let files: list<string> = []
+    for (folder in self.folders) { add_files(files, folder) }
+    for (document in self.documents.values) { files.push(document.path) }
+    -> files
+}
+
+const MOST_FILES = 5000
+
+fn add_files(files: list<string>, dir: string) {
+    for (name in fs.list_dir(dir).or([])) {
+        let path = paths.join(dir, name)
+        if (paths.extension(name) == ".he" && files.len < MOST_FILES) { files.push(path) }
+        let is_skipped = name[0] == '.' || name == "node_modules" || name == "build"
+        if (!is_skipped && paths.extension(name) != ".he" && fs.is_dir(path) && !fs.is_link(path)) { add_files(files, path) }
+    }
+}
+
+pub fn Workspace.is_in_library(self: *Workspace, module: *Module) -> bool {
+    for (folder in self.folders) {
+        if (string.starts_with(module.path, folder + "/")) { -> false }
+    }
+    -> string.starts_with(module.path, paths.join(self.library, "std/"))
+}
+
+// The `use` through which a file gets something from another one, directly or not
+pub fn find_use(module: *Module, file: string) -> ?*Use {
+    for (node in module.uses) {
+        if (node.module) {
+            if (reaches(node.module, file, [])) { -> node }
+        }
+    }
+    -> null
+}
+
+fn reaches(module: *Module, file: string, seen: list<*Module>) -> bool {
+    if (module.source.file == file) { -> true }
+    for (other in seen) {
+        if (other == module) { -> false }
+    }
+    seen.push(module)
+    for (node in module.uses) {
+        if (node.module) {
+            if (reaches(node.module, file, seen)) { -> true }
+        }
+    }
+    -> false
+}
+
+pub fn source_of(analysis: *Analysis) -> *Source = analysis.program.modules[0].source

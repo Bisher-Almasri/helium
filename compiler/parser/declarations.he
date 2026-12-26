@@ -182,12 +182,15 @@ pub fn parse_function(p: *Parser) -> *Function {
 }
 
 // Whether a test starts here. `test` isn't a keyword anywhere else.
-pub fn at_test(p: *Parser) -> bool = at(p, Tok.Ident) && peek(p, 0).value == "test" && peek(p, 1).kind == Tok.StringLit
+pub fn at_test(p: *Parser) -> bool =
+    at(p, Tok.Ident) && peek(p, 0).value == "test" && (peek(p, 1).kind == Tok.StringLit || peek(p, 1).kind == Tok.TextStart)
 
 // Parses `test "name" \{ ... \}`.
 pub fn parse_test(p: *Parser) -> *Function {
     advance(p)
-    let function = new_function(p.module, advance(p), [], new_type(TypeKind.Void))
+    if (at(p, Tok.TextStart)) { fail_expected(p, "a name without values in it") }
+    let name = advance(p)
+    let function = new_function(p.module, name, [], new_type(TypeKind.Void))
     function.is_test = true
     function.signature_end = last_end(p)
     function.body = parse_scope(p)

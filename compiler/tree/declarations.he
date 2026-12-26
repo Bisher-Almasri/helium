@@ -141,6 +141,7 @@ pub struct Variant {
 pub struct Module {
     name: string // that of the file, with a number if another one has the same name
     path: string // where the file is
+    full_path: string // the same without links, which is different for every file
     source: *Source
     is_pub: bool // whether anything in it is `pub`
     uses: list<*Use>
@@ -149,6 +150,7 @@ pub struct Module {
     consts: list<*ConstDecl>
     functions: list<*Function>
     tests: list<*Function>
+    stmts: list<*Stmt> // only in the main file
     named_types: list<*Type> // every Named type, for the checker to resolve
     places: *Places
     // The checker fills this in.
@@ -166,8 +168,8 @@ pub struct Names {
 }
 
 pub fn new_module(name: string) -> *Module = new Module {
-    name: name, path: "", source: empty_source(), is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: []
-    tests: [], named_types: [], places: no_places()
+    name: name, path: "", full_path: "", source: empty_source(), is_pub: false, uses: [], structs: [], enums: [], consts: [], functions: []
+    stmts: [], tests: [], named_types: [], places: no_places()
     names: Names {
         structs: string_map(), enums: string_map(), consts: string_map(), functions: string_map(), modules: string_map()
     }
@@ -231,8 +233,7 @@ pub struct Use {
     module: ?*Module    // null if it can't be loaded
 }
 
-// The whole program: the main file is the first module, and the only one with statements.
+// The whole program. The main file is the first module.
 pub struct Program {
     modules: list<*Module>
-    stmts: list<*Stmt>
 }

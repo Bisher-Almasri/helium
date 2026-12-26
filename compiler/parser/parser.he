@@ -8,7 +8,6 @@ use "statements.he" { parse_stmt }
 use "../tokens/source.he" { Source }
 use "../tokens/token.he" { Spacing, Tok, Token, show_tok }
 use "../tree/declarations.he" { Gap, Module, Span }
-use "../tree/statements.he" { Stmt }
 use "../tree/types.he" { TypeParam }
 
 pub struct Parser {
@@ -25,9 +24,10 @@ pub struct Parser {
     type_params: list<*TypeParam> // of the declaration that we are in
 }
 
-// Adds everything in a file to `module`, and its statements to `stmts`.
-pub fn parse_file(source: *Source, module: *Module, stmts: list<*Stmt>, errors: Errors, is_main: bool) {
+// Adds everything in a file to `module`.
+pub fn parse_file(source: *Source, module: *Module, errors: Errors, is_main: bool) {
     module.source = source
+    let first = errors.items.len
     let p = new Parser {
         tokens: source.tokens, index: 0, bracket_depth: 0, module: module, start: 0, is_pub: false, errors: errors, is_lost: false
         type_params: []
@@ -58,10 +58,11 @@ pub fn parse_file(source: *Source, module: *Module, stmts: list<*Stmt>, errors: 
                 report(errors, peek(p, 0).loc, "a file that is loaded with `use` can only contain declarations, not statements")
                 has_stmts = true
             }
-            stmts.push(parse_stmt(p))
+            module.stmts.push(parse_stmt(p))
         }
         if (p.is_lost) { recover(p, start, 0) }
     }
+    if (errors.items.len > first) { source.has_syntax_errors = true }
 }
 
 // Finds a place to continue after a syntax error in the statement or declaration that started at the token
@@ -73,9 +74,9 @@ pub fn recover(p: *Parser, start: int, bracket_depth: int) {
     let i = start
     while (p.tokens[i].kind != Tok.EndOfFile) {
         let token = p.tokens[i]
-        if (i > start && i >= p.index) {
+        if (i > start) {
             if (starts_top_level(token)) { break }
-            if (depth == 0 && (token.newline_before || token.kind == Tok.CloseBrace)) { break }
+            if (i >= p.index && depth == 0 && (token.newline_before || token.kind == Tok.CloseBrace)) { break }
         }
         if (token.kind == Tok.OpenBrace) { depth += 1 }
         if (token.kind == Tok.CloseBrace && depth > 0) { depth -= 1 }

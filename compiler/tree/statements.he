@@ -8,6 +8,7 @@ use "types.he" { Type }
 
 pub struct Stmt {
     loc: Loc
+    end: int // in the text
     kind: StmtKind
 }
 
@@ -28,7 +29,8 @@ pub enum StmtKind {
 
 pub struct Scope {
     stmts: list<*Stmt>
-    end: int // where the `}` is in the text
+    start: int // where the braces are in the text
+    end: int
 }
 
 pub struct LetStmt {
@@ -67,4 +69,4 @@ pub struct MatchArm {
     variables: list<?*Variable> // one for each binding; null for `_`
 }
 
-pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, kind: kind }
+pub fn new_stmt(loc: Loc, kind: StmtKind) -> *Stmt = new Stmt { loc: loc, end: 0, kind: kind }

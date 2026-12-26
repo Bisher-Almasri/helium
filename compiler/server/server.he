@@ -1,0 +1,202 @@
+// `helium lsp`: a language server, which tells an editor what the compiler knows.
+//
+// It handles one message at a time. Reading and checking a program is fast enough to do it again after every change.
+
+use <std.io>
+use <std.json>
+use <std.map> { string_map }
+use <std.maybe> { Maybe }
+use <std.json> { Entry, Json }
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+use "protocol.he" { Input, entry, has_input, new_input, path_of, read_message, texts, write_message }
+use "reading.he" {
+    definition, diagnostics, find_symbols, formatting, highlights, hover, inlay_hints, links, outline, references
+    semantic_tokens, token_modifiers, token_types
+}
+use "workspace.he" { Document, Workspace, new_workspace }
+use "writing.he" { code_actions, completion, prepare_rename, rename, signature_help }
+
+struct Server {
+    workspace: *Workspace
+    check: string // when to look for errors: onType, onSave or off
+    is_shut_down: bool
+}
+
+const CHECK_DELAY = 200 // milliseconds without a message, so that this waits until someone stops typing
+
+// Runs until the editor says to stop. Returns the exit code.
+pub fn serve(library: string) -> int {
+    let server = new Server { workspace: new_workspace(library), check: "onType", is_shut_down: false }
+    let input = new_input()
+    while (true) {
+        if (has_changes(server) && !has_input(input, CHECK_DELAY)) { publish_errors(server) }
+        match (read_message(input)) {
+            Some(text) {
+                match (json.parse(text)) {
+                    Ok(message) {
+                        if (message.get("method").string_or("") == "exit") { -> int(!server.is_shut_down) }
+                        handle(server, message)
+                    }
+                    Failed(error) { io.eprintln("Error: " + error.message) }
+                }
+            }
+            None { -> 1 }
+        }
+    }
+    -> 1
+}
+
+fn has_changes(server: *Server) -> bool {
+    for (document in server.workspace.documents.values) {
+        if (document.is_changed) { -> true }
+    }
+    -> false
+}
+
+fn publish_errors(server: *Server) {
+    for (document in server.workspace.documents.values) {
+        if (!document.is_changed) { continue }
+        document.is_changed = false
+        if (server.check == "off") { publish(document.uri, Json.Array([])) } else {
+            publish(document.uri, diagnostics(server.workspace, server.workspace.analyze(document)))
+        }
+    }
+}
+
+fn publish(uri: string, errors: Json) {
+    notify("textDocument/publishDiagnostics", Json.Object([entry("uri", Json.String(uri)), entry("diagnostics", errors)]))
+}
+
+fn notify(method: string, params: Json) = write_message(Json.Object([
+    entry("jsonrpc", Json.String("2.0")), entry("method", Json.String(method)), entry("params", params)
+]))
+
+fn handle(server: *Server, message: Json) {
+    let method = message.get("method").string_or("")
+    let params = message.get("params")
+    if (!message.has("id")) {
+        handle_notification(server, method, params)
+        ->
+    }
+    if (method == "") { -> } // the answer to something that we never asked
+
+    let entries = [entry("jsonrpc", Json.String("2.0")), entry("id", message.get("id"))]
+    match (answer(server, method, params)) {
+        Ok(result) { entries.push(entry("result", result)) }
+        Failed(error) {
+            let code = -32803 // RequestFailed
+            if (error.message == "") { code = -32601 } // MethodNotFound
+            entries.push(entry("error", Json.Object([entry("code", Json.Int(code)), entry("message", Json.String(error.message))])))
+        }
+    }
+    write_message(Json.Object(entries))
+}
+
+fn handle_notification(server: *Server, method: string, params: Json) {
+    let workspace = server.workspace
+    let uri = params.get("textDocument").get("uri").string_or("")
+    match (method) {
+        "textDocument/didOpen" {
+            workspace.open(uri, params.get("textDocument").get("text").string_or(""))
+        }
+        "textDocument/didChange" {
+            // The last one has the whole text.
+            let changes = params.get("contentChanges").items()
+            if (changes.len == 0) { -> }
+            workspace.open(uri, changes[changes.len - 1].get("text").string_or(""))
+            // Files that use this one may have other errors now.
+            for (document in workspace.documents.values) { document.is_changed = server.check == "onType" }
+        }
+        "textDocument/didSave" { check_all(server) }
+        "textDocument/didClose" {
+            workspace.close(uri)
+            publish(uri, Json.Array([]))
+        }
+        "workspace/didChangeWatchedFiles" {
+            workspace.changed()
+            check_all(server)
+        }
+        "workspace/didChangeConfiguration" {
+            configure(server, params.get("settings").get("helium"))
+            check_all(server)
+        }
+        else {}
+    }
+}
+
+fn check_all(server: *Server) {
+    for (document in server.workspace.documents.values) { document.is_changed = true }
+}
+
+fn configure(server: *Server, settings: Json) {
+    server.check = settings.get("check").string_or(server.check)
+}
+
+// The answer to a request. An error without a message means that there is no such method.
+fn answer(server: *Server, method: string, params: Json) -> Result<Json, Error> {
+    let workspace = server.workspace
+    match (method) {
+        "initialize" {
+            for (folder in params.get("workspaceFolders").items()) {
+                workspace.folders.push(path_of(folder.get("uri").string_or("")))
+            }
+            let root = params.get("rootUri").string_or("")
+            if (workspace.folders.len == 0 && root != "") { workspace.folders.push(path_of(root)) }
+            configure(server, params.get("initializationOptions"))
+            -> Result.Ok(capabilities())
+        }
+        "shutdown" {
+            server.is_shut_down = true
+            -> Result.Ok(Json.Null)
+        }
+        "workspace/symbol" { -> Result.Ok(find_symbols(workspace, params)) }
+        else {}
+    }
+
+    // Everything else is about an open file.
+    if (!string.starts_with(method, "textDocument/")) { -> failed(ErrorKind.Other, "") }
+    let document = workspace.document(params.get("textDocument").get("uri").string_or(""))
+    if (!document) { -> failed(ErrorKind.Other, "this file isn't open") }
+    let analysis = workspace.analyze(document)
+    match (method) {
+        "textDocument/hover" { -> Result.Ok(hover(analysis, params)) }
+        "textDocument/definition" { -> Result.Ok(definition(workspace, analysis, params)) }
+        "textDocument/references" { -> Result.Ok(references(workspace, analysis, params)) }
+        "textDocument/documentHighlight" { -> Result.Ok(highlights(analysis, params)) }
+        "textDocument/documentSymbol" { -> Result.Ok(outline(analysis)) }
+        "textDocument/documentLink" { -> Result.Ok(links(workspace, analysis)) }
+        "textDocument/semanticTokens/full" { -> Result.Ok(semantic_tokens(analysis)) }
+        "textDocument/inlayHint" { -> Result.Ok(inlay_hints(analysis, params)) }
+        "textDocument/formatting" { -> Result.Ok(formatting(document, analysis)) }
+        "textDocument/completion" { -> Result.Ok(completion(analysis, params)) }
+        "textDocument/signatureHelp" { -> Result.Ok(signature_help(analysis, params)) }
+        "textDocument/prepareRename" { -> prepare_rename(workspace, analysis, params) }
+        "textDocument/rename" { -> rename(workspace, analysis, params) }
+        "textDocument/codeAction" { -> Result.Ok(code_actions(analysis, document.uri, params)) }
+        else { -> failed(ErrorKind.Other, "") }
+    }
+}
+
+fn capabilities() -> Json {
+    let yes = Json.Bool(true)
+    let legend = Json.Object([entry("tokenTypes", texts(token_types())), entry("tokenModifiers", texts(token_modifiers()))])
+    -> Json.Object([
+        entry("capabilities", Json.Object([
+            // Every change comes with the whole text.
+            entry("textDocumentSync", Json.Object([
+                entry("openClose", yes), entry("change", Json.Int(1)), entry("save", yes)
+            ])),
+            entry("hoverProvider", yes), entry("definitionProvider", yes), entry("referencesProvider", yes),
+            entry("documentHighlightProvider", yes), entry("documentSymbolProvider", yes),
+            entry("workspaceSymbolProvider", yes), entry("documentLinkProvider", Json.Object([])),
+            entry("semanticTokensProvider", Json.Object([entry("legend", legend), entry("full", yes)])),
+            entry("inlayHintProvider", yes), entry("documentFormattingProvider", yes),
+            entry("completionProvider", Json.Object([entry("triggerCharacters", texts(["."]))])),
+            entry("signatureHelpProvider", Json.Object([entry("triggerCharacters", texts(["(", ","]))])),
+            entry("renameProvider", Json.Object([entry("prepareProvider", yes)])),
+            entry("codeActionProvider", Json.Object([entry("codeActionKinds", texts(["quickfix"]))]))
+        ])),
+        entry("serverInfo", Json.Object([entry("name", Json.String("helium"))]))
+    ])
+}

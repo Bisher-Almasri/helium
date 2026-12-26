@@ -25,6 +25,7 @@ struct Tokenizer {
 
 // Skips anything it can't read. The result always ends with an EndOfFile token.
 pub fn tokenize(text: string, file: string, errors: Errors) -> *Source {
+    let first = errors.items.len
     let start = Loc { file: file, line: 1, col: 1 }
     let t = new Tokenizer {
         text: text
@@ -45,7 +46,10 @@ pub fn tokenize(text: string, file: string, errors: Errors) -> *Source {
     while (start_token(t)) { read_token(t) }
     if (t.unterminated) { t.start = *t.unterminated }
     add_token(t, Tok.EndOfFile, "")
-    -> new Source { file: file, text: text, tokens: t.tokens, comments: t.comments, lines: line_starts(text) }
+    -> new Source {
+        file: file, text: text, tokens: t.tokens, comments: t.comments, lines: line_starts(text)
+        has_syntax_errors: errors.items.len > first
+    }
 }
 
 // Goes to the start of the next token. Returns whether there is one.

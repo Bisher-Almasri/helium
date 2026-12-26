@@ -16,22 +16,22 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 12 | Memory | **done**: a program can run for a day without growing |
 | 13 | Pointers that are never null | **done**: the compiler has no null pointer left that it doesn't expect |
 | 14 | Floats and closures | **done**: the n-body benchmark and a sort by captured key both work |
-| 15 | Tools | the editor, formatter and compiler share one parser |
+| 15 | Tools | **done**: the editor, formatter and compiler share one parser |
 | 16 | 1.0 | the language is written down, and stays compatible |
 
 Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 13 to 15 can trade places.
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 232 tests
+Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 235 tests
 pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| The extension has its own parser and checker | modules, floats and closures all had to be written twice | 15 |
-| There is no way to run tests from Helium | the ones of Helium itself are run by a Python script | 15 |
+| Nothing but the compiler says what is right | the README leaves out most corner cases | 16 |
+| Installing takes a clone and a build | there is no download of a compiler that is ready to run | 16 |
 
 ## Milestone 7: One compiler
 
@@ -165,11 +165,15 @@ with `--release`.
 The VS Code extension has its own copy of the tokenizer, parser and checker in `analyzer.js`. That is the same
 problem as the two compilers, so solve it the same way.
 
-- [ ] `helium fmt`, with no options
-- [ ] `helium test`, which runs `test "name" { ... }` blocks
-- [ ] `helium lsp`, a language server. It needs the error recovery from milestone 8. Then delete `analyzer.js`
-- [ ] Debug information, so that `lldb` shows Helium lines and variables
-- [ ] `helium doc`, which makes pages from the comments in `std/`
+- [x] `helium fmt`, with no options
+- [x] `helium test`, which runs `test "name" { ... }` blocks
+- [x] `helium lsp`, a language server. It needs the error recovery from milestone 8. Then delete `analyzer.js`
+- [x] Debug information, so that `lldb` shows Helium lines and variables
+- [x] `helium doc`, which makes pages from the comments in `std/`
+
+*Result:* the extension only passes questions on to `helium lsp`, which uses the compiler's own tokenizer, parser and
+checker. It checks all of the compiler in a quarter of a second. `std/` and `compiler/` can have `test` blocks once the seed is a
+release that knows them.
 
 ## Milestone 16: 1.0
 

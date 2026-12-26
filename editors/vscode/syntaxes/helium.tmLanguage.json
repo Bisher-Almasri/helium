@@ -29,6 +29,9 @@
           "include": "#type-declaration"
         },
         {
+          "include": "#test"
+        },
+        {
           "include": "#let"
         },
         {
@@ -316,6 +319,14 @@
         },
         "2": {
           "name": "entity.name.type.$1.helium"
+        }
+      }
+    },
+    "test": {
+      "match": "^(test)(?=\\s+\")",
+      "captures": {
+        "1": {
+          "name": "storage.type.test.helium"
         }
       }
     },

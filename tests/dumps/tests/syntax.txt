@@ -1,0 +1,38 @@
+=== tokens
+syntax.he:5:1 `{` newline
+syntax.he:5:3 identifier "test"
+syntax.he:5:8 string literal "inside"
+syntax.he:5:17 `{`
+syntax.he:5:18 `}`
+syntax.he:5:20 `}`
+syntax.he:6:1 identifier "test" newline
+syntax.he:6:6 string literal "a "
+syntax.he:6:10 int literal "1"
+syntax.he:6:11 `}` in a string
+syntax.he:6:14 `{`
+syntax.he:6:15 `}`
+syntax.he:7:1 identifier "test" newline
+syntax.he:7:6 string literal "b"
+syntax.he:7:10 `=`
+syntax.he:7:12 int literal "1"
+syntax.he:8:1 end of file newline
+=== tree
+syntax.he:5:3: error: tests can only be declared at the top level
+  5 | { test "inside" {} }
+    |   ^
+syntax.he:6:6: error: expected a name without values in it, found string literal
+  6 | test "a {1}" {}
+    |      ^
+syntax.he:7:10: error: expected `{`, found `=`
+  7 | test "b" = 1
+    |          ^
+=== types
+syntax.he:5:3: error: tests can only be declared at the top level
+  5 | { test "inside" {} }
+    |   ^
+syntax.he:6:6: error: expected a name without values in it, found string literal
+  6 | test "a {1}" {}
+    |      ^
+syntax.he:7:10: error: expected `{`, found `=`
+  7 | test "b" = 1
+    |          ^

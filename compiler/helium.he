@@ -3,16 +3,19 @@
 use <std.format>
 use <std.fs>
 use <std.io>
+use <std.map> { string_set }
 use <std.os>
 use <std.path> as paths
 use <std.string>
 use "checker/checker.he" { check_program }
+use "doc.he" { Page, write_docs }
 use "dump.he" { dump_program, dump_tokens }
 use "format.he" { format_source, parse_text }
-use "errors.he" { Errors, add_source, new_errors, show_errors, stop_if_errors }
+use "errors.he" { Errors, add_source, internal_error, new_errors, show_errors, stop_if_errors }
 use "generator/generator.he" { Main, Settings, generate }
 use "tree/declarations.he" { Program }
-use "loader.he" { load_program }
+use "loader.he" { full_path_of, library_dir, load_program }
+use "server/server.he" { serve }
 use "tokens/tokenizer.he" { tokenize }
 
 fn usage() -> string = "Usage:
@@ -23,6 +26,8 @@ fn usage() -> string = "Usage:
   helium check <file.he>                                only look for errors
   helium test <files or directories>                    run the tests that are in them
   helium fmt <files or directories>                     fix indentation and spaces
+  helium doc [-o <directory>] <files or directories>    make pages from the comments in them, in `docs` if left out
+  helium lsp                                            tell an editor about code, through stdin and stdout
   helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
 
 `helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
@@ -30,9 +35,9 @@ longer to build, and errors don't show how it got there. With `--debug`, debugge
 and variables."
 
 struct Options {
-    command: string // run, build, check, test, fmt or dump
+    command: string // run, build, check, test, fmt, doc, lsp or dump
     path: string
-    paths: list<string> // to format or test
+    paths: list<string> // to format, test or describe
     output: string  // the name of the program to build, or empty to name it after the file
     release: bool
     debug: bool
@@ -59,9 +64,11 @@ fn parse_options(words: list<string>) -> Options {
             println(usage())
             exit(0)
         }
-        if (first == "run" || first == "build" || first == "check" || first == "fmt" || first == "test") {
+        if (first == "run" || first == "build" || first == "check" || first == "fmt" || first == "test" || first == "doc") {
             options.command = first
             i = 2
+        } elif (first == "lsp" && words.len == 2) {
+            exit(serve(library_dir()))
         } elif (first == "--dump" && words.len > 2) {
             options.command = "dump"
             options.stage = words[2]
@@ -73,6 +80,7 @@ fn parse_options(words: list<string>) -> Options {
     }
 
     let is_build = options.command == "build"
+    let takes_many = options.command == "fmt" || options.command == "test" || options.command == "doc"
     while (i < words.len) {
         let word = words[i]
         if (word == "--release" && (is_build || options.command == "run")) {
@@ -81,12 +89,12 @@ fn parse_options(words: list<string>) -> Options {
             options.debug = true
         } elif (word == "--emit-ir" && is_build) {
             options.emit_ir = true
-        } elif (word == "-o" && is_build && i + 1 < words.len) {
+        } elif (word == "-o" && (is_build || options.command == "doc") && i + 1 < words.len) {
             i += 1
             options.output = words[i]
         } elif (word.len > 1 && word[0] == '-') {
             fail_usage("unknown option `" + word + "`")
-        } elif (options.command == "fmt" || options.command == "test") {
+        } elif (takes_many) {
             options.path = word
             options.paths.push(word)
         } elif (options.path != "") {
@@ -287,6 +295,40 @@ fn dump(path: string, stage: string) {
     print(dump_program(program, stage == "types"))
 }
 
+// Makes a page for each file. Returns the exit code.
+fn write_pages(options: Options) -> int {
+    let library = paths.join(library_dir(), "std")
+    let pages: list<Page> = []
+    let names = string_set()
+    for (file in find_files(options.paths)) {
+        let errors = new_errors()
+        let text = ""
+        match (io.read_file(file)) {
+            Ok(found) { text = found }
+            Failed(error) {
+                io.eprintln("Error: " + error.message)
+                -> 1
+            }
+        }
+        add_source(errors, file, text)
+        let module = parse_text(text, file, errors)
+        stop_if_errors(errors)
+
+        let name = paths.stem(file)
+        while (!names.add(name)) { name += "_" }
+        let title = paths.base_name(file)
+        if (full_path_of(paths.dir_name(file)) == full_path_of(library)) { title = "<std.{paths.stem(file)}>" }
+        pages.push(Page { module: module, title: title, name: name })
+    }
+    let dir = options.output
+    if (dir == "") { dir = "docs" }
+    match (write_docs(pages, dir)) {
+        Ok(_) { -> 0 }
+        Failed(error) { io.eprintln("Error: " + error.message) }
+    }
+    -> 1
+}
+
 // Formats files, and all that are in directories. Returns the exit code.
 fn format_files(names: list<string>) -> int {
     let code = 0
@@ -307,7 +349,11 @@ fn format_file(path: string) -> bool {
                 show_errors(errors)
                 -> false
             }
-            let result = format_source(module.source)
+            let result = ""
+            match (format_source(module.source)) {
+                Some(formatted) { result = formatted }
+                None { internal_error("the formatter would change what `{path}` means") }
+            }
             if (result == text) { -> true }
             match (io.write_file(path, result)) {
                 Ok(_) {
@@ -324,6 +370,7 @@ fn format_file(path: string) -> bool {
 
 let options = parse_options(os.args())
 if (options.command == "fmt") { exit(format_files(options.paths)) }
+if (options.command == "doc") { exit(write_pages(options)) }
 if (options.command == "test") { exit(run_tests(options)) }
 if (!fs.is_file(options.path)) {
     io.eprintln("Error: can't open the file " + options.path)

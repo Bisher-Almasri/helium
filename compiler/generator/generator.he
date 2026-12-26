@@ -140,7 +140,7 @@ pub fn generate(program: *Program, errors: Errors, settings: Settings) -> string
     emit(g, "%argc.int = sext i32 %argc to i64")
     emit(g, "store i64 %argc.int, ptr @helium.argc")
     emit(g, "store ptr %argv, ptr @helium.argv")
-    if (settings.main == Main.Tests) { gen_test_call(g, main_module.tests) } else { gen_stmts(g, program.stmts) }
+    if (settings.main == Main.Tests) { gen_test_call(g, main_module.tests) } else { gen_stmts(g, main_module.stmts) }
     if (!g.is_ended) { end_block(g, "ret i32 0") }
     finish_function(g, "define i32 @main(i32 %argc, ptr %argv)")
 
