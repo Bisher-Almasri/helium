@@ -2,6 +2,7 @@
   "name": "helium-lang",
   "displayName": "Helium",
   "description": "Language support for Helium: highlighting, errors from the compiler, completion, hover, navigation, rename, formatting, and running files.",
+  "license": "CC-BY-NC-4.0",
   "version": "0.1.0",
   "publisher": "bisher-almasri",
   "private": true,

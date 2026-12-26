@@ -50,7 +50,7 @@ feature in the compiler: add it, release, then use it.
 - [x] Turn what `compare.py` checks into expected dumps in `tests/`, so that they outlive the C++ compiler
 - [x] Delete `src/` and `CMakeLists.txt`, and make `helium` the only name (the extension looks for `hlc`)
 - [x] Find `std/` relative to the compiler, not from the directory it was built in
-- [ ] Add a license. Without one, nobody else may use the code
+- [x] Add a license: CC BY-NC 4.0
 - [x] Delete `test.asm`, which is left over from the assembly version
 - [x] Release 0.1
 

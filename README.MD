@@ -356,3 +356,8 @@ The rest:
 
 - `std/` is the standard library, written in Helium
 - `editors/vscode/` is the extension for VS Code
+
+## License
+
+Helium is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): you may share and change
+it if you give credit, but not for commercial purposes. See [`LICENSE`](LICENSE) for the exact terms.
