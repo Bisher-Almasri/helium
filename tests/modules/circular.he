@@ -1,0 +1,2 @@
+//! error: lib/circular.he:4:12: `Left` contains itself, so it would be infinitely large, through `Right` at lib/circular_back.he:4:12; use a pointer (`*Left`)
+use "lib/circular.he"

@@ -1,0 +1,15 @@
+//! out: saved
+//! out: saved
+//! out: saved
+//! warning: 13:1: this ignores an error; pass it on with `?`, look at it with `match`, or write `let _ = ...`
+
+use "lib/result.he" { Result }
+
+fn save() -> Result<bool, string> {
+    println("saved")
+    -> Result.Ok(true)
+}
+
+save()
+let _ = save()
+save()?

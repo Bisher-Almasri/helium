@@ -1,0 +1,3 @@
+use "circular_const_back.he"
+
+pub const A = 1 + circular_const_back.B

@@ -1,0 +1,93 @@
+=== tokens
+overflow_const.he:6:1 `const` newline
+overflow_const.he:6:7 identifier "A"
+overflow_const.he:6:9 `=`
+overflow_const.he:6:11 identifier "MAX"
+overflow_const.he:6:16 `+`
+overflow_const.he:6:18 int literal "1"
+overflow_const.he:7:1 `const` newline
+overflow_const.he:7:7 identifier "B"
+overflow_const.he:7:9 `=`
+overflow_const.he:7:11 identifier "MIN"
+overflow_const.he:7:16 `-`
+overflow_const.he:7:18 int literal "1"
+overflow_const.he:8:1 `const` newline
+overflow_const.he:8:7 identifier "C"
+overflow_const.he:8:9 `=`
+overflow_const.he:8:11 identifier "MIN"
+overflow_const.he:8:16 `*`
+overflow_const.he:8:18 `-`
+overflow_const.he:8:19 int literal "1"
+overflow_const.he:9:1 `const` newline
+overflow_const.he:9:7 identifier "D"
+overflow_const.he:9:9 `=`
+overflow_const.he:9:11 identifier "MIN"
+overflow_const.he:9:16 `/`
+overflow_const.he:9:18 `-`
+overflow_const.he:9:19 int literal "1"
+overflow_const.he:10:1 `const` newline
+overflow_const.he:10:7 identifier "E"
+overflow_const.he:10:9 `=`
+overflow_const.he:10:11 `-`
+overflow_const.he:10:12 identifier "MIN"
+overflow_const.he:11:1 `const` newline
+overflow_const.he:11:7 identifier "F"
+overflow_const.he:11:9 `=`
+overflow_const.he:11:11 identifier "MIN"
+overflow_const.he:11:15 `%`
+overflow_const.he:11:17 `-`
+overflow_const.he:11:18 int literal "1"
+overflow_const.he:12:1 `const` newline
+overflow_const.he:12:7 identifier "MAX"
+overflow_const.he:12:11 `=`
+overflow_const.he:12:13 int literal "9223372036854775807"
+overflow_const.he:13:1 `const` newline
+overflow_const.he:13:7 identifier "MIN"
+overflow_const.he:13:11 `=`
+overflow_const.he:13:13 `-`
+overflow_const.he:13:14 int literal "9223372036854775808"
+overflow_const.he:14:1 end of file newline
+=== tree
+overflow_const.he:6:7 const A: auto
+  overflow_const.he:6:11 binary `+` at overflow_const.he:6:16
+    overflow_const.he:6:11 name MAX
+    overflow_const.he:6:18 int 1
+overflow_const.he:7:7 const B: auto
+  overflow_const.he:7:11 binary `-` at overflow_const.he:7:16
+    overflow_const.he:7:11 name MIN
+    overflow_const.he:7:18 int 1
+overflow_const.he:8:7 const C: auto
+  overflow_const.he:8:11 binary `*` at overflow_const.he:8:16
+    overflow_const.he:8:11 name MIN
+    overflow_const.he:8:18 int -1
+overflow_const.he:9:7 const D: auto
+  overflow_const.he:9:11 binary `/` at overflow_const.he:9:16
+    overflow_const.he:9:11 name MIN
+    overflow_const.he:9:18 int -1
+overflow_const.he:10:7 const E: auto
+  overflow_const.he:10:11 unary `-`
+    overflow_const.he:10:12 name MIN
+overflow_const.he:11:7 const F: auto
+  overflow_const.he:11:11 binary `%` at overflow_const.he:11:15
+    overflow_const.he:11:11 name MIN
+    overflow_const.he:11:17 int -1
+overflow_const.he:12:7 const MAX: auto
+  overflow_const.he:12:13 int 9223372036854775807
+overflow_const.he:13:7 const MIN: auto
+  overflow_const.he:13:13 int -9223372036854775808
+=== types
+overflow_const.he:6:16: error: the result of `+` doesn't fit in an int
+  6 | const A = MAX  + 1
+    |                ^
+overflow_const.he:7:16: error: the result of `-` doesn't fit in an int
+  7 | const B = MIN  - 1
+    |                ^
+overflow_const.he:8:16: error: the result of `*` doesn't fit in an int
+  8 | const C = MIN  * -1
+    |                ^
+overflow_const.he:9:16: error: the result of `/` doesn't fit in an int
+  9 | const D = MIN  / -1
+    |                ^
+overflow_const.he:10:11: error: the result of `-` doesn't fit in an int
+  10 | const E = -MIN
+     |           ^

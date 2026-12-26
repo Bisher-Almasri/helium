@@ -1,15 +1,20 @@
 // Checks fields and calls, including enum variants and methods, which look like both.
 
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
-use "expressions.he"
-use "generics.he"
-use "names.he"
+use "checker.he" { Checker, fail }
+use "expressions.he" { check_expecting, check_expr, show_count }
+use "generics.he" { generic_function, infer, new_bindings, unify }
+use "names.he" { find_enum, find_variable, resolve_module }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { EnumDecl, Function, Module, StructDecl, Variant, field_types }
+use "../tree/expressions.he" { CallExpr, CallKind, Expr, FieldExpr, FieldKind, NameExpr }
+use "../tree/types.he" {
+    Type, TypeKind, bindings_of, is_unknown, new_type, new_type_of, no_bindings, show_type, substitute,
+    type_of_param
+}
 
 // Or null
-fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
+pub fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
     for (variant in decl.variants) {
         if (variant.name.value == name.value) { -> variant }
     }
@@ -17,18 +22,19 @@ fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
 }
 
 // If an expression is just the name of an enum, returns that enum, and null otherwise.
-fn enum_named_by(c: *Checker, expr: *Expr) -> *EnumDecl {
+pub fn enum_named_by(c: *Checker, expr: *Expr) -> *EnumDecl {
+    resolve_module(c, expr)
     match (expr.kind) {
         Name(node) {
-            if (find_variable(c, node.name)) { -> null }
-            -> find_enum(c, node.name)
+            if (!node.module && find_variable(c, node.name)) { -> null }
+            -> find_enum(c, node.module, node.name)
         }
         else { -> null }
     }
 }
 
 // base.name, when it isn't called
-fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, expected: *Type) -> *Type {
+pub fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, expected: *Type) -> *Type {
     let decl = enum_named_by(c, node.base)
     if (decl) {
         let variant = find_variant(decl, node.name)
@@ -66,25 +72,41 @@ fn check_member(c: *Checker, node: *FieldExpr, base: *Type) -> *Type {
             }
         }
     }
-    if (find_method(c, target, name)) {
+    if (find_method(target, name)) {
         -> fail(c, node.name.loc, "`{name}` is a method, which has to be called: `{name}(...)`")
     }
-    -> fail(c, node.name.loc, "{show_type(base)} has no field `{name}`")
+    -> fail(c, node.name.loc, "{show_type(base)} has no field `{name}`{variable_hint(c, node.base)}")
 }
 
 // What a pointer points to, or the type itself if it isn't one. Fields and methods work through pointers.
-fn pointee(type: *Type) -> *Type {
+pub fn pointee(type: *Type) -> *Type {
     if (type.kind == TypeKind.Pointer) { -> type.elem }
     -> type
 }
 
-// Or null
-fn find_method(c: *Checker, type: *Type, name: string) -> *Function {
-    if (type.kind != TypeKind.Struct && type.kind != TypeKind.Enum) { -> null }
-    -> find_function(c, type.name + "." + name)
+// Or null. It may be private.
+fn find_method(type: *Type, name: string) -> *Function {
+    let module: *Module = null
+    if (type.kind == TypeKind.Struct) { module = type.struct_decl.module }
+    if (type.kind == TypeKind.Enum) { module = type.enum_decl.module }
+    if (!module) { -> null }
+    -> module.names.functions.get_or(type.name + "." + name, null)
 }
 
-fn fail_no_variant(c: *Checker, decl: *EnumDecl, name: Token) -> *Type =
+// The end of an error about a field of a variable that has the same name as a file
+fn variable_hint(c: *Checker, base: *Expr) -> string {
+    match (base.kind) {
+        Name(node) {
+            if (node.variable && c.module.names.modules.has(node.name)) {
+                -> "; `{node.name}` is a variable here, not the file"
+            }
+        }
+        else {}
+    }
+    -> ""
+}
+
+pub fn fail_no_variant(c: *Checker, decl: *EnumDecl, name: Token) -> *Type =
     fail(c, name.loc, "`{decl.name.value}` has no variant `{name.value}`")
 
 // A variant with values for all of its fields, or for none. Returns the type of the enum.
@@ -99,7 +121,7 @@ fn check_variant(
 }
 
 // The type that a declaration makes, with its own type parameters as arguments
-fn type_of_enum(decl: *EnumDecl) -> *Type {
+pub fn type_of_enum(decl: *EnumDecl) -> *Type {
     let type = new_type(TypeKind.Enum)
     type.name = decl.name.value
     type.enum_decl = decl
@@ -107,7 +129,7 @@ fn type_of_enum(decl: *EnumDecl) -> *Type {
     -> type
 }
 
-fn type_of_struct(decl: *StructDecl) -> *Type {
+pub fn type_of_struct(decl: *StructDecl) -> *Type {
     let type = new_type(TypeKind.Struct)
     type.name = decl.name.value
     type.struct_decl = decl
@@ -115,11 +137,12 @@ fn type_of_struct(decl: *StructDecl) -> *Type {
     -> type
 }
 
-fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: *Type) -> *Type {
+pub fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: *Type) -> *Type {
     let callee = node.callee
+    resolve_module(c, callee)
     match (callee.kind) {
         Name(name) {
-            let function = generic_function(c, name.name)
+            let function = generic_function(c, name)
             if (function) { -> check_generic_call(c, loc, node, name, function, expected) }
             check_expr(c, callee, null)
         }
@@ -139,7 +162,7 @@ fn check_call(c: *Checker, loc: Loc, node: *CallExpr, expected: *Type) -> *Type 
                 check_args(c, loc, node.args, [])
                 -> base.elem
             }
-            let method = find_method(c, pointee(base), name)
+            let method = find_method(pointee(base), name)
             if (method) { -> check_method_call(c, loc, node, field, method, base, expected) }
             callee.type = check_member(c, field, base)
         }
@@ -191,6 +214,10 @@ fn check_generic_call(
 fn check_method_call(
     c: *Checker, loc: Loc, node: *CallExpr, field: *FieldExpr, method: *Function, base: *Type, expected: *Type
 ) -> *Type {
+    if (!method.is_pub && method.module != c.module) {
+        fail(c, field.name.loc, "`{field.name.value}` is private; to use it here, declare it with `pub`")
+        -> check_unknown_args(c, node.args)
+    }
     let type = method.type
     // An error was already reported for a method without `self`.
     if (type.params.len == 0) { -> check_unknown_args(c, node.args) }
@@ -219,12 +246,12 @@ fn check_method_call(
 }
 
 // Finds the errors in the arguments of a call that has an error itself.
-fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
+pub fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
     for (arg in args) { check_expr(c, arg, new_type(TypeKind.Unknown)) }
     -> new_type(TypeKind.Unknown)
 }
 
-fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
+pub fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
     if (!check_arg_count(c, loc, args, types.len)) { -> }
     for (i, arg in args) { check_expecting(c, arg, types[i]) }
 }

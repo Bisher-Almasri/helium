@@ -1,0 +1,3 @@
+use "circular_const.he"
+
+pub const B = circular_const.A * 2

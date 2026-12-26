@@ -1,0 +1,12 @@
+//! out: before
+//! err: program.he:8:11: runtime error: the result of `/` doesn't fit in an int
+//! err:   called from program.he:12:1
+//! exit: 1
+
+fn test() {
+    let x = -9223372036854775808
+println(x / -1)
+    println(x)
+}
+println("before")
+test()

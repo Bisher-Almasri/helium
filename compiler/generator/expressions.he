@@ -2,20 +2,25 @@
 // constant. It is empty for expressions of type void.
 
 use <std.string>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "builtins.he"
-use "checks.he"
-use "functions.he"
-use "generator.he"
-use "instructions.he"
-use "memory.he"
-use "operators.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { Loc, internal_error, show_loc }
+use "builtins.he" { gen_exit, gen_print }
+use "checks.he" { check, check_index, check_not_null }
+use "functions.he" { declare_c, gen_leave, use_function }
+use "generator.he" { Generator }
+use "instructions.he" {
+    allocate, branch, emit, emit_value, extract, field_address, item_address, load, new_label,
+    start_block, store
+}
+use "memory.he" { gen_alloc, gen_copy, gen_pop, gen_push }
+use "operators.he" { gen_binary, gen_checked, gen_condition }
+use "strings.he" { gen_concat, gen_constant, gen_string, make_string }
+use "types.he" { concrete, fields_type, is_plain, llvm_type, size_of, string_type }
+use "../tokens/token.he" { Tok }
+use "../tree/declarations.he" { Function, Variant, field_types }
+use "../tree/expressions.he" { CallExpr, Expr, FieldExpr, is_addressable }
+use "../tree/types.he" { Type, TypeKind, bindings_of }
 
-fn gen_expr(g: *Generator, expr: *Expr) -> string {
+pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Int(value) { -> string(value) }
         Byte(value) { -> string(int(value)) }
@@ -54,10 +59,10 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
         }
         Cast(type, args) { -> gen_cast(g, type, args) }
         List(items) {
-            let list_value = gen_alloc(g, size_of("%helium.list"))
+            let list_value = gen_alloc(g, size_of("%helium.list"), false)
             store(g, "%helium.list", "zeroinitializer", list_value)
             for (item in items) {
-                gen_push(g, list_value, llvm_type(g, item.type), gen_expr(g, item))
+                gen_push(g, list_value, item.type, gen_expr(g, item))
             }
             -> list_value
         }
@@ -73,21 +78,22 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
         New(value) {
             let type = llvm_type(g, value.type)
             let result = gen_expr(g, value)
-            let pointer = gen_alloc(g, size_of(type))
+            let pointer = gen_alloc(g, size_of(type), is_plain(g, value.type))
             store(g, type, result, pointer)
             -> pointer
         }
+        Try(value, _) { -> gen_try(g, value) }
         Unary(op, operand) {
             if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
             if (op == Tok.Star) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
-            -> emit_value(g, "sub i64 0, " + gen_expr(g, operand))
+            -> gen_checked(g, "ssub", "-", expr.loc, "0", gen_expr(g, operand))
         }
         Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
     }
 }
 
 // Where the value of an expression is stored. It has to be one that is_addressable accepts.
-fn gen_address(g: *Generator, expr: *Expr) -> string {
+pub fn gen_address(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Name(node) { -> node.variable.slot }
         Unary(_, operand) {
@@ -174,7 +180,7 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     match (node.kind) {
         Function {
             let callee = gen_expr(g, node.callee)
-            -> gen_function_call(g, callee, node.callee.type, gen_args(g, node.args))
+            -> gen_function_call(g, expr.loc, callee, node.callee.type, gen_args(g, node.args))
         }
         else {}
     }
@@ -191,13 +197,13 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
                     let values = [gen_self(g, field, function)]
                     for (arg in node.args) { values.push(gen_expr(g, arg)) }
                     let callee = use_function(g, function, node.type_args)
-                    -> gen_function_call(g, callee, node.callee.type, values)
+                    -> gen_function_call(g, field.name.loc, callee, node.callee.type, values)
                 }
                 else {}
             }
             let list_value = gen_expr(g, field.base)
             if (node.args.len == 1) {
-                gen_push(g, list_value, llvm_type(g, node.args[0].type), gen_expr(g, node.args[0]))
+                gen_push(g, list_value, node.args[0].type, gen_expr(g, node.args[0]))
                 -> ""
             }
             -> gen_pop(g, list_value, llvm_type(g, expr.type), field.name.loc)
@@ -229,13 +235,63 @@ fn gen_self(g: *Generator, field: *FieldExpr, method: *Function) -> string {
     -> load(g, llvm_type(g, base.type.elem), value)
 }
 
+// value?, which is the value of an `Ok`. A `Failed` makes the function return.
+fn gen_try(g: *Generator, expr: *Expr) -> string {
+    let type = concrete(g, expr.type)
+    let ok = type.enum_decl.variants[0]
+    let failed = type.enum_decl.variants[1]
+    let memory = allocate(g, llvm_type(g, type))
+    let value = gen_expr(g, expr)
+    store(g, llvm_type(g, type), value, memory)
+    let is_ok = emit_value(g, "icmp eq i64 " + extract(g, llvm_type(g, type), value, 0) + ", 0")
+    let ok_label = new_label(g, "try.ok")
+    let failed_label = new_label(g, "try.failed")
+    branch(g, is_ok, ok_label, failed_label)
+
+    start_block(g, failed_label)
+    let error = load_variant_value(g, type, failed, memory)
+    if (g.function) {
+        let ret = concrete(g, g.function.type.ret)
+        gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, ret.enum_decl.variants[1], [error]))
+    } else {
+        // The checker made sure that it is a string, or a struct with a message.
+        let error_type = concrete(g, field_types(failed.fields, bindings_of(type))[0])
+        if (error_type.kind == TypeKind.Struct) {
+            for (i, field in error_type.struct_decl.fields) {
+                if (field.name.value == "message") {
+                    error = extract(g, llvm_type(g, error_type), error, i)
+                    break
+                }
+            }
+        }
+        declare_c(g, "dprintf", "i32", "i32, ptr, ...")
+        let length = emit_value(g, "trunc i64 " + extract(g, string_type(), error, 1) + " to i32")
+        let text = ", i32 " + length + ", ptr " + extract(g, string_type(), error, 0)
+        emit(g, "call i32 (i32, ptr, ...) @dprintf(i32 2, ptr " + gen_constant(g, "error: %.*s\n") + text + ")")
+        gen_exit(g, "1")
+    }
+
+    start_block(g, ok_label)
+    -> load_variant_value(g, type, ok, memory)
+}
+
+// The first value of a variant
+fn load_variant_value(g: *Generator, type: *Type, variant: *Variant, address: string) -> string {
+    let types = field_types(variant.fields, bindings_of(type))
+    let values = field_address(g, llvm_type(g, type), address, 1)
+    -> load(g, llvm_type(g, types[0]), field_address(g, fields_type(g, types), values, 0))
+}
+
 // `type` is that of the function.
-fn gen_function_call(g: *Generator, callee: string, type: *Type, values: list<string>) -> string {
+fn gen_function_call(g: *Generator, loc: Loc, callee: string, type: *Type, values: list<string>) -> string {
     let args: list<string> = []
     for (i, value in values) {
         args.push(llvm_type(g, type.params[i]) + " " + value)
     }
-    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + join(args, ", ") + ")"
+    if (g.has_traces) {
+        store(g, "ptr", gen_constant(g, show_loc(loc)), field_address(g, "%helium.frame", g.frame, 2))
+    }
+    let call = "call " + llvm_type(g, type.ret) + " " + callee + "(" + string.join(args, ", ") + ")"
     if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
     emit(g, call)
     -> ""
@@ -286,7 +342,7 @@ fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
         -> emit_value(g, "select i1 " + value + ", " + choices)
     }
     if (from == TypeKind.Byte) {
-        let data = gen_alloc(g, "1")
+        let data = gen_alloc(g, "1", true)
         store(g, "i8", value, data)
         -> make_string(g, data, "1")
     }
@@ -294,13 +350,13 @@ fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
         // Copy the bytes, since the list can still change.
         let header = load(g, "%helium.list", value)
         let length = extract(g, "%helium.list", header, 1)
-        let data = gen_alloc(g, length)
+        let data = gen_alloc(g, length, true)
         gen_copy(g, data, extract(g, "%helium.list", header, 0), length)
         -> make_string(g, data, length)
     }
 
     let max_size = "21" // "-9223372036854775808" and a '\0'
-    let data = gen_alloc(g, max_size)
+    let data = gen_alloc(g, max_size, true)
     declare_c(g, "snprintf", "i32", "ptr, i64, ptr, ...")
     let snprintf_args = "ptr " + data + ", i64 " + max_size + ", ptr " + gen_constant(g, "%lld") + ", i64 " + value
     let length = emit_value(g, "call i32 (ptr, i64, ptr, ...) @snprintf(" + snprintf_args + ")")

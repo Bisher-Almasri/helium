@@ -1,7 +1,10 @@
 //! out: fine
 //! err: panic: expected "b", got "a"
+//! err:   called from std/assert.he:32:9, in `assert_string`
+//! err:   called from program.he:13:1
 //! exit: 1
-use <std.assert>
+
+use <std.assert> { assert, assert_bool, assert_int, assert_string }
 assert(true, "not shown")
 assert_int(1 + 1, 2)
 assert_bool(1 > 2, false)

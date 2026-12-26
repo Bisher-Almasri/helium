@@ -1,18 +1,21 @@
 // Checks statements. These functions return whether execution can continue past the end of the statement.
 
-use <std.map>
+use <std.map> { string_set }
 use <std.string>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "calls.he"
-use "checker.he"
-use "constants.he"
-use "expressions.he"
-use "names.he"
-use "operators.he"
+use "calls.he" { fail_no_variant, find_variant }
+use "checker.he" { Checker, fail }
+use "constants.he" { evaluate, show_constant }
+use "expressions.he" { check_condition, check_expecting, check_expr, expect_type, result_types, show_count }
+use "names.he" { declare, find_const, find_function, find_variable, pop_scope, push_scope, resolve_module }
+use "operators.he" { is_number, operator_type }
+use "../errors.he" { Loc, warn }
+use "../tokens/token.he" { Tok, Token, tok_text }
+use "../tree/declarations.he" { field_types }
+use "../tree/expressions.he" { Expr, Variable, is_addressable, new_name }
+use "../tree/statements.he" { ForStmt, MatchArm, MatchStmt, Scope, Stmt }
+use "../tree/types.he" { Type, TypeKind, bindings_of, is_unknown, new_type, same_type, show_type }
 
-fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
+pub fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
     let falls_through = true
     for (stmt in stmts) {
         if (!check_stmt(c, stmt)) { falls_through = false }
@@ -38,7 +41,7 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             } elif (type.kind == TypeKind.Void) {
                 type = fail(c, node.value.loc, "this has no value to store")
             }
-            node.variable = declare(c, node.name, type)
+            node.variable = declare_unless_ignored(c, node.name, type)
             -> true
         }
         Assign(target, value) {
@@ -57,10 +60,15 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             -> true
         }
         Expression(expr) {
-            if (is_unknown(check_expr(c, expr, null))) { -> true }
+            let type = check_expr(c, expr, null)
+            if (is_unknown(type)) { -> true }
+            if (result_types(type).len > 0) {
+                warn(c.errors, stmt.loc, "this ignores an error; pass it on with `?`, look at it with `match`, or write `let _ = ...`")
+            }
             match (expr.kind) {
                 Builtin(function, _) { -> function != Tok.Exit }
                 Call(_) { -> true }
+                Try(_, _) { -> true }
                 else { fail(c, stmt.loc, "the value of this expression is not used") }
             }
             -> true
@@ -221,7 +229,7 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> 
     for (i, is_covered in covered) {
         if (!is_covered) { missing.push("`" + decl.variants[i].name.value + "`") }
     }
-    if (missing.len > 0 && is_known) { fail(c, loc, "this match doesn't handle " + join(missing, ", ")) }
+    if (missing.len > 0 && is_known) { fail(c, loc, "this match doesn't handle " + string.join(missing, ", ")) }
     -> falls_through
 }
 
@@ -253,11 +261,14 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
 
 // The left side of an assignment
 fn check_target(c: *Checker, target: *Expr) {
+    resolve_module(c, target)
     match (target.kind) {
         Name(node) {
             let what = ""
-            if (find_const(c, node.name)) { what = "constant" } elif (find_function(c, node.name)) { what = "function" }
-            if (!find_variable(c, node.name) && what != "") {
+            if (find_const(c, node.module, node.name)) { what = "constant" } elif (find_function(c, node.module, node.name)) { what = "function" }
+            let variable: *Variable = null
+            if (!node.module) { variable = find_variable(c, node.name) }
+            if (!variable && what != "") {
                 target.type = fail(c, target.loc, "can't assign to the " + what + " `" + node.name + "`")
                 ->
             }
@@ -277,7 +288,7 @@ fn check_target(c: *Checker, target: *Expr) {
     if (!is_addressable(target)) { fail(c, target.loc, "can't assign to this") }
 }
 
-fn check_return_value(c: *Checker, expr: *Expr) {
+pub fn check_return_value(c: *Checker, expr: *Expr) {
     let function = c.function
     let type = check_expr(c, expr, function.ret)
     if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void && !is_unknown(type)) {

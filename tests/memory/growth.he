@@ -1,0 +1,43 @@
+//! out: 602580
+//! out: 60337780
+//! out: true
+//! out: true
+//! out: 7
+
+// A program that runs for long doesn't need more and more memory.
+use <std.list>
+use <std.map> { Map, string_map }
+use <std.memory>
+use <std.os>
+
+struct Node { next: *Node, other: *Node, items: list<string> }
+
+// Two nodes that point at each other, which only a collector can free
+fn cycle(i: int) -> *Node {
+    let a = new Node { next: null, other: null, items: ["{i}", "x"] }
+    let b = new Node { next: a, other: a, items: [] }
+    a.next = b
+    -> a
+}
+
+fn work(rounds: int) -> int {
+    let total = 0
+    for (i in 0..rounds) {
+        let node = cycle(i)
+        node.next.items.push("{i} {i}")
+        let counts: Map<string, int> = string_map()
+        for (k in 0..20) { counts.add("key {k % 7}", k) }
+        let large = list.range(0, 3000)
+        total += node.next.items[0].len + counts.len() + large.len + os.env_or("HOME", "").len * 0
+    }
+    -> total
+}
+
+let kept = cycle(7)
+println(work(200))
+let before = memory.used()
+println(work(20000))
+let after = memory.used()
+println(after - before < 100000)
+println(before < 1000000)
+println(kept.next.next.items[0])

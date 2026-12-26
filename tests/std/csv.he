@@ -1,11 +1,12 @@
-use <std.assert>
+use <std.assert> { assert_string }
 use <std.csv>
+use <std.string>
 fn show(text: string) -> string {
-    let rows = parse_csv(text)
+    let rows = csv.parse(text)
     let out = ""
     let i = 0
     while (i < rows.len) {
-        out = out + "[" + join(rows[i], "|") + "]"
+        out = out + "[" + string.join(rows[i], "|") + "]"
         i = i + 1
     }
     -> out
@@ -20,5 +21,5 @@ assert_string(show("a\"b\",\"c"), "[a\"b\"|c]")
 assert_string(show("\"a\n"), "[a\n]")
 assert_string(show("\"\""), "[]")
 let rows = [["a", "b,c"], ["say \"hi\"", "two\nlines"], ["", ""]]
-assert_string(to_csv(rows), "a,\"b,c\"\n\"say \"\"hi\"\"\",\"two\nlines\"\n,\n")
-assert_string(to_csv(parse_csv(to_csv(rows))), to_csv(rows))
+assert_string(csv.to_string(rows), "a,\"b,c\"\n\"say \"\"hi\"\"\",\"two\nlines\"\n,\n")
+assert_string(csv.to_string(csv.parse(csv.to_string(rows))), csv.to_string(rows))

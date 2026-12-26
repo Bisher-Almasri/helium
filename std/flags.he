@@ -1,16 +1,17 @@
 // Reading command-line options:
 //
-//     let flags = parse_flags(args(), ["output"])
-//     if (has_flag(flags, "verbose")) { ... }
-//     let output = flag_or(flags, "output", "a.out")
-//     let files = flags.rest
+//     let options = flags.parse(os.args(), ["output"])
+//     if (options.has("verbose")) { ... }
+//     let output = options.get_or("output", "a.out")
+//     let files = options.rest
 
+use <std.compare> { same_string }
 use <std.list>
-use <std.map>
-use <std.maybe>
+use <std.map> { Map, string_map }
+use <std.maybe> { Maybe }
 use <std.string>
 
-struct Flags {
+pub struct Flags {
     values: Map<string, string> // without the dashes; "" for an option without a value
     rest: list<string>          // the arguments that aren't options
     missing: list<string>       // options at the very end that need a value, but have none
@@ -19,26 +20,26 @@ struct Flags {
 // Understands `--name`, `--name=value`, `-n`, and for the names in `with_value` also `--name value`.
 // Anything after `--` isn't an option, and neither is `-` itself. The first argument is skipped, since it
 // is the program. If an option is given twice, the last one counts.
-fn parse_flags(arguments: list<string>, with_value: list<string>) -> Flags {
+pub fn parse(arguments: list<string>, with_value: list<string>) -> Flags {
     let flags = Flags { values: string_map(), rest: [], missing: [] }
     let i = 1
     while (i < arguments.len) {
         let argument = arguments[i]
         i += 1
         if (argument == "--") {
-            extend_list(flags.rest, slice_list(arguments, i, arguments.len))
+            list.extend(flags.rest, list.slice(arguments, i, arguments.len))
             break
         }
-        if (argument == "-" || !starts_with(argument, "-")) {
+        if (argument == "-" || !string.starts_with(argument, "-")) {
             flags.rest.push(argument)
             continue
         }
 
-        let name = remove_prefix(argument[1:], "-")
-        let equals = index_of(name, "=")
+        let name = string.remove_prefix(argument[1:], "-")
+        let equals = string.index_of(name, "=")
         if (equals != -1) {
             flags.values.set(name[:equals], name[equals + 1:])
-        } elif (!has_item(with_value, name, same_string)) {
+        } elif (!list.has(with_value, name, same_string)) {
             flags.values.set(name, "")
         } elif (i < arguments.len) {
             flags.values.set(name, arguments[i])
@@ -50,19 +51,17 @@ fn parse_flags(arguments: list<string>, with_value: list<string>) -> Flags {
     -> flags
 }
 
-fn has_flag(flags: Flags, name: string) -> bool = flags.values.has(name)
+pub fn Flags.has(self: Flags, name: string) -> bool = self.values.has(name)
 
-fn get_flag(flags: Flags, name: string) -> Maybe<string> = flags.values.get(name)
+pub fn Flags.get(self: Flags, name: string) -> Maybe<string> = self.values.get(name)
 
-fn flag_or(flags: Flags, name: string, fallback: string) -> string =
-    flags.values.get_or(name, fallback)
+pub fn Flags.get_or(self: Flags, name: string, fallback: string) -> string = self.values.get_or(name, fallback)
 
 // The options that aren't in `known`, for an error message.
-fn unknown_flags(flags: Flags, known: list<string>) -> list<string> {
+pub fn Flags.unknown(self: Flags, known: list<string>) -> list<string> {
     let unknown: list<string> = []
-    let names = flags.values.keys
-    for (name in names) {
-        if (!has_item(known, name, same_string)) { unknown.push(name) }
+    for (name in self.values.keys) {
+        if (!list.has(known, name, same_string)) { unknown.push(name) }
     }
     -> unknown
 }

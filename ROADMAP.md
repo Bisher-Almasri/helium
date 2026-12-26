@@ -11,27 +11,28 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 7 | One compiler | **done**: a clean machine with only `clang` builds Helium, and CI proves it on macOS and Linux |
 | 8 | Everyday comfort | **done**: the compiler's own source has no hand-counted loops left |
 | 9 | Generics and methods | **done**: `std/list.he` has one `sort`, not one for each type |
-| 10 | Modules | two libraries can both have a `max` |
-| 11 | Errors as values | `read_file` says why it failed |
-| 12 | Memory | a program can run for a day without growing |
-| 13 | Floats and closures | the n-body benchmark and a sort by captured key both work |
-| 14 | Tools | the editor, formatter and compiler share one parser |
-| 15 | 1.0 | the language is written down, and stays compatible |
+| 10 | Modules | **done**: two libraries can both have a `max` |
+| 11 | Errors as values | **done**: `read_file` says why it failed |
+| 12 | Memory | **done**: a program can run for a day without growing |
+| 13 | Pointers that are never null | the compiler has no null pointer left that it doesn't expect |
+| 14 | Floats and closures | the n-body benchmark and a sort by captured key both work |
+| 15 | Tools | the editor, formatter and compiler share one parser |
+| 16 | 1.0 | the language is written down, and stays compatible |
 
-Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 12 to 14 can trade places.
+Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 13 to 15 can trade places.
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 22 libraries. All 186 tests
+Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 211 tests
 pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| All files share one namespace | using `<std.math>` takes the name `max` | 10 |
-| Failures don't say why | `read_file` | 11 |
-| Memory is never freed | joining one character to a string 20,000 times takes 231 MB | 12 |
+| There are no numbers with decimals | `<std.json>` keeps them as text | 14 |
+| A function value can't use variables from around it | sorting by a value that was looked up needs a list of pairs | 14 |
+| The extension has its own parser and checker | modules had to be written twice | 15 |
 
 ## Milestone 7: One compiler
 
@@ -90,18 +91,18 @@ point there and not at the caller.
 
 This breaks every program that uses a library, so do it before there are many of them.
 
-- [ ] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
-- [ ] `pub` marks what other files can see; everything else is private
-- [ ] An error when two files use each other's names in a way that can't work, with the path between them
-- [ ] Rename the library to fit: `map_list(xs, f)` becomes `list.map(xs, f)`
+- [x] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
+- [x] `pub` marks what other files can see; everything else is private
+- [x] An error when two files use each other's names in a way that can't work, with the path between them
+- [x] Rename the library to fit: `map_list(xs, f)` becomes `list.map(xs, f)`
 
 ## Milestone 11: Errors as values
 
-- [ ] `Result<T, E>` in the library
-- [ ] `?` after an expression returns the error to the caller
-- [ ] `std.io`, `std.fs`, `std.json` and `std.os` return a `Result` that says what went wrong
-- [ ] A warning for a `Result` that is ignored
-- [ ] A stack trace when a program panics
+- [x] `Result<T, E>` in the library
+- [x] `?` after an expression returns the error to the caller
+- [x] `std.io`, `std.fs`, `std.json` and `std.os` return a `Result` that says what went wrong
+- [x] A warning for a `Result` that is ignored
+- [x] A stack trace when a program panics
 
 Out-of-range indexes, null pointers and division by zero still stop the program. Those are bugs, not errors
 to handle.
@@ -112,13 +113,36 @@ to handle.
 string, and pointers can form cycles. Ownership rules would change what all of that means, and reference
 counting misses the cycles.
 
-- [ ] Try the [Boehm collector](https://github.com/ivmai/bdwgc) first. It only has to replace `malloc` in
+- [x] Try the [Boehm collector](https://github.com/ivmai/bdwgc) first. It only has to replace `malloc` in
       `helium.alloc`, and it allows for pointers into the middle of an object, which slices need
-- [ ] Measure the compiler and a long-running program with it before writing one just for Helium
-- [ ] Free what C functions get: a `string` argument is a new copy on every call
-- [ ] A string builder in the library with a clear name, and a note on when `+` is too slow
+- [x] Measure the compiler and a long-running program with it before writing one just for Helium
+- [x] Free what C functions get: a `string` argument is a new copy on every call
+- [x] A string builder in the library with a clear name, and a note on when `+` is too slow
 
-## Milestone 13: Floats and closures
+*Result:* Boehm works, but every user would have to install it. A collector just for Helium turned out to be simple:
+functions can't use top-level variables, so all pointers are on the stack or in the heap, and the compiler knows which
+memory has none in it. It is about 500 lines of IR in `compiler/generator/collector.he`, and faster:
+
+| | never freed | Boehm 8.2.12 | Helium's own |
+|---|---|---|---|
+| a program that keeps replacing its data | 0.61 s, 1548 MB | 0.78 s, 8 MB | 0.64 s, 13 MB |
+| the same with `--release` | 0.48 s, 1548 MB | 0.52 s, 8 MB | 0.23 s, 13 MB |
+| the compiler, checking itself | 0.10 s, 78 MB | 0.10 s, 40 MB | 0.09 s, 34 MB |
+
+It has no support for threads.
+
+## Milestone 13: Pointers that are never null
+
+Null pointers are the last common way for a program to stop that the compiler could have found. This changes every
+program that uses `null`, the compiler most of all, so do it before the features that come after it.
+
+- [ ] `?*T` is a pointer that may be null. Only those can be compared with `null` or set to it
+- [ ] `*T` never is, so using one needs no check while the program runs
+- [ ] `if (p) { ... }` and `if (!p) { -> ... }` make a `?*T` a `*T` for the code that follows
+- [ ] An `extern fn` says which of its pointers may be null
+- [ ] Convert `compiler/` and `std/`, one release later
+
+## Milestone 14: Floats and closures
 
 - [ ] `float` (64 bits), with literals, arithmetic, printing that reads back as the same number, and `c_double`
 - [ ] Conversions between `int` and `float` are always written out
@@ -129,7 +153,7 @@ counting misses the cycles.
 
 Closures keep variables alive after their function returns, so they are easier once milestone 12 is done.
 
-## Milestone 14: Tools
+## Milestone 15: Tools
 
 The VS Code extension has its own copy of the tokenizer, parser and checker in `analyzer.js`. That is the same
 problem as the two compilers, so solve it the same way.
@@ -140,7 +164,7 @@ problem as the two compilers, so solve it the same way.
 - [ ] Debug information, so that `lldb` shows Helium lines and variables
 - [ ] `helium doc`, which makes pages from the comments in `std/`
 
-## Milestone 15: 1.0
+## Milestone 16: 1.0
 
 - [ ] A language reference: the grammar, the types, and what happens in each corner case
 - [ ] A tutorial for people who can already program
@@ -159,12 +183,14 @@ These get expensive to change once code depends on them. The first four were mad
    with `use` contain declarations only.
 3. **How are function types written?** *Decided:* `func(int) -> int`.
 4. **Can variables be reassigned by default?** *Decided:* yes.
-5. **What happens when an `int` overflows?** It wraps around silently today. *Suggested:* stop the program, as
-   for a bad index, and add functions that wrap for hashing. This was due before 0.1, and is still open.
-6. **Can any pointer be `null`?** Yes today. *Suggested:* once `Maybe<T>` exists, make `*T` never null and
-   write `?*T` for one that can be. `Maybe<T>` exists now, so this is the next one to decide.
+5. **What happens when an `int` overflows?** *Decided:* it stops the program, as for a bad index. `<std.bits>` has
+   functions that wrap around, for hashing.
+6. **Can any pointer be `null`?** *Decided:* not for much longer. `*T` will never be null, and `?*T` will be one that can
+   be: milestone 13.
 7. **Do method calls change the original?** *Decided:* `self` is a pointer when the method asks for one, and
    the caller doesn't have to write anything.
+8. **What type is an error?** *Decided:* the library has one, `Error`, with a kind for the program and a message for
+   people. With only one, errors from different libraries fit together with `?`.
 
 ## Not before 1.0
 

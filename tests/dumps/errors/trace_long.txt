@@ -1,0 +1,82 @@
+=== tokens
+trace_long.he:24:1 `fn` newline
+trace_long.he:24:4 identifier "down"
+trace_long.he:24:8 `(`
+trace_long.he:24:9 identifier "n"
+trace_long.he:24:10 `:`
+trace_long.he:24:12 `int`
+trace_long.he:24:15 `)`
+trace_long.he:24:17 `->`
+trace_long.he:24:20 `int`
+trace_long.he:24:24 `{`
+trace_long.he:25:5 `if` newline
+trace_long.he:25:8 `(`
+trace_long.he:25:9 identifier "n"
+trace_long.he:25:11 `==`
+trace_long.he:25:14 int literal "0"
+trace_long.he:25:15 `)`
+trace_long.he:25:17 `{`
+trace_long.he:25:19 `->`
+trace_long.he:25:22 int literal "1"
+trace_long.he:25:24 `/`
+trace_long.he:25:26 identifier "n"
+trace_long.he:25:28 `}`
+trace_long.he:26:5 `->` newline
+trace_long.he:26:8 identifier "down"
+trace_long.he:26:12 `(`
+trace_long.he:26:13 identifier "n"
+trace_long.he:26:15 `-`
+trace_long.he:26:17 int literal "1"
+trace_long.he:26:18 `)`
+trace_long.he:27:1 `}` newline
+trace_long.he:28:1 identifier "down" newline
+trace_long.he:28:5 `(`
+trace_long.he:28:6 int literal "100"
+trace_long.he:28:9 `)`
+trace_long.he:29:1 end of file newline
+=== tree
+trace_long.he:24:4 fn down
+  trace_long.he:24:9 param n: int
+  trace_long.he:24:4 returns int
+  trace_long.he:25:5 if
+    trace_long.he:25:9 binary `==` at trace_long.he:25:11
+      trace_long.he:25:9 name n
+      trace_long.he:25:14 int 0
+  trace_long.he:25:5 then
+    trace_long.he:25:19 return
+      trace_long.he:25:22 binary `/` at trace_long.he:25:24
+        trace_long.he:25:22 int 1
+        trace_long.he:25:26 name n
+  trace_long.he:26:5 return
+    trace_long.he:26:8 call
+      trace_long.he:26:8 name down
+      trace_long.he:26:13 binary `-` at trace_long.he:26:15
+        trace_long.he:26:13 name n
+        trace_long.he:26:17 int 1
+trace_long.he:28:1 expression
+  trace_long.he:28:1 call
+    trace_long.he:28:1 name down
+    trace_long.he:28:6 int 100
+=== types
+trace_long.he:24:4 fn down
+  trace_long.he:24:9 param n: int
+  trace_long.he:24:4 returns int
+  trace_long.he:25:5 if
+    trace_long.he:25:9 binary `==` at trace_long.he:25:11 : bool
+      trace_long.he:25:9 name n (variable) : int
+      trace_long.he:25:14 int 0 : int
+  trace_long.he:25:5 then
+    trace_long.he:25:19 return
+      trace_long.he:25:22 binary `/` at trace_long.he:25:24 : int
+        trace_long.he:25:22 int 1 : int
+        trace_long.he:25:26 name n (variable) : int
+  trace_long.he:26:5 return
+    trace_long.he:26:8 call (function) : int
+      trace_long.he:26:8 name down (function) : func(int) -> int
+      trace_long.he:26:13 binary `-` at trace_long.he:26:15 : int
+        trace_long.he:26:13 name n (variable) : int
+        trace_long.he:26:17 int 1 : int
+trace_long.he:28:1 expression
+  trace_long.he:28:1 call (function) : int
+    trace_long.he:28:1 name down (function) : func(int) -> int
+    trace_long.he:28:6 int 100 : int

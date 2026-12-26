@@ -1,7 +1,7 @@
-use <std.assert>
+use <std.assert> { assert_bool, assert_string }
 use <std.color>
 let e = string(byte(27)) + "["
-assert_string(colored("x", Color.Red), e + "31mx" + e + "39m")
-assert_string(on_color("x", Color.Gray), e + "100mx" + e + "49m")
-assert_string(bold(underlined("x")), e + "1m" + e + "4mx" + e + "24m" + e + "22m")
-assert_bool(use_color(), false) // the tests aren't run in a terminal
+assert_string(color.colored("x", color.Color.Red), e + "31mx" + e + "39m")
+assert_string(color.on_color("x", color.Color.Gray), e + "100mx" + e + "49m")
+assert_string(color.bold(color.underlined("x")), e + "1m" + e + "4mx" + e + "24m" + e + "22m")
+assert_bool(color.use_color(), false) // the tests aren't run in a terminal

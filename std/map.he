@@ -3,11 +3,11 @@
 // Like lists, maps and sets are shared when they are copied or passed to a function. The keys stay in
 // the order they were added in, until one is removed: then the last one takes its place.
 
-use <std.compare>
-use <std.hash>
-use <std.maybe>
+use <std.compare> { same_int, same_string }
+use <std.hash> as hashes
+use <std.maybe> { Maybe }
 
-struct Map<K, V> {
+pub struct Map<K, V> {
     // All keys and all values, in the same order. These are the map's own lists, so don't change them.
     keys: list<K>
     values: list<V>
@@ -19,7 +19,7 @@ struct Map<K, V> {
 
 // A map with any type of keys. `hash` turns a key into a number, which has to be the same for two keys that
 // `is_same` is true for.
-fn new_map<K, V>(hash: func(K) -> int, is_same: func(K, K) -> bool) -> Map<K, V> = Map {
+pub fn new_map<K, V>(hash: func(K) -> int, is_same: func(K, K) -> bool) -> Map<K, V> = Map {
     keys: []
     values: []
     hashes: []
@@ -29,30 +29,30 @@ fn new_map<K, V>(hash: func(K) -> int, is_same: func(K, K) -> bool) -> Map<K, V>
 }
 
 // These need to know what type the values have, as in `let ages: Map<string, int> = string_map()`.
-fn string_map<V>() -> Map<string, V> = new_map(hash_string, same_string)
-fn int_map<V>() -> Map<int, V> = new_map(hash_int, same_int)
+pub fn string_map<V>() -> Map<string, V> = new_map(hashes.hash_string, same_string)
+pub fn int_map<V>() -> Map<int, V> = new_map(hashes.hash_int, same_int)
 
-fn Map.len<K, V>(self: Map<K, V>) -> int = self.keys.len
+pub fn Map.len<K, V>(self: Map<K, V>) -> int = self.keys.len
 
-fn Map.has<K, V>(self: Map<K, V>, key: K) -> bool = self.position(key) != -1
+pub fn Map.has<K, V>(self: Map<K, V>, key: K) -> bool = self.position(key) != -1
 
-fn Map.get<K, V>(self: Map<K, V>, key: K) -> Maybe<V> {
+pub fn Map.get<K, V>(self: Map<K, V>, key: K) -> Maybe<V> {
     let position = self.position(key)
     if (position == -1) { -> Maybe.None }
     -> Maybe.Some(self.values[position])
 }
 
-fn Map.get_or<K, V>(self: Map<K, V>, key: K, fallback: V) -> V {
+pub fn Map.get_or<K, V>(self: Map<K, V>, key: K, fallback: V) -> V {
     let position = self.position(key)
     if (position == -1) { -> fallback }
     -> self.values[position]
 }
 
 // Where a key is in `keys`, and its value in `values`, or -1.
-fn Map.position<K, V>(self: Map<K, V>, key: K) -> int = self.slots[self.slot_of(key, self.hash_of(key))]
+pub fn Map.position<K, V>(self: Map<K, V>, key: K) -> int = self.slots[self.slot_of(key, self.hash_of(key))]
 
 // Adds a key, or replaces its value. Returns whether the key is new.
-fn Map.set<K, V>(self: Map<K, V>, key: K, value: V) -> bool {
+pub fn Map.set<K, V>(self: Map<K, V>, key: K, value: V) -> bool {
     let hash = self.hash_of(key)
     let slot = self.slot_of(key, hash)
     let position = self.slots[slot]
@@ -71,14 +71,14 @@ fn Map.set<K, V>(self: Map<K, V>, key: K, value: V) -> bool {
 }
 
 // Adds to a number, which counts as 0 if the key isn't there yet. Returns the new number.
-fn Map.add<K>(self: Map<K, int>, key: K, amount: int) -> int {
+pub fn Map.add<K>(self: Map<K, int>, key: K, amount: int) -> int {
     let value = self.get_or(key, 0) + amount
     self.set(key, value)
     -> value
 }
 
 // Returns whether the key was there.
-fn Map.remove<K, V>(self: Map<K, V>, key: K) -> bool {
+pub fn Map.remove<K, V>(self: Map<K, V>, key: K) -> bool {
     let slots = self.slots
     let hole = self.slot_of(key, self.hash_of(key))
     let position = slots[hole]
@@ -111,7 +111,7 @@ fn Map.remove<K, V>(self: Map<K, V>, key: K) -> bool {
     -> true
 }
 
-fn Map.clear<K, V>(self: Map<K, V>) {
+pub fn Map.clear<K, V>(self: Map<K, V>) {
     while (self.keys.len > 0) {
         self.keys.pop()
         self.values.pop()
@@ -153,37 +153,37 @@ fn Map.grow<K, V>(self: Map<K, V>) {
 
 // --- Sets ---
 
-struct Set<T> {
+pub struct Set<T> {
     map: Map<T, bool> // the values mean nothing
 }
 
 // A set with any type of items; see new_map().
-fn new_set<T>(hash: func(T) -> int, is_same: func(T, T) -> bool) -> Set<T> = Set { map: new_map(hash, is_same) }
+pub fn new_set<T>(hash: func(T) -> int, is_same: func(T, T) -> bool) -> Set<T> = Set { map: new_map(hash, is_same) }
 
-fn string_set() -> Set<string> = new_set(hash_string, same_string)
-fn int_set() -> Set<int> = new_set(hash_int, same_int)
+pub fn string_set() -> Set<string> = new_set(hashes.hash_string, same_string)
+pub fn int_set() -> Set<int> = new_set(hashes.hash_int, same_int)
 
-fn Set.len<T>(self: Set<T>) -> int = self.map.len()
+pub fn Set.len<T>(self: Set<T>) -> int = self.map.len()
 
 // This is the set's own list, so don't change it.
-fn Set.items<T>(self: Set<T>) -> list<T> = self.map.keys
+pub fn Set.items<T>(self: Set<T>) -> list<T> = self.map.keys
 
-fn Set.has<T>(self: Set<T>, item: T) -> bool = self.map.has(item)
+pub fn Set.has<T>(self: Set<T>, item: T) -> bool = self.map.has(item)
 
 // Returns whether the item is new.
-fn Set.add<T>(self: Set<T>, item: T) -> bool = self.map.set(item, true)
+pub fn Set.add<T>(self: Set<T>, item: T) -> bool = self.map.set(item, true)
 
-fn Set.add_all<T>(self: Set<T>, items: list<T>) {
+pub fn Set.add_all<T>(self: Set<T>, items: list<T>) {
     for (item in items) { self.add(item) }
 }
 
 // Returns whether the item was there.
-fn Set.remove<T>(self: Set<T>, item: T) -> bool = self.map.remove(item)
+pub fn Set.remove<T>(self: Set<T>, item: T) -> bool = self.map.remove(item)
 
-fn Set.clear<T>(self: Set<T>) = self.map.clear()
+pub fn Set.clear<T>(self: Set<T>) = self.map.clear()
 
 // The items that are in this set, in `other`, or in both, as a new set.
-fn Set.union<T>(self: Set<T>, other: Set<T>) -> Set<T> {
+pub fn Set.union<T>(self: Set<T>, other: Set<T>) -> Set<T> {
     let result = new_set(self.map.hash, self.map.is_same)
     result.add_all(self.items())
     result.add_all(other.items())
@@ -191,10 +191,10 @@ fn Set.union<T>(self: Set<T>, other: Set<T>) -> Set<T> {
 }
 
 // The items that are in both.
-fn Set.intersection<T>(self: Set<T>, other: Set<T>) -> Set<T> = self.select(other, true)
+pub fn Set.intersection<T>(self: Set<T>, other: Set<T>) -> Set<T> = self.select(other, true)
 
 // The items that are in this set, but not in `other`.
-fn Set.difference<T>(self: Set<T>, other: Set<T>) -> Set<T> = self.select(other, false)
+pub fn Set.difference<T>(self: Set<T>, other: Set<T>) -> Set<T> = self.select(other, false)
 
 fn Set.select<T>(self: Set<T>, other: Set<T>, in_other: bool) -> Set<T> {
     let result = new_set(self.map.hash, self.map.is_same)

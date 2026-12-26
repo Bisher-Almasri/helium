@@ -3,12 +3,14 @@
 use <std.fs>
 use <std.io>
 use <std.os>
-use <std.path>
-use "checker/checker.he"
-use "dump.he"
-use "errors.he"
-use "generator/generator.he"
-use "loader.he"
+use <std.path> as paths
+use <std.string>
+use "checker/checker.he" { check_program }
+use "dump.he" { dump_program, dump_tokens }
+use "errors.he" { Errors, new_errors, no_loc, show_errors, stop_if_errors }
+use "generator/generator.he" { generate }
+use "tree/declarations.he" { Program }
+use "loader.he" { load_program, read_tokens }
 
 fn usage() -> string = "Usage:
   helium run [--release] <file.he> [arguments]          run a program
@@ -18,7 +20,7 @@ fn usage() -> string = "Usage:
   helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
 
 `helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
-longer to build."
+longer to build, and errors don't show how it got there."
 
 struct Options {
     command: string // run, build, check or dump
@@ -32,8 +34,8 @@ struct Options {
 
 // Shows how to use the compiler, and stops.
 fn fail_usage(message: string) {
-    if (message != "") { eprintln("Error: " + message) }
-    eprintln(usage())
+    if (message != "") { io.eprintln("Error: " + message) }
+    io.eprintln(usage())
     exit(1)
 }
 
@@ -90,67 +92,77 @@ fn parse_options(words: list<string>) -> Options {
 }
 
 // Reads and checks a program, and returns its IR. Stops if it has errors.
-fn compile(path: string) -> string {
+fn compile(options: Options) -> string {
     let errors = new_errors()
-    -> generate(read_program(path, errors), errors)
+    // Traces make every call a bit slower.
+    -> generate(read_program(options.path, errors), errors, !options.release)
 }
 
 fn read_program(path: string, errors: Errors) -> *Program {
     let program = load_program(path, errors)
     check_program(program, errors)
+    show_errors(errors)
     -> program
 }
 
 // Writes IR to a file, and turns it into the program `output`. Returns whether that worked.
 fn build(options: Options, ir: string, output: string) -> bool {
     let ir_path = output + ".ll"
-    if (!write_file(ir_path, ir)) {
-        eprintln("Error: can't write " + ir_path)
-        -> false
+    match (io.write_file(ir_path, ir)) {
+        Ok(_) {}
+        Failed(error) {
+            io.eprintln("Error: " + error.message)
+            -> false
+        }
     }
     if (options.emit_ir) { -> true }
 
     // On macOS, go through xcrun: it picks Apple's clang, which knows where the system libraries are. The first
     // clang on the PATH may be another one that doesn't, such as Homebrew's.
     let clang = "clang"
-    if (platform() == "macos") { clang = "xcrun clang" }
+    if (os.platform() == "macos") { clang = "xcrun clang" }
     if (options.release) { clang += " -O2" }
 
     // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
-    let code = run(clang + " -Wno-override-module -o " + shell_quote(output) + " " + shell_quote(ir_path))
-    if (code != 0) { eprintln("clang failed with error " + string(code)) }
+    let command = clang + " -Wno-override-module -o " + os.shell_quote(output) + " " + os.shell_quote(ir_path)
+    let code = os.run(command).or(-1)
+    if (code != 0) { io.eprintln("clang failed with error " + string(code)) }
     -> code == 0
 }
 
 // Builds a program in a temporary directory and runs it. Returns its exit code.
 fn build_and_run(options: Options) -> int {
-    let ir = compile(options.path)
-    let made = capture("mktemp -d")
-    let dir = trim_end(made.output)
-    if (made.code != 0 || dir == "") {
-        eprintln("Error: can't make a temporary directory")
+    let ir = compile(options)
+    let dir = ""
+    match (os.capture("mktemp -d")) {
+        Ok(made) { dir = string.trim_end(made.output) }
+        Failed(_) {}
+    }
+    if (!fs.is_dir(dir)) {
+        io.eprintln("Error: can't make a temporary directory")
         -> 1
     }
 
-    let program = join_path(dir, stem(options.path))
+    let program = paths.join(dir, paths.stem(options.path))
     let code = 1
     if (build(options, ir, program)) {
-        let command = shell_quote(program)
+        let command = os.shell_quote(program)
         for (argument in options.arguments) {
-            command += " " + shell_quote(argument)
+            command += " " + os.shell_quote(argument)
         }
-        code = run(command)
+        code = os.run(command).or(1)
     }
-    delete_file(program)
-    delete_file(program + ".ll")
-    delete_dir(dir)
+    // If this fails, the system still empties the directory for temporary files at some point.
+    let _ = fs.delete(program)
+    let _ = fs.delete(program + ".ll")
+    let _ = fs.delete_dir(dir)
     -> code
 }
 
 fn dump(path: string, stage: string) {
     let errors = new_errors()
     if (stage == "tokens") {
-        let tokens = read_tokens(path, no_loc(), errors)
+        let tokens = read_tokens(path, path, no_loc(), errors)
         stop_if_errors(errors)
         print(dump_tokens(tokens))
         ->
@@ -160,24 +172,24 @@ fn dump(path: string, stage: string) {
     print(dump_program(program, stage == "types"))
 }
 
-let options = parse_options(args())
-if (!is_file(options.path)) {
-    eprintln("Error: can't open the file " + options.path)
+let options = parse_options(os.args())
+if (!fs.is_file(options.path)) {
+    io.eprintln("Error: can't open the file " + options.path)
     exit(1)
 }
 if (options.command == "run") {
     exit(build_and_run(options))
 } elif (options.command == "check") {
     // Some errors in generic code only show up when making the copies of it.
-    compile(options.path)
+    compile(options)
 } elif (options.command == "dump") {
     dump(options.path, options.stage)
 } else {
     let output = options.output
-    if (output == "") { output = stem(options.path) }
-    if (normalize_path(output) == normalize_path(options.path)) {
-        eprintln("Error: the program would replace " + options.path + "; name it with `-o`")
+    if (output == "") { output = paths.stem(options.path) }
+    if (paths.normalize(output) == paths.normalize(options.path)) {
+        io.eprintln("Error: the program would replace " + options.path + "; name it with `-o`")
         exit(1)
     }
-    if (!build(options, compile(options.path), output)) { exit(1) }
+    if (!build(options, compile(options), output)) { exit(1) }
 }

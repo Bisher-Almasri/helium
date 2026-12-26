@@ -6,10 +6,10 @@
 //! out: 3
 //! out: 137
 use <std.os>
-let a = args()
+let a = os.args()
 println(a.len)
 println(a[1] + " " + a[2])
-let code = run("echo from the shell; exit 3")
+let code = os.run("echo from the shell; exit 3")?
 println("after")
 println(code)
-println(run("kill -9 $$"))
+println(os.run("kill -9 $$")?)

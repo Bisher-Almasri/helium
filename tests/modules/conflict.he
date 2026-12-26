@@ -1,3 +1,9 @@
-//! error: lib/shapes.he:6:4: function `area` is already declared at program.he:3:4
+//! out: mine
+//! out: 6
+// This file and another one both have an `area`, which used to be an error.
 use "lib/shapes.he"
-fn area() {}
+
+fn area() -> string = "mine"
+
+println(area())
+println(shapes.area(shapes.Rect { width: 2, height: 3 }))

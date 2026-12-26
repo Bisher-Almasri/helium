@@ -1,0 +1,30 @@
+//! error: 16:21: `hidden` is private; to use it here, declare it with `pub`
+//! error: 16:29: `area` has no `missing`
+//! error: 16:42: `Hidden` is private; to use it here, declare it with `pub`
+//! error: 18:1: `hidden` is private; to use it here, declare it with `pub`
+//! error: 19:1: `area` has no `missing`
+//! error: 20:14: `Hidden` is private; to use it here, declare it with `pub`
+//! error: 21:13: `Hidden` is private; to use it here, declare it with `pub`
+//! error: 23:3: `secret` is private; to use it here, declare it with `pub`
+//! error: 25:1: `area` has no `product`
+//! error: 26:9: `nowhere` is not declared
+//! error: 27:16: no file called `nowhere` is used here
+//! error: 28:13: `area` has no `Missing`
+//! error: 29:1: can't assign to the constant `UNIT`
+//! error: 30:1: can't assign to the function `of`
+use "lib/area.he"
+use "lib/area.he" { hidden, missing, of, Hidden }
+
+area.hidden()
+area.missing()
+let a = area.Hidden { x: 1 }
+let b: area.Hidden = area.hide()
+let c = area.Square { side: 1 }
+c.secret()
+println(c.side)
+area.product(1, 2)
+println(nowhere.x)
+let d: nowhere.X = 1
+let e: area.Missing = 1
+area.UNIT = "x"
+area.of = area.of

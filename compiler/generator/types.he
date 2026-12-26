@@ -1,19 +1,20 @@
 // How types are stored.
 
-use <std.map>
 use <std.string>
-use "../errors.he"
-use "../tree/tree.he"
-use "generator.he"
+use "../errors.he" { internal_error }
+use "generator.he" { Generator }
+use "strings.he" { escape_constant }
+use "../tree/declarations.he" { Module, field_types }
+use "../tree/types.he" { Type, TypeKind, bindings_of, describe_types, show_type, substitute }
 
 // A string is a pointer to its bytes and its length. It may contain '\0', and doesn't end with one.
-fn string_type() -> string = "\{ ptr, i64 \}"
+pub fn string_type() -> string = "\{ ptr, i64 \}"
 
 // The type of something in the function that is being generated. If that is a copy of a generic function, this
 // replaces the type parameters with the types that the copy is for.
-fn concrete(g: *Generator, type: *Type) -> *Type = substitute(type, g.bindings)
+pub fn concrete(g: *Generator, type: *Type) -> *Type = substitute(type, g.bindings)
 
-fn llvm_type(g: *Generator, type: *Type) -> string {
+pub fn llvm_type(g: *Generator, type: *Type) -> string {
     match (type.kind) {
         Void { -> "void" }
         Int { -> "i64" }
@@ -38,7 +39,9 @@ fn llvm_type(g: *Generator, type: *Type) -> string {
 
 // The name of a struct or enum. Defines it if this is the first time that it is used.
 fn declared_type(g: *Generator, type: *Type, prefix: string) -> string {
-    let name = "%" + global_name(prefix + type.name, type.args)
+    let module: *Module = null
+    if (type.kind == TypeKind.Struct) { module = type.struct_decl.module } else { module = type.enum_decl.module }
+    let name = "%" + global_name(prefix + module.name + "." + type.name, type.args)
     if (!g.types.add(name)) { -> name }
 
     let contents = ""
@@ -48,24 +51,32 @@ fn declared_type(g: *Generator, type: *Type, prefix: string) -> string {
         // The index of the variant, then enough space for the values of the largest one
         contents = "\{ i64, [{enum_words(type)} x i64] \}"
     }
-    append(g.out, "{name} = type {contents}\n")
+    string.append(g.out, "{name} = type {contents}\n")
     -> name
 }
 
 // A name in LLVM. Every copy of something generic needs one of its own.
-fn global_name(name: string, args: list<*Type>) -> string {
-    if (args.len == 0) { -> name }
-    -> "\"{name}<{show_types(args)}>\""
+pub fn global_name(name: string, args: list<*Type>) -> string {
+    // The name of a file can have any characters in it.
+    if (args.len == 0) { -> quote_name(name) }
+    -> quote_name("{name}<{describe_types(args, true)}>")
 }
 
-fn fields_type(g: *Generator, fields: list<*Type>) -> string {
+fn quote_name(name: string) -> string {
+    for (c in name) {
+        if (!string.is_alphanumeric(c) && c != '.' && c != '_') { -> "\"" + escape_constant(name) + "\"" }
+    }
+    -> name
+}
+
+pub fn fields_type(g: *Generator, fields: list<*Type>) -> string {
     let types: list<string> = []
     for (field in fields) { types.push(llvm_type(g, field)) }
-    -> "\{ {join(types, ", ")} \}"
+    -> "\{ {string.join(types, ", ")} \}"
 }
 
 // At least the size of the values of any variant, in units of 8 bytes
-fn enum_words(type: *Type) -> int {
+pub fn enum_words(type: *Type) -> int {
     let most = 0
     for (variant in type.enum_decl.variants) {
         let words = field_words(field_types(variant.fields, bindings_of(type)))
@@ -88,5 +99,30 @@ fn field_words(fields: list<*Type>) -> int {
     -> words
 }
 
+// Whether there are no pointers in a value of this type
+pub fn is_plain(g: *Generator, type: *Type) -> bool {
+    let whole = concrete(g, type)
+    match (whole.kind) {
+        Struct { -> are_plain(g, field_types(whole.struct_decl.fields, bindings_of(whole))) }
+        Enum {
+            for (variant in whole.enum_decl.variants) {
+                if (!are_plain(g, field_types(variant.fields, bindings_of(whole)))) { -> false }
+            }
+            -> true
+        }
+        String { -> false }
+        Pointer { -> false }
+        List { -> false }
+        else { -> true }
+    }
+}
+
+fn are_plain(g: *Generator, types: list<*Type>) -> bool {
+    for (type in types) {
+        if (!is_plain(g, type)) { -> false }
+    }
+    -> true
+}
+
 // The size of a type in bytes, as a constant that LLVM works out
-fn size_of(type: string) -> string = "ptrtoint (ptr getelementptr (" + type + ", ptr null, i64 1) to i64)"
+pub fn size_of(type: string) -> string = "ptrtoint (ptr getelementptr (" + type + ", ptr null, i64 1) to i64)"

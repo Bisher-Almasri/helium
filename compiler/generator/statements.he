@@ -1,15 +1,22 @@
 // Generates statements.
 
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checks.he"
-use "expressions.he"
-use "generator.he"
-use "instructions.he"
-use "operators.he"
-use "types.he"
+use "checks.he" { check_not_null }
+use "expressions.he" { gen_address, gen_expr }
+use "functions.he" { gen_leave }
+use "generator.he" { Generator, Loop }
+use "instructions.he" {
+    allocate, branch, create_variable, emit_value, end_block, extract, field_address, item_address, jump, keep_on_stack,
+    load, new_label, start_block, store
+}
+use "operators.he" { gen_condition, gen_operator }
+use "types.he" { concrete, fields_type, llvm_type, string_type }
+use "../tokens/token.he" { Tok, no_token }
+use "../tree/declarations.he" { field_types }
+use "../tree/expressions.he" { Expr }
+use "../tree/statements.he" { ForStmt, MatchArm, MatchStmt, Scope, Stmt }
+use "../tree/types.he" { Type, TypeKind, bindings_of }
 
-fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
+pub fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
     for (stmt in stmts) {
         // Skip code after a return, break, continue or exit.
         if (g.is_ended) { break }
@@ -19,7 +26,10 @@ fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
 
 fn gen_stmt(g: *Generator, stmt: *Stmt) {
     match (stmt.kind) {
-        Let(node) { create_variable(g, node.variable, gen_expr(g, node.value)) }
+        Let(node) {
+            let value = gen_expr(g, node.value)
+            if (node.variable) { create_variable(g, node.variable, value) }
+        }
         Assign(target, value) {
             // The value comes first: it may push to the list that the target is in, which can move its items.
             let result = gen_expr(g, value)
@@ -53,7 +63,7 @@ fn gen_stmt(g: *Generator, stmt: *Stmt) {
 }
 
 // `expr` may be null.
-fn gen_return(g: *Generator, expr: *Expr) {
+pub fn gen_return(g: *Generator, expr: *Expr) {
     let value = ""
     let is_void = true
     if (expr) {
@@ -63,9 +73,9 @@ fn gen_return(g: *Generator, expr: *Expr) {
 
     if (g.is_ended) { -> } // the expression was a call to exit
     if (is_void) {
-        end_block(g, "ret void")
+        gen_leave(g, "ret void")
     } else {
-        end_block(g, "ret " + llvm_type(g, expr.type) + " " + value)
+        gen_leave(g, "ret " + llvm_type(g, expr.type) + " " + value)
     }
 }
 
@@ -120,12 +130,18 @@ fn gen_for(g: *Generator, node: *ForStmt) {
     let item_type = "i8"
     let is_list = node.items.type.kind == TypeKind.List
     let end = ""
+    let text = ""
     if (node.end) {
         end = gen_expr(g, node.end)
         store(g, "i64", items, counter)
     } else {
         store(g, "i64", "0", counter)
-        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else { end = extract(g, string_type(), items, 1) }
+        if (is_list) { item_type = llvm_type(g, node.items.type.elem) } else {
+            end = extract(g, string_type(), items, 1)
+            text = allocate(g, string_type())
+            keep_on_stack(g, text)
+            store(g, string_type(), items, text)
+        }
     }
 
     let cond_label = new_label(g, "for.cond")
@@ -146,7 +162,7 @@ fn gen_for(g: *Generator, node: *ForStmt) {
         let value = i
         if (!node.end) {
             let data = ""
-            if (is_list) { data = load(g, "ptr", items) } else { data = extract(g, string_type(), items, 0) }
+            if (is_list) { data = load(g, "ptr", items) } else { data = load(g, "ptr", text) }
             value = load(g, item_type, item_address(g, item_type, data, i))
         }
         create_variable(g, node.variable, value)

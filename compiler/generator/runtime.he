@@ -1,7 +1,7 @@
 // The IR that every program starts with.
 
 // Functions and variables that every program needs
-fn runtime() -> string = "@helium.argc = internal global i64 0
+pub fn runtime() -> string = "@helium.argc = internal global i64 0
 @helium.argv = internal global ptr null
 
 declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
@@ -19,22 +19,80 @@ define internal ptr @helium_arg(i64 %index) \{
   ret ptr %arg
 \}
 
-@helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
+; What the system says about the last C function that failed. <std.os> declares it. C's `errno` isn't a variable:
+; it is behind a function, which is called something else on macOS than on Linux.
+@helium.errno_macos = private constant [8 x i8] c\"__error\\00\"
+@helium.errno_linux = private constant [17 x i8] c\"__errno_location\\00\"
+declare ptr @dlopen(ptr, i32)
+declare ptr @dlsym(ptr, ptr)
+declare ptr @strerror(i32)
 
-; Nothing is ever freed: compilers don't run for long, and it keeps the language simple.
-define internal ptr @helium.alloc(i64 %size) \{
-  ; One byte extra, since malloc(0) may return null
-  %more = add i64 %size, 1
-  %memory = call ptr (i64) @malloc(i64 %more)
-  %failed = icmp eq ptr %memory, null
-  br i1 %failed, label %fail, label %ok
-fail:
-  call void (ptr) @perror(ptr @helium.out_of_memory)
-  call void (i32) @exit(i32 1)
-  unreachable
-ok:
-  ret ptr %memory
+define internal ptr @helium_error_text() \{
+entry:
+  %program = call ptr @dlopen(ptr null, i32 1)
+  %macos = call ptr @dlsym(ptr %program, ptr @helium.errno_macos)
+  %is_macos = icmp ne ptr %macos, null
+  br i1 %is_macos, label %found, label %linux
+linux:
+  %other = call ptr @dlsym(ptr %program, ptr @helium.errno_linux)
+  br label %found
+found:
+  %function = phi ptr [ %macos, %entry ], [ %other, %linux ]
+  %address = call ptr %function()
+  %errno = load i32, ptr %address
+  %text = call ptr @strerror(i32 %errno)
+  ret ptr %text
 \}
+
+; A function that is running: the frame of its caller, how to show its name, and where it is calling another one
+%helium.frame = type \{ ptr, ptr, ptr \}
+@helium.top_frame = internal global ptr null
+@helium.trace_line = private constant [20 x i8] c\"  called from %s%s\\0A\\00\"
+@helium.trace_more = private constant [7 x i8] c\"  ...\\0A\\00\"
+
+; Shows where the current function was called from, and where that one was, and so on. <std.assert> declares it.
+define internal void @helium_trace() \{
+entry:
+  %top = load ptr, ptr @helium.top_frame
+  %has_frames = icmp ne ptr %top, null
+  br i1 %has_frames, label %next, label %end
+next:
+  %frame = phi ptr [ %top, %entry ], [ %caller, %show ]
+  %count = phi i64 [ 0, %entry ], [ %more, %show ]
+  %caller = load ptr, ptr %frame
+  %is_last = icmp eq ptr %caller, null
+  br i1 %is_last, label %end, label %check
+check:
+  %is_long = icmp eq i64 %count, 20
+  br i1 %is_long, label %stop, label %show
+show:
+  %more = add i64 %count, 1
+  %name_address = getelementptr %helium.frame, ptr %caller, i32 0, i32 1
+  %name = load ptr, ptr %name_address
+  %loc_address = getelementptr %helium.frame, ptr %caller, i32 0, i32 2
+  %loc = load ptr, ptr %loc_address
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.trace_line, ptr %loc, ptr %name)
+  br label %next
+stop:
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.trace_more)
+  br label %end
+end:
+  ret void
+\}
+
+declare \{ i64, i1 \} @llvm.sadd.with.overflow.i64(i64, i64)
+declare \{ i64, i1 \} @llvm.ssub.with.overflow.i64(i64, i64)
+declare \{ i64, i1 \} @llvm.smul.with.overflow.i64(i64, i64)
+@helium.overflow_format = private constant [61 x i8] c\"%s: runtime error: the result of `%s` doesn't fit in an int\\0A\\00\"
+
+define internal void @helium.overflow(ptr %loc, ptr %operator) cold noinline noreturn \{
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.overflow_format, ptr %loc, ptr %operator)
+  call void @helium_trace()
+  call void @exit(i32 1)
+  unreachable
+\}
+
+@helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
 @helium.text_format = private constant [5 x i8] c\"%.*s\\00\"
 
@@ -74,7 +132,7 @@ end:
 %helium.list = type \{ ptr, i64, i64 \}
 
 ; Makes sure that a list has space for one more item.
-define internal void @helium.list_reserve(ptr %list, i64 %item_size) \{
+define internal void @helium.list_reserve(ptr %list, i64 %item_size, i64 %plain) \{
   %length_address = getelementptr %helium.list, ptr %list, i32 0, i32 1
   %length = load i64, ptr %length_address
   %capacity_address = getelementptr %helium.list, ptr %list, i32 0, i32 2
@@ -86,7 +144,7 @@ grow:
   %doubled = mul i64 %capacity, 2
   %new_capacity = select i1 %is_empty, i64 4, i64 %doubled
   %new_size = mul i64 %new_capacity, %item_size
-  %new_items = call ptr @helium.alloc(i64 %new_size)
+  %new_items = call ptr @helium.alloc(i64 %new_size, i64 %plain)
   %items = load ptr, ptr %list
   %size = mul i64 %length, %item_size
   call void @llvm.memcpy.p0.p0.i64(ptr %new_items, ptr %items, i64 %size, i1 false)

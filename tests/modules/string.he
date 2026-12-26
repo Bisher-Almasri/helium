@@ -3,24 +3,25 @@
 //! out: -7
 //! out: 9223372036854775807
 //! out: -9223372036854775808
-//! out: invalid
-//! out: invalid
-//! out: invalid
-//! out: invalid
-//! out: invalid
-//! out: invalid
+//! out: `9223372036854775808` doesn't fit in an int
+//! out: `-9223372036854775809` doesn't fit in an int
+//! out: `` isn't a whole number
+//! out: `-` isn't a whole number
+//! out: `1x` isn't a whole number
+//! out: `99999999999999999999` doesn't fit in an int
 //! out: true
 //! out: false
+
 use <std.string>
 let out: list<byte> = []
-append(out, "x = ")
-append(out, string(42))
+string.append(out, "x = ")
+string.append(out, string(42))
 println(string(out))
 
 fn show(text: string) {
-    match (parse_int(text)) {
+    match (string.parse_int(text)) {
         Ok(value) { println(value) }
-        Invalid { println("invalid") }
+        Failed(error) { println(error.message) }
     }
 }
 show("42")
@@ -33,5 +34,5 @@ show("")
 show("-")
 show("1x")
 show("99999999999999999999")
-println(is_space('\n') && is_letter('Z') && is_digit('0'))
-println(is_space('a') || is_letter('[') || is_digit('a'))
+println(string.is_space('\n') && string.is_letter('Z') && string.is_digit('0'))
+println(string.is_space('a') || string.is_letter('[') || string.is_digit('a'))

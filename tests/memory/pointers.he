@@ -1,0 +1,81 @@
+//! out: defgh
+//! out: 50000
+//! out: number 99 c number 1
+//! out: abc1number 3
+//! out: true
+
+// Everything that can still be reached stays, whatever the pointer to it looks like.
+use <std.list>
+use <std.memory>
+use <std.string>
+
+enum Shape { Nothing, Named(name: string, inner: *Shape), Many(items: list<Shape>) }
+struct Holder { small: byte, shape: Shape, call: func(int) -> string }
+
+fn number(i: int) -> string = "number {i}"
+fn garbage() {
+    for (i in 0..2000) {
+        let _ = string.repeat("g", i)
+        let _ = [new i, new i]
+    }
+    memory.collect()
+}
+
+// A slice from the middle is the only thing that keeps its text.
+fn middle() -> string {
+    let text = string.repeat("abcdefgh", 5000)
+    -> text[20003:20008]
+}
+let part = middle()
+
+fn deep(depth: int) -> *Shape {
+    if (depth == 0) { -> new Shape.Nothing }
+    -> new Shape.Named(number(depth), deep(depth - 1))
+}
+let shapes = deep(50000)
+let holders: list<Holder> = []
+for (i in 0..100) { holders.push(Holder { small: byte(i), shape: Shape.Many([Shape.Named(number(i), null)]), call: number }) }
+let last = holders.pop()
+
+garbage()
+println(part)
+let count = 0
+let next = shapes
+while (next) {
+    match (next) {
+        Named(name, inner) {
+            count += 1
+            if (name != number(50001 - count)) { println("wrong: {name}") }
+            next = inner
+        }
+        else { next = null }
+    }
+}
+println(count)
+match (last.shape) {
+    Many(items) {
+        match (items[0]) {
+            Named(name, _) { println("{name} {last.small} {last.call(1)}") }
+            else {}
+        }
+    }
+    else {}
+}
+
+// Sizes around the limits between the kinds of objects
+for (size in [0, 1, 15, 16, 17, 255, 256, 257, 4095, 8191, 8192, 8193, 16383, 16384, 16385, 100000]) {
+    let texts: list<string> = []
+    for (i in 0..5) { texts.push(string.repeat(string(byte('a' + i)), size)) }
+    memory.collect()
+    for (i, text in texts) {
+        if (text.len != size || string.count(text, string(byte('a' + i))) != size) { println("wrong: {size}") }
+    }
+}
+
+// Values that are only in the middle of an expression
+fn slow(text: string) -> string {
+    memory.collect()
+    -> text
+}
+println(slow("a" + slow("b")) + slow("c" + string(1)) + number(slow("dd" + "e").len))
+println(memory.used() > 1000000)

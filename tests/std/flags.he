@@ -1,17 +1,18 @@
 //! args: a --verbose -o out.txt --level=3 --empty= - b --output x -- --not-a-flag --
 //! out: a|-|b|--not-a-flag|--
-use <std.assert>
+use <std.assert> { assert_bool, assert_int, assert_string }
 use <std.flags>
 use <std.os>
-let flags = parse_flags(args(), ["o", "output"])
-println(join(flags.rest, "|"))
-assert_bool(has_flag(flags, "verbose") && !has_flag(flags, "quiet"), true)
-assert_string(flag_or(flags, "o", "none"), "out.txt")
-assert_string(flag_or(flags, "output", "none"), "x")
-assert_string(flag_or(flags, "level", "1"), "3")
-assert_string(flag_or(flags, "empty", "x"), "")
-assert_string(get_flag(flags, "color").or("none"), "none")
-assert_string(join(unknown_flags(flags, ["o", "output", "level", "empty"]), ","), "verbose")
-assert_int(flags.missing.len, 0)
-assert_string(parse_flags(["program", "--output"], ["output"]).missing[0], "output")
-assert_int(parse_flags([], []).rest.len, 0)
+use <std.string>
+let options = flags.parse(os.args(), ["o", "output"])
+println(string.join(options.rest, "|"))
+assert_bool(options.has("verbose") && !options.has("quiet"), true)
+assert_string(options.get_or("o", "none"), "out.txt")
+assert_string(options.get_or("output", "none"), "x")
+assert_string(options.get_or("level", "1"), "3")
+assert_string(options.get_or("empty", "x"), "")
+assert_string(options.get("color").or("none"), "none")
+assert_string(string.join(options.unknown(["o", "output", "level", "empty"]), ","), "verbose")
+assert_int(options.missing.len, 0)
+assert_string(flags.parse(["program", "--output"], ["output"]).missing[0], "output")
+assert_int(flags.parse([], []).rest.len, 0)

@@ -1,0 +1,11 @@
+//! error: 8:9: `UNIT` is not declared; did you mean `area.UNIT`?
+//! error: 9:8: there is no type named `Shape`; did you mean `area.Shape`?
+//! error: 10:1: `product` is not declared; add it to the names from `lib/area_helper.he`
+//! error: 11:34: string has no field `of`; `area` is a variable here, not the file
+use "lib/area.he"
+use "lib/area_helper.he" { Square }
+
+let a = UNIT
+let b: Shape = 1
+product(1, 2)
+fn f(area: string) -> int = area.of(1)

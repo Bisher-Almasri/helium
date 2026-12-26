@@ -8,7 +8,7 @@
 'use strict';
 
 const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'for', 'break', 'continue', 'fn', 'extern',
-    'struct', 'enum', 'match', 'use', 'const', 'new', 'null', 'true', 'false']);
+    'struct', 'enum', 'match', 'use', 'pub', 'const', 'new', 'null', 'true', 'false']);
 const TYPES = new Set(['int', 'byte', 'string', 'bool', 'void', 'func', 'c_int', 'auto']);
 const CASTS = new Set(['int', 'byte', 'string']); // types that can be called to convert a value
 const BUILTINS = new Set(['exit', 'print', 'println']);
@@ -135,7 +135,8 @@ function closingQuote(text, start) {
 
 // --- Types ---
 // A type is { k, ... }, or null if it isn't known. A function that can still be used with different types has
-// the symbols of its type parameters in `generic`.
+// the symbols of its type parameters in `generic`. A struct or enum is { k: 'named', name, qualifier, scope, args }:
+// its declaration is what `scope`, the names of the file that the type was written in, says that it is.
 
 const simple = (k) => ({ k });
 const INT = simple('int');
@@ -161,6 +162,49 @@ const isKnown = (type) =>
     !!type && (type.k === 'func' ? type.params.every(isKnown) && isKnown(type.ret)
         : type.k === 'named' ? type.args.every(isKnown)
             : 'of' in type ? isKnown(type.of) : true);
+
+// The names of a file: what it declares itself, and what it gets from the files that it uses.
+class Scope {
+    constructor(uses) {
+        this.functions = new Map(); // and constants. Types and functions may share a name.
+        this.types = new Map();
+        this.methods = new Map(); // by the name of their type, a dot, and their own name
+        this.uses = uses;
+        this.link = () => null; // the Scope of the file that a use leads to; set by Project
+    }
+
+    // What `math` is in `math.max`
+    module(name) {
+        const use = this.uses.find((u) => u.module && u.module.name === name);
+        return (use && this.link(use)) || null;
+    }
+
+    find(table, name, qualifier = null) {
+        if (qualifier !== null) {
+            const other = this.module(qualifier);
+            return (other && other[table].get(name)) || null;
+        }
+        if (this[table].has(name)) return this[table].get(name);
+        for (const use of this.uses.filter((u) => u.names.some((token) => token.text === name))) {
+            const other = this.link(use);
+            if (other && other[table].has(name)) return other[table].get(name);
+        }
+        return null;
+    }
+
+    // Everything in this file that others could name
+    declared() {
+        return [...this.functions.values(), ...this.types.values()];
+    }
+
+    // Everything that this file takes from others by name
+    imported() {
+        return this.uses.flatMap((use) => use.names.flatMap(({ text }) =>
+            ['functions', 'types'].map((table) => this.find(table, text)).filter((symbol) => symbol)));
+    }
+}
+
+const declaration = (type) => (type && type.k === 'named' ? type.scope.find('types', type.name, type.qualifier) : null);
 
 const paramType = (symbol) => ({ k: 'param', symbol });
 
@@ -226,11 +270,13 @@ const visible = (type) => (type && type.k === 'c_int' ? INT : type);
  *   lets     variables whose type was inferred
  *   members  { dot, end, options } for completion after a `.`
  *   matches  { start, end, bodyStart, bodyEnd, type, covered, patterns }
- *   uses     { path, start, end, isLibrary }
+ *   uses     { path, start, end, isLibrary, module, names, open, close }: what the file calls the other one, the
+ *            tokens of the names that it takes from it, and where the braces around those are
+ *   scope    the names of the file
  *
- * `imports` are the functions, constants, structs and enums from every other file in the program.
+ * `link` returns the Scope of the file that one of the `uses` leads to, or null.
  */
-function analyze(text, imports = []) {
+function analyze(text, link = () => null) {
     const { tokens, comments } = tokenize(text);
     const symbols = [];
     const refs = [];
@@ -240,10 +286,10 @@ function analyze(text, imports = []) {
     const matches = [];
     const uses = [];
 
-    // These can be used before they are declared. Types and functions may share a name.
-    const functions = new Map(); // and constants
-    const types = new Map();
-    const methods = new Map(); // by the name of their type, a dot, and their own name
+    // These can be used before they are declared.
+    const scope = new Scope(uses);
+    scope.link = link;
+    const { functions, types, methods } = scope;
     const keyOf = (symbol) => (symbol.kind === 'method' ? `${symbol.receiver}.${symbol.name}` : symbol.name);
     const tableOf = (symbol) => (symbol.kind === 'method' ? methods
         : symbol.kind === 'function' || symbol.kind === 'constant' ? functions : types);
@@ -308,7 +354,7 @@ function analyze(text, imports = []) {
             if (scopes[i].names.has(name)) return scopes[i].names.get(name);
         }
         // The compiler rejects a function that uses a top-level variable, but going to it still helps.
-        return functions.get(name) || (outer && outer.names.get(name)) || null;
+        return scope.find('functions', name) || (outer && outer.names.get(name)) || null;
     }
 
     function pushScope() {
@@ -337,9 +383,12 @@ function analyze(text, imports = []) {
             if (is('{')) depth++;
             else if (is('}')) depth = Math.max(0, depth - 1);
 
+            const before = (n) => (pos >= n ? tokens[pos - n] : tokens[tokens.length - 1]);
             if (is('fn') && peek(1).type === 'ident') {
-                const isExtern = pos > 0 && tokens[pos - 1].text === 'extern';
-                const declStart = isExtern ? tokens[pos - 1].start : start;
+                const isExtern = before(1).text === 'extern';
+                const detailStart = isExtern ? before(1).start : start;
+                const isPub = before(isExtern ? 2 : 1).text === 'pub';
+                const declStart = isPub ? before(isExtern ? 2 : 1).start : detailStart;
                 next();
                 let name = next();
                 let receiver = null;
@@ -349,7 +398,7 @@ function analyze(text, imports = []) {
                     name = next();
                 }
                 const symbol = addSymbol(receiver ? 'method' : 'function', name, declStart, null, {
-                    topLevel: true, params: [], isExtern, receiver: receiver && receiver.text, receiverToken: receiver,
+                    topLevel: true, isPub, detailStart, params: [], isExtern, receiver: receiver && receiver.text, receiverToken: receiver,
                 });
                 symbol.doc = docAbove(symbol.declStart);
                 if (!tableOf(symbol).has(keyOf(symbol))) tableOf(symbol).set(keyOf(symbol), symbol);
@@ -357,23 +406,28 @@ function analyze(text, imports = []) {
             } else if (depth === 0 && is('const') && peek(1).type === 'ident') {
                 next();
                 const name = next();
-                const symbol = addSymbol('constant', name, start, null, { topLevel: true, doc: docAbove(start) });
+                const isPub = before(2).text === 'pub';
+                const symbol = addSymbol('constant', name, isPub ? before(2).start : start, null, { topLevel: true, isPub, doc: docAbove(start) });
                 if (!functions.has(symbol.name)) functions.set(symbol.name, symbol);
                 symbol.token = name;
             } else if (depth === 0 && isTypeDeclaration()) {
                 const kind = next().text;
                 const name = next();
-                const symbol = addSymbol(kind, name, start, { k: 'named', name: name.text, args: [] }, {
-                    topLevel: true, detail: `${kind} ${name.text}`, doc: docAbove(start), members: [],
+                const isPub = before(2).text === 'pub';
+                const type = { k: 'named', name: name.text, qualifier: null, scope, args: [] };
+                const symbol = addSymbol(kind, name, isPub ? before(2).start : start, type, {
+                    topLevel: true, isPub, scope, detail: `${kind} ${name.text}`, doc: docAbove(start), members: [],
                 });
                 symbol.token = name;
                 if (!types.has(symbol.name)) types.set(symbol.name, symbol);
+            } else if (depth === 0 && is('use')) {
+                parseUse();
             } else {
                 next();
             }
         }
-        for (const symbol of imports) {
-            if (!tableOf(symbol).has(keyOf(symbol))) tableOf(symbol).set(keyOf(symbol), symbol);
+        for (const name of uses.flatMap((use) => use.names)) {
+            addRef(name, scope.find('functions', name.text) || scope.find('types', name.text));
         }
         for (const symbol of symbols.filter((s) => s.receiverToken)) {
             symbol.container = types.get(symbol.receiver) || null;
@@ -421,6 +475,7 @@ function analyze(text, imports = []) {
     }
 
     function parseConst(byToken) {
+        accept('pub');
         next();
         const symbol = byToken.get(next());
         if (accept(':')) parseType();
@@ -428,8 +483,8 @@ function analyze(text, imports = []) {
         if (symbol) symbol.declEnd = lastEnd();
     }
 
-    const isTypeDeclaration = () =>
-        (is('struct') || is('enum')) && peek(1).type === 'ident' && (is('{', 2) || is('<', 2));
+    const isTypeDeclaration = (n = 0) =>
+        (is('struct', n) || is('enum', n)) && peek(n + 1).type === 'ident' && (is('{', n + 2) || is('<', n + 2));
 
     // The `<A, B>` in a declaration
     function readTypeParams(container) {
@@ -448,7 +503,7 @@ function analyze(text, imports = []) {
 
     function readSignature(symbol) {
         const params = [];
-        const start = symbol.declStart;
+        const start = symbol.detailStart;
         if (accept('(')) {
             while (peek().type === 'ident') {
                 const name = next();
@@ -470,7 +525,7 @@ function analyze(text, imports = []) {
         symbol.type.args = symbol.typeParams.map(paramType);
         symbol.detail = `${symbol.kind} ${typeToString(symbol.type)}`;
         accept('{');
-        while (!atEnd() && !is('}') && !is('fn') && !is('extern')) {
+        while (!atEnd() && !is('}') && !is('fn') && !is('extern') && !is('pub')) {
             const name = next();
             if (name.type !== 'ident') continue;
             if (symbol.kind === 'struct') {
@@ -518,24 +573,36 @@ function analyze(text, imports = []) {
             }
             return { k: 'func', params, ret: accept('->') ? parseType() : VOID };
         }
-        if (token.type === 'keyword' && TYPES.has(token.text)) {
+        // <std.string> has the name of a type.
+        if (token.type === 'keyword' && TYPES.has(token.text) && !(token.text === 'string' && is('.', 1))) {
             next();
             return token.text === 'auto' ? null : simple(token.text);
         }
-        if (token.type !== 'ident') return null;
+        if (token.type !== 'ident' && token.text !== 'string') return null;
 
         next();
-        if (token.text === 'list' && accept('<')) {
+        let name = token;
+        let qualifier = null;
+        if (is('.') && !peek().nl) {
+            qualifier = token.text;
+            addRef(token, moduleNamed(qualifier));
+            const dot = next();
+            const named = peek().type === 'ident' && !peek().nl;
+            const other = scope.module(qualifier);
+            members.push({ dot: dot.start, end: named ? peek().end : dot.end, options: other ? [...other.types.values()] : [] });
+            if (!named) return null;
+            name = next();
+        } else if (token.text === 'list' && accept('<')) {
             const of = parseType();
             closeTypeArgs();
             return { k: 'list', of };
         }
-        const param = typeParams.find((s) => s.name === token.text);
+        const param = qualifier === null && typeParams.find((s) => s.name === token.text);
         if (param) {
             addRef(token, param);
             return param.type;
         }
-        addRef(token, types.get(token.text));
+        addRef(name, scope.find('types', name.text, qualifier));
         const args = [];
         if (accept('<')) {
             while (!atEnd() && !is('>') && !is('>=')) {
@@ -545,7 +612,7 @@ function analyze(text, imports = []) {
             }
             closeTypeArgs();
         }
-        return { k: 'named', name: token.text, args };
+        return { k: 'named', name: name.text, qualifier, scope, args };
     }
 
     function closeTypeArgs() {
@@ -558,7 +625,11 @@ function analyze(text, imports = []) {
         }
     }
 
+    // The symbol of the `use` that a name like `math` comes from
+    const moduleNamed = (name) => (uses.find((u) => u.module && u.module.name === name) || {}).module || null;
+
     function parseFn(byToken) {
+        accept('pub');
         accept('extern');
         next();
         if (is('.', 1) && byToken.has(peek(2))) pos += 2;
@@ -609,7 +680,8 @@ function analyze(text, imports = []) {
         parens = savedParens;
     }
 
-    const atFn = () => is('fn') || (is('extern') && is('fn', 1));
+    const afterPub = () => (is('pub') ? 1 : 0);
+    const atFn = () => is('fn', afterPub()) || (is('extern', afterPub()) && is('fn', afterPub() + 1));
 
     function parseScope() {
         if (!accept('{')) return;
@@ -642,7 +714,9 @@ function analyze(text, imports = []) {
         } else if (is('match')) {
             parseMatch();
         } else if (is('use')) {
-            parseUse();
+            // collect() read it.
+            const use = uses.find((u) => u.tokenAt === pos);
+            pos = use ? use.endAt : pos + 1;
         } else {
             const lhs = refs.length;
             parseExpression();
@@ -714,20 +788,50 @@ function analyze(text, imports = []) {
         if (inferred && isKnown(type)) lets.push({ symbol, literal, annotated: text.slice(name.end, lastEnd()).trimStart().startsWith(':') });
     }
 
+    // use <std.math>, use "file.he" as name, or use <std.math> { max, min }
     function parseUse() {
+        const tokenAt = pos;
         next();
         if (peek().nl) return;
-        const start = peek().start;
+        const use = { path: '', start: peek().start, end: 0, isLibrary: false, module: null, names: [], open: 0, close: 0, tokenAt };
         if (peek().type === 'string') {
             const token = next();
-            uses.push({ path: token.text.replace(/^"|"$/g, ''), start: token.start + 1, end: token.end - 1, isLibrary: false });
-            return;
+            Object.assign(use, { path: token.text.replace(/^"|"$/g, ''), start: token.start + 1, end: token.end - 1 });
+        } else {
+            use.isLibrary = !!accept('<');
+            use.start = peek().start;
+            while (!atEnd() && !peek().nl && !is('>') && !is('{')) next();
+            use.end = Math.max(use.start, lastEnd());
+            use.path = text.slice(use.start, use.end).trim();
+            accept('>');
         }
-        const isLibrary = !!accept('<');
-        const from = peek().start;
-        while (!atEnd() && !peek().nl && !is('>') && !is('{')) next();
-        if (pos > 0 && lastEnd() > start) uses.push({ path: text.slice(from, lastEnd()).trim(), start: from, end: lastEnd(), isLibrary });
-        accept('>');
+        const pathEnd = lastEnd();
+
+        if (is('{') && !peek().nl) {
+            use.open = next().end;
+            while (!atEnd() && !is('}') && (peek().type === 'ident' || is(','))) {
+                if (!is(',')) use.names.push(peek());
+                next();
+            }
+            use.close = peek().start;
+            accept('}');
+        } else if (is('as') && !peek().nl && peek(1).type === 'ident') {
+            next().type = 'keyword'; // only here
+            addModule(use, next(), true);
+        } else {
+            // The last part of the path, without `.he`
+            const [name] = /[^/.]*$/.exec(use.isLibrary ? use.path : use.path.replace(/\.he$/, ''));
+            const start = use.start + text.slice(use.start, use.end).lastIndexOf(name);
+            if (name) addModule(use, { text: name, start, end: start + name.length }, false);
+        }
+        use.endAt = pos;
+        if (pathEnd > use.start && use.path) uses.push(use);
+    }
+
+    function addModule(use, name, hasAlias) {
+        use.module = addSymbol('module', name, name.start, null, {
+            use, hasAlias, scopeStart: 0, detail: text.slice(tokens[use.tokenAt].start, lastEnd()),
+        });
     }
 
     // match (value) { Variant(a, b) { ... } else { ... } }
@@ -788,7 +892,7 @@ function analyze(text, imports = []) {
     }
 
     const declarationOf = (type, kind) => {
-        const symbol = type && type.k === 'named' ? types.get(type.name) : null;
+        const symbol = declaration(type);
         return symbol && symbol.kind === kind ? symbol : null;
     };
 
@@ -796,7 +900,7 @@ function analyze(text, imports = []) {
 
     // What the type parameters of a struct or enum stand for in a type
     function bindingsOf(type) {
-        const symbol = type && type.k === 'named' ? types.get(type.name) : null;
+        const symbol = declaration(type);
         return new Map(((symbol && symbol.typeParams) || []).map((param, i) => [param, type.args[i] || null]));
     }
 
@@ -856,6 +960,11 @@ function analyze(text, imports = []) {
                 const base = type;
                 callee = parseMember(base, callee);
                 type = callee ? typeOfMember(callee, pointee(base)) : null;
+            } else if (accept('?')) {
+                // A Result<T, E> becomes a T.
+                const [ok] = type && type.name === 'Result' && declaration(type) ? declaration(type).members : [];
+                type = ok && ok.params && ok.params.length ? substitute(ok.params[0].type, bindingsOf(type)) : null;
+                callee = null;
             } else {
                 break;
             }
@@ -880,18 +989,24 @@ function analyze(text, imports = []) {
     // Returns the member, or null if there is no such member.
     function parseMember(type, base) {
         const dot = next();
-        const options = base && base.kind === 'enum' ? base.members : membersOf(type);
+        const other = base && base.kind === 'module' ? scope.module(base.name) : null;
+        const options = other ? other.declared() : base && base.kind === 'enum' ? base.members : membersOf(type);
         const named = peek().type === 'ident' && !exprEnded();
         members.push({ dot: dot.start, end: named ? peek().end : dot.end, options });
         if (!named) return null;
         const name = next();
-        const member = options.find((m) => m.name === name.text) || null;
+        const sameName = options.filter((m) => m.name === name.text);
+        // A type and a function in the same file can have the same name.
+        const isEnum = is('.') && !exprEnded();
+        const member = sameName.find((m) => (m.kind === 'enum') === isEnum) || sameName[0] || null;
         addRef(name, member);
         return member;
     }
 
     // The type of a member of a value of type `base`
     function typeOfMember(member, base) {
+        if (member.kind === 'function') return member.type && { ...member.type, generic: member.typeParams };
+        if (member.kind === 'enum' || member.kind === 'struct') return null;
         if (member.kind === 'variant') {
             const generic = member.container.typeParams || [];
             if (!member.params.length) return substitute(member.type, unbound(generic));
@@ -915,8 +1030,10 @@ function analyze(text, imports = []) {
         if (type.k === 'list') return listMembers(type);
         const target = pointee(type);
         if (!target || target.k !== 'named') return [];
-        const struct = declarationOf(target, 'struct');
-        return [...(struct ? struct.members : []), ...[...methods.values()].filter((m) => m.receiver === target.name)];
+        const symbol = declaration(target);
+        if (!symbol) return [];
+        const own = [...symbol.scope.methods.values()].filter((m) => m.receiver === symbol.name);
+        return symbol.kind === 'struct' ? [...symbol.members, ...own] : own;
     }
 
     function parseArgs(callee, type) {
@@ -966,11 +1083,28 @@ function analyze(text, imports = []) {
                     addRef(token, builtin);
                     return result(builtin.type, builtin);
                 }
+                if (token.text === 'string' && is('.', 1)) {
+                    // <std.string> has the name of a type.
+                    next();
+                    addRef(token, moduleNamed(token.text));
+                    return result(null, moduleNamed(token.text));
+                }
                 return result(null);
             case 'ident': {
                 next();
-                if (atStructBody()) return result(parseStructLiteral(token));
-                const symbol = find(token.text) || (is('.') || is('{') ? types.get(token.text) : null) || null;
+                if (atStructBody()) return result(parseStructLiteral(null, token));
+                if (is('.') && peek(1).type === 'ident' && !exprEnded() && atStructBody(2)) {
+                    addRef(token, moduleNamed(token.text));
+                    next();
+                    return result(parseStructLiteral(token.text, next()));
+                }
+                let symbol = find(token.text) || (is('.') || is('{') ? scope.find('types', token.text) : null) || null;
+                // Only a variable, constant or enum hides a file.
+                if (is('.') && (!symbol || ['function', 'struct'].includes(symbol.kind))) symbol = moduleNamed(token.text) || symbol;
+                if (symbol && symbol.kind === 'module') {
+                    addRef(token, symbol);
+                    return result(null, symbol);
+                }
                 addRef(token, symbol);
                 if (symbol && symbol.kind === 'constant') return result(typeOfConstant(symbol), symbol);
                 if (!symbol || symbol.kind === 'enum' || symbol.kind === 'struct') return result(null, symbol);
@@ -1003,10 +1137,12 @@ function analyze(text, imports = []) {
     }
 
     // Whether a `{` after a name starts a struct literal, rather than a new scope.
-    const atStructBody = () => is('{') && !exprEnded() && (is('}', 1) || (peek(1).type === 'ident' && is(':', 2)));
+    const atStructBody = (n = 0) => is('{', n) && !(peek(n).nl && parens === 0) &&
+        (is('}', n + 1) || (peek(n + 1).type === 'ident' && is(':', n + 2)));
 
-    function parseStructLiteral(name) {
-        const struct = types.get(name.text);
+    // module.Name { ... }, or just Name { ... } if `qualifier` is null
+    function parseStructLiteral(qualifier, name) {
+        const struct = scope.find('types', name.text, qualifier);
         const bindings = unbound(struct && struct.typeParams);
         addRef(name, struct);
         next();
@@ -1022,7 +1158,7 @@ function analyze(text, imports = []) {
         }
         accept('}');
         parens = savedParens;
-        return { k: 'named', name: name.text, args: [...bindings.values()] };
+        return { k: 'named', name: name.text, qualifier, scope, args: [...bindings.values()] };
     }
 
     // --- Run ---
@@ -1031,11 +1167,13 @@ function analyze(text, imports = []) {
     pos = 0;
     pushScope();
     while (!atEnd()) {
-        if (atFn() && peek(is('extern') ? 2 : 1).type === 'ident') {
+        const skip = afterPub();
+        if (atFn() && peek(skip + (is('extern', skip) ? 2 : 1)).type === 'ident') {
             parseFn(byToken);
-        } else if (is('const') && peek(1).type === 'ident') {
+        } else if (is('const', skip) && peek(skip + 1).type === 'ident') {
             parseConst(byToken);
-        } else if (isTypeDeclaration()) {
+        } else if (isTypeDeclaration(skip)) {
+            accept('pub');
             next();
             const symbol = byToken.get(next());
             while (!atEnd() && peek().start < (symbol ? symbol.declEnd : 0)) next();
@@ -1046,7 +1184,7 @@ function analyze(text, imports = []) {
     popScope(text.length);
 
     refs.sort((a, b) => a.start - b.start);
-    return { text, tokens, comments, symbols, refs, calls, lets, members, matches, uses };
+    return { text, tokens, comments, symbols, refs, calls, lets, members, matches, uses, scope };
 }
 
 const builtin = (name, params, ret, doc, detail) => ({
@@ -1085,7 +1223,7 @@ const refAt = (analysis, offset) => analysis.refs.find((r) => r.start <= offset 
 const refsTo = (analysis, symbol) => analysis.refs.filter((r) => r.symbol === symbol);
 
 // Everything that can be named at an offset, with inner declarations hiding outer ones.
-function visibleAt(analysis, offset, imports = []) {
+function visibleAt(analysis, offset) {
     const inFn = analysis.symbols.some((s) => (s.kind === 'function' || s.kind === 'method') && s.end < offset && offset <= s.bodyEnd);
     const found = new Map();
     for (const symbol of analysis.symbols) {
@@ -1099,8 +1237,8 @@ function visibleAt(analysis, offset, imports = []) {
         const wins = !previous || (isLocal && (previous.topLevel || symbol.start > previous.start));
         if (wins) found.set(symbol.name, symbol);
     }
-    for (const symbol of imports) {
-        if (symbol.kind !== 'method' && !found.has(symbol.name)) found.set(symbol.name, symbol);
+    for (const symbol of analysis.scope.imported()) {
+        if (!found.has(symbol.name)) found.set(symbol.name, symbol);
     }
     return [...found.values()];
 }

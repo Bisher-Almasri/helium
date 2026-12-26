@@ -1,18 +1,85 @@
 // Keeps track of what every name refers to.
 
-use <std.map>
-use "../errors.he"
-use "../tokens/token.he"
-use "../tree/tree.he"
-use "checker.he"
+use <std.map> { Map, string_map }
+use "checker.he" { Checker, fail }
+use "declarations.he" { add_unique, check_unique_fields, fail_declared_twice, is_same_extern }
+use "../errors.he" { Loc }
+use "../tokens/token.he" { Token }
+use "../tree/declarations.he" { ConstDecl, EnumDecl, Function, Module, Names, StructDecl, full_name }
+use "../tree/expressions.he" { Expr, NameExpr, Variable, new_name }
+use "../tree/types.he" { Type }
 
-// These return null if there is no such declaration.
-fn find_struct(c: *Checker, name: string) -> *StructDecl = c.structs.get_or(name, null)
-fn find_enum(c: *Checker, name: string) -> *EnumDecl = c.enums.get_or(name, null)
-fn find_const(c: *Checker, name: string) -> *ConstDecl = c.consts.get_or(name, null)
-fn find_function(c: *Checker, name: string) -> *Function = c.functions.get_or(name, null)
+// The names that a file can use, or that it declares for others. In all of these functions, `module` is the one
+// that a name is in, as in `math.max`, or null for a name on its own. They return null if there is no such name,
+// or if it is private.
+pub fn find_struct(c: *Checker, module: *Module, name: string) -> *StructDecl {
+    let decl = names_in(c, module).structs.get_or(name, null)
+    if (!decl) { -> null }
+    if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
+    -> decl
+}
 
-fn find_variable(c: *Checker, name: string) -> *Variable {
+pub fn find_enum(c: *Checker, module: *Module, name: string) -> *EnumDecl {
+    let decl = names_in(c, module).enums.get_or(name, null)
+    if (!decl) { -> null }
+    if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
+    -> decl
+}
+
+pub fn find_const(c: *Checker, module: *Module, name: string) -> *ConstDecl {
+    let decl = names_in(c, module).consts.get_or(name, null)
+    if (!decl) { -> null }
+    if (!can_use(c, module, decl.module, decl.is_pub)) { -> null }
+    -> decl
+}
+
+pub fn find_function(c: *Checker, module: *Module, name: string) -> *Function {
+    let function = names_in(c, module).functions.get_or(name, null)
+    if (!function) { -> null }
+    if (!can_use(c, module, function.module, function.is_pub)) { -> null }
+    -> function
+}
+
+fn names_in(c: *Checker, module: *Module) -> Names {
+    if (module) { -> module.names }
+    -> c.module.names
+}
+
+// Whether the current file can use something as `module.name`. `owner` is the file that it is declared in, which
+// is another one if `module` only uses it too.
+fn can_use(c: *Checker, module: *Module, owner: *Module, is_pub: bool) -> bool =
+    !module || module == c.module || (module == owner && is_pub)
+
+// If an expression is just the name of a module, returns that module, and null otherwise.
+fn module_named_by(c: *Checker, expr: *Expr) -> *Module {
+    match (expr.kind) {
+        Name(node) {
+            if (node.module || find_variable(c, node.name) || find_const(c, null, node.name)) { -> null }
+            if (find_enum(c, null, node.name)) { -> null }
+            -> c.module.names.modules.get_or(node.name, null)
+        }
+        else { -> null }
+    }
+}
+
+// Turns `math.max` from a field into a name, if `math` is a module.
+pub fn resolve_module(c: *Checker, expr: *Expr) {
+    match (expr.kind) {
+        Field(node) {
+            let module = module_named_by(c, node.base)
+            if (!module) { -> }
+            let name = new_name(node.name)
+            expr.kind = name.kind
+            match (expr.kind) {
+                Name(name_node) { name_node.module = module }
+                else {}
+            }
+        }
+        else {}
+    }
+}
+
+pub fn find_variable(c: *Checker, name: string) -> *Variable {
     let depth = c.scopes.len - 1
     while (depth >= 0) {
         let found = c.scopes[depth].get_or(name, null)
@@ -22,13 +89,13 @@ fn find_variable(c: *Checker, name: string) -> *Variable {
     -> null
 }
 
-fn push_scope(c: *Checker) = c.scopes.push(string_map())
+pub fn push_scope(c: *Checker) = c.scopes.push(string_map())
 
-fn pop_scope(c: *Checker) {
+pub fn pop_scope(c: *Checker) {
     c.scopes.pop()
 }
 
-fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
+pub fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     let scope = c.scopes[c.scopes.len - 1]
     if (scope.has(name.value)) {
         fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
@@ -38,9 +105,144 @@ fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     -> variable
 }
 
-fn fail_undeclared(c: *Checker, loc: Loc, name: string) -> *Type {
+pub fn fail_undeclared(c: *Checker, loc: Loc, node: *NameExpr) -> *Type {
+    let name = node.name
+    if (node.module) { -> fail(c, loc, missing_in(node.module, name)) }
     if (c.function && c.top_level_names.has(name)) {
         -> fail(c, loc, "`" + name + "` is a top-level variable, which functions can't use; pass it as a parameter")
     }
-    -> fail(c, loc, "`" + name + "` is not declared")
+    -> fail(c, loc, "`" + name + "` is not declared" + suggest(c, name))
+}
+
+// Why a name can't be used from a module
+pub fn missing_in(module: *Module, name: string) -> string {
+    if (declares(module, name, false)) { -> "`{name}` is private; to use it here, declare it with `pub`" }
+    -> "`{module.name}` has no `{name}`"
+}
+
+// Whether a file itself declares a name
+fn declares(module: *Module, name: string, only_pub: bool) -> bool {
+    let names = module.names
+    let struct_decl = names.structs.get_or(name, null)
+    if (struct_decl) {
+        if (struct_decl.module == module && (struct_decl.is_pub || !only_pub)) { -> true }
+    }
+    let enum_decl = names.enums.get_or(name, null)
+    if (enum_decl) {
+        if (enum_decl.module == module && (enum_decl.is_pub || !only_pub)) { -> true }
+    }
+    let const_decl = names.consts.get_or(name, null)
+    if (const_decl) {
+        if (const_decl.module == module && (const_decl.is_pub || !only_pub)) { -> true }
+    }
+    let function = names.functions.get_or(name, null)
+    if (function) {
+        if (function.module == module && (function.is_pub || !only_pub)) { -> true }
+    }
+    -> false
+}
+
+// The end of an error about a missing name, if one of the used files has it
+pub fn suggest(c: *Checker, name: string) -> string {
+    for (node in c.module.uses) {
+        if (node.module) {
+            if (declares(node.module, name, true)) {
+                if (node.name.value != "") { -> "; did you mean `{node.name.value}.{name}`?" }
+                -> "; add it to the names from `{node.path}`"
+            }
+        }
+    }
+    -> ""
+}
+
+// --- Filling in the names of a file ---
+
+// Adds everything that the current file declares.
+pub fn declare_names(c: *Checker) {
+    let module = c.module
+    let names = module.names
+    let types: Map<string, Token> = string_map()
+    for (decl in module.structs) {
+        add_unique(c, "type", types, decl.name)
+        names.structs.set(decl.name.value, decl)
+        check_unique_fields(c, decl.fields)
+    }
+    for (decl in module.enums) {
+        add_unique(c, "type", types, decl.name)
+        names.enums.set(decl.name.value, decl)
+        let variants: Map<string, Token> = string_map()
+        for (variant in decl.variants) {
+            add_unique(c, "variant", variants, variant.name)
+            check_unique_fields(c, variant.fields)
+        }
+    }
+    for (function in module.functions) {
+        let name = full_name(function)
+        let first = names.functions.get_or(name, null)
+        if (first) {
+            if (!is_same_extern(first, function)) { fail_declared_twice(c, "function", function.name, first.name) }
+            function.is_repeated = true
+        } else {
+            names.functions.set(name, function)
+        }
+    }
+    for (decl in module.consts) {
+        let name = decl.name
+        let first = names.consts.get_or(name.value, null)
+        let function = names.functions.get_or(name.value, null)
+        if (first) {
+            fail_declared_twice(c, "constant", name, first.name)
+        } elif (function) {
+            fail_declared_twice(c, "function", name, function.name)
+        } else {
+            names.consts.set(name.value, decl)
+        }
+    }
+}
+
+// Adds what the current file gets from others.
+pub fn add_used_names(c: *Checker) {
+    let modules = c.module.names.modules
+    for (node in c.module.uses) {
+        if (!node.module) { continue }
+        let name = node.name
+        if (name.value != "") {
+            let first = modules.get_or(name.value, null)
+            if (first && first != node.module) {
+                fail(c, name.loc, "another file is already called `{name.value}` here; write `as` and another name after this one")
+            }
+            modules.set(name.value, node.module)
+        }
+        for (used in node.names) { add_used_name(c, node.module, used) }
+    }
+}
+
+fn add_used_name(c: *Checker, module: *Module, name: Token) {
+    let names = c.module.names
+    let found = false
+    let is_taken = false
+
+    let struct_decl = find_struct(c, module, name.value)
+    let enum_decl = find_enum(c, module, name.value)
+    if (struct_decl || enum_decl) {
+        found = true
+        let first_struct = names.structs.get_or(name.value, null)
+        let first_enum = names.enums.get_or(name.value, null)
+        is_taken = (first_struct && first_struct != struct_decl) || (first_enum && first_enum != enum_decl)
+        if (struct_decl) { names.structs.set(name.value, struct_decl) } else { names.enums.set(name.value, enum_decl) }
+    }
+
+    let const_decl = find_const(c, module, name.value)
+    let function = find_function(c, module, name.value)
+    if (const_decl || function) {
+        found = true
+        let first_const = names.consts.get_or(name.value, null)
+        let first_function = names.functions.get_or(name.value, null)
+        is_taken = is_taken || (first_const && first_const != const_decl) ||
+            (first_function && first_function != function)
+        if (const_decl) { names.consts.set(name.value, const_decl) } else { names.functions.set(name.value, function) }
+    }
+
+    if (!found) { fail(c, name.loc, missing_in(module, name.value)) }
+    if (is_taken) { fail(c, name.loc, "this file already has something else called `{name.value}`") }
 }

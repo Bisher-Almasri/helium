@@ -3,20 +3,22 @@
 //
 // See https://llvm.org/docs/LangRef.html for what the instructions mean.
 
-use <std.map>
+use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
-use "../errors.he"
-use "../tree/tree.he"
-use "functions.he"
-use "instructions.he"
-use "runtime.he"
-use "statements.he"
-use "strings.he"
-use "types.he"
+use "../errors.he" { Errors }
+use "collector.he" { collector }
+use "functions.he" { gen_extern_function, gen_frame, gen_function }
+use "instructions.he" { emit, end_block, finish_function, start_function }
+use "runtime.he" { runtime }
+use "statements.he" { gen_stmts }
+use "strings.he" { gen_constants }
+use "../tree/declarations.he" { Function, Program }
+use "../tree/types.he" { Bindings, Type, no_bindings }
 
-struct Generator {
+pub struct Generator {
     program: *Program
     errors: Errors
+    has_traces: bool      // whether errors show how the program got there
     out: list<byte>       // the finished part of the output
     declared: Set<string> // the C functions that are already declared
     types: Set<string>    // the structs and enums that are already defined, by their name in LLVM
@@ -27,6 +29,9 @@ struct Generator {
     // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its
     // variables have to be allocated at its start: in a loop, they would take up more of the stack each time.
     bindings: Bindings
+    function: *Function // null in top-level code
+    frame: string       // the address of its %helium.frame, if there are traces
+    caller: string      // that of the function that called it
     allocations: list<byte>
     body: list<byte>
     next_value: int
@@ -36,22 +41,23 @@ struct Generator {
     loops: list<Loop>  // innermost last
 }
 
-struct Copy {
+pub struct Copy {
     function: *Function
     type_args: list<*Type>
 }
 
 // The labels to jump to
-struct Loop {
+pub struct Loop {
     next: string // for `continue`
     end: string
 }
 
 // Stops with an error if it would never end.
-fn generate(program: *Program, errors: Errors) -> string {
+pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     let g = new Generator {
         program: program
         errors: errors
+        has_traces: has_traces
         out: []
         declared: string_set()
         types: string_set()
@@ -59,6 +65,9 @@ fn generate(program: *Program, errors: Errors) -> string {
         copies: []
         constants: string_map()
         bindings: no_bindings()
+        function: null
+        frame: ""
+        caller: ""
         allocations: []
         body: []
         next_value: 0
@@ -68,18 +77,26 @@ fn generate(program: *Program, errors: Errors) -> string {
         loops: []
     }
 
-    append(g.out, runtime())
-    g.declared.add_all(["helium_arg_count", "helium_arg"])
+    string.append(g.out, runtime())
+    string.append(g.out, collector())
+    g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "helium_collect"])
+    g.declared.add_all(["helium_live_bytes", "dlopen", "dlsym", "strerror", "mmap"])
 
-    for (function in program.functions) {
-        if (function.is_extern) {
-            if (!function.is_repeated) { gen_extern_function(g, function) }
-        } elif (function.type_params.len == 0) {
-            gen_function(g, function)
+    for (module in program.modules) {
+        for (function in module.functions) {
+            if (function.is_extern) {
+                if (!function.is_repeated) { gen_extern_function(g, function) }
+            } elif (function.type_params.len == 0) {
+                gen_function(g, function)
+            }
         }
     }
 
     start_function(g)
+    g.function = null
+    emit(g, "%frame = call ptr @llvm.frameaddress.p0(i32 0)")
+    emit(g, "call void @helium.start(ptr %frame)")
+    gen_frame(g)
     emit(g, "%argc.int = sext i32 %argc to i64")
     emit(g, "store i64 %argc.int, ptr @helium.argc")
     emit(g, "store ptr %argv, ptr @helium.argv")

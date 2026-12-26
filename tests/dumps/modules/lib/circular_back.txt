@@ -1,0 +1,42 @@
+=== tokens
+circular_back.he:1:1 `use`
+circular_back.he:1:5 string literal "circular.he"
+circular_back.he:3:1 `pub` newline
+circular_back.he:3:5 `const`
+circular_back.he:3:11 identifier "B"
+circular_back.he:3:13 `=`
+circular_back.he:3:15 identifier "circular"
+circular_back.he:3:23 `.`
+circular_back.he:3:24 identifier "A"
+circular_back.he:3:26 `*`
+circular_back.he:3:28 int literal "2"
+circular_back.he:4:1 `pub` newline
+circular_back.he:4:5 `struct`
+circular_back.he:4:12 identifier "Right"
+circular_back.he:4:18 `{`
+circular_back.he:4:20 identifier "left"
+circular_back.he:4:24 `:`
+circular_back.he:4:26 identifier "circular"
+circular_back.he:4:34 `.`
+circular_back.he:4:35 identifier "Left"
+circular_back.he:4:40 `}`
+circular_back.he:5:1 end of file newline
+=== tree
+circular_back.he:4:12 struct Right
+  circular_back.he:4:20 field left: Left
+circular_back.he:3:11 const B: auto
+  circular_back.he:3:15 binary `*` at circular_back.he:3:26
+    circular_back.he:3:15 field A
+      circular_back.he:3:15 name circular
+    circular_back.he:3:28 int 2
+circular.he:4:12 struct Left
+  circular.he:4:19 field right: Right
+circular.he:3:11 const A: auto
+  circular.he:3:15 binary `+` at circular.he:3:17
+    circular.he:3:15 int 1
+    circular.he:3:19 field B
+      circular.he:3:19 name circular_back
+=== types
+circular_back.he:4:12: error: `Right` contains itself, so it would be infinitely large, through `Left` at circular.he:4:12; use a pointer (`*Right`)
+  4 | pub struct Right { left: circular.Left }
+    |            ^

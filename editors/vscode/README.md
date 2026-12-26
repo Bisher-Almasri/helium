@@ -2,12 +2,12 @@
 
 Language support for `.he` files.
 
-- **Errors** from the compiler as you type, including unsaved changes and files loaded with `use`
+- **Errors and warnings** from the compiler as you type, including unsaved changes and files loaded with `use`
 - **Highlighting**, also in Markdown code blocks marked `he`
-- **Completion** for names in scope, members, methods, types, and the missing cases of a `match`
+- **Completion** for names in scope, what other files offer, members, methods, types, and the missing cases of a `match`
 - **Hover, parameter hints and inferred types**
 - **Go to definition, find references, rename and symbol search**, across files
-- **Quick fixes** for a missing `match` case and a missing return type
+- **Quick fixes** for a missing `match` case, a missing return type and a missing `math.`
 - **Formatting** of indentation and stray whitespace
 - **Run File**, **Build File** and **Show LLVM IR**, from the ▷ button or the command palette
 

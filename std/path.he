@@ -3,56 +3,56 @@
 
 use <std.string>
 
-fn is_absolute(path: string) -> bool = starts_with(path, "/")
+pub fn is_absolute(path: string) -> bool = string.starts_with(path, "/")
 
 // join_path("a", "b") is "a/b". If `b` is absolute, the result is just `b`.
-fn join_path(a: string, b: string) -> string {
+pub fn join(a: string, b: string) -> string {
     if (a == "" || is_absolute(b)) { -> b }
     if (b == "") { -> a }
-    if (ends_with(a, "/")) { -> a + b }
+    if (string.ends_with(a, "/")) { -> a + b }
     -> a + "/" + b
 }
 
 // Without the slashes at the end, unless that is all there is.
 fn trim_slashes(path: string) -> string {
-    while (path.len > 1 && ends_with(path, "/")) { path = path[:path.len - 1] }
+    while (path.len > 1 && string.ends_with(path, "/")) { path = path[:path.len - 1] }
     -> path
 }
 
 // The last part: base_name("a/b.txt") is "b.txt".
-fn base_name(path: string) -> string {
+pub fn base_name(path: string) -> string {
     path = trim_slashes(path)
     if (path == "/") { -> path }
-    -> path[last_index_of(path, "/") + 1:]
+    -> path[string.last_index_of(path, "/") + 1:]
 }
 
 // Everything before the last part: dir_name("a/b.txt") is "a", and dir_name("b.txt") is ".".
-fn dir_name(path: string) -> string {
+pub fn dir_name(path: string) -> string {
     path = trim_slashes(path)
-    let slash = last_index_of(path, "/")
+    let slash = string.last_index_of(path, "/")
     if (slash == -1) { -> "." }
     -> trim_slashes(path[:slash + 1])
 }
 
 // What comes after the last dot of the name, with the dot: ".txt". A name like ".gitignore" has none.
-fn extension(path: string) -> string {
+pub fn extension(path: string) -> string {
     let name = base_name(path)
-    let dot = last_index_of(name, ".")
+    let dot = string.last_index_of(name, ".")
     if (dot < 1 || name == "..") { -> "" }
     -> name[dot:]
 }
 
 // The name without its extension: stem("a/b.txt") is "b".
-fn stem(path: string) -> string = remove_suffix(base_name(path), extension(path))
+pub fn stem(path: string) -> string = string.remove_suffix(base_name(path), extension(path))
 
 // with_extension("a/b.he", ".ll") is "a/b.ll".
-fn with_extension(path: string, new_extension: string) -> string =
-    remove_suffix(trim_slashes(path), extension(path)) + new_extension
+pub fn with_extension(path: string, new_extension: string) -> string =
+    string.remove_suffix(trim_slashes(path), extension(path)) + new_extension
 
 // Removes `.`, `..` and extra slashes: normalize_path("a//b/../c/.") is "a/c". This can change which file
 // a path leads to if one of the directories is a link.
-fn normalize_path(path: string) -> string {
-    let parts = split(path, "/")
+pub fn normalize(path: string) -> string {
+    let parts = string.split(path, "/")
     let result: list<string> = []
     for (part in parts) {
         if (part == "..") {
@@ -65,7 +65,7 @@ fn normalize_path(path: string) -> string {
             result.push(part)
         }
     }
-    let joined = join(result, "/")
+    let joined = string.join(result, "/")
     if (is_absolute(path)) { -> "/" + joined }
     if (joined == "") { -> "." }
     -> joined

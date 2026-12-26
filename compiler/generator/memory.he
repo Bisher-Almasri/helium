@@ -1,19 +1,24 @@
 // Generates everything that has to do with the heap and lists.
 
-use "../errors.he"
-use "checks.he"
-use "generator.he"
-use "instructions.he"
-use "types.he"
+use "../errors.he" { Loc }
+use "checks.he" { check }
+use "generator.he" { Generator }
+use "instructions.he" { emit, emit_value, field_address, item_address, load, store }
+use "types.he" { is_plain, llvm_type, size_of }
+use "../tree/types.he" { Type }
 
-fn gen_alloc(g: *Generator, size: string) -> string = emit_value(g, "call ptr @helium.alloc(i64 " + size + ")")
+// `is_plain` is whether there will be no pointers in it, so that the garbage collector doesn't have to look.
+pub fn gen_alloc(g: *Generator, size: string, is_plain: bool) -> string =
+    emit_value(g, "call ptr @helium.alloc(i64 {size}, i64 {int(is_plain)})")
 
-fn gen_copy(g: *Generator, to: string, from: string, size: string) {
+pub fn gen_copy(g: *Generator, to: string, from: string, size: string) {
     emit(g, "call void @llvm.memcpy.p0.p0.i64(ptr " + to + ", ptr " + from + ", i64 " + size + ", i1 false)")
 }
 
-fn gen_push(g: *Generator, list_value: string, type: string, value: string) {
-    emit(g, "call void @helium.list_reserve(ptr " + list_value + ", i64 " + size_of(type) + ")")
+pub fn gen_push(g: *Generator, list_value: string, item_type: *Type, value: string) {
+    let type = llvm_type(g, item_type)
+    let plain = int(is_plain(g, item_type))
+    emit(g, "call void @helium.list_reserve(ptr " + list_value + ", i64 " + size_of(type) + ", i64 {plain})")
     let items = load(g, "ptr", list_value)
     let length_address = field_address(g, "%helium.list", list_value, 1)
     let length = load(g, "i64", length_address)
@@ -21,7 +26,7 @@ fn gen_push(g: *Generator, list_value: string, type: string, value: string) {
     store(g, "i64", emit_value(g, "add i64 " + length + ", 1"), length_address)
 }
 
-fn gen_pop(g: *Generator, list_value: string, type: string, loc: Loc) -> string {
+pub fn gen_pop(g: *Generator, list_value: string, type: string, loc: Loc) -> string {
     let length_address = field_address(g, "%helium.list", list_value, 1)
     let length = load(g, "i64", length_address)
     check(g, emit_value(g, "icmp ne i64 " + length + ", 0"), loc, "pop from an empty list", [])

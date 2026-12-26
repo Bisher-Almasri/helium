@@ -61,7 +61,7 @@
       "patterns": [
         {
           "comment": "Expectations read by tests/run.py",
-          "match": "^(//!) (out|err|exit|args|in|error|shown)(:)(.*)$",
+          "match": "^(//!) (out|err|exit|args|in|error|warning|shown)(:)(.*)$",
           "captures": {
             "0": {
               "name": "comment.line.documentation.helium"
@@ -165,21 +165,42 @@
       }
     },
     "use": {
-      "match": "^\\s*(use)\\s*(<)([^>\\n]*)(>)",
-      "captures": {
-        "1": {
-          "name": "keyword.control.import.helium"
+      "patterns": [
+        {
+          "match": "^\\s*(use)\\s*(<)([^>\\n]*)(>)(?:\\s+(as)\\b)?",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.helium"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.helium"
+            },
+            "3": {
+              "name": "string.quoted.other.lt-gt.helium"
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.helium"
+            },
+            "5": {
+              "name": "keyword.control.import.helium"
+            }
+          }
         },
-        "2": {
-          "name": "punctuation.definition.string.begin.helium"
-        },
-        "3": {
-          "name": "string.quoted.other.lt-gt.helium"
-        },
-        "4": {
-          "name": "punctuation.definition.string.end.helium"
+        {
+          "match": "^\\s*(use)\\s*(\"[^\"\\n]*\")\\s+(as)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.import.helium"
+            },
+            "2": {
+              "name": "string.quoted.double.helium"
+            },
+            "3": {
+              "name": "keyword.control.import.helium"
+            }
+          }
         }
-      }
+      ]
     },
     "function-declaration": {
       "begin": "\\b(?:(extern)\\s+)?(fn)\\s+(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(<)([^()]*)(>)\\s*)?(\\()",
@@ -313,7 +334,7 @@
       "patterns": [
         {
           "name": "storage.type.helium",
-          "match": "\\b(int|string|bool|void|func|c_int|auto|byte)\\b"
+          "match": "\\b(int|string(?!\\.)|bool|void|func|c_int|auto|byte)\\b"
         },
         {
           "name": "storage.type.helium",
@@ -342,6 +363,10 @@
         {
           "name": "storage.modifier.extern.helium",
           "match": "\\bextern\\b"
+        },
+        {
+          "name": "storage.modifier.pub.helium",
+          "match": "\\bpub\\b"
         },
         {
           "name": "storage.type.helium",
@@ -414,6 +439,10 @@
         {
           "name": "keyword.operator.arithmetic.helium",
           "match": "[-+*/%]"
+        },
+        {
+          "name": "keyword.operator.try.helium",
+          "match": "\\?"
         }
       ]
     },

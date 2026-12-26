@@ -1,0 +1,9 @@
+//! error: 8:4: methods have to be in the same file as their type
+//! error: 9:15: expected area.Square, found area.2.Square
+// Two types with the same name are still different.
+use "lib/area.he"
+use "lib/other/area.he" as other
+use "lib/area.he" { Square }
+
+fn Square.double(self: Square) -> int = 2
+area.of(other.Square { side: "a" })

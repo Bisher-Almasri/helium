@@ -1,0 +1,730 @@
+=== tokens
+try.he:11:1 `use` newline
+try.he:11:5 string literal "lib/result.he"
+try.he:11:21 `{`
+try.he:11:23 identifier "Result"
+try.he:11:30 `}`
+try.he:13:1 `struct` newline
+try.he:13:8 identifier "Nothing"
+try.he:13:16 `{`
+try.he:13:17 `}`
+try.he:15:1 `fn` newline
+try.he:15:4 identifier "half"
+try.he:15:8 `(`
+try.he:15:9 identifier "x"
+try.he:15:10 `:`
+try.he:15:12 `int`
+try.he:15:15 `)`
+try.he:15:17 `->`
+try.he:15:20 identifier "Result"
+try.he:15:26 `<`
+try.he:15:27 `int`
+try.he:15:30 `,`
+try.he:15:32 `string`
+try.he:15:38 `>`
+try.he:15:40 `{`
+try.he:16:5 `if` newline
+try.he:16:8 `(`
+try.he:16:9 identifier "x"
+try.he:16:11 `%`
+try.he:16:13 int literal "2"
+try.he:16:15 `!=`
+try.he:16:18 int literal "0"
+try.he:16:19 `)`
+try.he:16:21 `{`
+try.he:16:23 `->`
+try.he:16:26 identifier "Result"
+try.he:16:32 `.`
+try.he:16:33 identifier "Failed"
+try.he:16:39 `(`
+try.he:16:40 string literal
+try.he:16:42 identifier "x"
+try.he:16:43 `}` in a string " is odd"
+try.he:16:52 `)`
+try.he:16:54 `}`
+try.he:17:5 `->` newline
+try.he:17:8 identifier "Result"
+try.he:17:14 `.`
+try.he:17:15 identifier "Ok"
+try.he:17:17 `(`
+try.he:17:18 identifier "x"
+try.he:17:20 `/`
+try.he:17:22 int literal "2"
+try.he:17:23 `)`
+try.he:18:1 `}` newline
+try.he:20:1 `fn` newline
+try.he:20:4 identifier "quarter"
+try.he:20:11 `(`
+try.he:20:12 identifier "x"
+try.he:20:13 `:`
+try.he:20:15 `int`
+try.he:20:18 `)`
+try.he:20:20 `->`
+try.he:20:23 identifier "Result"
+try.he:20:29 `<`
+try.he:20:30 `int`
+try.he:20:33 `,`
+try.he:20:35 `string`
+try.he:20:41 `>`
+try.he:20:43 `=`
+try.he:20:45 identifier "Result"
+try.he:20:51 `.`
+try.he:20:52 identifier "Ok"
+try.he:20:54 `(`
+try.he:20:55 identifier "half"
+try.he:20:59 `(`
+try.he:20:60 identifier "half"
+try.he:20:64 `(`
+try.he:20:65 identifier "x"
+try.he:20:66 `)`
+try.he:20:67 `?`
+try.he:20:68 `)`
+try.he:20:69 `?`
+try.he:20:70 `)`
+try.he:22:1 `fn` newline
+try.he:22:4 identifier "check"
+try.he:22:9 `(`
+try.he:22:10 identifier "x"
+try.he:22:11 `:`
+try.he:22:13 `int`
+try.he:22:16 `)`
+try.he:22:18 `->`
+try.he:22:21 identifier "Result"
+try.he:22:27 `<`
+try.he:22:28 identifier "Nothing"
+try.he:22:35 `,`
+try.he:22:37 `string`
+try.he:22:43 `>`
+try.he:22:45 `{`
+try.he:23:5 identifier "quarter" newline
+try.he:23:12 `(`
+try.he:23:13 identifier "x"
+try.he:23:14 `)`
+try.he:23:15 `?`
+try.he:24:5 `->` newline
+try.he:24:8 identifier "Result"
+try.he:24:14 `.`
+try.he:24:15 identifier "Ok"
+try.he:24:17 `(`
+try.he:24:18 identifier "Nothing"
+try.he:24:26 `{`
+try.he:24:27 `}`
+try.he:24:28 `)`
+try.he:25:1 `}` newline
+try.he:28:1 `fn` newline
+try.he:28:4 identifier "all"
+try.he:28:7 `<`
+try.he:28:8 identifier "T"
+try.he:28:9 `,`
+try.he:28:11 identifier "U"
+try.he:28:12 `>`
+try.he:28:13 `(`
+try.he:28:14 identifier "xs"
+try.he:28:16 `:`
+try.he:28:18 identifier "list"
+try.he:28:22 `<`
+try.he:28:23 identifier "T"
+try.he:28:24 `>`
+try.he:28:25 `,`
+try.he:28:27 identifier "f"
+try.he:28:28 `:`
+try.he:28:30 `func`
+try.he:28:34 `(`
+try.he:28:35 identifier "T"
+try.he:28:36 `)`
+try.he:28:38 `->`
+try.he:28:41 identifier "Result"
+try.he:28:47 `<`
+try.he:28:48 identifier "U"
+try.he:28:49 `,`
+try.he:28:51 `string`
+try.he:28:57 `>`
+try.he:28:58 `)`
+try.he:28:60 `->`
+try.he:28:63 identifier "Result"
+try.he:28:69 `<`
+try.he:28:70 identifier "list"
+try.he:28:74 `<`
+try.he:28:75 identifier "U"
+try.he:28:76 `>`
+try.he:28:77 `,`
+try.he:28:79 `string`
+try.he:28:85 `>`
+try.he:28:87 `{`
+try.he:29:5 `let` newline
+try.he:29:9 identifier "result"
+try.he:29:15 `:`
+try.he:29:17 identifier "list"
+try.he:29:21 `<`
+try.he:29:22 identifier "U"
+try.he:29:23 `>`
+try.he:29:25 `=`
+try.he:29:27 `[`
+try.he:29:28 `]`
+try.he:30:5 `for` newline
+try.he:30:9 `(`
+try.he:30:10 identifier "x"
+try.he:30:12 identifier "in"
+try.he:30:15 identifier "xs"
+try.he:30:17 `)`
+try.he:30:19 `{`
+try.he:30:21 identifier "result"
+try.he:30:27 `.`
+try.he:30:28 identifier "push"
+try.he:30:32 `(`
+try.he:30:33 identifier "f"
+try.he:30:34 `(`
+try.he:30:35 identifier "x"
+try.he:30:36 `)`
+try.he:30:37 `?`
+try.he:30:38 `)`
+try.he:30:40 `}`
+try.he:31:5 `->` newline
+try.he:31:8 identifier "Result"
+try.he:31:14 `.`
+try.he:31:15 identifier "Ok"
+try.he:31:17 `(`
+try.he:31:18 identifier "result"
+try.he:31:24 `)`
+try.he:32:1 `}` newline
+try.he:34:1 `fn` newline
+try.he:34:4 identifier "show"
+try.he:34:8 `(`
+try.he:34:9 identifier "result"
+try.he:34:15 `:`
+try.he:34:17 identifier "Result"
+try.he:34:23 `<`
+try.he:34:24 `int`
+try.he:34:27 `,`
+try.he:34:29 `string`
+try.he:34:35 `>`
+try.he:34:36 `)`
+try.he:34:38 `->`
+try.he:34:41 `string`
+try.he:34:48 `{`
+try.he:35:5 `match` newline
+try.he:35:11 `(`
+try.he:35:12 identifier "result"
+try.he:35:18 `)`
+try.he:35:20 `{`
+try.he:36:9 identifier "Ok" newline
+try.he:36:11 `(`
+try.he:36:12 identifier "value"
+try.he:36:17 `)`
+try.he:36:19 `{`
+try.he:36:21 `->`
+try.he:36:24 string literal "ok: "
+try.he:36:30 identifier "value"
+try.he:36:35 `}` in a string
+try.he:36:38 `}`
+try.he:37:9 identifier "Failed" newline
+try.he:37:15 `(`
+try.he:37:16 identifier "error"
+try.he:37:21 `)`
+try.he:37:23 `{`
+try.he:37:25 `->`
+try.he:37:28 string literal "failed: "
+try.he:37:38 identifier "error"
+try.he:37:43 `}` in a string
+try.he:37:46 `}`
+try.he:38:5 `}` newline
+try.he:39:1 `}` newline
+try.he:41:1 `println` newline
+try.he:41:8 `(`
+try.he:41:9 identifier "show"
+try.he:41:13 `(`
+try.he:41:14 identifier "quarter"
+try.he:41:21 `(`
+try.he:41:22 int literal "12"
+try.he:41:24 `)`
+try.he:41:25 `)`
+try.he:41:26 `)`
+try.he:42:1 `println` newline
+try.he:42:8 `(`
+try.he:42:9 identifier "show"
+try.he:42:13 `(`
+try.he:42:14 identifier "quarter"
+try.he:42:21 `(`
+try.he:42:22 int literal "6"
+try.he:42:23 `)`
+try.he:42:24 `)`
+try.he:42:25 `)`
+try.he:43:1 `println` newline
+try.he:43:8 `(`
+try.he:43:9 identifier "show"
+try.he:43:13 `(`
+try.he:43:14 identifier "quarter"
+try.he:43:21 `(`
+try.he:43:22 int literal "5"
+try.he:43:23 `)`
+try.he:43:24 `)`
+try.he:43:25 `)`
+try.he:44:1 `match` newline
+try.he:44:7 `(`
+try.he:44:8 identifier "check"
+try.he:44:13 `(`
+try.he:44:14 int literal "8"
+try.he:44:15 `)`
+try.he:44:16 `)`
+try.he:44:18 `{`
+try.he:45:5 identifier "Ok" newline
+try.he:45:8 `{`
+try.he:45:10 `println`
+try.he:45:17 `(`
+try.he:45:18 string literal "fine"
+try.he:45:24 `)`
+try.he:45:26 `}`
+try.he:46:5 identifier "Failed" newline
+try.he:46:11 `(`
+try.he:46:12 identifier "error"
+try.he:46:17 `)`
+try.he:46:19 `{`
+try.he:46:21 `println`
+try.he:46:28 `(`
+try.he:46:29 identifier "error"
+try.he:46:34 `)`
+try.he:46:36 `}`
+try.he:47:1 `}` newline
+try.he:48:1 `match` newline
+try.he:48:7 `(`
+try.he:48:8 identifier "all"
+try.he:48:11 `(`
+try.he:48:12 `[`
+try.he:48:13 int literal "2"
+try.he:48:14 `,`
+try.he:48:16 int literal "4"
+try.he:48:17 `,`
+try.he:48:19 int literal "5"
+try.he:48:20 `,`
+try.he:48:22 int literal "7"
+try.he:48:23 `]`
+try.he:48:24 `,`
+try.he:48:26 identifier "half"
+try.he:48:30 `)`
+try.he:48:31 `)`
+try.he:48:33 `{`
+try.he:49:5 identifier "Ok" newline
+try.he:49:7 `(`
+try.he:49:8 identifier "halves"
+try.he:49:14 `)`
+try.he:49:16 `{`
+try.he:49:18 `println`
+try.he:49:25 `(`
+try.he:49:26 identifier "halves"
+try.he:49:32 `.`
+try.he:49:33 identifier "len"
+try.he:49:36 `)`
+try.he:49:38 `}`
+try.he:50:5 identifier "Failed" newline
+try.he:50:11 `(`
+try.he:50:12 identifier "error"
+try.he:50:17 `)`
+try.he:50:19 `{`
+try.he:50:21 `println`
+try.he:50:28 `(`
+try.he:50:29 identifier "error"
+try.he:50:34 `)`
+try.he:50:36 `}`
+try.he:51:1 `}` newline
+try.he:52:1 `println` newline
+try.he:52:8 `(`
+try.he:52:9 identifier "all"
+try.he:52:12 `(`
+try.he:52:13 `[`
+try.he:52:14 int literal "2"
+try.he:52:15 `,`
+try.he:52:17 int literal "4"
+try.he:52:18 `]`
+try.he:52:19 `,`
+try.he:52:21 identifier "half"
+try.he:52:25 `)`
+try.he:52:26 `?`
+try.he:52:27 `.`
+try.he:52:28 identifier "len"
+try.he:52:31 `)`
+try.he:53:1 `let` newline
+try.he:53:5 identifier "_"
+try.he:53:7 `=`
+try.he:53:9 identifier "half"
+try.he:53:13 `(`
+try.he:53:14 int literal "3"
+try.he:53:15 `)`
+try.he:56:1 `println` newline
+try.he:56:8 `(`
+try.he:56:9 identifier "half"
+try.he:56:13 `(`
+try.he:56:14 int literal "10"
+try.he:56:16 `)`
+try.he:56:17 `?`
+try.he:56:18 `)`
+try.he:57:1 `println` newline
+try.he:57:8 `(`
+try.he:57:9 identifier "half"
+try.he:57:13 `(`
+try.he:57:14 identifier "half"
+try.he:57:18 `(`
+try.he:57:19 int literal "10"
+try.he:57:21 `)`
+try.he:57:22 `?`
+try.he:57:23 `)`
+try.he:57:24 `?`
+try.he:57:25 `)`
+try.he:58:1 `println` newline
+try.he:58:8 `(`
+try.he:58:9 string literal "not reached"
+try.he:58:22 `)`
+try.he:59:1 end of file newline
+=== tree
+try.he:13:8 struct Nothing
+try.he:15:4 fn half
+  try.he:15:9 param x: int
+  try.he:15:4 returns Result<int, string>
+  try.he:16:5 if
+    try.he:16:9 binary `!=` at try.he:16:15
+      try.he:16:9 binary `%` at try.he:16:11
+        try.he:16:9 name x
+        try.he:16:13 int 2
+      try.he:16:18 int 0
+  try.he:16:5 then
+    try.he:16:23 return
+      try.he:16:26 call
+        try.he:16:26 field Failed
+          try.he:16:26 name Result
+        try.he:16:40 text
+          try.he:16:42 name x
+          try.he:16:43 string " is odd"
+  try.he:17:5 return
+    try.he:17:8 call
+      try.he:17:8 field Ok
+        try.he:17:8 name Result
+      try.he:17:18 binary `/` at try.he:17:20
+        try.he:17:18 name x
+        try.he:17:22 int 2
+try.he:20:4 fn quarter
+  try.he:20:12 param x: int
+  try.he:20:4 returns Result<int, string>
+  try.he:20:45 call
+    try.he:20:45 field Ok
+      try.he:20:45 name Result
+    try.he:20:55 try at try.he:20:69
+      try.he:20:55 call
+        try.he:20:55 name half
+        try.he:20:60 try at try.he:20:67
+          try.he:20:60 call
+            try.he:20:60 name half
+            try.he:20:65 name x
+try.he:22:4 fn check
+  try.he:22:10 param x: int
+  try.he:22:4 returns Result<Nothing, string>
+  try.he:23:5 expression
+    try.he:23:5 try at try.he:23:15
+      try.he:23:5 call
+        try.he:23:5 name quarter
+        try.he:23:13 name x
+  try.he:24:5 return
+    try.he:24:8 call
+      try.he:24:8 field Ok
+        try.he:24:8 name Result
+      try.he:24:18 struct Nothing
+try.he:28:4 fn all<T, U>
+  try.he:28:14 param xs: list<T>
+  try.he:28:27 param f: func(T) -> Result<U, string>
+  try.he:28:4 returns Result<list<U>, string>
+  try.he:29:9 let result: list<U>
+    try.he:29:27 list
+  try.he:30:5 for x
+    try.he:30:15 name xs
+  try.he:30:5 do
+    try.he:30:21 expression
+      try.he:30:21 call
+        try.he:30:21 field push
+          try.he:30:21 name result
+        try.he:30:33 try at try.he:30:37
+          try.he:30:33 call
+            try.he:30:33 name f
+            try.he:30:35 name x
+  try.he:31:5 return
+    try.he:31:8 call
+      try.he:31:8 field Ok
+        try.he:31:8 name Result
+      try.he:31:18 name result
+try.he:34:4 fn show
+  try.he:34:9 param result: Result<int, string>
+  try.he:34:4 returns string
+  try.he:35:5 match
+    try.he:35:12 name result
+  try.he:36:9 arm Ok value
+    try.he:36:21 return
+      try.he:36:24 text
+        try.he:36:24 string "ok: "
+        try.he:36:30 name value
+  try.he:37:9 arm Failed error
+    try.he:37:25 return
+      try.he:37:28 text
+        try.he:37:28 string "failed: "
+        try.he:37:38 name error
+lib/result.he:1:10 enum Result<T, E>
+  lib/result.he:2:5 variant Ok
+    lib/result.he:2:8 field value: T
+  lib/result.he:3:5 variant Failed
+    lib/result.he:3:12 field error: E
+try.he:41:1 expression
+  try.he:41:1 builtin `println`
+    try.he:41:9 call
+      try.he:41:9 name show
+      try.he:41:14 call
+        try.he:41:14 name quarter
+        try.he:41:22 int 12
+try.he:42:1 expression
+  try.he:42:1 builtin `println`
+    try.he:42:9 call
+      try.he:42:9 name show
+      try.he:42:14 call
+        try.he:42:14 name quarter
+        try.he:42:22 int 6
+try.he:43:1 expression
+  try.he:43:1 builtin `println`
+    try.he:43:9 call
+      try.he:43:9 name show
+      try.he:43:14 call
+        try.he:43:14 name quarter
+        try.he:43:22 int 5
+try.he:44:1 match
+  try.he:44:8 call
+    try.he:44:8 name check
+    try.he:44:14 int 8
+try.he:45:5 arm Ok
+  try.he:45:10 expression
+    try.he:45:10 builtin `println`
+      try.he:45:18 string "fine"
+try.he:46:5 arm Failed error
+  try.he:46:21 expression
+    try.he:46:21 builtin `println`
+      try.he:46:29 name error
+try.he:48:1 match
+  try.he:48:8 call
+    try.he:48:8 name all
+    try.he:48:12 list
+      try.he:48:13 int 2
+      try.he:48:16 int 4
+      try.he:48:19 int 5
+      try.he:48:22 int 7
+    try.he:48:26 name half
+try.he:49:5 arm Ok halves
+  try.he:49:18 expression
+    try.he:49:18 builtin `println`
+      try.he:49:26 field len
+        try.he:49:26 name halves
+try.he:50:5 arm Failed error
+  try.he:50:21 expression
+    try.he:50:21 builtin `println`
+      try.he:50:29 name error
+try.he:52:1 expression
+  try.he:52:1 builtin `println`
+    try.he:52:9 field len
+      try.he:52:9 try at try.he:52:26
+        try.he:52:9 call
+          try.he:52:9 name all
+          try.he:52:13 list
+            try.he:52:14 int 2
+            try.he:52:17 int 4
+          try.he:52:21 name half
+try.he:53:5 let _: auto
+  try.he:53:9 call
+    try.he:53:9 name half
+    try.he:53:14 int 3
+try.he:56:1 expression
+  try.he:56:1 builtin `println`
+    try.he:56:9 try at try.he:56:17
+      try.he:56:9 call
+        try.he:56:9 name half
+        try.he:56:14 int 10
+try.he:57:1 expression
+  try.he:57:1 builtin `println`
+    try.he:57:9 try at try.he:57:24
+      try.he:57:9 call
+        try.he:57:9 name half
+        try.he:57:14 try at try.he:57:22
+          try.he:57:14 call
+            try.he:57:14 name half
+            try.he:57:19 int 10
+try.he:58:1 expression
+  try.he:58:1 builtin `println`
+    try.he:58:9 string "not reached"
+=== types
+try.he:13:8 struct Nothing
+try.he:15:4 fn half
+  try.he:15:9 param x: int
+  try.he:15:4 returns Result<int, string>
+  try.he:16:5 if
+    try.he:16:9 binary `!=` at try.he:16:15 : bool
+      try.he:16:9 binary `%` at try.he:16:11 : int
+        try.he:16:9 name x (variable) : int
+        try.he:16:13 int 2 : int
+      try.he:16:18 int 0 : int
+  try.he:16:5 then
+    try.he:16:23 return
+      try.he:16:26 call (variant) : Result<int, string>
+        try.he:16:26 field Failed (variant 1) : Result<int, string>
+          try.he:16:26 name Result (type) : none
+        try.he:16:40 text : string
+          try.he:16:42 name x (variable) : int
+          try.he:16:43 string " is odd" : string
+  try.he:17:5 return
+    try.he:17:8 call (variant) : Result<int, string>
+      try.he:17:8 field Ok (variant 0) : Result<int, string>
+        try.he:17:8 name Result (type) : none
+      try.he:17:18 binary `/` at try.he:17:20 : int
+        try.he:17:18 name x (variable) : int
+        try.he:17:22 int 2 : int
+try.he:20:4 fn quarter
+  try.he:20:12 param x: int
+  try.he:20:4 returns Result<int, string>
+  try.he:20:45 call (variant) : Result<int, string>
+    try.he:20:45 field Ok (variant 0) : Result<int, string>
+      try.he:20:45 name Result (type) : none
+    try.he:20:55 try at try.he:20:69 : int
+      try.he:20:55 call (function) : Result<int, string>
+        try.he:20:55 name half (function) : func(int) -> Result<int, string>
+        try.he:20:60 try at try.he:20:67 : int
+          try.he:20:60 call (function) : Result<int, string>
+            try.he:20:60 name half (function) : func(int) -> Result<int, string>
+            try.he:20:65 name x (variable) : int
+try.he:22:4 fn check
+  try.he:22:10 param x: int
+  try.he:22:4 returns Result<Nothing, string>
+  try.he:23:5 expression
+    try.he:23:5 try at try.he:23:15 : int
+      try.he:23:5 call (function) : Result<int, string>
+        try.he:23:5 name quarter (function) : func(int) -> Result<int, string>
+        try.he:23:13 name x (variable) : int
+  try.he:24:5 return
+    try.he:24:8 call (variant) : Result<Nothing, string>
+      try.he:24:8 field Ok (variant 0) : Result<Nothing, string>
+        try.he:24:8 name Result (type) : none
+      try.he:24:18 struct Nothing : Nothing
+try.he:28:4 fn all<T, U>
+  try.he:28:14 param xs: list<T>
+  try.he:28:27 param f: func(T) -> Result<U, string>
+  try.he:28:4 returns Result<list<U>, string>
+  try.he:29:9 let result: list<U>
+    try.he:29:27 list : list<U>
+  try.he:30:5 for x
+    try.he:30:15 name xs (variable) : list<T>
+  try.he:30:5 do
+    try.he:30:21 expression
+      try.he:30:21 call (push) : void
+        try.he:30:21 field push (field 0) : none
+          try.he:30:21 name result (variable) : list<U>
+        try.he:30:33 try at try.he:30:37 : U
+          try.he:30:33 call (function) : Result<U, string>
+            try.he:30:33 name f (variable) : func(T) -> Result<U, string>
+            try.he:30:35 name x (variable) : T
+  try.he:31:5 return
+    try.he:31:8 call (variant) : Result<list<U>, string>
+      try.he:31:8 field Ok (variant 0) : Result<list<U>, string>
+        try.he:31:8 name Result (type) : none
+      try.he:31:18 name result (variable) : list<U>
+try.he:34:4 fn show
+  try.he:34:9 param result: Result<int, string>
+  try.he:34:4 returns string
+  try.he:35:5 match
+    try.he:35:12 name result (variable) : Result<int, string>
+  try.he:36:9 arm Ok value (variant 0)
+    try.he:36:21 return
+      try.he:36:24 text : string
+        try.he:36:24 string "ok: " : string
+        try.he:36:30 name value (variable) : int
+  try.he:37:9 arm Failed error (variant 1)
+    try.he:37:25 return
+      try.he:37:28 text : string
+        try.he:37:28 string "failed: " : string
+        try.he:37:38 name error (variable) : string
+lib/result.he:1:10 enum Result<T, E>
+  lib/result.he:2:5 variant Ok
+    lib/result.he:2:8 field value: T
+  lib/result.he:3:5 variant Failed
+    lib/result.he:3:12 field error: E
+try.he:41:1 expression
+  try.he:41:1 builtin `println` : void
+    try.he:41:9 call (function) : string
+      try.he:41:9 name show (function) : func(Result<int, string>) -> string
+      try.he:41:14 call (function) : Result<int, string>
+        try.he:41:14 name quarter (function) : func(int) -> Result<int, string>
+        try.he:41:22 int 12 : int
+try.he:42:1 expression
+  try.he:42:1 builtin `println` : void
+    try.he:42:9 call (function) : string
+      try.he:42:9 name show (function) : func(Result<int, string>) -> string
+      try.he:42:14 call (function) : Result<int, string>
+        try.he:42:14 name quarter (function) : func(int) -> Result<int, string>
+        try.he:42:22 int 6 : int
+try.he:43:1 expression
+  try.he:43:1 builtin `println` : void
+    try.he:43:9 call (function) : string
+      try.he:43:9 name show (function) : func(Result<int, string>) -> string
+      try.he:43:14 call (function) : Result<int, string>
+        try.he:43:14 name quarter (function) : func(int) -> Result<int, string>
+        try.he:43:22 int 5 : int
+try.he:44:1 match
+  try.he:44:8 call (function) : Result<Nothing, string>
+    try.he:44:8 name check (function) : func(int) -> Result<Nothing, string>
+    try.he:44:14 int 8 : int
+try.he:45:5 arm Ok (variant 0)
+  try.he:45:10 expression
+    try.he:45:10 builtin `println` : void
+      try.he:45:18 string "fine" : string
+try.he:46:5 arm Failed error (variant 1)
+  try.he:46:21 expression
+    try.he:46:21 builtin `println` : void
+      try.he:46:29 name error (variable) : string
+try.he:48:1 match
+  try.he:48:8 call (function) : Result<list<int>, string>
+    try.he:48:8 name all (function<int, int>) : func(list<int>, func(int) -> Result<int, string>) -> Result<list<int>, string>
+    try.he:48:12 list : list<int>
+      try.he:48:13 int 2 : int
+      try.he:48:16 int 4 : int
+      try.he:48:19 int 5 : int
+      try.he:48:22 int 7 : int
+    try.he:48:26 name half (function) : func(int) -> Result<int, string>
+try.he:49:5 arm Ok halves (variant 0)
+  try.he:49:18 expression
+    try.he:49:18 builtin `println` : void
+      try.he:49:26 field len (length) : int
+        try.he:49:26 name halves (variable) : list<int>
+try.he:50:5 arm Failed error (variant 1)
+  try.he:50:21 expression
+    try.he:50:21 builtin `println` : void
+      try.he:50:29 name error (variable) : string
+try.he:52:1 expression
+  try.he:52:1 builtin `println` : void
+    try.he:52:9 field len (length) : int
+      try.he:52:9 try at try.he:52:26 : list<int>
+        try.he:52:9 call (function) : Result<list<int>, string>
+          try.he:52:9 name all (function<int, int>) : func(list<int>, func(int) -> Result<int, string>) -> Result<list<int>, string>
+          try.he:52:13 list : list<int>
+            try.he:52:14 int 2 : int
+            try.he:52:17 int 4 : int
+          try.he:52:21 name half (function) : func(int) -> Result<int, string>
+try.he:53:5 let _: auto
+  try.he:53:9 call (function) : Result<int, string>
+    try.he:53:9 name half (function) : func(int) -> Result<int, string>
+    try.he:53:14 int 3 : int
+try.he:56:1 expression
+  try.he:56:1 builtin `println` : void
+    try.he:56:9 try at try.he:56:17 : int
+      try.he:56:9 call (function) : Result<int, string>
+        try.he:56:9 name half (function) : func(int) -> Result<int, string>
+        try.he:56:14 int 10 : int
+try.he:57:1 expression
+  try.he:57:1 builtin `println` : void
+    try.he:57:9 try at try.he:57:24 : int
+      try.he:57:9 call (function) : Result<int, string>
+        try.he:57:9 name half (function) : func(int) -> Result<int, string>
+        try.he:57:14 try at try.he:57:22 : int
+          try.he:57:14 call (function) : Result<int, string>
+            try.he:57:14 name half (function) : func(int) -> Result<int, string>
+            try.he:57:19 int 10 : int
+try.he:58:1 expression
+  try.he:58:1 builtin `println` : void
+    try.he:58:9 string "not reached" : string
