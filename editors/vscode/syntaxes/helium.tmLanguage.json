@@ -323,7 +323,7 @@
       }
     },
     "test": {
-      "match": "^(test)(?=\\s+\")",
+      "match": "^\\s*(test)(?=\\s*\")",
       "captures": {
         "1": {
           "name": "storage.type.test.helium"
