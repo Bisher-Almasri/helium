@@ -261,25 +261,38 @@ one namespace.
 | `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
 | `<std.bits>` | `bit_and`, `bit_or`, `bit_xor`, `bit_not`, `shift_left`, `shift_right`, single bits |
 | `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
+| `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `sort` and others |
 | `<std.csv>` | `parse_csv`, `to_csv` |
 | `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
 | `<std.flags>` | `parse_flags` for command-line options, `has_flag`, `flag_or` |
 | `<std.format>` | `format("{} is {}", [...])`, `format_table`, `format_size`, `group_digits`, `to_hex`, `parse_base` |
 | `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy_file`, `move_file`, `delete_file` |
-| `<std.hash>` | `hash_string`, `crc32`, `sha256` |
+| `<std.hash>` | `hash_string`, `hash_int`, `crc32`, `sha256` |
 | `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
 | `<std.json>` | `parse_json`, `json_to_string`, `json_to_pretty_string`, `json_get` |
-| `<std.list>` | `sort_ints`, `map_ints`, `filter_ints`, `index_of_int`, ..., the same for strings, `range`, `sum` |
-| `<std.map>` | `StringMap`, `IntMap` and `StringSet`: hash tables with strings as keys |
+| `<std.list>` | `sort(xs, is_less)`, `map_list`, `filter_list`, `find_item`, `insert_item`, `binary_search`, ..., `range`, `sum` |
+| `<std.map>` | `Map<K, V>` and `Set<T>`: `string_map()`, `int_map()`, `string_set()`, `int_set()`, or `new_map` for other keys |
 | `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
-| `<std.maybe>` | `MaybeInt`, `MaybeString`, `int_or`, `string_or` |
+| `<std.maybe>` | `Maybe<T>`, with `or(fallback)` and `is_some()` |
 | `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
 | `<std.path>` | `join_path`, `base_name`, `dir_name`, `extension`, `normalize_path` |
-| `<std.queue>` | `IntQueue`, `StringQueue` and `PriorityQueue` |
-| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle_ints` |
+| `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
+| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle` |
 | `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `to_upper`, `pad_left`, `parse_int`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
 | `<std.all>` | all of the above |
+
+```he
+use <std.list>
+use <std.map>
+
+let ages: Map<string, int> = string_map()
+ages.set("Ann", 40)
+ages.set("Bob", 7)
+println(ages.get("Cy").or(0))       // 0
+let names = copy_list(ages.keys)
+sort(names, string_is_less)
+```
 
 Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
 program uses `<std.math>`, or another library that does, it can't declare its own `max`.

@@ -3,33 +3,33 @@
 use <std.assert>
 use <std.map>
 use <std.string>
-let names = string_map()
-string_map_set(names, "a", "one")
-string_map_set(names, "b", "2")
-string_map_set(names, "c", "three")
-string_map_set(names, "b", "two")
-assert_int(string_map_len(names), 3)
-println(join(string_map_values(names), " "))
-assert_bool(string_map_remove(names, "a"), true)
-assert_bool(string_map_remove(names, "a"), false)
-println(join(string_map_values(names), " "))
-assert_string(join(string_map_keys(names), ""), "cb")
-assert_string(string_or(string_map_get(names, "b"), "none"), "two")
-assert_string(string_or(string_map_get(names, "a"), "none"), "none")
-assert_string(string_map_get_or(names, "a", "?"), "?")
-assert_bool(string_map_has(names, "c"), true)
-string_map_clear(names)
-assert_int(string_map_len(names), 0)
-assert_bool(string_map_has(names, "c"), false)
-string_map_set(names, "", "empty key")
-assert_string(string_map_get_or(names, "", ""), "empty key")
+let names: Map<string, string> = string_map()
+names.set("a", "one")
+names.set("b", "2")
+names.set("c", "three")
+names.set("b", "two")
+assert_int(names.len(), 3)
+println(join(names.values, " "))
+assert_bool(names.remove("a"), true)
+assert_bool(names.remove("a"), false)
+println(join(names.values, " "))
+assert_string(join(names.keys, ""), "cb")
+assert_string(names.get("b").or("none"), "two")
+assert_string(names.get("a").or("none"), "none")
+assert_string(names.get_or("a", "?"), "?")
+assert_bool(names.has("c"), true)
+names.clear()
+assert_int(names.len(), 0)
+assert_bool(names.has("c"), false)
+names.set("", "empty key")
+assert_string(names.get_or("", ""), "empty key")
 
-let counts = int_map()
-assert_int(int_map_add(counts, "x", 2), 2)
-assert_int(int_map_add(counts, "x", 3), 5)
+let counts: Map<string, int> = string_map()
+assert_int(counts.add("x", 2), 2)
+assert_int(counts.add("x", 3), 5)
 
 // Compare a map with a plain list while adding and removing in a scrambled order.
-let map = int_map()
+let map: Map<string, int> = string_map()
 let expected: list<int> = []
 while (expected.len < 500) { expected.push(-1) }
 let state = 1
@@ -39,19 +39,19 @@ while (step < 20000) {
     state = (state * 48271) % 2147483647
     let key = state % 500
     if (state / 500 % 2 == 0) {
-        int_map_set(map, string(key), step)
+        map.set(string(key), step)
         if (expected[key] == -1) { count = count + 1 }
         expected[key] = step
     } else {
-        assert_bool(int_map_remove(map, string(key)), expected[key] != -1)
+        assert_bool(map.remove(string(key)), expected[key] != -1)
         if (expected[key] != -1) { count = count - 1 }
         expected[key] = -1
     }
-    assert_int(int_map_len(map), count)
+    assert_int(map.len(), count)
     if (step % 1000 == 0) {
         let i = 0
         while (i < 500) {
-            assert_int(int_map_get_or(map, string(i), -1), expected[i])
+            assert_int(map.get_or(string(i), -1), expected[i])
             i = i + 1
         }
     }
@@ -59,19 +59,46 @@ while (step < 20000) {
 }
 let i = 0
 while (i < 500) {
-    assert_int(int_map_get_or(map, string(i), -1), expected[i])
+    assert_int(map.get_or(string(i), -1), expected[i])
     i = i + 1
 }
 
-let a = string_set_of(["x", "y", "x"])
-let b = string_set_of(["y", "z"])
-assert_int(string_set_len(a), 2)
-assert_bool(string_set_add(a, "x"), false)
-assert_bool(string_set_add(a, "w"), true)
-assert_bool(string_set_remove(a, "w"), true)
-assert_bool(string_set_has(a, "w"), false)
-assert_string(join(string_set_items(string_set_union(a, b)), ""), "xyz")
-assert_string(join(string_set_items(string_set_intersection(a, b)), ""), "y")
-assert_string(join(string_set_items(string_set_difference(a, b)), ""), "x")
-string_set_clear(a)
-assert_int(string_set_len(a), 0)
+let a = string_set()
+a.add_all(["x", "y", "x"])
+let b = string_set()
+b.add_all(["y", "z"])
+assert_int(a.len(), 2)
+assert_bool(a.add("x"), false)
+assert_bool(a.add("w"), true)
+assert_bool(a.remove("w"), true)
+assert_bool(a.has("w"), false)
+assert_string(join(a.union(b).items(), ""), "xyz")
+assert_string(join(a.intersection(b).items(), ""), "y")
+assert_string(join(a.difference(b).items(), ""), "x")
+a.clear()
+assert_int(a.len(), 0)
+
+// Other types of keys and values
+let squares: Map<int, list<int>> = int_map()
+for (i in -100..100) {
+    if (!squares.has(i * i)) { squares.set(i * i, []) }
+    squares.get_or(i * i, []).push(i)
+}
+assert_int(squares.len(), 101)
+assert_int(squares.get_or(81, []).len, 2)
+assert_bool(squares.get(82).is_some(), false)
+let numbers = int_set()
+numbers.add_all([5, -5, 5, 9223372036854775807, -9223372036854775808])
+assert_int(numbers.len(), 4)
+assert_bool(numbers.has(-5) && !numbers.has(0), true)
+
+struct Point { x: int, y: int }
+fn hash_point(p: Point) -> int = p.x * 31 - p.y // sometimes negative
+fn same_point(a: Point, b: Point) -> bool = a == b
+let names_of: Map<Point, string> = new_map(hash_point, same_point)
+for (i in 0..50) { names_of.set(Point { x: i % 5, y: i }, string(i)) }
+assert_int(names_of.len(), 50)
+assert_string(names_of.get_or(Point { x: 2, y: 47 }, "none"), "47")
+assert_string(names_of.get_or(Point { x: 3, y: 47 }, "none"), "none")
+assert_bool(names_of.set(Point { x: 0, y: 0 }, "zero"), false)
+assert_int(names_of.position(Point { x: 1, y: 1 }), 1)

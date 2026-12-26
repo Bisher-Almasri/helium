@@ -61,7 +61,7 @@ fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) -> s
     }
 
     let name = function_name(function, args)
-    if (string_set_add(g.copied, name)) {
+    if (g.copied.add(name)) {
         function.copies += 1
         g.copies.push(Copy { function: function, type_args: args })
     }
@@ -117,5 +117,5 @@ fn c_extension(type: *Type) -> string {
 // Declares a C function, unless that was already done. Another type is fine then, since every call says which
 // one it uses.
 fn declare_c(g: *Generator, name: string, ret: string, params: string) {
-    if (string_set_add(g.declared, name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
+    if (g.declared.add(name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
 }

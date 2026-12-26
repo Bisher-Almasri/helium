@@ -75,14 +75,14 @@ fn capture(command: string) -> CommandResult {
 fn shell_quote(text: string) -> string = "'" + replace(text, "'", "'\\''") + "'"
 
 // The value of an environment variable.
-fn env(name: string) -> MaybeString {
+fn env(name: string) -> Maybe<string> {
     let value = getenv(name)
-    if (value == null) { -> MaybeString.None }
+    if (value == null) { -> Maybe.None }
     // Copy it, since changing the variable may reuse its memory.
-    -> MaybeString.Some("" + string(value, strlen(value)))
+    -> Maybe.Some("" + string(value, strlen(value)))
 }
 
-fn env_or(name: string, fallback: string) -> string = string_or(env(name), fallback)
+fn env_or(name: string, fallback: string) -> string = env(name).or(fallback)
 
 // Changes the environment of this program and the commands it runs. Returns whether that worked.
 fn set_env(name: string, value: string) -> bool = setenv(name, value, 1) == 0

@@ -2,8 +2,14 @@
 //! out: 9
 //! out: a
 //! out: b
+//! out: 2
+//! out: true
 use <std.maybe>
-println(int_or(MaybeInt.Some(3), 9))
-println(int_or(MaybeInt.None, 9))
-println(string_or(MaybeString.Some("a"), "b"))
-println(string_or(MaybeString.None, "b"))
+println(Maybe.Some(3).or(9))
+let no_number: Maybe<int> = Maybe.None
+println(no_number.or(9))
+println(Maybe.Some("a").or("b"))
+let no_text: Maybe<string> = Maybe.None
+println(no_text.or("b"))
+println(Maybe.Some([1, 2]).or([]).len)
+println(Maybe.Some(1).is_some())

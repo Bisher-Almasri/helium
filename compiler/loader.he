@@ -16,7 +16,7 @@ extern fn realpath(path: string, buffer: *byte) -> string
 
 struct Loader {
     program: *Program
-    loaded: StringSet
+    loaded: Set<string>
     errors: Errors
 }
 
@@ -36,7 +36,7 @@ fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) {
     }
 
     // Load each file once, even if two files use each other.
-    if (!string_set_add(loader.loaded, realpath(path, null))) { -> }
+    if (!loader.loaded.add(realpath(path, null))) { -> }
 
     let uses = parse_file(read_tokens(path, used_at, loader.errors), loader.program, loader.errors, is_main)
     for (file in uses) {

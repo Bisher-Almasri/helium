@@ -15,25 +15,21 @@ fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
 
 fn check_type_decls(c: *Checker) {
     let program = c.program
-    let names = key_index()
-    let name_tokens: list<Token> = []
+    let names: Map<string, Token> = string_map()
 
     for (decl in program.structs) {
-        add_unique(c, "type", names, name_tokens, decl.name)
-        key_add(c.structs.names, decl.name.value)
-        c.structs.decls.push(decl)
+        add_unique(c, "type", names, decl.name)
+        c.structs.set(decl.name.value, decl)
         check_unique_fields(c, decl.fields)
     }
 
     for (decl in program.enums) {
-        add_unique(c, "type", names, name_tokens, decl.name)
-        key_add(c.enums.names, decl.name.value)
-        c.enums.decls.push(decl)
+        add_unique(c, "type", names, decl.name)
+        c.enums.set(decl.name.value, decl)
 
-        let variant_names = key_index()
-        let variant_tokens: list<Token> = []
+        let variant_names: Map<string, Token> = string_map()
         for (variant in decl.variants) {
-            add_unique(c, "variant", variant_names, variant_tokens, variant.name)
+            add_unique(c, "variant", variant_names, variant.name)
             check_unique_fields(c, variant.fields)
         }
     }
@@ -76,24 +72,23 @@ fn check_type_args(c: *Checker, type: *Type, params: list<*TypeParam>) {
 }
 
 // Adds a name to a set of declarations of some kind, or reports an error if it is already there.
-fn add_unique(c: *Checker, what: string, names: KeyIndex, tokens: list<Token>, name: Token) {
-    let first = key_find(names, name.value)
-    if (first != -1) { fail_declared_twice(c, what, name, tokens[first]) }
-    key_add(names, name.value)
-    tokens.push(name)
+fn add_unique(c: *Checker, what: string, names: Map<string, Token>, name: Token) {
+    match (names.get(name.value)) {
+        Some(first) { fail_declared_twice(c, what, name, first) }
+        None { names.set(name.value, name) }
+    }
 }
 
 fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
-    let names = key_index()
-    let tokens: list<Token> = []
+    let names: Map<string, Token> = string_map()
     for (field in fields) {
-        add_unique(c, "field", names, tokens, field.name)
+        add_unique(c, "field", names, field.name)
     }
 }
 
 // Reports a struct or enum that contains itself. Going through a pointer or a list is fine. `finite` are the
 // types that are known to be, and `outer` are the ones that this one is in.
-fn check_size(c: *Checker, type: *Type, finite: StringSet, outer: list<string>) {
+fn check_size(c: *Checker, type: *Type, finite: Set<string>, outer: list<string>) {
     if (type.kind != TypeKind.Struct && type.kind != TypeKind.Enum) { -> }
     if (is_infinite(type)) { -> }
     // A generic type can contain itself with ever larger arguments, and never come back to the same type.
@@ -102,7 +97,7 @@ fn check_size(c: *Checker, type: *Type, finite: StringSet, outer: list<string>) 
         ->
     }
     let name = show_type(type)
-    if (string_set_has(finite, name)) { -> }
+    if (finite.has(name)) { -> }
 
     let is_repeated = false
     for (other in outer) { is_repeated = is_repeated || other == name }
@@ -121,7 +116,7 @@ fn check_size(c: *Checker, type: *Type, finite: StringSet, outer: list<string>) 
         }
     }
     outer.pop()
-    string_set_add(finite, name)
+    finite.add(name)
 }
 
 fn is_infinite(type: *Type) -> bool {

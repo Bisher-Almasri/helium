@@ -24,15 +24,14 @@ struct CompileError {
 // Copies of this share their contents, like lists do.
 struct Errors {
     items: list<CompileError>
-    files: KeyIndex // the name of every source file, in the order they were loaded
-    texts: list<string>
+    files: Map<string, string> // the text of every source file by its name, in the order they were loaded
 }
 
-fn new_errors() -> Errors = Errors { items: [], files: key_index(), texts: [] }
+fn new_errors() -> Errors = Errors { items: [], files: string_map() }
 
 // Remembers a source file, to quote it in errors.
 fn add_source(errors: Errors, file: string, text: string) {
-    if (key_add(errors.files, file) == errors.texts.len) { errors.texts.push(text) }
+    errors.files.set(file, text)
 }
 
 // Adds an error in the program that is being compiled, unless there already is one at the same place: only
@@ -46,7 +45,7 @@ fn report(errors: Errors, loc: Loc, message: string) {
 
 // Negative if `a` comes before `b`, and 0 if they are the same place
 fn compare_locs(errors: Errors, a: Loc, b: Loc) -> int {
-    if (a.file != b.file) { -> key_find(errors.files, a.file) - key_find(errors.files, b.file) }
+    if (a.file != b.file) { -> errors.files.position(a.file) - errors.files.position(b.file) }
     if (a.line != b.line) { -> a.line - b.line }
     -> a.col - b.col
 }
@@ -75,9 +74,8 @@ fn stop_if_errors(errors: Errors) {
 
 // The line that an error is in, with a marker under its position
 fn show_source(errors: Errors, loc: Loc) -> string {
-    let file = key_find(errors.files, loc.file)
-    if (file == -1) { -> "" }
-    let text = errors.texts[file]
+    if (!errors.files.has(loc.file)) { -> "" }
+    let text = errors.files.get_or(loc.file, "")
     let start = 0
     let line = 1
     while (line < loc.line && start < text.len) {

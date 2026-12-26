@@ -25,17 +25,17 @@ fn hex_pair(high: byte, low: byte) -> int {
     -> a * 16 + b
 }
 
-fn hex_decode(text: string) -> MaybeString {
-    if (text.len % 2 != 0) { -> MaybeString.None }
+fn hex_decode(text: string) -> Maybe<string> {
+    if (text.len % 2 != 0) { -> Maybe.None }
     let out: list<byte> = []
     let i = 0
     while (i < text.len) {
         let value = hex_pair(text[i], text[i + 1])
-        if (value == -1) { -> MaybeString.None }
+        if (value == -1) { -> Maybe.None }
         out.push(byte(value))
         i += 2
     }
-    -> MaybeString.Some(string(out))
+    -> Maybe.Some(string(out))
 }
 
 // --- Base64 ---
@@ -69,8 +69,8 @@ fn base64_value(c: byte) -> int {
     -> -1
 }
 
-fn base64_decode(text: string) -> MaybeString {
-    if (text.len % 4 != 0) { -> MaybeString.None }
+fn base64_decode(text: string) -> Maybe<string> {
+    if (text.len % 4 != 0) { -> Maybe.None }
     let length = text.len
     if (ends_with(text, "==")) {
         length -= 2
@@ -82,7 +82,7 @@ fn base64_decode(text: string) -> MaybeString {
     let bits = 0
     for (i in 0..length) {
         let value = base64_value(text[i])
-        if (value == -1) { -> MaybeString.None }
+        if (value == -1) { -> Maybe.None }
         bits = bits * 64 + value
         // From the second digit of every four on, each one completes a byte.
         if (i % 4 == 1) {
@@ -97,8 +97,8 @@ fn base64_decode(text: string) -> MaybeString {
         }
     }
     // The bits that are left over have to be 0, so that every text has only one encoding.
-    if (bits != 0) { -> MaybeString.None }
-    -> MaybeString.Some(string(out))
+    if (bits != 0) { -> Maybe.None }
+    -> Maybe.Some(string(out))
 }
 
 // --- URLs ---
@@ -118,14 +118,14 @@ fn url_encode(text: string) -> string {
 }
 
 // Leaves `+` alone. In form data it means a space, so replace it first if that is what you have.
-fn url_decode(text: string) -> MaybeString {
+fn url_decode(text: string) -> Maybe<string> {
     let out: list<byte> = []
     let i = 0
     while (i < text.len) {
         if (text[i] == '%') {
-            if (i + 2 >= text.len) { -> MaybeString.None }
+            if (i + 2 >= text.len) { -> Maybe.None }
             let value = hex_pair(text[i + 1], text[i + 2])
-            if (value == -1) { -> MaybeString.None }
+            if (value == -1) { -> Maybe.None }
             out.push(byte(value))
             i += 3
         } else {
@@ -133,5 +133,5 @@ fn url_decode(text: string) -> MaybeString {
             i += 1
         }
     }
-    -> MaybeString.Some(string(out))
+    -> Maybe.Some(string(out))
 }

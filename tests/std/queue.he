@@ -1,29 +1,29 @@
-//! err: panic: int_queue_pop: the queue is empty
+//! err: panic: Queue.pop: the queue is empty
 //! exit: 1
 use <std.queue>
-let words = string_queue()
-string_queue_push(words, "a")
-string_queue_push(words, "b")
-assert_string(string_queue_pop(words), "a")
-string_queue_push(words, "c")
-assert_int(string_queue_len(words), 2)
-assert_string(string_queue_pop(words) + string_queue_pop(words), "bc")
+let words: Queue<string> = new_queue()
+words.push("a")
+words.push("b")
+assert_string(words.pop(), "a")
+words.push("c")
+assert_int(words.len(), 2)
+assert_string(words.pop() + words.pop(), "bc")
 
-let queue = priority_queue()
+let queue: PriorityQueue<int> = new_priority_queue()
 let state = 1
-while (priority_queue_len(queue) < 1000) {
+while (queue.len() < 1000) {
     state = state * 48271 % 2147483647
-    priority_queue_push(queue, state % 300, state % 300 * 2)
+    queue.push(state % 300, state % 300 * 2)
 }
 let last = 0
-while (priority_queue_len(queue) > 0) {
-    let priority = priority_queue_next(queue)
+while (queue.len() > 0) {
+    let priority = queue.next()
     assert(priority >= last, "in order")
-    assert_int(priority_queue_pop(queue), priority * 2)
+    assert_int(queue.pop(), priority * 2)
     last = priority
 }
 
-let numbers = int_queue()
-int_queue_push(numbers, 1)
-int_queue_pop(numbers)
-int_queue_pop(numbers)
+let numbers: Queue<int> = new_queue()
+numbers.push(1)
+numbers.pop()
+numbers.pop()

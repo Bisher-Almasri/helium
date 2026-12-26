@@ -21,8 +21,7 @@ fn check_consts(c: *Checker) {
         } elif (function) {
             fail_declared_twice(c, "function", name, function.name)
         } else {
-            key_add(c.consts.names, name.value)
-            c.consts.decls.push(decl)
+            c.consts.set(name.value, decl)
         }
     }
     for (decl in decls) { check_const(c, decl) }

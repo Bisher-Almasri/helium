@@ -18,14 +18,14 @@ struct Generator {
     program: *Program
     errors: Errors
     out: list<byte>       // the finished part of the output
-    declared: StringSet   // the C functions that are already declared
-    types: StringSet      // the structs and enums that are already defined, by their name in LLVM
-    copied: StringSet     // the names of all functions in `copies`
+    declared: Set<string> // the C functions that are already declared
+    types: Set<string>    // the structs and enums that are already defined, by their name in LLVM
+    copied: Set<string>   // the names of all functions in `copies`
     copies: list<Copy>    // the copies of generic functions to generate
-    constants: KeyIndex   // the text of every string constant; @str.0 is the first
+    constants: Map<string, int> // the number of every string constant: 0 for @str.0
 
-    // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its variables have to be allocated at its start: in a loop, they
-    // would take up more of the stack each time.
+    // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its
+    // variables have to be allocated at its start: in a loop, they would take up more of the stack each time.
     bindings: Bindings
     allocations: list<byte>
     body: list<byte>
@@ -57,7 +57,7 @@ fn generate(program: *Program, errors: Errors) -> string {
         types: string_set()
         copied: string_set()
         copies: []
-        constants: key_index()
+        constants: string_map()
         bindings: no_bindings()
         allocations: []
         body: []
@@ -69,8 +69,7 @@ fn generate(program: *Program, errors: Errors) -> string {
     }
 
     append(g.out, runtime())
-    string_set_add(g.declared, "helium_arg_count")
-    string_set_add(g.declared, "helium_arg")
+    g.declared.add_all(["helium_arg_count", "helium_arg"])
 
     for (function in program.functions) {
         if (function.is_extern) {

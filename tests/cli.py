@@ -44,7 +44,7 @@ def main():
         Path(directory, echo).write_text(
             'use <std.io>\nuse <std.maybe>\nuse <std.os>\n'
             'for (i, arg in args()) { if (i > 0) { println("[{arg}]") } }\n'
-            'println(string_or(read_line(), ""))\nexit(args().len)\n'
+            'println(read_line().or(""))\nexit(args().len)\n'
         )
         Path(directory, "wrong.he").write_text("let x: int = true\n")
 

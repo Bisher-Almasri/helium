@@ -4,110 +4,81 @@
 // Like lists, these are shared when they are copied or passed to a function.
 
 use <std.assert>
+use <std.list>
 
-// --- Queues of ints ---
-
-struct IntQueue {
-    incoming: list<int>
-    outgoing: list<int> // in reverse, so that the next item is the last one
+struct Queue<T> {
+    incoming: list<T>
+    outgoing: list<T> // in reverse, so that the next item is the last one
 }
 
-fn int_queue() -> IntQueue = IntQueue { incoming: [], outgoing: [] }
+fn new_queue<T>() -> Queue<T> = Queue { incoming: [], outgoing: [] }
 
-fn int_queue_len(queue: IntQueue) -> int = queue.incoming.len + queue.outgoing.len
+fn Queue.len<T>(self: Queue<T>) -> int = self.incoming.len + self.outgoing.len
 
-fn int_queue_push(queue: IntQueue, item: int) = queue.incoming.push(item)
+fn Queue.push<T>(self: Queue<T>, item: T) = self.incoming.push(item)
 
 // Takes out the oldest item. The queue can't be empty.
-fn int_queue_pop(queue: IntQueue) -> int {
-    if (int_queue_len(queue) == 0) { panic("int_queue_pop: the queue is empty") }
-    if (queue.outgoing.len == 0) {
-        while (queue.incoming.len > 0) { queue.outgoing.push(queue.incoming.pop()) }
+fn Queue.pop<T>(self: Queue<T>) -> T {
+    if (self.len() == 0) { panic("Queue.pop: the queue is empty") }
+    if (self.outgoing.len == 0) {
+        while (self.incoming.len > 0) { self.outgoing.push(self.incoming.pop()) }
     }
-    -> queue.outgoing.pop()
-}
-
-// --- Queues of strings ---
-
-struct StringQueue {
-    incoming: list<string>
-    outgoing: list<string> // in reverse, so that the next item is the last one
-}
-
-fn string_queue() -> StringQueue = StringQueue { incoming: [], outgoing: [] }
-
-fn string_queue_len(queue: StringQueue) -> int = queue.incoming.len + queue.outgoing.len
-
-fn string_queue_push(queue: StringQueue, item: string) = queue.incoming.push(item)
-
-// Takes out the oldest item. The queue can't be empty.
-fn string_queue_pop(queue: StringQueue) -> string {
-    if (string_queue_len(queue) == 0) { panic("string_queue_pop: the queue is empty") }
-    if (queue.outgoing.len == 0) {
-        while (queue.incoming.len > 0) { queue.outgoing.push(queue.incoming.pop()) }
-    }
-    -> queue.outgoing.pop()
+    -> self.outgoing.pop()
 }
 
 // --- Priority queue ---
 
 // Items come out in order of priority, the lowest number first. If two have the same priority, either
-// may come first. To queue something other than an int, keep it in a list and queue its index.
-struct PriorityQueue {
+// may come first.
+struct PriorityQueue<T> {
     // A binary heap: the items below `i` are at `2 * i + 1` and `2 * i + 2`, and never go before it.
     priorities: list<int>
-    items: list<int>
+    items: list<T>
 }
 
-fn priority_queue() -> PriorityQueue = PriorityQueue { priorities: [], items: [] }
+fn new_priority_queue<T>() -> PriorityQueue<T> = PriorityQueue { priorities: [], items: [] }
 
-fn priority_queue_len(queue: PriorityQueue) -> int = queue.items.len
+fn PriorityQueue.len<T>(self: PriorityQueue<T>) -> int = self.items.len
 
-fn priority_queue_push(queue: PriorityQueue, priority: int, item: int) {
-    queue.priorities.push(priority)
-    queue.items.push(item)
-    let i = queue.items.len - 1
+fn PriorityQueue.push<T>(self: PriorityQueue<T>, priority: int, item: T) {
+    self.priorities.push(priority)
+    self.items.push(item)
+    let i = self.items.len - 1
     while (i > 0) {
         let parent = (i - 1) / 2
-        if (queue.priorities[parent] <= queue.priorities[i]) { break }
-        priority_queue_swap(queue, i, parent)
+        if (self.priorities[parent] <= self.priorities[i]) { break }
+        self.swap(i, parent)
         i = parent
     }
 }
 
 // The lowest priority number in the queue, which can't be empty.
-fn priority_queue_next(queue: PriorityQueue) -> int {
-    if (queue.items.len == 0) { panic("priority_queue_next: the queue is empty") }
-    -> queue.priorities[0]
+fn PriorityQueue.next<T>(self: PriorityQueue<T>) -> int {
+    if (self.items.len == 0) { panic("PriorityQueue.next: the queue is empty") }
+    -> self.priorities[0]
 }
 
 // Takes out the item with the lowest priority number. The queue can't be empty.
-fn priority_queue_pop(queue: PriorityQueue) -> int {
-    if (queue.items.len == 0) { panic("priority_queue_pop: the queue is empty") }
-    priority_queue_swap(queue, 0, queue.items.len - 1)
-    let item = queue.items.pop()
-    queue.priorities.pop()
+fn PriorityQueue.pop<T>(self: PriorityQueue<T>) -> T {
+    if (self.items.len == 0) { panic("PriorityQueue.pop: the queue is empty") }
+    self.swap(0, self.items.len - 1)
+    let item = self.items.pop()
+    self.priorities.pop()
 
     let i = 0
     while (true) {
         let next = i
-        let child = 2 * i + 1
-        while (child <= 2 * i + 2 && child < queue.items.len) {
-            if (queue.priorities[child] < queue.priorities[next]) { next = child }
-            child += 1
+        for (child in 2 * i + 1..2 * i + 3) {
+            if (child < self.items.len && self.priorities[child] < self.priorities[next]) { next = child }
         }
         if (next == i) { break }
-        priority_queue_swap(queue, i, next)
+        self.swap(i, next)
         i = next
     }
     -> item
 }
 
-fn priority_queue_swap(queue: PriorityQueue, a: int, b: int) {
-    let priority = queue.priorities[a]
-    queue.priorities[a] = queue.priorities[b]
-    queue.priorities[b] = priority
-    let item = queue.items[a]
-    queue.items[a] = queue.items[b]
-    queue.items[b] = item
+fn PriorityQueue.swap<T>(self: PriorityQueue<T>, a: int, b: int) {
+    swap_items(self.priorities, a, b)
+    swap_items(self.items, a, b)
 }

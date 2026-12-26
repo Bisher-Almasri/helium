@@ -39,7 +39,7 @@ fn llvm_type(g: *Generator, type: *Type) -> string {
 // The name of a struct or enum. Defines it if this is the first time that it is used.
 fn declared_type(g: *Generator, type: *Type, prefix: string) -> string {
     let name = "%" + global_name(prefix + type.name, type.args)
-    if (!string_set_add(g.types, name)) { -> name }
+    if (!g.types.add(name)) { -> name }
 
     let contents = ""
     if (type.kind == TypeKind.Struct) {

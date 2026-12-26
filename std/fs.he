@@ -104,7 +104,7 @@ fn list_dir(path: string) -> DirNames {
         if (name != "." && name != "..") { names.push(name) }
     }
     closedir(dir)
-    sort_strings(names)
+    sort(names, string_is_less)
     -> DirNames.Ok(names)
 }
 

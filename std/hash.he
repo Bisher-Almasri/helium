@@ -13,6 +13,9 @@ fn hash_string(text: string) -> int {
     -> hash / 2147483648 + 4294967296
 }
 
+// The same for a number
+fn hash_int(x: int) -> int = (x + 1) * -7046029254386353131 / 2147483648 + 4294967296
+
 // The CRC-32 checksum that zip, gzip and png use. It finds damaged data, not tampering.
 fn crc32(text: string) -> int {
     let table: list<int> = []

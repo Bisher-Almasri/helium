@@ -6,54 +6,23 @@ use "../tokens/token.he"
 use "../tree/tree.he"
 use "checker.he"
 
-// Each of these is a map from names to declarations: the position of a name in `names` is the position of
-// its declaration in the list.
-struct StructTable { names: KeyIndex, decls: list<*StructDecl> }
-
-struct EnumTable { names: KeyIndex, decls: list<*EnumDecl> }
-
-struct ConstTable { names: KeyIndex, decls: list<*ConstDecl> }
-
-struct FunctionTable { names: KeyIndex, decls: list<*Function> }
-
-struct VariableTable { names: KeyIndex, decls: list<*Variable> }
-
-fn find_struct(c: *Checker, name: string) -> *StructDecl {
-    let i = key_find(c.structs.names, name)
-    if (i == -1) { -> null }
-    -> c.structs.decls[i]
-}
-
-fn find_enum(c: *Checker, name: string) -> *EnumDecl {
-    let i = key_find(c.enums.names, name)
-    if (i == -1) { -> null }
-    -> c.enums.decls[i]
-}
-
-fn find_const(c: *Checker, name: string) -> *ConstDecl {
-    let i = key_find(c.consts.names, name)
-    if (i == -1) { -> null }
-    -> c.consts.decls[i]
-}
-
-fn find_function(c: *Checker, name: string) -> *Function {
-    let i = key_find(c.functions.names, name)
-    if (i == -1) { -> null }
-    -> c.functions.decls[i]
-}
+// These return null if there is no such declaration.
+fn find_struct(c: *Checker, name: string) -> *StructDecl = c.structs.get_or(name, null)
+fn find_enum(c: *Checker, name: string) -> *EnumDecl = c.enums.get_or(name, null)
+fn find_const(c: *Checker, name: string) -> *ConstDecl = c.consts.get_or(name, null)
+fn find_function(c: *Checker, name: string) -> *Function = c.functions.get_or(name, null)
 
 fn find_variable(c: *Checker, name: string) -> *Variable {
     let depth = c.scopes.len - 1
     while (depth >= 0) {
-        let scope = c.scopes[depth]
-        let i = key_find(scope.names, name)
-        if (i != -1) { -> scope.decls[i] }
+        let found = c.scopes[depth].get_or(name, null)
+        if (found) { -> found }
         depth -= 1
     }
     -> null
 }
 
-fn push_scope(c: *Checker) = c.scopes.push(VariableTable { names: key_index(), decls: [] })
+fn push_scope(c: *Checker) = c.scopes.push(string_map())
 
 fn pop_scope(c: *Checker) {
     c.scopes.pop()
@@ -61,17 +30,16 @@ fn pop_scope(c: *Checker) {
 
 fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     let scope = c.scopes[c.scopes.len - 1]
-    if (key_find(scope.names, name.value) != -1) {
+    if (scope.has(name.value)) {
         fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
     }
     let variable = new Variable { name: name.value, type: type, slot: "" }
-    key_add(scope.names, name.value)
-    scope.decls.push(variable)
+    scope.set(name.value, variable)
     -> variable
 }
 
 fn fail_undeclared(c: *Checker, loc: Loc, name: string) -> *Type {
-    if (c.function && string_set_has(c.top_level_names, name)) {
+    if (c.function && c.top_level_names.has(name)) {
         -> fail(c, loc, "`" + name + "` is a top-level variable, which functions can't use; pass it as a parameter")
     }
     -> fail(c, loc, "`" + name + "` is not declared")

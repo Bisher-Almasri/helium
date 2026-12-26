@@ -3,6 +3,7 @@
 
 use <std.assert>
 use <std.bits>
+use <std.list>
 
 extern fn getentropy(data: *int, size: int) -> c_int
 
@@ -52,24 +53,6 @@ fn random_bool(random: *Random) -> bool = random_bits(random) >= 2147483648
 fn random_chance(random: *Random, percent: int) -> bool = random_int(random, 0, 100) < percent
 
 // Puts the list itself in a random order.
-fn shuffle_ints(random: *Random, xs: list<int>) {
-    let i = xs.len - 1
-    while (i > 0) {
-        let other = random_int(random, 0, i + 1)
-        let x = xs[i]
-        xs[i] = xs[other]
-        xs[other] = x
-        i -= 1
-    }
-}
-
-fn shuffle_strings(random: *Random, xs: list<string>) {
-    let i = xs.len - 1
-    while (i > 0) {
-        let other = random_int(random, 0, i + 1)
-        let x = xs[i]
-        xs[i] = xs[other]
-        xs[other] = x
-        i -= 1
-    }
+fn shuffle<T>(random: *Random, xs: list<T>) {
+    for (i in 1..xs.len) { swap_items(xs, i, random_int(random, 0, i + 1)) }
 }

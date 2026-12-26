@@ -8,9 +8,9 @@ Each milestone ends with something that must work. Don't start the next one unti
 | # | Milestone | Done when |
 |---|---|---|
 | 0–6 | From nothing to self-hosting | **done**: the compiler reproduces itself |
-| 7 | One compiler | a clean machine with only `clang` builds Helium, and CI proves it on macOS and Linux |
-| 8 | Everyday comfort | the compiler's own source has no hand-counted loops left |
-| 9 | Generics and methods | `std/list.he` has one `sort`, not one for each type |
+| 7 | One compiler | **done**: a clean machine with only `clang` builds Helium, and CI proves it on macOS and Linux |
+| 8 | Everyday comfort | **done**: the compiler's own source has no hand-counted loops left |
+| 9 | Generics and methods | **done**: `std/list.he` has one `sort`, not one for each type |
 | 10 | Modules | two libraries can both have a `max` |
 | 11 | Errors as values | `read_file` says why it failed |
 | 12 | Memory | a program can run for a day without growing |
@@ -22,26 +22,18 @@ Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 12 to
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 21 libraries. All 152 tests
-pass with the Helium compiler, and it agrees with the C++ one on all 639 dumps (26 December 2026, on macOS).
+Helium is self-hosting. The [README](README.MD) describes the language and its 22 libraries. All 186 tests
+pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
 | Problem | Evidence | Fixed in |
 |---|---|---|
-| Every language change is made twice | `src/` and `compiler/` are kept equal | 7 |
-| Nothing runs the tests automatically | there is no CI | 7 |
-| Loops are counted by hand | `i = i + 1` is on 69 lines of `std/` and 65 of `compiler/` | 8 |
-| Only the first error is reported | two wrong functions give one error | 8 |
-| Programs aren't optimized | `clang` runs without `-O` | 8 |
-| Libraries repeat themselves for each type | `sort_ints` and `sort_strings`, `IntMap` and `StringMap`, `MaybeInt` and `MaybeString` | 9 |
 | All files share one namespace | using `<std.math>` takes the name `max` | 10 |
 | Failures don't say why | `read_file` | 11 |
 | Memory is never freed | joining one character to a string 20,000 times takes 231 MB | 12 |
 
 ## Milestone 7: One compiler
-
-Do this first. Until it is done, each feature below costs twice as much.
 
 **The seed.** To build a compiler written in Helium, you need one that already works. Attach the `.ll` file
 of each released compiler to its GitHub release. `clang` alone can turn that into a program, so
@@ -83,12 +75,12 @@ Small features that don't change the type system. Each is a good first change to
 
 The largest milestone, and the one that changes how Helium programs look.
 
-- [ ] Generic functions: `fn first<T>(xs: list<T>) -> T`, with `T` worked out from the arguments
-- [ ] Generic structs and enums: `struct Pair<A, B>`, `enum Maybe<T>`
-- [ ] Methods: `fn Point.length(self: *Point) -> int`, called as `p.length()`
-- [ ] A way to say what a `T` has to support, for `sort` and for map keys. Start by passing functions, as
+- [x] Generic functions: `fn first<T>(xs: list<T>) -> T`, with `T` worked out from the arguments
+- [x] Generic structs and enums: `struct Pair<A, B>`, `enum Maybe<T>`
+- [x] Methods: `fn Point.length(self: *Point) -> int`, called as `p.length()`
+- [x] A way to say what a `T` has to support, for `sort` and for map keys. Start by passing functions, as
       `sort_ints_by` does now, and add interfaces only if that gets painful
-- [ ] `Map<K, V>`, `Set<T>`, `Queue<T>` and `Maybe<T>` replace the versions for each type in `std/`
+- [x] `Map<K, V>`, `Set<T>`, `Queue<T>` and `Maybe<T>` replace the versions for each type in `std/`
 
 Compile a separate copy for each set of types. It fits the generator, which already needs to know the size of
 everything, and `clang` can optimize each copy. Check generic code once, where it is written, so that errors
@@ -101,7 +93,7 @@ This breaks every program that uses a library, so do it before there are many of
 - [ ] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
 - [ ] `pub` marks what other files can see; everything else is private
 - [ ] An error when two files use each other's names in a way that can't work, with the path between them
-- [ ] Rename the library to fit: `string_map_get(map, key)` becomes `map.get(key)`
+- [ ] Rename the library to fit: `map_list(xs, f)` becomes `list.map(xs, f)`
 
 ## Milestone 11: Errors as values
 
@@ -168,11 +160,11 @@ These get expensive to change once code depends on them. The first four were mad
 3. **How are function types written?** *Decided:* `func(int) -> int`.
 4. **Can variables be reassigned by default?** *Decided:* yes.
 5. **What happens when an `int` overflows?** It wraps around silently today. *Suggested:* stop the program, as
-   for a bad index, and add functions that wrap for hashing. Decide before 0.1.
+   for a bad index, and add functions that wrap for hashing. This was due before 0.1, and is still open.
 6. **Can any pointer be `null`?** Yes today. *Suggested:* once `Maybe<T>` exists, make `*T` never null and
-   write `?*T` for one that can be. Decide during milestone 9.
-7. **Do method calls change the original?** *Suggested:* `self` is a pointer when the method asks for one, and
-   the caller doesn't have to write anything. Decide during milestone 9.
+   write `?*T` for one that can be. `Maybe<T>` exists now, so this is the next one to decide.
+7. **Do method calls change the original?** *Decided:* `self` is a pointer when the method asks for one, and
+   the caller doesn't have to write anything.
 
 ## Not before 1.0
 

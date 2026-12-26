@@ -240,7 +240,7 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
             arm.pattern = evaluate(c, arm.pattern)
             if (arm.pattern) {
                 let value = show_constant(arm.pattern)
-                if (!string_set_add(seen, value)) { fail(c, arm.name.loc, value + " is already handled above") }
+                if (!seen.add(value)) { fail(c, arm.name.loc, value + " is already handled above") }
             }
         }
         if (check_arm(c, arm, [])) { falls_through = true }

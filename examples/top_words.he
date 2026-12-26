@@ -9,10 +9,10 @@ use <std.map>
 use <std.os>
 use <std.queue>
 
-fn count_words(text: string, counts: IntMap) {
+fn count_words(text: string, counts: Map<string, int>) {
     let words = split_words(to_lower(text))
     for (word in words) {
-        int_map_add(counts, word, 1)
+        counts.add(word, 1)
     }
 }
 
@@ -23,7 +23,7 @@ if (count < 0 || flags.missing.len > 0 || unknown_flags(flags, ["count"]).len > 
     exit(2)
 }
 
-let counts = int_map()
+let counts: Map<string, int> = string_map()
 if (flags.rest.len == 0) { count_words(read_input(), counts) }
 for (path in flags.rest) {
     match (read_file(path)) {
@@ -36,16 +36,16 @@ for (path in flags.rest) {
 }
 
 // Sort the words first, so that ties always come out the same way: the position breaks them.
-let words = copy_strings(int_map_keys(counts))
-sort_strings(words)
-let queue = priority_queue()
+let words = copy_list(counts.keys)
+sort(words, string_is_less)
+let queue: PriorityQueue<string> = new_priority_queue()
 for (i, word in words) {
-    priority_queue_push(queue, i - int_map_get_or(counts, word, 0) * words.len, i)
+    queue.push(i - counts.get_or(word, 0) * words.len, word)
 }
 
 let rows: list<list<string>> = []
-while (rows.len < count && priority_queue_len(queue) > 0) {
-    let word = words[priority_queue_pop(queue)]
-    rows.push([word, group_digits(int_map_get_or(counts, word, 0))])
+while (rows.len < count && queue.len() > 0) {
+    let word = queue.pop()
+    rows.push([word, group_digits(counts.get_or(word, 0))])
 }
 print(format_table(rows))

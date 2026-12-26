@@ -10,9 +10,9 @@
 //! out: true
 //! out: a|b|c
 use <std.io>
-println(string_or(read_line(), "none"))
-println(string_or(read_line(), "none"))
-println(string_or(prompt("name? "), "none"))
+println(read_line().or("none"))
+println(read_line().or("none"))
+println(prompt("name? ").or("none"))
 println(read_input().len)
 match (read_line()) {
     Some(_) { println("more?") }
