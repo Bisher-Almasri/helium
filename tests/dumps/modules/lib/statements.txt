@@ -1,0 +1,14 @@
+=== tokens
+statements.he:1:1 `println`
+statements.he:1:8 `(`
+statements.he:1:9 string literal "hi"
+statements.he:1:13 `)`
+statements.he:2:1 end of file newline
+=== tree
+statements.he:1:1 expression
+  statements.he:1:1 builtin `println`
+    statements.he:1:9 string "hi"
+=== types
+statements.he:1:1 expression
+  statements.he:1:1 builtin `println` : void
+    statements.he:1:9 string "hi" : string

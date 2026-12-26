@@ -1,0 +1,36 @@
+=== tokens
+underscore.he:2:1 `let` newline
+underscore.he:2:5 identifier "my_var"
+underscore.he:2:12 `=`
+underscore.he:2:14 int literal "1"
+underscore.he:3:1 `let` newline
+underscore.he:3:5 identifier "_x2"
+underscore.he:3:9 `=`
+underscore.he:3:11 int literal "2"
+underscore.he:4:1 `exit` newline
+underscore.he:4:5 `(`
+underscore.he:4:6 identifier "my_var"
+underscore.he:4:13 `+`
+underscore.he:4:15 identifier "_x2"
+underscore.he:4:18 `)`
+underscore.he:5:1 end of file newline
+=== tree
+underscore.he:2:5 let my_var: auto
+  underscore.he:2:14 int 1
+underscore.he:3:5 let _x2: auto
+  underscore.he:3:11 int 2
+underscore.he:4:1 expression
+  underscore.he:4:1 builtin `exit`
+    underscore.he:4:6 binary `+` at underscore.he:4:13
+      underscore.he:4:6 name my_var
+      underscore.he:4:15 name _x2
+=== types
+underscore.he:2:5 let my_var: auto
+  underscore.he:2:14 int 1 : int
+underscore.he:3:5 let _x2: auto
+  underscore.he:3:11 int 2 : int
+underscore.he:4:1 expression
+  underscore.he:4:1 builtin `exit` : void
+    underscore.he:4:6 binary `+` at underscore.he:4:13 : int
+      underscore.he:4:6 name my_var (variable) : int
+      underscore.he:4:15 name _x2 (variable) : int

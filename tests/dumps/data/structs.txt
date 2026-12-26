@@ -1,0 +1,352 @@
+=== tokens
+structs.he:7:1 `struct` newline
+structs.he:7:8 identifier "Point"
+structs.he:7:14 `{`
+structs.he:8:5 identifier "x" newline
+structs.he:8:6 `:`
+structs.he:8:8 `int`
+structs.he:9:5 identifier "y" newline
+structs.he:9:6 `:`
+structs.he:9:8 `int`
+structs.he:10:1 `}` newline
+structs.he:12:1 `struct` newline
+structs.he:12:8 identifier "Line"
+structs.he:12:13 `{`
+structs.he:12:15 identifier "from"
+structs.he:12:19 `:`
+structs.he:12:21 identifier "Point"
+structs.he:12:26 `,`
+structs.he:12:28 identifier "to"
+structs.he:12:30 `:`
+structs.he:12:32 identifier "Point"
+structs.he:12:37 `,`
+structs.he:12:39 identifier "name"
+structs.he:12:43 `:`
+structs.he:12:45 `string`
+structs.he:12:52 `}`
+structs.he:14:1 `fn` newline
+structs.he:14:4 identifier "make"
+structs.he:14:8 `(`
+structs.he:14:9 identifier "x"
+structs.he:14:10 `:`
+structs.he:14:12 `int`
+structs.he:14:15 `,`
+structs.he:14:17 identifier "y"
+structs.he:14:18 `:`
+structs.he:14:20 `int`
+structs.he:14:23 `)`
+structs.he:14:25 `->`
+structs.he:14:28 identifier "Point"
+structs.he:14:34 `=`
+structs.he:14:36 identifier "Point"
+structs.he:14:42 `{`
+structs.he:14:44 identifier "x"
+structs.he:14:45 `:`
+structs.he:14:47 identifier "x"
+structs.he:14:48 `,`
+structs.he:14:50 identifier "y"
+structs.he:14:51 `:`
+structs.he:14:53 identifier "y"
+structs.he:14:55 `}`
+structs.he:16:1 `fn` newline
+structs.he:16:4 identifier "show"
+structs.he:16:8 `(`
+structs.he:16:9 identifier "p"
+structs.he:16:10 `:`
+structs.he:16:12 identifier "Point"
+structs.he:16:17 `)`
+structs.he:16:19 `{`
+structs.he:17:5 `print` newline
+structs.he:17:10 `(`
+structs.he:17:11 identifier "p"
+structs.he:17:12 `.`
+structs.he:17:13 identifier "x"
+structs.he:17:14 `)`
+structs.he:18:5 `print` newline
+structs.he:18:10 `(`
+structs.he:18:11 string literal " "
+structs.he:18:14 `)`
+structs.he:19:5 `println` newline
+structs.he:19:12 `(`
+structs.he:19:13 identifier "p"
+structs.he:19:14 `.`
+structs.he:19:15 identifier "y"
+structs.he:19:16 `)`
+structs.he:20:5 identifier "p" newline
+structs.he:20:6 `.`
+structs.he:20:7 identifier "x"
+structs.he:20:9 `=`
+structs.he:20:11 int literal "99"
+structs.he:21:1 `}` newline
+structs.he:23:1 `let` newline
+structs.he:23:5 identifier "a"
+structs.he:23:7 `=`
+structs.he:23:9 identifier "Point"
+structs.he:23:15 `{`
+structs.he:23:17 identifier "y"
+structs.he:23:18 `:`
+structs.he:23:20 int literal "4"
+structs.he:23:21 `,`
+structs.he:23:23 identifier "x"
+structs.he:23:24 `:`
+structs.he:23:26 int literal "3"
+structs.he:23:28 `}`
+structs.he:24:1 `let` newline
+structs.he:24:5 identifier "b"
+structs.he:24:7 `=`
+structs.he:24:9 identifier "a"
+structs.he:25:1 identifier "b" newline
+structs.he:25:2 `.`
+structs.he:25:3 identifier "x"
+structs.he:25:5 `=`
+structs.he:25:7 int literal "10"
+structs.he:26:1 identifier "show" newline
+structs.he:26:5 `(`
+structs.he:26:6 identifier "a"
+structs.he:26:7 `)`
+structs.he:27:1 identifier "show" newline
+structs.he:27:5 `(`
+structs.he:27:6 identifier "b"
+structs.he:27:7 `)`
+structs.he:28:1 `println` newline
+structs.he:28:8 `(`
+structs.he:28:9 identifier "a"
+structs.he:28:10 `.`
+structs.he:28:11 identifier "x"
+structs.he:28:12 `)`
+structs.he:30:1 `let` newline
+structs.he:30:5 identifier "line"
+structs.he:30:10 `=`
+structs.he:30:12 identifier "Line"
+structs.he:30:17 `{`
+structs.he:31:5 identifier "from" newline
+structs.he:31:9 `:`
+structs.he:31:11 identifier "a"
+structs.he:32:5 identifier "to" newline
+structs.he:32:7 `:`
+structs.he:32:9 identifier "make"
+structs.he:32:13 `(`
+structs.he:32:14 int literal "5"
+structs.he:32:15 `,`
+structs.he:32:17 int literal "6"
+structs.he:32:18 `)`
+structs.he:32:19 `,`
+structs.he:33:5 identifier "name" newline
+structs.he:33:9 `:`
+structs.he:33:11 string literal "name"
+structs.he:34:1 `}` newline
+structs.he:35:1 identifier "line" newline
+structs.he:35:5 `.`
+structs.he:35:6 identifier "to"
+structs.he:35:8 `.`
+structs.he:35:9 identifier "x"
+structs.he:35:11 `=`
+structs.he:35:13 int literal "20"
+structs.he:36:1 `println` newline
+structs.he:36:8 `(`
+structs.he:36:9 identifier "line"
+structs.he:36:13 `.`
+structs.he:36:14 identifier "to"
+structs.he:36:16 `.`
+structs.he:36:17 identifier "x"
+structs.he:36:18 `)`
+structs.he:37:1 `println` newline
+structs.he:37:8 `(`
+structs.he:37:9 identifier "line"
+structs.he:37:13 `.`
+structs.he:37:14 identifier "name"
+structs.he:37:18 `)`
+structs.he:38:1 `println` newline
+structs.he:38:8 `(`
+structs.he:38:9 identifier "make"
+structs.he:38:13 `(`
+structs.he:38:14 int literal "7"
+structs.he:38:15 `,`
+structs.he:38:17 int literal "8"
+structs.he:38:18 `)`
+structs.he:38:19 `.`
+structs.he:38:20 identifier "x"
+structs.he:38:21 `)`
+structs.he:39:1 end of file newline
+=== tree
+structs.he:7:8 struct Point
+  structs.he:8:5 field x: int
+  structs.he:9:5 field y: int
+structs.he:12:8 struct Line
+  structs.he:12:15 field from: Point
+  structs.he:12:28 field to: Point
+  structs.he:12:39 field name: string
+structs.he:14:4 fn make
+  structs.he:14:9 param x: int
+  structs.he:14:17 param y: int
+  structs.he:14:4 returns Point
+  structs.he:14:36 struct Point
+    structs.he:14:44 set x
+      structs.he:14:47 name x
+    structs.he:14:50 set y
+      structs.he:14:53 name y
+structs.he:16:4 fn show
+  structs.he:16:9 param p: Point
+  structs.he:16:4 returns void
+  structs.he:17:5 expression
+    structs.he:17:5 builtin `print`
+      structs.he:17:11 field x
+        structs.he:17:11 name p
+  structs.he:18:5 expression
+    structs.he:18:5 builtin `print`
+      structs.he:18:11 string " "
+  structs.he:19:5 expression
+    structs.he:19:5 builtin `println`
+      structs.he:19:13 field y
+        structs.he:19:13 name p
+  structs.he:20:5 assign
+    structs.he:20:5 field x
+      structs.he:20:5 name p
+    structs.he:20:11 int 99
+structs.he:23:5 let a: auto
+  structs.he:23:9 struct Point
+    structs.he:23:17 set y
+      structs.he:23:20 int 4
+    structs.he:23:23 set x
+      structs.he:23:26 int 3
+structs.he:24:5 let b: auto
+  structs.he:24:9 name a
+structs.he:25:1 assign
+  structs.he:25:1 field x
+    structs.he:25:1 name b
+  structs.he:25:7 int 10
+structs.he:26:1 expression
+  structs.he:26:1 call
+    structs.he:26:1 name show
+    structs.he:26:6 name a
+structs.he:27:1 expression
+  structs.he:27:1 call
+    structs.he:27:1 name show
+    structs.he:27:6 name b
+structs.he:28:1 expression
+  structs.he:28:1 builtin `println`
+    structs.he:28:9 field x
+      structs.he:28:9 name a
+structs.he:30:5 let line: auto
+  structs.he:30:12 struct Line
+    structs.he:31:5 set from
+      structs.he:31:11 name a
+    structs.he:32:5 set to
+      structs.he:32:9 call
+        structs.he:32:9 name make
+        structs.he:32:14 int 5
+        structs.he:32:17 int 6
+    structs.he:33:5 set name
+      structs.he:33:11 string "name"
+structs.he:35:1 assign
+  structs.he:35:1 field x
+    structs.he:35:1 field to
+      structs.he:35:1 name line
+  structs.he:35:13 int 20
+structs.he:36:1 expression
+  structs.he:36:1 builtin `println`
+    structs.he:36:9 field x
+      structs.he:36:9 field to
+        structs.he:36:9 name line
+structs.he:37:1 expression
+  structs.he:37:1 builtin `println`
+    structs.he:37:9 field name
+      structs.he:37:9 name line
+structs.he:38:1 expression
+  structs.he:38:1 builtin `println`
+    structs.he:38:9 field x
+      structs.he:38:9 call
+        structs.he:38:9 name make
+        structs.he:38:14 int 7
+        structs.he:38:17 int 8
+=== types
+structs.he:7:8 struct Point
+  structs.he:8:5 field x: int
+  structs.he:9:5 field y: int
+structs.he:12:8 struct Line
+  structs.he:12:15 field from: Point
+  structs.he:12:28 field to: Point
+  structs.he:12:39 field name: string
+structs.he:14:4 fn make
+  structs.he:14:9 param x: int
+  structs.he:14:17 param y: int
+  structs.he:14:4 returns Point
+  structs.he:14:36 struct Point : Point
+    structs.he:14:44 set x (0)
+      structs.he:14:47 name x (variable) : int
+    structs.he:14:50 set y (1)
+      structs.he:14:53 name y (variable) : int
+structs.he:16:4 fn show
+  structs.he:16:9 param p: Point
+  structs.he:16:4 returns void
+  structs.he:17:5 expression
+    structs.he:17:5 builtin `print` : void
+      structs.he:17:11 field x (field 0) : int
+        structs.he:17:11 name p (variable) : Point
+  structs.he:18:5 expression
+    structs.he:18:5 builtin `print` : void
+      structs.he:18:11 string " " : string
+  structs.he:19:5 expression
+    structs.he:19:5 builtin `println` : void
+      structs.he:19:13 field y (field 1) : int
+        structs.he:19:13 name p (variable) : Point
+  structs.he:20:5 assign
+    structs.he:20:5 field x (field 0) : int
+      structs.he:20:5 name p (variable) : Point
+    structs.he:20:11 int 99 : int
+structs.he:23:5 let a: auto
+  structs.he:23:9 struct Point : Point
+    structs.he:23:17 set y (1)
+      structs.he:23:20 int 4 : int
+    structs.he:23:23 set x (0)
+      structs.he:23:26 int 3 : int
+structs.he:24:5 let b: auto
+  structs.he:24:9 name a (variable) : Point
+structs.he:25:1 assign
+  structs.he:25:1 field x (field 0) : int
+    structs.he:25:1 name b (variable) : Point
+  structs.he:25:7 int 10 : int
+structs.he:26:1 expression
+  structs.he:26:1 call (function) : void
+    structs.he:26:1 name show (function) : func(Point) -> void
+    structs.he:26:6 name a (variable) : Point
+structs.he:27:1 expression
+  structs.he:27:1 call (function) : void
+    structs.he:27:1 name show (function) : func(Point) -> void
+    structs.he:27:6 name b (variable) : Point
+structs.he:28:1 expression
+  structs.he:28:1 builtin `println` : void
+    structs.he:28:9 field x (field 0) : int
+      structs.he:28:9 name a (variable) : Point
+structs.he:30:5 let line: auto
+  structs.he:30:12 struct Line : Line
+    structs.he:31:5 set from (0)
+      structs.he:31:11 name a (variable) : Point
+    structs.he:32:5 set to (1)
+      structs.he:32:9 call (function) : Point
+        structs.he:32:9 name make (function) : func(int, int) -> Point
+        structs.he:32:14 int 5 : int
+        structs.he:32:17 int 6 : int
+    structs.he:33:5 set name (2)
+      structs.he:33:11 string "name" : string
+structs.he:35:1 assign
+  structs.he:35:1 field x (field 0) : int
+    structs.he:35:1 field to (field 1) : Point
+      structs.he:35:1 name line (variable) : Line
+  structs.he:35:13 int 20 : int
+structs.he:36:1 expression
+  structs.he:36:1 builtin `println` : void
+    structs.he:36:9 field x (field 0) : int
+      structs.he:36:9 field to (field 1) : Point
+        structs.he:36:9 name line (variable) : Line
+structs.he:37:1 expression
+  structs.he:37:1 builtin `println` : void
+    structs.he:37:9 field name (field 2) : string
+      structs.he:37:9 name line (variable) : Line
+structs.he:38:1 expression
+  structs.he:38:1 builtin `println` : void
+    structs.he:38:9 field x (field 0) : int
+      structs.he:38:9 call (function) : Point
+        structs.he:38:9 name make (function) : func(int, int) -> Point
+        structs.he:38:14 int 7 : int
+        structs.he:38:17 int 8 : int

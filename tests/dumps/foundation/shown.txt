@@ -1,0 +1,45 @@
+=== tokens
+shown.he:10:1 `let` newline
+shown.he:10:5 identifier "a"
+shown.he:10:7 `=`
+shown.he:10:9 identifier "nope"
+shown.he:11:1 `{` newline
+shown.he:12:2 `print` newline
+shown.he:12:7 `(`
+shown.he:12:8 identifier "x"
+shown.he:12:9 `)`
+shown.he:13:1 `}` newline
+shown.he:14:1 `let` newline
+shown.he:14:5 identifier "b"
+shown.he:14:7 `=`
+shown.he:14:9 int literal "1"
+shown.he:15:1 `let` newline
+shown.he:15:5 identifier "c"
+shown.he:15:7 `=`
+shown.he:15:9 string literal "\c3\a9\e2\82\ac"
+shown.he:15:17 `+`
+shown.he:15:19 int literal "1"
+shown.he:16:1 end of file newline
+=== tree
+shown.he:10:5 let a: auto
+  shown.he:10:9 name nope
+shown.he:11:1 scope
+  shown.he:12:2 expression
+    shown.he:12:2 builtin `print`
+      shown.he:12:8 name x
+shown.he:14:5 let b: auto
+  shown.he:14:9 int 1
+shown.he:15:5 let c: auto
+  shown.he:15:9 binary `+` at shown.he:15:17
+    shown.he:15:9 string "\c3\a9\e2\82\ac"
+    shown.he:15:19 int 1
+=== types
+shown.he:10:9: error: `nope` is not declared
+  10 | let a = nope
+     |         ^
+shown.he:12:8: error: `x` is not declared
+  12 | 	print(x)
+     | 	      ^
+shown.he:15:17: error: `+` doesn't work on string and int
+  15 | let c = "é€" + 1
+     |              ^

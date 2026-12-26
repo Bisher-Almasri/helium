@@ -1,0 +1,131 @@
+=== tokens
+while.he:5:1 `let` newline
+while.he:5:5 identifier "i"
+while.he:5:7 `=`
+while.he:5:9 int literal "0"
+while.he:6:1 `while` newline
+while.he:6:7 `(`
+while.he:6:8 `true`
+while.he:6:12 `)`
+while.he:6:14 `{`
+while.he:7:5 `if` newline
+while.he:7:8 `(`
+while.he:7:9 identifier "i"
+while.he:7:11 `==`
+while.he:7:14 int literal "2"
+while.he:7:15 `)`
+while.he:7:17 `{`
+while.he:8:9 identifier "i" newline
+while.he:8:11 `=`
+while.he:8:13 identifier "i"
+while.he:8:15 `+`
+while.he:8:17 int literal "1"
+while.he:9:9 `continue` newline
+while.he:10:5 `}` newline
+while.he:11:5 `if` newline
+while.he:11:8 `(`
+while.he:11:9 identifier "i"
+while.he:11:11 `>`
+while.he:11:13 int literal "3"
+while.he:11:14 `)`
+while.he:11:16 `{`
+while.he:11:18 `break`
+while.he:11:24 `}`
+while.he:12:5 `println` newline
+while.he:12:12 `(`
+while.he:12:13 identifier "i"
+while.he:12:14 `)`
+while.he:13:5 identifier "i" newline
+while.he:13:7 `=`
+while.he:13:9 identifier "i"
+while.he:13:11 `+`
+while.he:13:13 int literal "1"
+while.he:14:5 `while` newline
+while.he:14:11 `(`
+while.he:14:12 `true`
+while.he:14:16 `)`
+while.he:14:18 `{`
+while.he:14:20 `break`
+while.he:14:26 `}`
+while.he:15:1 `}` newline
+while.he:16:1 `println` newline
+while.he:16:8 `(`
+while.he:16:9 string literal "done"
+while.he:16:15 `)`
+while.he:17:1 end of file newline
+=== tree
+while.he:5:5 let i: auto
+  while.he:5:9 int 0
+while.he:6:1 while
+  while.he:6:8 bool true
+while.he:6:1 do
+  while.he:7:5 if
+    while.he:7:9 binary `==` at while.he:7:11
+      while.he:7:9 name i
+      while.he:7:14 int 2
+  while.he:7:5 then
+    while.he:8:9 assign
+      while.he:8:9 name i
+      while.he:8:13 binary `+` at while.he:8:15
+        while.he:8:13 name i
+        while.he:8:17 int 1
+    while.he:9:9 continue
+  while.he:11:5 if
+    while.he:11:9 binary `>` at while.he:11:11
+      while.he:11:9 name i
+      while.he:11:13 int 3
+  while.he:11:5 then
+    while.he:11:18 break
+  while.he:12:5 expression
+    while.he:12:5 builtin `println`
+      while.he:12:13 name i
+  while.he:13:5 assign
+    while.he:13:5 name i
+    while.he:13:9 binary `+` at while.he:13:11
+      while.he:13:9 name i
+      while.he:13:13 int 1
+  while.he:14:5 while
+    while.he:14:12 bool true
+  while.he:14:5 do
+    while.he:14:20 break
+while.he:16:1 expression
+  while.he:16:1 builtin `println`
+    while.he:16:9 string "done"
+=== types
+while.he:5:5 let i: auto
+  while.he:5:9 int 0 : int
+while.he:6:1 while
+  while.he:6:8 bool true : bool
+while.he:6:1 do
+  while.he:7:5 if
+    while.he:7:9 binary `==` at while.he:7:11 : bool
+      while.he:7:9 name i (variable) : int
+      while.he:7:14 int 2 : int
+  while.he:7:5 then
+    while.he:8:9 assign
+      while.he:8:9 name i (variable) : int
+      while.he:8:13 binary `+` at while.he:8:15 : int
+        while.he:8:13 name i (variable) : int
+        while.he:8:17 int 1 : int
+    while.he:9:9 continue
+  while.he:11:5 if
+    while.he:11:9 binary `>` at while.he:11:11 : bool
+      while.he:11:9 name i (variable) : int
+      while.he:11:13 int 3 : int
+  while.he:11:5 then
+    while.he:11:18 break
+  while.he:12:5 expression
+    while.he:12:5 builtin `println` : void
+      while.he:12:13 name i (variable) : int
+  while.he:13:5 assign
+    while.he:13:5 name i (variable) : int
+    while.he:13:9 binary `+` at while.he:13:11 : int
+      while.he:13:9 name i (variable) : int
+      while.he:13:13 int 1 : int
+  while.he:14:5 while
+    while.he:14:12 bool true : bool
+  while.he:14:5 do
+    while.he:14:20 break
+while.he:16:1 expression
+  while.he:16:1 builtin `println` : void
+    while.he:16:9 string "done" : string

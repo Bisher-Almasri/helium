@@ -1,0 +1,15 @@
+=== tokens
+error_in_string_token.he:3:1 `let` newline
+error_in_string_token.he:3:5 identifier "x"
+error_in_string_token.he:3:6 `:`
+error_in_string_token.he:3:8 `int`
+error_in_string_token.he:3:12 `=`
+error_in_string_token.he:3:14 string literal "a"
+error_in_string_token.he:4:1 end of file newline
+=== tree
+error_in_string_token.he:3:5 let x: int
+  error_in_string_token.he:3:14 string "a"
+=== types
+error_in_string_token.he:3:14: error: expected int, found string
+  3 | let x: int = "a"
+    |              ^

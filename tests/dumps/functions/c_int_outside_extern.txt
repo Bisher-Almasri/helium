@@ -1,0 +1,19 @@
+=== tokens
+c_int_outside_extern.he:2:1 `fn` newline
+c_int_outside_extern.he:2:4 identifier "f"
+c_int_outside_extern.he:2:5 `(`
+c_int_outside_extern.he:2:6 identifier "x"
+c_int_outside_extern.he:2:7 `:`
+c_int_outside_extern.he:2:9 `c_int`
+c_int_outside_extern.he:2:14 `)`
+c_int_outside_extern.he:2:16 `{`
+c_int_outside_extern.he:2:17 `}`
+c_int_outside_extern.he:3:1 end of file newline
+=== tree
+c_int_outside_extern.he:2:9: error: `c_int` is only allowed in an `extern fn`
+  2 | fn f(x: c_int) {}
+    |         ^
+=== types
+c_int_outside_extern.he:2:9: error: `c_int` is only allowed in an `extern fn`
+  2 | fn f(x: c_int) {}
+    |         ^

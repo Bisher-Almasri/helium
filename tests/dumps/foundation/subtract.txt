@@ -1,0 +1,20 @@
+=== tokens
+subtract.he:2:1 `exit` newline
+subtract.he:2:5 `(`
+subtract.he:2:6 int literal "10"
+subtract.he:2:8 `-`
+subtract.he:2:9 int literal "3"
+subtract.he:2:10 `)`
+subtract.he:3:1 end of file newline
+=== tree
+subtract.he:2:1 expression
+  subtract.he:2:1 builtin `exit`
+    subtract.he:2:6 binary `-` at subtract.he:2:8
+      subtract.he:2:6 int 10
+      subtract.he:2:9 int 3
+=== types
+subtract.he:2:1 expression
+  subtract.he:2:1 builtin `exit` : void
+    subtract.he:2:6 binary `-` at subtract.he:2:8 : int
+      subtract.he:2:6 int 10 : int
+      subtract.he:2:9 int 3 : int

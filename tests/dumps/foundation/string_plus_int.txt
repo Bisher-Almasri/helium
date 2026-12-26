@@ -1,0 +1,18 @@
+=== tokens
+string_plus_int.he:2:1 `exit` newline
+string_plus_int.he:2:5 `(`
+string_plus_int.he:2:6 string literal "a"
+string_plus_int.he:2:9 `+`
+string_plus_int.he:2:10 int literal "1"
+string_plus_int.he:2:11 `)`
+string_plus_int.he:3:1 end of file newline
+=== tree
+string_plus_int.he:2:1 expression
+  string_plus_int.he:2:1 builtin `exit`
+    string_plus_int.he:2:6 binary `+` at string_plus_int.he:2:9
+      string_plus_int.he:2:6 string "a"
+      string_plus_int.he:2:10 int 1
+=== types
+string_plus_int.he:2:9: error: `+` doesn't work on string and int
+  2 | exit("a"+1)
+    |         ^

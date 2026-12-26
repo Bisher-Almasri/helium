@@ -1,0 +1,830 @@
+=== tokens
+for.he:13:1 `fn` newline
+for.he:13:4 identifier "end"
+for.he:13:7 `(`
+for.he:13:8 `)`
+for.he:13:10 `->`
+for.he:13:13 `int`
+for.he:13:17 `{`
+for.he:14:5 `print` newline
+for.he:14:10 `(`
+for.he:14:11 string literal ""
+for.he:14:13 `)`
+for.he:15:5 `->` newline
+for.he:15:8 int literal "3"
+for.he:16:1 `}` newline
+for.he:18:1 `for` newline
+for.he:18:5 `(`
+for.he:18:6 identifier "i"
+for.he:18:8 identifier "in"
+for.he:18:11 int literal "0"
+for.he:18:12 `..`
+for.he:18:14 identifier "end"
+for.he:18:17 `(`
+for.he:18:18 `)`
+for.he:18:19 `)`
+for.he:18:21 `{`
+for.he:18:23 `print`
+for.he:18:28 `(`
+for.he:18:29 string literal
+for.he:18:31 identifier "i"
+for.he:18:32 `}` in a string " "
+for.he:18:35 `)`
+for.he:18:37 `}`
+for.he:19:1 `println` newline
+for.he:19:8 `(`
+for.he:19:9 string literal ""
+for.he:19:11 `)`
+for.he:21:1 `let` newline
+for.he:21:5 identifier "from"
+for.he:21:10 `=`
+for.he:21:12 int literal "3"
+for.he:22:1 `for` newline
+for.he:22:5 `(`
+for.he:22:6 identifier "i"
+for.he:22:8 identifier "in"
+for.he:22:11 identifier "from"
+for.he:22:15 `..`
+for.he:22:17 identifier "from"
+for.he:22:22 `+`
+for.he:22:24 int literal "4"
+for.he:22:25 `)`
+for.he:22:27 `{`
+for.he:23:5 `if` newline
+for.he:23:8 `(`
+for.he:23:9 identifier "i"
+for.he:23:11 `%`
+for.he:23:13 int literal "2"
+for.he:23:15 `==`
+for.he:23:18 int literal "0"
+for.he:23:19 `)`
+for.he:23:21 `{`
+for.he:23:23 `continue`
+for.he:23:32 `}`
+for.he:24:5 `if` newline
+for.he:24:8 `(`
+for.he:24:9 identifier "i"
+for.he:24:11 `>`
+for.he:24:13 int literal "6"
+for.he:24:14 `)`
+for.he:24:16 `{`
+for.he:24:18 `break`
+for.he:24:24 `}`
+for.he:25:5 `print` newline
+for.he:25:10 `(`
+for.he:25:11 string literal
+for.he:25:13 identifier "i"
+for.he:25:14 `}` in a string " "
+for.he:25:17 `)`
+for.he:26:1 `}` newline
+for.he:27:1 `println` newline
+for.he:27:8 `(`
+for.he:27:9 string literal ""
+for.he:27:11 `)`
+for.he:29:1 `let` newline
+for.he:29:5 identifier "names"
+for.he:29:11 `=`
+for.he:29:13 `[`
+for.he:29:14 string literal "a"
+for.he:29:17 `,`
+for.he:29:19 string literal "b"
+for.he:29:22 `]`
+for.he:30:1 `for` newline
+for.he:30:5 `(`
+for.he:30:6 identifier "i"
+for.he:30:7 `,`
+for.he:30:9 identifier "name"
+for.he:30:14 identifier "in"
+for.he:30:17 identifier "names"
+for.he:30:22 `)`
+for.he:30:24 `{`
+for.he:30:26 `print`
+for.he:30:31 `(`
+for.he:30:32 string literal
+for.he:30:34 identifier "name"
+for.he:30:38 `}` in a string
+for.he:30:40 identifier "i"
+for.he:30:41 `}` in a string " "
+for.he:30:44 `)`
+for.he:30:46 `}`
+for.he:31:1 `println` newline
+for.he:31:8 `(`
+for.he:31:9 string literal ""
+for.he:31:11 `)`
+for.he:33:1 `for` newline
+for.he:33:5 `(`
+for.he:33:6 identifier "c"
+for.he:33:8 identifier "in"
+for.he:33:11 string literal "hi"
+for.he:33:15 `)`
+for.he:33:17 `{`
+for.he:33:19 `print`
+for.he:33:24 `(`
+for.he:33:25 string literal
+for.he:33:27 identifier "c"
+for.he:33:28 `}` in a string "."
+for.he:33:31 `)`
+for.he:33:33 `}`
+for.he:34:1 `println` newline
+for.he:34:8 `(`
+for.he:34:9 string literal ""
+for.he:34:11 `)`
+for.he:37:1 `let` newline
+for.he:37:5 identifier "numbers"
+for.he:37:13 `=`
+for.he:37:15 `[`
+for.he:37:16 int literal "1"
+for.he:37:17 `,`
+for.he:37:19 int literal "2"
+for.he:37:20 `]`
+for.he:38:1 `for` newline
+for.he:38:5 `(`
+for.he:38:6 identifier "x"
+for.he:38:8 identifier "in"
+for.he:38:11 identifier "numbers"
+for.he:38:18 `)`
+for.he:38:20 `{`
+for.he:39:5 `if` newline
+for.he:39:8 `(`
+for.he:39:9 identifier "x"
+for.he:39:11 `<`
+for.he:39:13 int literal "10"
+for.he:39:15 `)`
+for.he:39:17 `{`
+for.he:39:19 identifier "numbers"
+for.he:39:26 `.`
+for.he:39:27 identifier "push"
+for.he:39:31 `(`
+for.he:39:32 identifier "x"
+for.he:39:34 `*`
+for.he:39:36 int literal "10"
+for.he:39:38 `)`
+for.he:39:40 `}`
+for.he:40:5 `print` newline
+for.he:40:10 `(`
+for.he:40:11 string literal
+for.he:40:13 identifier "x"
+for.he:40:14 `}` in a string " "
+for.he:40:17 `)`
+for.he:41:1 `}` newline
+for.he:42:1 `println` newline
+for.he:42:8 `(`
+for.he:42:9 string literal ""
+for.he:42:11 `)`
+for.he:45:1 `let` newline
+for.he:45:5 identifier "xs"
+for.he:45:8 `=`
+for.he:45:10 `[`
+for.he:45:11 int literal "1"
+for.he:45:12 `,`
+for.he:45:14 int literal "2"
+for.he:45:15 `,`
+for.he:45:17 int literal "3"
+for.he:45:18 `]`
+for.he:46:1 `for` newline
+for.he:46:5 `(`
+for.he:46:6 identifier "i"
+for.he:46:7 `,`
+for.he:46:9 identifier "x"
+for.he:46:11 identifier "in"
+for.he:46:14 identifier "xs"
+for.he:46:16 `)`
+for.he:46:18 `{`
+for.he:47:5 `print` newline
+for.he:47:10 `(`
+for.he:47:11 string literal
+for.he:47:13 identifier "x"
+for.he:47:14 `}` in a string " "
+for.he:47:17 `)`
+for.he:48:5 identifier "x" newline
+for.he:48:7 `=`
+for.he:48:9 int literal "0"
+for.he:49:5 identifier "i" newline
+for.he:49:7 `=`
+for.he:49:9 int literal "100"
+for.he:50:1 `}` newline
+for.he:51:1 `println` newline
+for.he:51:8 `(`
+for.he:51:9 string literal ""
+for.he:51:11 `)`
+for.he:53:1 `for` newline
+for.he:53:5 `(`
+for.he:53:6 identifier "a"
+for.he:53:8 identifier "in"
+for.he:53:11 int literal "0"
+for.he:53:12 `..`
+for.he:53:14 int literal "2"
+for.he:53:15 `)`
+for.he:53:17 `{`
+for.he:54:5 `for` newline
+for.he:54:9 `(`
+for.he:54:10 identifier "b"
+for.he:54:12 identifier "in"
+for.he:54:15 int literal "0"
+for.he:54:16 `..`
+for.he:54:18 int literal "2"
+for.he:54:19 `)`
+for.he:54:21 `{`
+for.he:54:23 `print`
+for.he:54:28 `(`
+for.he:54:29 string literal
+for.he:54:31 identifier "a"
+for.he:54:32 `}` in a string
+for.he:54:34 identifier "b"
+for.he:54:35 `}` in a string " "
+for.he:54:38 `)`
+for.he:54:40 `}`
+for.he:55:1 `}` newline
+for.he:56:1 `println` newline
+for.he:56:8 `(`
+for.he:56:9 string literal ""
+for.he:56:11 `)`
+for.he:59:1 `for` newline
+for.he:59:5 `(`
+for.he:59:6 identifier "in"
+for.he:59:9 identifier "in"
+for.he:59:12 int literal "0"
+for.he:59:13 `..`
+for.he:59:15 int literal "3"
+for.he:59:16 `)`
+for.he:59:18 `{`
+for.he:59:20 `print`
+for.he:59:25 `(`
+for.he:59:26 string literal
+for.he:59:28 identifier "in"
+for.he:59:30 `}` in a string " "
+for.he:59:33 `)`
+for.he:59:35 `}`
+for.he:60:1 `println` newline
+for.he:60:8 `(`
+for.he:60:9 string literal ""
+for.he:60:11 `)`
+for.he:62:1 `let` newline
+for.he:62:5 identifier "none"
+for.he:62:9 `:`
+for.he:62:11 identifier "list"
+for.he:62:15 `<`
+for.he:62:16 `int`
+for.he:62:19 `>`
+for.he:62:21 `=`
+for.he:62:23 `[`
+for.he:62:24 `]`
+for.he:63:1 `for` newline
+for.he:63:5 `(`
+for.he:63:6 identifier "_"
+for.he:63:8 identifier "in"
+for.he:63:11 identifier "none"
+for.he:63:15 `)`
+for.he:63:17 `{`
+for.he:63:19 `println`
+for.he:63:26 `(`
+for.he:63:27 string literal "never"
+for.he:63:34 `)`
+for.he:63:36 `}`
+for.he:64:1 `for` newline
+for.he:64:5 `(`
+for.he:64:6 identifier "_"
+for.he:64:8 identifier "in"
+for.he:64:11 int literal "5"
+for.he:64:12 `..`
+for.he:64:14 int literal "2"
+for.he:64:15 `)`
+for.he:64:17 `{`
+for.he:64:19 `println`
+for.he:64:26 `(`
+for.he:64:27 string literal "never"
+for.he:64:34 `)`
+for.he:64:36 `}`
+for.he:65:1 `for` newline
+for.he:65:5 `(`
+for.he:65:6 identifier "_"
+for.he:65:8 identifier "in"
+for.he:65:11 string literal ""
+for.he:65:13 `)`
+for.he:65:15 `{`
+for.he:65:17 `println`
+for.he:65:24 `(`
+for.he:65:25 string literal "never"
+for.he:65:32 `)`
+for.he:65:34 `}`
+for.he:66:1 `println` newline
+for.he:66:8 `(`
+for.he:66:9 string literal "empty"
+for.he:66:16 `)`
+for.he:69:1 `let` newline
+for.he:69:5 identifier "shrinking"
+for.he:69:15 `=`
+for.he:69:17 `[`
+for.he:69:18 int literal "9"
+for.he:69:19 `,`
+for.he:69:21 int literal "8"
+for.he:69:22 `,`
+for.he:69:24 int literal "7"
+for.he:69:25 `,`
+for.he:69:27 int literal "6"
+for.he:69:28 `]`
+for.he:70:1 `for` newline
+for.he:70:5 `(`
+for.he:70:6 identifier "x"
+for.he:70:8 identifier "in"
+for.he:70:11 identifier "shrinking"
+for.he:70:20 `)`
+for.he:70:22 `{`
+for.he:71:5 `if` newline
+for.he:71:8 `(`
+for.he:71:9 identifier "x"
+for.he:71:11 `!=`
+for.he:71:14 int literal "9"
+for.he:71:15 `)`
+for.he:71:17 `{`
+for.he:71:19 `println`
+for.he:71:26 `(`
+for.he:71:27 identifier "x"
+for.he:71:28 `)`
+for.he:71:30 `}`
+for.he:72:5 `while` newline
+for.he:72:11 `(`
+for.he:72:12 identifier "shrinking"
+for.he:72:21 `.`
+for.he:72:22 identifier "len"
+for.he:72:26 `>`
+for.he:72:28 int literal "1"
+for.he:72:29 `)`
+for.he:72:31 `{`
+for.he:72:33 identifier "shrinking"
+for.he:72:42 `.`
+for.he:72:43 identifier "pop"
+for.he:72:46 `(`
+for.he:72:47 `)`
+for.he:72:49 `}`
+for.he:73:1 `}` newline
+for.he:74:1 `println` newline
+for.he:74:8 `(`
+for.he:74:9 identifier "shrinking"
+for.he:74:18 `[`
+for.he:74:19 int literal "0"
+for.he:74:20 `]`
+for.he:74:21 `)`
+for.he:76:1 `for` newline
+for.he:76:5 `(`
+for.he:76:6 identifier "_"
+for.he:76:8 identifier "in"
+for.he:76:11 int literal "0"
+for.he:76:12 `..`
+for.he:76:14 int literal "3"
+for.he:76:15 `)`
+for.he:76:17 `{`
+for.he:76:19 `print`
+for.he:76:24 `(`
+for.he:76:25 string literal "x"
+for.he:76:28 `)`
+for.he:76:30 `}`
+for.he:77:1 `println` newline
+for.he:77:8 `(`
+for.he:77:9 string literal ""
+for.he:77:11 `)`
+for.he:78:1 end of file newline
+=== tree
+for.he:13:4 fn end
+  for.he:13:4 returns int
+  for.he:14:5 expression
+    for.he:14:5 builtin `print`
+      for.he:14:11 string ""
+  for.he:15:5 return
+    for.he:15:8 int 3
+for.he:18:1 for i
+  for.he:18:11 int 0
+  for.he:18:14 call
+    for.he:18:14 name end
+for.he:18:1 do
+  for.he:18:23 expression
+    for.he:18:23 builtin `print`
+      for.he:18:29 text
+        for.he:18:31 name i
+        for.he:18:32 string " "
+for.he:19:1 expression
+  for.he:19:1 builtin `println`
+    for.he:19:9 string ""
+for.he:21:5 let from: auto
+  for.he:21:12 int 3
+for.he:22:1 for i
+  for.he:22:11 name from
+  for.he:22:17 binary `+` at for.he:22:22
+    for.he:22:17 name from
+    for.he:22:24 int 4
+for.he:22:1 do
+  for.he:23:5 if
+    for.he:23:9 binary `==` at for.he:23:15
+      for.he:23:9 binary `%` at for.he:23:11
+        for.he:23:9 name i
+        for.he:23:13 int 2
+      for.he:23:18 int 0
+  for.he:23:5 then
+    for.he:23:23 continue
+  for.he:24:5 if
+    for.he:24:9 binary `>` at for.he:24:11
+      for.he:24:9 name i
+      for.he:24:13 int 6
+  for.he:24:5 then
+    for.he:24:18 break
+  for.he:25:5 expression
+    for.he:25:5 builtin `print`
+      for.he:25:11 text
+        for.he:25:13 name i
+        for.he:25:14 string " "
+for.he:27:1 expression
+  for.he:27:1 builtin `println`
+    for.he:27:9 string ""
+for.he:29:5 let names: auto
+  for.he:29:13 list
+    for.he:29:14 string "a"
+    for.he:29:19 string "b"
+for.he:30:1 for i name
+  for.he:30:17 name names
+for.he:30:1 do
+  for.he:30:26 expression
+    for.he:30:26 builtin `print`
+      for.he:30:32 text
+        for.he:30:34 name name
+        for.he:30:40 name i
+        for.he:30:41 string " "
+for.he:31:1 expression
+  for.he:31:1 builtin `println`
+    for.he:31:9 string ""
+for.he:33:1 for c
+  for.he:33:11 string "hi"
+for.he:33:1 do
+  for.he:33:19 expression
+    for.he:33:19 builtin `print`
+      for.he:33:25 text
+        for.he:33:27 name c
+        for.he:33:28 string "."
+for.he:34:1 expression
+  for.he:34:1 builtin `println`
+    for.he:34:9 string ""
+for.he:37:5 let numbers: auto
+  for.he:37:15 list
+    for.he:37:16 int 1
+    for.he:37:19 int 2
+for.he:38:1 for x
+  for.he:38:11 name numbers
+for.he:38:1 do
+  for.he:39:5 if
+    for.he:39:9 binary `<` at for.he:39:11
+      for.he:39:9 name x
+      for.he:39:13 int 10
+  for.he:39:5 then
+    for.he:39:19 expression
+      for.he:39:19 call
+        for.he:39:19 field push
+          for.he:39:19 name numbers
+        for.he:39:32 binary `*` at for.he:39:34
+          for.he:39:32 name x
+          for.he:39:36 int 10
+  for.he:40:5 expression
+    for.he:40:5 builtin `print`
+      for.he:40:11 text
+        for.he:40:13 name x
+        for.he:40:14 string " "
+for.he:42:1 expression
+  for.he:42:1 builtin `println`
+    for.he:42:9 string ""
+for.he:45:5 let xs: auto
+  for.he:45:10 list
+    for.he:45:11 int 1
+    for.he:45:14 int 2
+    for.he:45:17 int 3
+for.he:46:1 for i x
+  for.he:46:14 name xs
+for.he:46:1 do
+  for.he:47:5 expression
+    for.he:47:5 builtin `print`
+      for.he:47:11 text
+        for.he:47:13 name x
+        for.he:47:14 string " "
+  for.he:48:5 assign
+    for.he:48:5 name x
+    for.he:48:9 int 0
+  for.he:49:5 assign
+    for.he:49:5 name i
+    for.he:49:9 int 100
+for.he:51:1 expression
+  for.he:51:1 builtin `println`
+    for.he:51:9 string ""
+for.he:53:1 for a
+  for.he:53:11 int 0
+  for.he:53:14 int 2
+for.he:53:1 do
+  for.he:54:5 for b
+    for.he:54:15 int 0
+    for.he:54:18 int 2
+  for.he:54:5 do
+    for.he:54:23 expression
+      for.he:54:23 builtin `print`
+        for.he:54:29 text
+          for.he:54:31 name a
+          for.he:54:34 name b
+          for.he:54:35 string " "
+for.he:56:1 expression
+  for.he:56:1 builtin `println`
+    for.he:56:9 string ""
+for.he:59:1 for in
+  for.he:59:12 int 0
+  for.he:59:15 int 3
+for.he:59:1 do
+  for.he:59:20 expression
+    for.he:59:20 builtin `print`
+      for.he:59:26 text
+        for.he:59:28 name in
+        for.he:59:30 string " "
+for.he:60:1 expression
+  for.he:60:1 builtin `println`
+    for.he:60:9 string ""
+for.he:62:5 let none: list<int>
+  for.he:62:23 list
+for.he:63:1 for _
+  for.he:63:11 name none
+for.he:63:1 do
+  for.he:63:19 expression
+    for.he:63:19 builtin `println`
+      for.he:63:27 string "never"
+for.he:64:1 for _
+  for.he:64:11 int 5
+  for.he:64:14 int 2
+for.he:64:1 do
+  for.he:64:19 expression
+    for.he:64:19 builtin `println`
+      for.he:64:27 string "never"
+for.he:65:1 for _
+  for.he:65:11 string ""
+for.he:65:1 do
+  for.he:65:17 expression
+    for.he:65:17 builtin `println`
+      for.he:65:25 string "never"
+for.he:66:1 expression
+  for.he:66:1 builtin `println`
+    for.he:66:9 string "empty"
+for.he:69:5 let shrinking: auto
+  for.he:69:17 list
+    for.he:69:18 int 9
+    for.he:69:21 int 8
+    for.he:69:24 int 7
+    for.he:69:27 int 6
+for.he:70:1 for x
+  for.he:70:11 name shrinking
+for.he:70:1 do
+  for.he:71:5 if
+    for.he:71:9 binary `!=` at for.he:71:11
+      for.he:71:9 name x
+      for.he:71:14 int 9
+  for.he:71:5 then
+    for.he:71:19 expression
+      for.he:71:19 builtin `println`
+        for.he:71:27 name x
+  for.he:72:5 while
+    for.he:72:12 binary `>` at for.he:72:26
+      for.he:72:12 field len
+        for.he:72:12 name shrinking
+      for.he:72:28 int 1
+  for.he:72:5 do
+    for.he:72:33 expression
+      for.he:72:33 call
+        for.he:72:33 field pop
+          for.he:72:33 name shrinking
+for.he:74:1 expression
+  for.he:74:1 builtin `println`
+    for.he:74:9 index
+      for.he:74:9 name shrinking
+      for.he:74:19 int 0
+for.he:76:1 for _
+  for.he:76:11 int 0
+  for.he:76:14 int 3
+for.he:76:1 do
+  for.he:76:19 expression
+    for.he:76:19 builtin `print`
+      for.he:76:25 string "x"
+for.he:77:1 expression
+  for.he:77:1 builtin `println`
+    for.he:77:9 string ""
+=== types
+for.he:13:4 fn end
+  for.he:13:4 returns int
+  for.he:14:5 expression
+    for.he:14:5 builtin `print` : void
+      for.he:14:11 string "" : string
+  for.he:15:5 return
+    for.he:15:8 int 3 : int
+for.he:18:1 for i
+  for.he:18:11 int 0 : int
+  for.he:18:14 call (function) : int
+    for.he:18:14 name end (function) : func() -> int
+for.he:18:1 do
+  for.he:18:23 expression
+    for.he:18:23 builtin `print` : void
+      for.he:18:29 text : string
+        for.he:18:31 name i (variable) : int
+        for.he:18:32 string " " : string
+for.he:19:1 expression
+  for.he:19:1 builtin `println` : void
+    for.he:19:9 string "" : string
+for.he:21:5 let from: auto
+  for.he:21:12 int 3 : int
+for.he:22:1 for i
+  for.he:22:11 name from (variable) : int
+  for.he:22:17 binary `+` at for.he:22:22 : int
+    for.he:22:17 name from (variable) : int
+    for.he:22:24 int 4 : int
+for.he:22:1 do
+  for.he:23:5 if
+    for.he:23:9 binary `==` at for.he:23:15 : bool
+      for.he:23:9 binary `%` at for.he:23:11 : int
+        for.he:23:9 name i (variable) : int
+        for.he:23:13 int 2 : int
+      for.he:23:18 int 0 : int
+  for.he:23:5 then
+    for.he:23:23 continue
+  for.he:24:5 if
+    for.he:24:9 binary `>` at for.he:24:11 : bool
+      for.he:24:9 name i (variable) : int
+      for.he:24:13 int 6 : int
+  for.he:24:5 then
+    for.he:24:18 break
+  for.he:25:5 expression
+    for.he:25:5 builtin `print` : void
+      for.he:25:11 text : string
+        for.he:25:13 name i (variable) : int
+        for.he:25:14 string " " : string
+for.he:27:1 expression
+  for.he:27:1 builtin `println` : void
+    for.he:27:9 string "" : string
+for.he:29:5 let names: auto
+  for.he:29:13 list : list<string>
+    for.he:29:14 string "a" : string
+    for.he:29:19 string "b" : string
+for.he:30:1 for i name
+  for.he:30:17 name names (variable) : list<string>
+for.he:30:1 do
+  for.he:30:26 expression
+    for.he:30:26 builtin `print` : void
+      for.he:30:32 text : string
+        for.he:30:34 name name (variable) : string
+        for.he:30:40 name i (variable) : int
+        for.he:30:41 string " " : string
+for.he:31:1 expression
+  for.he:31:1 builtin `println` : void
+    for.he:31:9 string "" : string
+for.he:33:1 for c
+  for.he:33:11 string "hi" : string
+for.he:33:1 do
+  for.he:33:19 expression
+    for.he:33:19 builtin `print` : void
+      for.he:33:25 text : string
+        for.he:33:27 name c (variable) : byte
+        for.he:33:28 string "." : string
+for.he:34:1 expression
+  for.he:34:1 builtin `println` : void
+    for.he:34:9 string "" : string
+for.he:37:5 let numbers: auto
+  for.he:37:15 list : list<int>
+    for.he:37:16 int 1 : int
+    for.he:37:19 int 2 : int
+for.he:38:1 for x
+  for.he:38:11 name numbers (variable) : list<int>
+for.he:38:1 do
+  for.he:39:5 if
+    for.he:39:9 binary `<` at for.he:39:11 : bool
+      for.he:39:9 name x (variable) : int
+      for.he:39:13 int 10 : int
+  for.he:39:5 then
+    for.he:39:19 expression
+      for.he:39:19 call (push) : void
+        for.he:39:19 field push (field 0) : none
+          for.he:39:19 name numbers (variable) : list<int>
+        for.he:39:32 binary `*` at for.he:39:34 : int
+          for.he:39:32 name x (variable) : int
+          for.he:39:36 int 10 : int
+  for.he:40:5 expression
+    for.he:40:5 builtin `print` : void
+      for.he:40:11 text : string
+        for.he:40:13 name x (variable) : int
+        for.he:40:14 string " " : string
+for.he:42:1 expression
+  for.he:42:1 builtin `println` : void
+    for.he:42:9 string "" : string
+for.he:45:5 let xs: auto
+  for.he:45:10 list : list<int>
+    for.he:45:11 int 1 : int
+    for.he:45:14 int 2 : int
+    for.he:45:17 int 3 : int
+for.he:46:1 for i x
+  for.he:46:14 name xs (variable) : list<int>
+for.he:46:1 do
+  for.he:47:5 expression
+    for.he:47:5 builtin `print` : void
+      for.he:47:11 text : string
+        for.he:47:13 name x (variable) : int
+        for.he:47:14 string " " : string
+  for.he:48:5 assign
+    for.he:48:5 name x (variable) : int
+    for.he:48:9 int 0 : int
+  for.he:49:5 assign
+    for.he:49:5 name i (variable) : int
+    for.he:49:9 int 100 : int
+for.he:51:1 expression
+  for.he:51:1 builtin `println` : void
+    for.he:51:9 string "" : string
+for.he:53:1 for a
+  for.he:53:11 int 0 : int
+  for.he:53:14 int 2 : int
+for.he:53:1 do
+  for.he:54:5 for b
+    for.he:54:15 int 0 : int
+    for.he:54:18 int 2 : int
+  for.he:54:5 do
+    for.he:54:23 expression
+      for.he:54:23 builtin `print` : void
+        for.he:54:29 text : string
+          for.he:54:31 name a (variable) : int
+          for.he:54:34 name b (variable) : int
+          for.he:54:35 string " " : string
+for.he:56:1 expression
+  for.he:56:1 builtin `println` : void
+    for.he:56:9 string "" : string
+for.he:59:1 for in
+  for.he:59:12 int 0 : int
+  for.he:59:15 int 3 : int
+for.he:59:1 do
+  for.he:59:20 expression
+    for.he:59:20 builtin `print` : void
+      for.he:59:26 text : string
+        for.he:59:28 name in (variable) : int
+        for.he:59:30 string " " : string
+for.he:60:1 expression
+  for.he:60:1 builtin `println` : void
+    for.he:60:9 string "" : string
+for.he:62:5 let none: list<int>
+  for.he:62:23 list : list<int>
+for.he:63:1 for _
+  for.he:63:11 name none (variable) : list<int>
+for.he:63:1 do
+  for.he:63:19 expression
+    for.he:63:19 builtin `println` : void
+      for.he:63:27 string "never" : string
+for.he:64:1 for _
+  for.he:64:11 int 5 : int
+  for.he:64:14 int 2 : int
+for.he:64:1 do
+  for.he:64:19 expression
+    for.he:64:19 builtin `println` : void
+      for.he:64:27 string "never" : string
+for.he:65:1 for _
+  for.he:65:11 string "" : string
+for.he:65:1 do
+  for.he:65:17 expression
+    for.he:65:17 builtin `println` : void
+      for.he:65:25 string "never" : string
+for.he:66:1 expression
+  for.he:66:1 builtin `println` : void
+    for.he:66:9 string "empty" : string
+for.he:69:5 let shrinking: auto
+  for.he:69:17 list : list<int>
+    for.he:69:18 int 9 : int
+    for.he:69:21 int 8 : int
+    for.he:69:24 int 7 : int
+    for.he:69:27 int 6 : int
+for.he:70:1 for x
+  for.he:70:11 name shrinking (variable) : list<int>
+for.he:70:1 do
+  for.he:71:5 if
+    for.he:71:9 binary `!=` at for.he:71:11 : bool
+      for.he:71:9 name x (variable) : int
+      for.he:71:14 int 9 : int
+  for.he:71:5 then
+    for.he:71:19 expression
+      for.he:71:19 builtin `println` : void
+        for.he:71:27 name x (variable) : int
+  for.he:72:5 while
+    for.he:72:12 binary `>` at for.he:72:26 : bool
+      for.he:72:12 field len (length) : int
+        for.he:72:12 name shrinking (variable) : list<int>
+      for.he:72:28 int 1 : int
+  for.he:72:5 do
+    for.he:72:33 expression
+      for.he:72:33 call (pop) : int
+        for.he:72:33 field pop (field 0) : none
+          for.he:72:33 name shrinking (variable) : list<int>
+for.he:74:1 expression
+  for.he:74:1 builtin `println` : void
+    for.he:74:9 index : int
+      for.he:74:9 name shrinking (variable) : list<int>
+      for.he:74:19 int 0 : int
+for.he:76:1 for _
+  for.he:76:11 int 0 : int
+  for.he:76:14 int 3 : int
+for.he:76:1 do
+  for.he:76:19 expression
+    for.he:76:19 builtin `print` : void
+      for.he:76:25 string "x" : string
+for.he:77:1 expression
+  for.he:77:1 builtin `println` : void
+    for.he:77:9 string "" : string

@@ -1,7 +1,8 @@
 {
   "name": "helium-lang",
   "displayName": "Helium",
-  "description": "Language support for Helium: highlighting, errors from hlc, completion, hover, navigation, rename, formatting, and running files.",
+  "description": "Language support for Helium: highlighting, errors from the compiler, completion, hover, navigation, rename, formatting, and running files.",
+  "license": "CC-BY-NC-4.0",
   "version": "0.1.0",
   "publisher": "bisher-almasri",
   "private": true,
@@ -12,7 +13,7 @@
   },
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Programming Languages", "Snippets", "Formatters"],
-  "keywords": ["helium", "hlc", "he"],
+  "keywords": ["helium", "he"],
   "icon": "images/icon.png",
   "main": "./src/extension.js",
   "activationEvents": [],
@@ -75,7 +76,7 @@
           "type": "string",
           "default": "",
           "scope": "machine-overridable",
-          "markdownDescription": "Path to `hlc`. Relative paths start at the workspace folder. If empty, uses `build/hlc` or `cmake-build-*/hlc` in the workspace, then `hlc` on the `PATH`."
+          "markdownDescription": "Path to the Helium compiler. Relative paths start at the workspace folder. If empty, uses `build/helium` in the workspace, then `helium` on the `PATH`."
         },
         "helium.check": {
           "type": "string",
@@ -86,7 +87,7 @@
             "Only report errors when building or running."
           ],
           "default": "onType",
-          "description": "When to check files for errors with hlc."
+          "description": "When to check files for errors."
         },
         "helium.inlayHints.types": {
           "type": "boolean",
@@ -97,12 +98,12 @@
     },
     "problemMatchers": [
       {
-        "name": "hlc",
+        "name": "helium",
         "owner": "helium",
-        "source": "hlc",
+        "source": "helium",
         "fileLocation": ["autoDetect", "${workspaceFolder}"],
         "pattern": {
-          "regexp": "^(.+?):(\\d+):(\\d+): (error): (.*)$",
+          "regexp": "^(\\S.*?):(\\d+):(\\d+): (error): (.*)$",
           "file": 1,
           "line": 2,
           "column": 3,

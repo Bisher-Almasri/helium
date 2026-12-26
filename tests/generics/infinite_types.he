@@ -1,0 +1,15 @@
+//! error: 6:8: `A` contains itself, so it would be infinitely large; use a pointer (`*A`)
+//! error: 7:8: `Growing` contains itself, so it would be infinitely large; use a pointer (`*Growing`)
+//! error: 8:6: `Doubling` contains itself, so it would be infinitely large; use a pointer (`*Doubling`)
+//! error: 15:8: `T` contains itself, so it would be infinitely large; use a pointer (`*T`)
+struct Box<T> { value: T }
+struct A { box: Box<A> }
+struct Growing<T> { inner: *int, next: Growing<Box<T>> }
+enum Doubling<T> { One(value: T), Two(next: Doubling<Box<Doubling<T>>>) }
+
+// These are fine: there is a pointer or list in between.
+struct Tree<T> { value: T, children: list<Tree<T>> }
+struct Node<T> { value: T, next: *Node<Node<T>> }
+
+// A type parameter isn't the struct with the same name.
+struct T { box: Box<T> }

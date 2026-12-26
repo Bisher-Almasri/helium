@@ -1,2 +1,2 @@
-//! error: 2:8: can't match on int
-match (1) { A {} }
+//! error: 2:8: can't match on bool
+match (true) { A {} }

@@ -1,0 +1,57 @@
+=== tokens
+many_syntax_errors.he:10:9: error: unexpected character `$`
+  10 | let a = $
+     |         ^
+many_syntax_errors.he:30:17: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  30 |     let text = "\q"
+     |                 ^
+=== tree
+many_syntax_errors.he:10:9: error: unexpected character `$`
+  10 | let a = $
+     |         ^
+many_syntax_errors.he:11:7: error: expected `=`, found int literal
+  11 | let b 1
+     |       ^
+many_syntax_errors.he:14:13: error: expected an expression, found `{`
+  14 |     if (a > {
+     |             ^
+many_syntax_errors.he:17:16: error: expected an expression, found `)`
+  17 |     println(1 +)
+     |                ^
+many_syntax_errors.he:21:20: error: expected `:`, found `int`
+  21 | struct P { x: a, y int, z }
+     |                    ^
+many_syntax_errors.he:23:4: error: expected identifier, found `(`
+  23 | fn (a: int) {}
+     |    ^
+many_syntax_errors.he:29:1: error: expected `}` to close the `{` at 27:12, found `fn`
+  29 | fn h() {
+     | ^
+many_syntax_errors.he:30:17: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  30 |     let text = "\q"
+     |                 ^
+=== types
+many_syntax_errors.he:10:9: error: unexpected character `$`
+  10 | let a = $
+     |         ^
+many_syntax_errors.he:11:7: error: expected `=`, found int literal
+  11 | let b 1
+     |       ^
+many_syntax_errors.he:14:13: error: expected an expression, found `{`
+  14 |     if (a > {
+     |             ^
+many_syntax_errors.he:17:16: error: expected an expression, found `)`
+  17 |     println(1 +)
+     |                ^
+many_syntax_errors.he:21:20: error: expected `:`, found `int`
+  21 | struct P { x: a, y int, z }
+     |                    ^
+many_syntax_errors.he:23:4: error: expected identifier, found `(`
+  23 | fn (a: int) {}
+     |    ^
+many_syntax_errors.he:29:1: error: expected `}` to close the `{` at 27:12, found `fn`
+  29 | fn h() {
+     | ^
+many_syntax_errors.he:30:17: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  30 |     let text = "\q"
+     |                 ^

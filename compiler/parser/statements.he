@@ -3,6 +3,7 @@
 use "../errors.he"
 use "../tokens/token.he"
 use "../tree/tree.he"
+use "declarations.he"
 use "expressions.he"
 use "parser.he"
 use "types.he"
@@ -11,10 +12,14 @@ fn parse_scope(p: *Parser) -> *Scope {
     let open = expect(p, Tok.OpenBrace).loc
     let stmts: list<*Stmt> = []
     while (!at(p, Tok.CloseBrace)) {
-        if (at(p, Tok.EndOfFile)) {
-            fail_expected(p, "`}` to close the `{` at " + string(open.line) + ":" + string(open.col))
+        if (at(p, Tok.EndOfFile) || starts_top_level(peek(p, 0))) {
+            fail_expected(p, "`\}` to close the `\{` at " + string(open.line) + ":" + string(open.col))
+            break
         }
+        let start = p.index
+        let depth = p.bracket_depth
         stmts.push(parse_stmt(p))
+        if (p.is_lost) { recover(p, start, depth) }
     }
     advance(p)
     -> new Scope { stmts: stmts }
@@ -31,6 +36,7 @@ fn parse_stmt(p: *Parser) -> *Stmt {
             let cond = parse_parenthesized(p)
             -> new_stmt(loc, StmtKind.While(cond, parse_scope(p)))
         }
+        For { -> parse_for(p) }
         Break {
             advance(p)
             -> new_stmt(loc, StmtKind.Break)
@@ -49,30 +55,61 @@ fn parse_stmt(p: *Parser) -> *Stmt {
             -> new_stmt(loc, StmtKind.Return(parse_expr(p)))
         }
         Match { -> parse_match(p) }
-        Fn { fail(loc, "functions can only be declared at the top level") }
-        Extern { fail(loc, "functions can only be declared at the top level") }
-        Struct { fail(loc, "types can only be declared at the top level") }
-        Enum { fail(loc, "types can only be declared at the top level") }
-        Use { fail(loc, "`use` is only allowed at the top level") }
+        Fn { -> misplaced(p, "functions can only be declared at the top level") }
+        Extern { -> misplaced(p, "functions can only be declared at the top level") }
+        Struct { -> misplaced(p, "types can only be declared at the top level") }
+        Enum { -> misplaced(p, "types can only be declared at the top level") }
+        Const { -> misplaced(p, "constants can only be declared at the top level; use `let` here") }
+        Use { -> misplaced(p, "`use` is only allowed at the top level") }
         else {}
     }
 
     if (!starts_expr(token.kind)) { fail_expected(p, "a statement") }
     let expr = parse_expr(p)
     if (accept(p, Tok.Assign)) { -> new_stmt(loc, StmtKind.Assign(expr, parse_expr(p))) }
+    let op = peek(p, 0)
+    if (update_operator(op.kind) != op.kind) {
+        advance(p)
+        op.kind = update_operator(op.kind)
+        -> new_stmt(loc, StmtKind.Update(op, expr, parse_expr(p)))
+    }
     -> new_stmt(loc, StmtKind.Expression(expr))
+}
+
+// Reports a declaration in the wrong place, and reads it anyway to find the errors in it.
+fn misplaced(p: *Parser, message: string) -> *Stmt {
+    let loc = peek(p, 0).loc
+    report(p.errors, loc, message)
+    match (peek(p, 0).kind) {
+        Struct { parse_struct(p) }
+        Enum { parse_enum(p) }
+        Const { parse_const(p) }
+        Use { parse_use(p) }
+        else { parse_function(p) }
+    }
+    -> new_stmt(loc, StmtKind.Block(new Scope { stmts: [] }))
+}
+
+// The operator in one like `+=`. Other tokens are returned as they are.
+fn update_operator(kind: Tok) -> Tok {
+    match (kind) {
+        PlusAssign { -> Tok.Plus }
+        MinusAssign { -> Tok.Minus }
+        StarAssign { -> Tok.Star }
+        SlashAssign { -> Tok.Slash }
+        PercentAssign { -> Tok.Percent }
+        else { -> kind }
+    }
 }
 
 fn starts_expr(kind: Tok) -> bool {
     let starts = [
-        Tok.Ident, Tok.IntLit, Tok.StringLit, Tok.CharLit, Tok.True, Tok.False, Tok.Null, Tok.New,
-        Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.IntType, Tok.ByteType,
+        Tok.Ident, Tok.IntLit, Tok.StringLit, Tok.TextStart, Tok.CharLit, Tok.True, Tok.False, Tok.Null,
+        Tok.New, Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.IntType, Tok.ByteType,
         Tok.StringType, Tok.Exit, Tok.Print, Tok.Println
     ]
-    let i = 0
-    while (i < starts.len) {
-        if (starts[i] == kind) { -> true }
-        i = i + 1
+    for (start in starts) {
+        if (start == kind) { -> true }
     }
     -> false
 }
@@ -85,6 +122,33 @@ fn parse_let(p: *Parser) -> *Stmt {
     expect(p, Tok.Assign)
     let node = new LetStmt { name: name, type: type, value: parse_expr(p), variable: null }
     -> new_stmt(loc, StmtKind.Let(node))
+}
+
+fn parse_for(p: *Parser) -> *Stmt {
+    let loc = expect(p, Tok.For).loc
+    expect(p, Tok.OpenParen)
+    p.bracket_depth += 1
+    let index = expect(p, Tok.Ident)
+    let name = index
+    if (accept(p, Tok.Comma)) { name = expect(p, Tok.Ident) } else { index.value = "" }
+    // `in` isn't a keyword anywhere else.
+    if (!at(p, Tok.Ident) || peek(p, 0).value != "in") { fail_expected(p, "`in`") }
+    advance(p)
+
+    let items = parse_expr(p)
+    let end: *Expr = null
+    if (at(p, Tok.DotDot)) {
+        if (index.value != "") { report(p.errors, index.loc, "a range has no indexes; use one name") }
+        advance(p)
+        end = parse_expr(p)
+    }
+    p.bracket_depth -= 1
+    expect(p, Tok.CloseParen)
+
+    let scope = parse_scope(p)
+    -> new_stmt(loc, StmtKind.For(new ForStmt {
+        index: index, name: name, items: items, end: end, scope: scope, index_variable: null, variable: null
+    }))
 }
 
 // Handles both `if` and `elif`
@@ -107,23 +171,29 @@ fn parse_match(p: *Parser) -> *Stmt {
     let loc = expect(p, Tok.Match).loc
     let node = new MatchStmt { value: parse_parenthesized(p), arms: [], else_scope: null }
     expect(p, Tok.OpenBrace)
-    while (!accept(p, Tok.CloseBrace)) {
+    while (!accept(p, Tok.CloseBrace) && !p.is_lost) {
         if (accept(p, Tok.Else)) {
             node.else_scope = parse_scope(p)
             expect(p, Tok.CloseBrace) // `else` comes last
             break
         }
 
-        if (!at(p, Tok.Ident)) { fail_expected(p, "a variant, `else` or `}`") }
-        let name = advance(p)
+        let name = peek(p, 0)
+        let pattern: *Expr = null
         let bindings: list<Token> = []
-        if (accept(p, Tok.OpenParen)) {
+        if (at(p, Tok.IntLit) || at(p, Tok.Minus) || at(p, Tok.CharLit) || at(p, Tok.StringLit) || at(p, Tok.TextStart)) {
+            pattern = parse_unary(p)
+        } elif (!accept(p, Tok.Ident)) {
+            fail_expected(p, "a variant, a value, `else` or `\}`")
+        } elif (accept(p, Tok.OpenParen)) {
             bindings.push(expect(p, Tok.Ident))
             while (accept(p, Tok.Comma)) { bindings.push(expect(p, Tok.Ident)) }
             expect(p, Tok.CloseParen)
         }
         let scope = parse_scope(p)
-        node.arms.push(new MatchArm { name: name, bindings: bindings, scope: scope, variant: null, variables: [] })
+        node.arms.push(new MatchArm {
+            name: name, pattern: pattern, bindings: bindings, scope: scope, variant: null, variables: []
+        })
     }
     -> new_stmt(loc, StmtKind.Match(node))
 }

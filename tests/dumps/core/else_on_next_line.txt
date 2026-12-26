@@ -1,0 +1,43 @@
+=== tokens
+else_on_next_line.he:2:1 `if` newline
+else_on_next_line.he:2:4 `(`
+else_on_next_line.he:2:5 `false`
+else_on_next_line.he:2:10 `)`
+else_on_next_line.he:2:12 `{`
+else_on_next_line.he:2:14 `exit`
+else_on_next_line.he:2:18 `(`
+else_on_next_line.he:2:19 int literal "1"
+else_on_next_line.he:2:20 `)`
+else_on_next_line.he:2:22 `}`
+else_on_next_line.he:3:1 `else` newline
+else_on_next_line.he:3:6 `{`
+else_on_next_line.he:3:8 `exit`
+else_on_next_line.he:3:12 `(`
+else_on_next_line.he:3:13 int literal "2"
+else_on_next_line.he:3:14 `)`
+else_on_next_line.he:3:16 `}`
+else_on_next_line.he:4:1 end of file newline
+=== tree
+else_on_next_line.he:2:1 if
+  else_on_next_line.he:2:5 bool false
+else_on_next_line.he:2:1 then
+  else_on_next_line.he:2:14 expression
+    else_on_next_line.he:2:14 builtin `exit`
+      else_on_next_line.he:2:19 int 1
+else_on_next_line.he:2:1 else
+  else_on_next_line.he:3:1 scope
+    else_on_next_line.he:3:8 expression
+      else_on_next_line.he:3:8 builtin `exit`
+        else_on_next_line.he:3:13 int 2
+=== types
+else_on_next_line.he:2:1 if
+  else_on_next_line.he:2:5 bool false : bool
+else_on_next_line.he:2:1 then
+  else_on_next_line.he:2:14 expression
+    else_on_next_line.he:2:14 builtin `exit` : void
+      else_on_next_line.he:2:19 int 1 : int
+else_on_next_line.he:2:1 else
+  else_on_next_line.he:3:1 scope
+    else_on_next_line.he:3:8 expression
+      else_on_next_line.he:3:8 builtin `exit` : void
+        else_on_next_line.he:3:13 int 2 : int

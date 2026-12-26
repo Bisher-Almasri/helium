@@ -1,0 +1,25 @@
+//! error: 12:7: the value of `A` depends on itself
+//! error: 14:11: this isn't constant; it has to be known when the program is compiled
+//! error: 15:11: this isn't constant; it has to be known when the program is compiled
+//! error: 16:16: expected int, found string
+//! error: 17:13: division by zero
+//! error: 18:7: constant `F` is already declared at program.he:17:7
+//! error: 20:7: function `f` is already declared at program.he:19:4
+//! error: 21:11: `x` is not declared
+//! error: 24:1: can't assign to the constant `N`
+
+const N = 1
+const A = B + 1
+const B = A
+const C = f()
+const D = [1]
+const E: int = "a"
+const F = 1 / (N - 1)
+const F = 2
+fn f() -> int = 1
+const f = 1
+const G = x
+
+let x = 1
+N = 2
+println(C + E)

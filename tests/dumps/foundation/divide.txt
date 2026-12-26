@@ -1,0 +1,20 @@
+=== tokens
+divide.he:2:1 `exit` newline
+divide.he:2:5 `(`
+divide.he:2:6 int literal "8"
+divide.he:2:7 `/`
+divide.he:2:8 int literal "2"
+divide.he:2:9 `)`
+divide.he:3:1 end of file newline
+=== tree
+divide.he:2:1 expression
+  divide.he:2:1 builtin `exit`
+    divide.he:2:6 binary `/` at divide.he:2:7
+      divide.he:2:6 int 8
+      divide.he:2:8 int 2
+=== types
+divide.he:2:1 expression
+  divide.he:2:1 builtin `exit` : void
+    divide.he:2:6 binary `/` at divide.he:2:7 : int
+      divide.he:2:6 int 8 : int
+      divide.he:2:8 int 2 : int

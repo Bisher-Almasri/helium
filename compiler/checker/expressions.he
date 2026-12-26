@@ -5,18 +5,20 @@ use "../tokens/token.he"
 use "../tree/tree.he"
 use "calls.he"
 use "checker.he"
+use "constants.he"
+use "generics.he"
 use "names.he"
 use "operators.he"
 
-fn expect_type(expr: *Expr, expected: *Type) {
+fn expect_type(c: *Checker, expr: *Expr, expected: *Type) {
     if (!same_type(expr.type, expected)) {
-        fail(expr.loc, "expected " + show_type(expected) + ", found " + show_type(expr.type))
+        fail(c, expr.loc, "expected " + show_type(expected) + ", found " + show_type(expr.type))
     }
 }
 
 fn check_expecting(c: *Checker, expr: *Expr, expected: *Type) {
     check_expr(c, expr, expected)
-    expect_type(expr, expected)
+    expect_type(c, expr, expected)
 }
 
 // Anything that can be true or false: a bool, an int or byte (true if not 0), a string (true if not empty),
@@ -24,8 +26,9 @@ fn check_expecting(c: *Checker, expr: *Expr, expected: *Type) {
 fn check_condition(c: *Checker, expr: *Expr) {
     let type = check_expr(c, expr, null)
     let kind = type.kind
+    if (is_unknown(type)) { -> }
     if (kind != TypeKind.Bool && !is_number(type) && kind != TypeKind.String && kind != TypeKind.Pointer) {
-        fail(expr.loc, show_type(type) + " can't be used as a condition")
+        fail(c, expr.loc, show_type(type) + " can't be used as a condition")
     }
 }
 
@@ -48,44 +51,58 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
         Byte(_) { -> new_type(TypeKind.Byte) }
         Bool(_) { -> new_type(TypeKind.Bool) }
         String(_) { -> new_type(TypeKind.String) }
+        Text(parts) {
+            for (part in parts) {
+                let type = check_expr(c, part, null)
+                if (!is_printable(type)) { fail(c, part.loc, "can't put " + show_type(type) + " in a string") }
+            }
+            -> new_type(TypeKind.String)
+        }
         Null {
             if (!expected) {
-                fail(loc, "can't tell what type this `null` has; write it out, as in `let p: *int = null`")
+                -> fail(c, loc, "can't tell what type this `null` has; write it out, as in `let p: *int = null`")
             }
-            if (expected.kind != TypeKind.Pointer) { fail(loc, "expected " + show_type(expected) + ", found null") }
+            if (expected.kind != TypeKind.Pointer) {
+                if (is_unknown(expected)) { -> expected }
+                -> fail(c, loc, "expected " + show_type(expected) + ", found null")
+            }
             -> expected
         }
         Name(node) {
             node.variable = find_variable(c, node.name)
             if (node.variable) { -> node.variable.type }
+            node.constant = find_const(c, node.name)
+            if (node.constant) { -> check_const(c, node.constant) }
             node.function = find_function(c, node.name)
-            if (!node.function) { fail_undeclared(c, loc, node.name) }
+            if (!node.function) { -> fail_undeclared(c, loc, node.name) }
+            if (node.function.type_params.len > 0) { -> check_generic_value(c, loc, node, expected) }
             -> node.function.type
         }
-        Field(node) { -> check_field(c, loc, node, false) }
+        Field(node) { -> check_field(c, loc, node, expected) }
         Index(base, index) {
             let type = check_expr(c, base, null)
-            if (type.kind != TypeKind.String && type.kind != TypeKind.List) {
-                fail(loc, "can't index " + show_type(type))
-            }
             check_expecting(c, index, new_type(TypeKind.Int))
+            if (is_unknown(type)) { -> type }
+            if (type.kind != TypeKind.String && type.kind != TypeKind.List) {
+                -> fail(c, loc, "can't index " + show_type(type))
+            }
             if (type.kind == TypeKind.String) { -> new_type(TypeKind.Byte) }
             -> type.elem
         }
         Slice(base, from, to) {
             let type = check_expr(c, base, null)
-            if (type.kind != TypeKind.String) { fail(loc, "can't slice " + show_type(type)) }
+            if (type.kind != TypeKind.String && !is_unknown(type)) { fail(c, loc, "can't slice " + show_type(type)) }
             if (from) { check_expecting(c, from, new_type(TypeKind.Int)) }
             if (to) { check_expecting(c, to, new_type(TypeKind.Int)) }
             -> new_type(TypeKind.String)
         }
-        Call(node) { -> check_call(c, loc, node) }
+        Call(node) { -> check_call(c, loc, node, expected) }
         Builtin(function, arg) {
             let type = check_expr(c, arg, null)
             if (function == Tok.Exit) {
-                expect_type(arg, new_type(TypeKind.Int))
-            } elif (!is_number(type) && type.kind != TypeKind.Bool && type.kind != TypeKind.String) {
-                fail(arg.loc, "can't print " + show_type(type))
+                expect_type(c, arg, new_type(TypeKind.Int))
+            } elif (!is_printable(type)) {
+                fail(c, arg.loc, "can't print " + show_type(type))
             }
             -> new_type(TypeKind.Void)
         }
@@ -95,7 +112,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
         }
         List(items) { -> check_list(c, loc, items, expected) }
         Struct(node) {
-            check_struct_expr(c, loc, node)
+            node.type = check_struct_expr(c, loc, node, expected)
             -> node.type
         }
         New(value) {
@@ -104,7 +121,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
                 if (expected.kind == TypeKind.Pointer) { hint = expected.elem }
             }
             let type = check_expr(c, value, hint)
-            if (type.kind == TypeKind.Void) { fail(value.loc, "this has no value to store") }
+            if (type.kind == TypeKind.Void) { -> fail(c, value.loc, "this has no value to store") }
             -> new_type_of(TypeKind.Pointer, type)
         }
         Unary(op, operand) {
@@ -114,66 +131,83 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             }
             let type = check_expr(c, operand, null)
             if (op == Tok.Star) {
+                if (is_unknown(type)) { -> type }
                 if (type.kind != TypeKind.Pointer) {
-                    fail(loc, "can't follow a " + show_type(type) + "; it isn't a pointer")
+                    -> fail(c, loc, "can't follow a " + show_type(type) + "; it isn't a pointer")
                 }
                 -> type.elem
             }
-            expect_type(operand, new_type(TypeKind.Int))
-            -> type
+            expect_type(c, operand, new_type(TypeKind.Int))
+            -> new_type(TypeKind.Int)
         }
         Binary(op, lhs, rhs) { -> check_binary(c, op, lhs, rhs) }
     }
 }
 
+// Whether print and strings can show values of this type
+fn is_printable(type: *Type) -> bool =
+    is_number(type) || type.kind == TypeKind.Bool || type.kind == TypeKind.String || is_unknown(type)
+
 fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Type {
     let elem: *Type = null
     if (expected) {
         if (expected.kind == TypeKind.List) { elem = expected.elem }
+        if (is_unknown(expected)) { elem = expected }
     }
 
-    let i = 0
+    let is_first_done = !elem
     if (!elem) {
         if (items.len == 0) {
-            fail(loc, "can't tell what type this list has; write it out, as in `let xs: list<int> = []`")
+            -> fail(c, loc, "can't tell what type this list has; write it out, as in `let xs: list<int> = []`")
         }
         elem = check_expr(c, items[0], null)
-        if (elem.kind == TypeKind.Void) { fail(items[0].loc, "this has no value to store") }
-        i = 1
+        if (elem.kind == TypeKind.Void) { elem = fail(c, items[0].loc, "this has no value to store") }
     }
-    while (i < items.len) {
-        check_expecting(c, items[i], elem)
-        i = i + 1
+    for (i, item in items) {
+        if (i > 0 || !is_first_done) { check_expecting(c, item, elem) }
     }
     -> new_type_of(TypeKind.List, elem)
 }
 
-fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr) {
-    let type = node.type
-    if (type.kind != TypeKind.Struct) { fail(loc, "`" + type.name + "` is not a struct") }
+fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr, expected: *Type) -> *Type {
+    let name = node.type.name
+    let decl = find_struct(c, name)
+    if (!decl) {
+        if (find_enum(c, name)) {
+            fail(c, loc, "`{name}` is not a struct")
+        } else {
+            fail(c, loc, "there is no type named `{name}`")
+        }
+        for (field in node.fields) { check_expr(c, field.value, new_type(TypeKind.Unknown)) }
+        -> new_type(TypeKind.Unknown)
+    }
 
-    let fields = type.struct_decl.fields
     let is_set: list<bool> = []
-    while (is_set.len < fields.len) { is_set.push(false) }
-
-    let i = 0
-    while (i < node.fields.len) {
-        let name = node.fields[i].name
+    for (_ in decl.fields) { is_set.push(false) }
+    let values: list<*Expr> = []
+    let types: list<*Type> = []
+    for (i, field in node.fields) {
         let index = 0
-        while (index < fields.len && fields[index].name.value != name.value) { index = index + 1 }
-        if (index == fields.len) { fail(name.loc, type.name + " has no field `" + name.value + "`") }
-        if (is_set[index]) { fail(name.loc, "`" + name.value + "` is already set") }
-        is_set[index] = true
-        node.fields[i].index = index
-        check_expecting(c, node.fields[i].value, fields[index].type)
-        i = i + 1
+        while (index < decl.fields.len && decl.fields[index].name.value != field.name.value) { index += 1 }
+        if (index == decl.fields.len) {
+            fail(c, field.name.loc, "{name} has no field `{field.name.value}`")
+            check_expr(c, field.value, new_type(TypeKind.Unknown))
+        } else {
+            if (is_set[index]) { fail(c, field.name.loc, "`{field.name.value}` is already set") }
+            is_set[index] = true
+            node.fields[i].index = index
+            values.push(field.value)
+            types.push(decl.fields[index].type)
+        }
     }
 
-    i = 0
-    while (i < fields.len) {
-        if (!is_set[i]) { fail(loc, "missing the field `" + fields[i].name.value + "`") }
-        i = i + 1
+    let own_type = type_of_struct(decl)
+    let bindings = new_bindings(decl.type_params)
+    infer(c, loc, name, values, types, bindings, own_type, expected)
+    for (i, field in decl.fields) {
+        if (!is_set[i]) { fail(c, loc, "missing the field `{field.name.value}`") }
     }
+    -> substitute(own_type, bindings)
 }
 
 fn check_cast(c: *Checker, loc: Loc, type: *Type, args: list<*Expr>) {
@@ -185,14 +219,18 @@ fn check_cast(c: *Checker, loc: Loc, type: *Type, args: list<*Expr>) {
         ->
     }
 
-    if (args.len != 1) { fail(loc, "expected 1 argument, found " + string(args.len)) }
+    if (args.len != 1) {
+        fail(c, loc, "expected 1 argument, found " + string(args.len))
+        check_unknown_args(c, args)
+        ->
+    }
     let from = check_expr(c, args[0], null)
-    let ok = is_number(from)
+    let ok = is_number(from) || is_unknown(from)
     if (to_string) {
         if (from.kind == TypeKind.Bool) { ok = true }
         if (from.kind == TypeKind.List) { ok = from.elem.kind == TypeKind.Byte }
     } elif (type.kind == TypeKind.Int && from.kind == TypeKind.Bool) {
         ok = true
     }
-    if (!ok) { fail(loc, "can't convert " + show_type(from) + " to " + show_type(type)) }
+    if (!ok) { fail(c, loc, "can't convert " + show_type(from) + " to " + show_type(type)) }
 }

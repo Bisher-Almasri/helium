@@ -1,0 +1,14 @@
+=== tokens
+brace_escapes.he:2:1 `println` newline
+brace_escapes.he:2:8 `(`
+brace_escapes.he:2:9 string literal "{x} }"
+brace_escapes.he:2:18 `)`
+brace_escapes.he:3:1 end of file newline
+=== tree
+brace_escapes.he:2:1 expression
+  brace_escapes.he:2:1 builtin `println`
+    brace_escapes.he:2:9 string "{x} }"
+=== types
+brace_escapes.he:2:1 expression
+  brace_escapes.he:2:1 builtin `println` : void
+    brace_escapes.he:2:9 string "{x} }" : string

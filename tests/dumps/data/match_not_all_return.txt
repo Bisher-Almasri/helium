@@ -1,0 +1,51 @@
+=== tokens
+match_not_all_return.he:2:1 `enum` newline
+match_not_all_return.he:2:6 identifier "E"
+match_not_all_return.he:2:8 `{`
+match_not_all_return.he:2:10 identifier "A"
+match_not_all_return.he:2:11 `,`
+match_not_all_return.he:2:13 identifier "B"
+match_not_all_return.he:2:15 `}`
+match_not_all_return.he:3:1 `fn` newline
+match_not_all_return.he:3:4 identifier "f"
+match_not_all_return.he:3:5 `(`
+match_not_all_return.he:3:6 identifier "e"
+match_not_all_return.he:3:7 `:`
+match_not_all_return.he:3:9 identifier "E"
+match_not_all_return.he:3:10 `)`
+match_not_all_return.he:3:12 `->`
+match_not_all_return.he:3:15 `int`
+match_not_all_return.he:3:19 `{`
+match_not_all_return.he:3:21 `match`
+match_not_all_return.he:3:27 `(`
+match_not_all_return.he:3:28 identifier "e"
+match_not_all_return.he:3:29 `)`
+match_not_all_return.he:3:31 `{`
+match_not_all_return.he:3:33 identifier "A"
+match_not_all_return.he:3:35 `{`
+match_not_all_return.he:3:37 `->`
+match_not_all_return.he:3:40 int literal "1"
+match_not_all_return.he:3:42 `}`
+match_not_all_return.he:3:44 identifier "B"
+match_not_all_return.he:3:46 `{`
+match_not_all_return.he:3:47 `}`
+match_not_all_return.he:3:49 `}`
+match_not_all_return.he:3:51 `}`
+match_not_all_return.he:4:1 end of file newline
+=== tree
+match_not_all_return.he:2:6 enum E
+  match_not_all_return.he:2:10 variant A
+  match_not_all_return.he:2:13 variant B
+match_not_all_return.he:3:4 fn f
+  match_not_all_return.he:3:6 param e: E
+  match_not_all_return.he:3:4 returns int
+  match_not_all_return.he:3:21 match
+    match_not_all_return.he:3:28 name e
+  match_not_all_return.he:3:33 arm A
+    match_not_all_return.he:3:37 return
+      match_not_all_return.he:3:40 int 1
+  match_not_all_return.he:3:44 arm B
+=== types
+match_not_all_return.he:3:4: error: not every path through `f` returns a value
+  3 | fn f(e: E) -> int { match (e) { A { -> 1 } B {} } }
+    |    ^

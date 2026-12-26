@@ -1,0 +1,325 @@
+=== tokens
+text.he:12:1 `struct` newline
+text.he:12:8 identifier "P"
+text.he:12:10 `{`
+text.he:12:12 identifier "x"
+text.he:12:13 `:`
+text.he:12:15 `int`
+text.he:12:19 `}`
+text.he:13:1 `fn` newline
+text.he:13:4 identifier "wrap"
+text.he:13:8 `(`
+text.he:13:9 identifier "s"
+text.he:13:10 `:`
+text.he:13:12 `string`
+text.he:13:18 `)`
+text.he:13:20 `->`
+text.he:13:23 `string`
+text.he:13:30 `=`
+text.he:13:32 string literal "<"
+text.he:13:35 identifier "s"
+text.he:13:36 `}` in a string ">"
+text.he:15:1 `let` newline
+text.he:15:5 identifier "z"
+text.he:15:7 `=`
+text.he:15:9 int literal "3"
+text.he:16:1 `let` newline
+text.he:16:5 identifier "name"
+text.he:16:10 `=`
+text.he:16:12 string literal "Helium"
+text.he:17:1 `println` newline
+text.he:17:8 `(`
+text.he:17:9 string literal "z = "
+text.he:17:15 identifier "z"
+text.he:17:16 `}` in a string ", name = "
+text.he:17:27 identifier "name"
+text.he:17:31 `}` in a string ", yes = "
+text.he:17:41 identifier "z"
+text.he:17:43 `==`
+text.he:17:46 int literal "3"
+text.he:17:47 `}` in a string ", c = "
+text.he:17:55 character literal "x"
+text.he:17:58 `}` in a string
+text.he:17:60 `)`
+text.he:18:1 `println` newline
+text.he:18:8 `(`
+text.he:18:9 string literal
+text.he:18:11 identifier "z"
+text.he:18:13 `+`
+text.he:18:15 int literal "4"
+text.he:18:16 `}` in a string
+text.he:18:18 `)`
+text.he:19:1 `println` newline
+text.he:19:8 `(`
+text.he:19:9 string literal "a "
+text.he:19:13 string literal "\22quoted\22"
+text.he:19:25 `}` in a string " b"
+text.he:19:29 `)`
+text.he:20:1 `println` newline
+text.he:20:8 `(`
+text.he:20:9 string literal
+text.he:20:11 string literal "one"
+text.he:20:16 `}` in a string " "
+text.he:20:19 string literal "t"
+text.he:20:22 string literal "w"
+text.he:20:25 `}` in a string "o"
+text.he:20:28 `}` in a string
+text.he:20:30 `)`
+text.he:21:1 `println` newline
+text.he:21:8 `(`
+text.he:21:9 string literal "{} {x} }"
+text.he:21:20 `)`
+text.he:22:1 `println` newline
+text.he:22:8 `(`
+text.he:22:9 string literal "nested "
+text.he:22:18 identifier "wrap"
+text.he:22:22 `(`
+text.he:22:23 string literal
+text.he:22:25 identifier "P"
+text.he:22:27 `{`
+text.he:22:29 identifier "x"
+text.he:22:30 `:`
+text.he:22:32 int literal "1"
+text.he:22:34 `}`
+text.he:22:35 `.`
+text.he:22:36 identifier "x"
+text.he:22:37 `}` in a string
+text.he:22:39 `)`
+text.he:22:40 `}` in a string " "
+text.he:22:43 character literal "}"
+text.he:22:46 `}` in a string
+text.he:22:48 `)`
+text.he:23:1 `let` newline
+text.he:23:5 identifier "xs"
+text.he:23:8 `=`
+text.he:23:10 `[`
+text.he:23:11 int literal "1"
+text.he:23:12 `,`
+text.he:23:14 int literal "2"
+text.he:23:15 `]`
+text.he:24:1 `println` newline
+text.he:24:8 `(`
+text.he:24:9 string literal "["
+text.he:24:12 identifier "xs"
+text.he:24:14 `[`
+text.he:24:15 int literal "0"
+text.he:24:16 `]`
+text.he:24:17 `}` in a string "]["
+text.he:24:21 identifier "xs"
+text.he:24:23 `[`
+text.he:24:24 int literal "1"
+text.he:24:25 `]`
+text.he:24:26 `}` in a string "]"
+text.he:24:29 `)`
+text.he:25:1 `println` newline
+text.he:25:8 `(`
+text.he:25:9 string literal
+text.he:25:11 `-`
+text.he:25:12 int literal "9223372036854775808"
+text.he:25:31 `}` in a string
+text.he:25:33 `)`
+text.he:26:1 `println` newline
+text.he:26:8 `(`
+text.he:26:9 string literal
+text.he:26:11 string literal "a"
+text.he:26:14 `}` in a string
+text.he:26:16 string literal "b"
+text.he:26:19 `}` in a string
+text.he:26:21 `)`
+text.he:27:1 `println` newline
+text.he:27:8 `(`
+text.he:27:9 string literal
+text.he:27:11 string literal
+text.he:27:13 identifier "z"
+text.he:27:14 `}` in a string
+text.he:27:16 `}` in a string
+text.he:27:18 `)`
+text.he:28:1 end of file newline
+=== tree
+text.he:12:8 struct P
+  text.he:12:12 field x: int
+text.he:13:4 fn wrap
+  text.he:13:9 param s: string
+  text.he:13:4 returns string
+  text.he:13:32 text
+    text.he:13:32 string "<"
+    text.he:13:35 name s
+    text.he:13:36 string ">"
+text.he:15:5 let z: auto
+  text.he:15:9 int 3
+text.he:16:5 let name: auto
+  text.he:16:12 string "Helium"
+text.he:17:1 expression
+  text.he:17:1 builtin `println`
+    text.he:17:9 text
+      text.he:17:9 string "z = "
+      text.he:17:15 name z
+      text.he:17:16 string ", name = "
+      text.he:17:27 name name
+      text.he:17:31 string ", yes = "
+      text.he:17:41 binary `==` at text.he:17:43
+        text.he:17:41 name z
+        text.he:17:46 int 3
+      text.he:17:47 string ", c = "
+      text.he:17:55 byte 120
+text.he:18:1 expression
+  text.he:18:1 builtin `println`
+    text.he:18:9 text
+      text.he:18:11 binary `+` at text.he:18:13
+        text.he:18:11 name z
+        text.he:18:15 int 4
+text.he:19:1 expression
+  text.he:19:1 builtin `println`
+    text.he:19:9 text
+      text.he:19:9 string "a "
+      text.he:19:13 string "\22quoted\22"
+      text.he:19:25 string " b"
+text.he:20:1 expression
+  text.he:20:1 builtin `println`
+    text.he:20:9 text
+      text.he:20:11 string "one"
+      text.he:20:16 string " "
+      text.he:20:19 text
+        text.he:20:19 string "t"
+        text.he:20:22 string "w"
+        text.he:20:25 string "o"
+text.he:21:1 expression
+  text.he:21:1 builtin `println`
+    text.he:21:9 string "{} {x} }"
+text.he:22:1 expression
+  text.he:22:1 builtin `println`
+    text.he:22:9 text
+      text.he:22:9 string "nested "
+      text.he:22:18 call
+        text.he:22:18 name wrap
+        text.he:22:23 text
+          text.he:22:25 field x
+            text.he:22:25 struct P
+              text.he:22:29 set x
+                text.he:22:32 int 1
+      text.he:22:40 string " "
+      text.he:22:43 byte 125
+text.he:23:5 let xs: auto
+  text.he:23:10 list
+    text.he:23:11 int 1
+    text.he:23:14 int 2
+text.he:24:1 expression
+  text.he:24:1 builtin `println`
+    text.he:24:9 text
+      text.he:24:9 string "["
+      text.he:24:12 index
+        text.he:24:12 name xs
+        text.he:24:15 int 0
+      text.he:24:17 string "]["
+      text.he:24:21 index
+        text.he:24:21 name xs
+        text.he:24:24 int 1
+      text.he:24:26 string "]"
+text.he:25:1 expression
+  text.he:25:1 builtin `println`
+    text.he:25:9 text
+      text.he:25:11 int -9223372036854775808
+text.he:26:1 expression
+  text.he:26:1 builtin `println`
+    text.he:26:9 text
+      text.he:26:11 string "a"
+      text.he:26:16 string "b"
+text.he:27:1 expression
+  text.he:27:1 builtin `println`
+    text.he:27:9 text
+      text.he:27:11 text
+        text.he:27:13 name z
+=== types
+text.he:12:8 struct P
+  text.he:12:12 field x: int
+text.he:13:4 fn wrap
+  text.he:13:9 param s: string
+  text.he:13:4 returns string
+  text.he:13:32 text : string
+    text.he:13:32 string "<" : string
+    text.he:13:35 name s (variable) : string
+    text.he:13:36 string ">" : string
+text.he:15:5 let z: auto
+  text.he:15:9 int 3 : int
+text.he:16:5 let name: auto
+  text.he:16:12 string "Helium" : string
+text.he:17:1 expression
+  text.he:17:1 builtin `println` : void
+    text.he:17:9 text : string
+      text.he:17:9 string "z = " : string
+      text.he:17:15 name z (variable) : int
+      text.he:17:16 string ", name = " : string
+      text.he:17:27 name name (variable) : string
+      text.he:17:31 string ", yes = " : string
+      text.he:17:41 binary `==` at text.he:17:43 : bool
+        text.he:17:41 name z (variable) : int
+        text.he:17:46 int 3 : int
+      text.he:17:47 string ", c = " : string
+      text.he:17:55 byte 120 : byte
+text.he:18:1 expression
+  text.he:18:1 builtin `println` : void
+    text.he:18:9 text : string
+      text.he:18:11 binary `+` at text.he:18:13 : int
+        text.he:18:11 name z (variable) : int
+        text.he:18:15 int 4 : int
+text.he:19:1 expression
+  text.he:19:1 builtin `println` : void
+    text.he:19:9 text : string
+      text.he:19:9 string "a " : string
+      text.he:19:13 string "\22quoted\22" : string
+      text.he:19:25 string " b" : string
+text.he:20:1 expression
+  text.he:20:1 builtin `println` : void
+    text.he:20:9 text : string
+      text.he:20:11 string "one" : string
+      text.he:20:16 string " " : string
+      text.he:20:19 text : string
+        text.he:20:19 string "t" : string
+        text.he:20:22 string "w" : string
+        text.he:20:25 string "o" : string
+text.he:21:1 expression
+  text.he:21:1 builtin `println` : void
+    text.he:21:9 string "{} {x} }" : string
+text.he:22:1 expression
+  text.he:22:1 builtin `println` : void
+    text.he:22:9 text : string
+      text.he:22:9 string "nested " : string
+      text.he:22:18 call (function) : string
+        text.he:22:18 name wrap (function) : func(string) -> string
+        text.he:22:23 text : string
+          text.he:22:25 field x (field 0) : int
+            text.he:22:25 struct P : P
+              text.he:22:29 set x (0)
+                text.he:22:32 int 1 : int
+      text.he:22:40 string " " : string
+      text.he:22:43 byte 125 : byte
+text.he:23:5 let xs: auto
+  text.he:23:10 list : list<int>
+    text.he:23:11 int 1 : int
+    text.he:23:14 int 2 : int
+text.he:24:1 expression
+  text.he:24:1 builtin `println` : void
+    text.he:24:9 text : string
+      text.he:24:9 string "[" : string
+      text.he:24:12 index : int
+        text.he:24:12 name xs (variable) : list<int>
+        text.he:24:15 int 0 : int
+      text.he:24:17 string "][" : string
+      text.he:24:21 index : int
+        text.he:24:21 name xs (variable) : list<int>
+        text.he:24:24 int 1 : int
+      text.he:24:26 string "]" : string
+text.he:25:1 expression
+  text.he:25:1 builtin `println` : void
+    text.he:25:9 text : string
+      text.he:25:11 int -9223372036854775808 : int
+text.he:26:1 expression
+  text.he:26:1 builtin `println` : void
+    text.he:26:9 text : string
+      text.he:26:11 string "a" : string
+      text.he:26:16 string "b" : string
+text.he:27:1 expression
+  text.he:27:1 builtin `println` : void
+    text.he:27:9 text : string
+      text.he:27:11 text : string
+        text.he:27:13 name z (variable) : int

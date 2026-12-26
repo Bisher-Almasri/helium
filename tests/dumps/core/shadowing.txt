@@ -1,0 +1,72 @@
+=== tokens
+shadowing.he:4:1 `let` newline
+shadowing.he:4:5 identifier "x"
+shadowing.he:4:7 `=`
+shadowing.he:4:9 int literal "1"
+shadowing.he:5:1 `{` newline
+shadowing.he:6:5 `let` newline
+shadowing.he:6:9 identifier "x"
+shadowing.he:6:11 `=`
+shadowing.he:6:13 identifier "x"
+shadowing.he:6:15 `+`
+shadowing.he:6:17 int literal "1"
+shadowing.he:7:5 `println` newline
+shadowing.he:7:12 `(`
+shadowing.he:7:13 identifier "x"
+shadowing.he:7:14 `)`
+shadowing.he:8:5 `{` newline
+shadowing.he:9:9 `let` newline
+shadowing.he:9:13 identifier "x"
+shadowing.he:9:15 `=`
+shadowing.he:9:17 string literal "inner"
+shadowing.he:10:9 `println` newline
+shadowing.he:10:16 `(`
+shadowing.he:10:17 identifier "x"
+shadowing.he:10:18 `)`
+shadowing.he:11:5 `}` newline
+shadowing.he:12:1 `}` newline
+shadowing.he:13:1 `println` newline
+shadowing.he:13:8 `(`
+shadowing.he:13:9 identifier "x"
+shadowing.he:13:10 `)`
+shadowing.he:14:1 end of file newline
+=== tree
+shadowing.he:4:5 let x: auto
+  shadowing.he:4:9 int 1
+shadowing.he:5:1 scope
+  shadowing.he:6:9 let x: auto
+    shadowing.he:6:13 binary `+` at shadowing.he:6:15
+      shadowing.he:6:13 name x
+      shadowing.he:6:17 int 1
+  shadowing.he:7:5 expression
+    shadowing.he:7:5 builtin `println`
+      shadowing.he:7:13 name x
+  shadowing.he:8:5 scope
+    shadowing.he:9:13 let x: auto
+      shadowing.he:9:17 string "inner"
+    shadowing.he:10:9 expression
+      shadowing.he:10:9 builtin `println`
+        shadowing.he:10:17 name x
+shadowing.he:13:1 expression
+  shadowing.he:13:1 builtin `println`
+    shadowing.he:13:9 name x
+=== types
+shadowing.he:4:5 let x: auto
+  shadowing.he:4:9 int 1 : int
+shadowing.he:5:1 scope
+  shadowing.he:6:9 let x: auto
+    shadowing.he:6:13 binary `+` at shadowing.he:6:15 : int
+      shadowing.he:6:13 name x (variable) : int
+      shadowing.he:6:17 int 1 : int
+  shadowing.he:7:5 expression
+    shadowing.he:7:5 builtin `println` : void
+      shadowing.he:7:13 name x (variable) : int
+  shadowing.he:8:5 scope
+    shadowing.he:9:13 let x: auto
+      shadowing.he:9:17 string "inner" : string
+    shadowing.he:10:9 expression
+      shadowing.he:10:9 builtin `println` : void
+        shadowing.he:10:17 name x (variable) : string
+shadowing.he:13:1 expression
+  shadowing.he:13:1 builtin `println` : void
+    shadowing.he:13:9 name x (variable) : int

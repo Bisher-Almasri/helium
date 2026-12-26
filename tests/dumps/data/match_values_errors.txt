@@ -1,0 +1,148 @@
+=== tokens
+match_values_errors.he:9:1 `enum` newline
+match_values_errors.he:9:6 identifier "E"
+match_values_errors.he:9:8 `{`
+match_values_errors.he:9:10 identifier "A"
+match_values_errors.he:9:11 `,`
+match_values_errors.he:9:13 identifier "B"
+match_values_errors.he:9:15 `}`
+match_values_errors.he:10:1 `fn` newline
+match_values_errors.he:10:4 identifier "f"
+match_values_errors.he:10:5 `(`
+match_values_errors.he:10:6 identifier "n"
+match_values_errors.he:10:7 `:`
+match_values_errors.he:10:9 `int`
+match_values_errors.he:10:12 `,`
+match_values_errors.he:10:14 identifier "s"
+match_values_errors.he:10:15 `:`
+match_values_errors.he:10:17 `string`
+match_values_errors.he:10:23 `,`
+match_values_errors.he:10:25 identifier "e"
+match_values_errors.he:10:26 `:`
+match_values_errors.he:10:28 identifier "E"
+match_values_errors.he:10:29 `)`
+match_values_errors.he:10:31 `{`
+match_values_errors.he:11:1 `match` newline
+match_values_errors.he:11:7 `(`
+match_values_errors.he:11:8 identifier "n"
+match_values_errors.he:11:9 `)`
+match_values_errors.he:11:11 `{`
+match_values_errors.he:12:5 int literal "1" newline
+match_values_errors.he:12:7 `{`
+match_values_errors.he:12:8 `}`
+match_values_errors.he:13:5 int literal "1" newline
+match_values_errors.he:13:7 `{`
+match_values_errors.he:13:8 `}`
+match_values_errors.he:13:10 int literal "97"
+match_values_errors.he:13:13 `{`
+match_values_errors.he:13:14 `}`
+match_values_errors.he:14:5 character literal "a" newline
+match_values_errors.he:14:9 `{`
+match_values_errors.he:14:10 `}`
+match_values_errors.he:15:5 string literal "a" newline
+match_values_errors.he:15:9 `{`
+match_values_errors.he:15:10 `}`
+match_values_errors.he:16:5 identifier "x" newline
+match_values_errors.he:16:7 `{`
+match_values_errors.he:16:8 `}`
+match_values_errors.he:17:1 `}` newline
+match_values_errors.he:18:1 `match` newline
+match_values_errors.he:18:7 `(`
+match_values_errors.he:18:8 identifier "s"
+match_values_errors.he:18:9 `)`
+match_values_errors.he:18:11 `{`
+match_values_errors.he:19:5 string literal "a" newline
+match_values_errors.he:19:9 `{`
+match_values_errors.he:19:10 `}`
+match_values_errors.he:20:5 string literal "a" newline
+match_values_errors.he:20:9 `{`
+match_values_errors.he:20:10 `}`
+match_values_errors.he:21:5 string literal "b" newline
+match_values_errors.he:21:9 `{`
+match_values_errors.he:21:10 `}`
+match_values_errors.he:22:5 `else` newline
+match_values_errors.he:22:10 `{`
+match_values_errors.he:22:11 `}`
+match_values_errors.he:23:1 `}` newline
+match_values_errors.he:24:1 `match` newline
+match_values_errors.he:24:7 `(`
+match_values_errors.he:24:8 identifier "e"
+match_values_errors.he:24:9 `)`
+match_values_errors.he:24:11 `{`
+match_values_errors.he:24:13 identifier "A"
+match_values_errors.he:24:15 `{`
+match_values_errors.he:24:16 `}`
+match_values_errors.he:24:18 identifier "B"
+match_values_errors.he:24:20 `{`
+match_values_errors.he:24:21 `}`
+match_values_errors.he:24:23 int literal "1"
+match_values_errors.he:24:25 `{`
+match_values_errors.he:24:26 `}`
+match_values_errors.he:24:28 `}`
+match_values_errors.he:25:1 `}` newline
+match_values_errors.he:26:1 `let` newline
+match_values_errors.he:26:5 identifier "x"
+match_values_errors.he:26:7 `=`
+match_values_errors.he:26:9 int literal "1"
+match_values_errors.he:27:1 end of file newline
+=== tree
+match_values_errors.he:9:6 enum E
+  match_values_errors.he:9:10 variant A
+  match_values_errors.he:9:13 variant B
+match_values_errors.he:10:4 fn f
+  match_values_errors.he:10:6 param n: int
+  match_values_errors.he:10:14 param s: string
+  match_values_errors.he:10:25 param e: E
+  match_values_errors.he:10:4 returns void
+  match_values_errors.he:11:1 match
+    match_values_errors.he:11:8 name n
+  match_values_errors.he:12:5 arm value
+    match_values_errors.he:12:5 int 1
+  match_values_errors.he:13:5 arm value
+    match_values_errors.he:13:5 int 1
+  match_values_errors.he:13:10 arm value
+    match_values_errors.he:13:10 int 97
+  match_values_errors.he:14:5 arm value
+    match_values_errors.he:14:5 byte 97
+  match_values_errors.he:15:5 arm value
+    match_values_errors.he:15:5 string "a"
+  match_values_errors.he:16:5 arm x
+  match_values_errors.he:18:1 match
+    match_values_errors.he:18:8 name s
+  match_values_errors.he:19:5 arm value
+    match_values_errors.he:19:5 string "a"
+  match_values_errors.he:20:5 arm value
+    match_values_errors.he:20:5 string "a"
+  match_values_errors.he:21:5 arm value
+    match_values_errors.he:21:5 string "b"
+  match_values_errors.he:18:1 else
+  match_values_errors.he:24:1 match
+    match_values_errors.he:24:8 name e
+  match_values_errors.he:24:13 arm A
+  match_values_errors.he:24:18 arm B
+  match_values_errors.he:24:23 arm value
+    match_values_errors.he:24:23 int 1
+match_values_errors.he:26:5 let x: auto
+  match_values_errors.he:26:9 int 1
+=== types
+match_values_errors.he:11:1: error: a match on int needs an `else`
+  11 | match (n) {
+     | ^
+match_values_errors.he:13:5: error: 1 is already handled above
+  13 |     1 {} 97 {}
+     |     ^
+match_values_errors.he:14:5: error: 97 is already handled above
+  14 |     'a' {}
+     |     ^
+match_values_errors.he:15:5: error: expected int, found string
+  15 |     "a" {}
+     |     ^
+match_values_errors.he:16:5: error: `x` is a top-level variable, which functions can't use; pass it as a parameter
+  16 |     x {}
+     |     ^
+match_values_errors.he:20:5: error: "a" is already handled above
+  20 |     "a" {}
+     |     ^
+match_values_errors.he:24:23: error: expected a variant of `E`
+  24 | match (e) { A {} B {} 1 {} }
+     |                       ^

@@ -1,0 +1,8 @@
+//! error: 4:4: `grow` needs too many copies: it is used with ever larger types
+struct Box<T> { value: T }
+
+fn grow<T>(x: T, depth: int) {
+    if (depth > 0) { grow(Box { value: x }, depth - 1) }
+}
+
+grow(1, 3)

@@ -1,0 +1,87 @@
+=== tokens
+exit_everywhere.he:2:1 `if` newline
+exit_everywhere.he:2:4 `(`
+exit_everywhere.he:2:5 int literal "0"
+exit_everywhere.he:2:6 `)`
+exit_everywhere.he:2:8 `{`
+exit_everywhere.he:2:10 `exit`
+exit_everywhere.he:2:14 `(`
+exit_everywhere.he:2:15 int literal "1"
+exit_everywhere.he:2:16 `)`
+exit_everywhere.he:2:18 `}`
+exit_everywhere.he:2:20 `elif`
+exit_everywhere.he:2:25 `(`
+exit_everywhere.he:2:26 int literal "1"
+exit_everywhere.he:2:27 `)`
+exit_everywhere.he:2:29 `{`
+exit_everywhere.he:2:31 `exit`
+exit_everywhere.he:2:35 `(`
+exit_everywhere.he:2:36 int literal "2"
+exit_everywhere.he:2:37 `)`
+exit_everywhere.he:2:39 `}`
+exit_everywhere.he:2:41 `else`
+exit_everywhere.he:2:46 `{`
+exit_everywhere.he:2:48 `exit`
+exit_everywhere.he:2:52 `(`
+exit_everywhere.he:2:53 int literal "3"
+exit_everywhere.he:2:54 `)`
+exit_everywhere.he:2:56 `}`
+exit_everywhere.he:3:1 `exit` newline
+exit_everywhere.he:3:5 `(`
+exit_everywhere.he:3:6 int literal "4"
+exit_everywhere.he:3:7 `)`
+exit_everywhere.he:4:1 `println` newline
+exit_everywhere.he:4:8 `(`
+exit_everywhere.he:4:9 int literal "5"
+exit_everywhere.he:4:10 `)`
+exit_everywhere.he:5:1 end of file newline
+=== tree
+exit_everywhere.he:2:1 if
+  exit_everywhere.he:2:5 int 0
+exit_everywhere.he:2:1 then
+  exit_everywhere.he:2:10 expression
+    exit_everywhere.he:2:10 builtin `exit`
+      exit_everywhere.he:2:15 int 1
+exit_everywhere.he:2:1 else
+  exit_everywhere.he:2:20 if
+    exit_everywhere.he:2:26 int 1
+  exit_everywhere.he:2:20 then
+    exit_everywhere.he:2:31 expression
+      exit_everywhere.he:2:31 builtin `exit`
+        exit_everywhere.he:2:36 int 2
+  exit_everywhere.he:2:20 else
+    exit_everywhere.he:2:41 scope
+      exit_everywhere.he:2:48 expression
+        exit_everywhere.he:2:48 builtin `exit`
+          exit_everywhere.he:2:53 int 3
+exit_everywhere.he:3:1 expression
+  exit_everywhere.he:3:1 builtin `exit`
+    exit_everywhere.he:3:6 int 4
+exit_everywhere.he:4:1 expression
+  exit_everywhere.he:4:1 builtin `println`
+    exit_everywhere.he:4:9 int 5
+=== types
+exit_everywhere.he:2:1 if
+  exit_everywhere.he:2:5 int 0 : int
+exit_everywhere.he:2:1 then
+  exit_everywhere.he:2:10 expression
+    exit_everywhere.he:2:10 builtin `exit` : void
+      exit_everywhere.he:2:15 int 1 : int
+exit_everywhere.he:2:1 else
+  exit_everywhere.he:2:20 if
+    exit_everywhere.he:2:26 int 1 : int
+  exit_everywhere.he:2:20 then
+    exit_everywhere.he:2:31 expression
+      exit_everywhere.he:2:31 builtin `exit` : void
+        exit_everywhere.he:2:36 int 2 : int
+  exit_everywhere.he:2:20 else
+    exit_everywhere.he:2:41 scope
+      exit_everywhere.he:2:48 expression
+        exit_everywhere.he:2:48 builtin `exit` : void
+          exit_everywhere.he:2:53 int 3 : int
+exit_everywhere.he:3:1 expression
+  exit_everywhere.he:3:1 builtin `exit` : void
+    exit_everywhere.he:3:6 int 4 : int
+exit_everywhere.he:4:1 expression
+  exit_everywhere.he:4:1 builtin `println` : void
+    exit_everywhere.he:4:9 int 5 : int

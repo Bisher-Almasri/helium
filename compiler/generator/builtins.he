@@ -1,6 +1,5 @@
 // Generates the built-in functions: exit, print and println.
 
-use <std.map>
 use <std.string>
 use "../tree/tree.he"
 use "expressions.he"
@@ -29,15 +28,9 @@ fn gen_print(g: *Generator, expr: *Expr, newline: bool) {
             gen_printf(g, "%s" + end, ", ptr " + emit_value(g, "select i1 " + value + ", " + choices))
         }
         else {
-            // printf would stop at a '\0'.
-            let stdout = "@stdout"
-            if (g.is_mac) { stdout = "@__stdoutp" }
-            if (string_set_add(g.declared, stdout)) { append(g.out, stdout + " = external global ptr\n") }
-            declare_c(g, "fwrite", "i64", "ptr, i64, i64, ptr")
             let data = extract(g, string_type(), value, 0)
             let length = extract(g, string_type(), value, 1)
-            let file = load(g, "ptr", stdout)
-            emit(g, "call i64 (ptr, i64, i64, ptr) @fwrite(ptr " + data + ", i64 1, i64 " + length + ", ptr " + file + ")")
+            emit(g, "call void @helium.print(ptr " + data + ", i64 " + length + ")")
             if (newline) { gen_printf(g, "\n", "") }
         }
     }

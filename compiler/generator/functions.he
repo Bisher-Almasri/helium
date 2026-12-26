@@ -2,6 +2,7 @@
 
 use <std.map>
 use <std.string>
+use "../errors.he"
 use "../tree/tree.he"
 use "generator.he"
 use "instructions.he"
@@ -11,10 +12,8 @@ use "types.he"
 
 fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
-    let i = 0
-    while (i < function.params.len) {
-        create_variable(g, function.params[i].variable, "%arg." + string(i))
-        i = i + 1
+    for (i, param in function.params) {
+        create_variable(g, param.variable, "%arg." + string(i))
     }
 
     if (function.body_expr) {
@@ -30,19 +29,43 @@ fn gen_function(g: *Generator, function: *Function) {
             end_block(g, "unreachable") // the checker made sure we can't get here
         }
     }
-    finish_function(g, helium_signature(function))
+    finish_function(g, helium_signature(g, function))
 }
 
 // The prefix keeps Helium functions from clashing with C ones, such as `main`.
-fn helium_signature(function: *Function) -> string {
+fn helium_signature(g: *Generator, function: *Function) -> string {
     let params: list<string> = []
     let types = function.type.params
-    let i = 0
-    while (i < types.len) {
-        params.push(llvm_type(types[i]) + " %arg." + string(i))
-        i = i + 1
+    for (i, type in types) {
+        params.push(llvm_type(g, type) + " %arg." + string(i))
     }
-    -> "define internal " + llvm_type(function.type.ret) + " @he." + function.name.value + "(" + join(params, ", ") + ")"
+    -> "define internal " + llvm_type(g, function.type.ret) + " @" + function_name(function, g.bindings.types) + "(" + join(params, ", ") + ")"
+}
+
+fn function_name(function: *Function, type_args: list<*Type>) -> string =
+    global_name("he." + full_name(function), type_args)
+
+// The name of a function, to call it or use it as a value. For a generic one, `type_args` are the types that
+// it is used with, and this makes sure that there will be a copy for them.
+fn use_function(g: *Generator, function: *Function, type_args: list<*Type>) -> string {
+    let args = substitute_all(type_args, g.bindings)
+    if (args.len == 0) { -> "@" + function_name(function, args) }
+
+    // A function that calls itself with a larger type each time would need infinitely many copies.
+    let is_endless = function.copies == 1000
+    for (arg in args) { is_endless = is_endless || is_huge(arg) }
+    if (is_endless) {
+        let name = function.name
+        report(g.errors, name.loc, "`{name.value}` needs too many copies: it is used with ever larger types")
+        stop_if_errors(g.errors)
+    }
+
+    let name = function_name(function, args)
+    if (g.copied.add(name)) {
+        function.copies += 1
+        g.copies.push(Copy { function: function, type_args: args })
+    }
+    -> "@" + name
 }
 
 // Generates a Helium function that calls the C one, so that the rest of the generator can treat both kinds
@@ -51,21 +74,19 @@ fn gen_extern_function(g: *Generator, function: *Function) {
     start_function(g)
     let args: list<string> = []
     let types: list<string> = []
-    let i = 0
-    while (i < function.params.len) {
-        let type = function.params[i].type
+    for (i, param in function.params) {
+        let type = param.type
         let arg = "%arg." + string(i)
         if (type.kind == TypeKind.CInt) { arg = emit_value(g, "trunc i64 " + arg + " to i32") }
         if (type.kind == TypeKind.String) { arg = gen_c_string(g, arg) }
-        args.push(c_type(type) + c_extension(type) + " " + arg)
-        types.push(c_type(type))
-        i = i + 1
+        args.push(c_type(g, type) + c_extension(type) + " " + arg)
+        types.push(c_type(g, type))
     }
 
     let ret = function.ret
     let name = function.name.value
-    let signature = c_type(ret) + " (" + join(types, ", ") + ")"
-    declare_c(g, name, c_type(ret), join(types, ", "))
+    let signature = c_type(g, ret) + " (" + join(types, ", ") + ")"
+    declare_c(g, name, c_type(g, ret), join(types, ", "))
     // The attribute comes before the type here, but after it in the arguments.
     let call = "call" + c_extension(ret) + " " + signature + " @" + name + "(" + join(args, ", ") + ")"
 
@@ -76,14 +97,14 @@ fn gen_extern_function(g: *Generator, function: *Function) {
         let result = emit_value(g, call)
         if (ret.kind == TypeKind.CInt) { result = emit_value(g, "sext i32 " + result + " to i64") }
         if (ret.kind == TypeKind.String) { result = gen_string_from_c(g, result) }
-        end_block(g, "ret " + llvm_type(function.type.ret) + " " + result)
+        end_block(g, "ret " + llvm_type(g, function.type.ret) + " " + result)
     }
-    finish_function(g, helium_signature(function))
+    finish_function(g, helium_signature(g, function))
 }
 
-fn c_type(type: *Type) -> string {
+fn c_type(g: *Generator, type: *Type) -> string {
     if (type.kind == TypeKind.String) { -> "ptr" }
-    -> llvm_type(type)
+    -> llvm_type(g, type)
 }
 
 // C expects whoever passes a small integer to extend it to a full register.
@@ -96,5 +117,5 @@ fn c_extension(type: *Type) -> string {
 // Declares a C function, unless that was already done. Another type is fine then, since every call says which
 // one it uses.
 fn declare_c(g: *Generator, name: string, ret: string, params: string) {
-    if (string_set_add(g.declared, name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
+    if (g.declared.add(name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
 }

@@ -1,7 +1,7 @@
-// node spec/run.js [repository root] [hlc]
+// node spec/run.js [repository root] [compiler]
 //
 // Checks the parts that don't need VS Code. The .he files in the repository are used as examples;
-// with hlc, its errors are checked too.
+// with a compiler, its errors are checked too.
 
 'use strict';
 
@@ -14,7 +14,7 @@ const { Project } = require('../src/project');
 const compiler = require('../src/compiler');
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, '../../..'));
-const hlc = process.argv[3] ? path.resolve(process.argv[3]) : compiler.findCompiler('', [root]);
+const helium = process.argv[3] ? path.resolve(process.argv[3]) : compiler.findCompiler('', [root]);
 
 const tests = [];
 const test = (name, run) => tests.push({ name, run });
@@ -67,6 +67,25 @@ test('resolves names like the checker', () => {
     assert.strictEqual(definitionLine('print(|nope)'), null);
 });
 
+test('understands loops, constants and text', () => {
+    assert.strictEqual(typeOf('for (i in 0..3) { let v = i }', 'v'), 'int');
+    assert.strictEqual(typeOf('for (i, s in ["a"]) { let v = s }', 'v'), 'string');
+    assert.strictEqual(typeOf('for (i, s in ["a"]) { let v = i }', 'v'), 'int');
+    assert.strictEqual(typeOf('for (c in "abc") { let v = c }', 'v'), 'byte');
+    assert.strictEqual(typeOf('fn f() { let v = A }\nconst A = B + 1\nconst B = 2', 'v'), 'int');
+    assert.strictEqual(typeOf('let v = "a {1 + 2} b"', 'v'), 'string');
+    assert.strictEqual(typeOf('let v = 1\nmatch (v) { 1 { let w = v } else {} }', 'w'), 'int');
+    assert.strictEqual(definitionLine('let x = 1\nprint("a {"b {|x}"} c")'), 1);
+    assert.strictEqual(definitionLine('const A = 1\nfn f() -> int = |A'), 1);
+    assert.strictEqual(definitionLine('const A = 1\nmatch (1) { |A {} else {} }'), 1);
+    assert.strictEqual(definitionLine('let x = 1\nfor (x in 0..3) {\n print(|x)\n}'), 2);
+    assert.strictEqual(renamed('let |x = 1\nx += 1\nprint("{x} \\{x}")', 'y'), 'let y = 1\ny += 1\nprint("{y} \\{x}")');
+    const texts = (source) => he.tokenize(source).tokens.map((t) => t.text).slice(0, -1);
+    assert.deepStrictEqual(texts('"a {b}{c} {}"'), ['"a {', 'b', '}{', 'c', '} {}"']);
+    assert.deepStrictEqual(texts('"{" + "}"'), ['"{', '" + "', '}"']);
+    assert.deepStrictEqual(texts('"{\n}"'), ['"{\n}"']);
+});
+
 test('newlines end statements', () => {
     // `(y)` on its own line is not a call.
     const { calls } = he.analyze('fn f() {}\nlet y = f\n(y)\n');
@@ -83,8 +102,9 @@ test('offers the names in scope', () => {
 test('survives half-typed code', () => {
     assert.deepStrictEqual(names('fn f(a: int) {\n if (a > \n |\nfn g(b: int) {}'), ['a', 'f', 'g']);
     assert.strictEqual(definitionLine('fn f() {\n print("abc)\n}\nfn g() {}\n|g()'), 4);
-    const whole = 'use <std.io>\nuse "a.he"\nenum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
+    let whole = 'const N = 1\nfor (i, x in 0..N) { x += "a {i + "{x}"} b" }\nuse <std.io>\nuse "a.he"\nenum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
         " match (x) { A(n) { -> n } else {} }\n let q = (new S { a: 1 }).a[1:2]\n}\nlet y: list<int>= [1, '\\n']\ny.push(1)\n";
+    whole += 'fn S.get<T>(self: *S, x: list<T>) -> Maybe<T> = Maybe.Some(x[0])\nenum Maybe<T> { None, Some(x: T) }\nlet z: Maybe<Maybe<int>>= S { a: 1 }.get([Maybe.Some(1)])\n';
     for (let i = 0; i <= whole.length; i++) {
         he.analyze(whole.slice(0, i));
         he.analyze(whole.slice(i));
@@ -144,6 +164,36 @@ test('understands structs, enums, pointers and lists', () => {
     assert.strictEqual(typeOf('let list = 1\nlet x = list < 2', 'x'), 'bool');
 });
 
+test('understands generics and methods', () => {
+    const types = 'enum Maybe<T> { None, Some(value: T) }\nstruct Pair<A, B> { first: A, second: B }\n' +
+        'struct Stack<T> { items: list<T> }\nfn Stack.top<T>(self: *Stack<T>) -> Maybe<T> = Maybe.None\n' +
+        'fn Stack.map<T, U>(self: *Stack<T>, f: func(T) -> U) -> Stack<U> = Stack { items: [] }\n' +
+        'fn first<T>(xs: list<T>) -> T = xs[0]\nfn map<T, U>(xs: list<T>, f: func(T) -> U) -> list<U> = []\n' +
+        'fn id<T>(x: T) -> T = x\nfn length(x: string) -> int = 1\n';
+    const type = (value) => typeOf(`${types}let s = Stack { items: ["a"] }\nlet x = ${value}`, 'x');
+    assert.strictEqual(type('Maybe.Some(1)'), 'Maybe<int>');
+    assert.strictEqual(type("Pair { second: [1], first: 'a' }"), 'Pair<byte, list<int>>');
+    assert.strictEqual(type('Pair { first: 1, second: "" }.second'), 'string');
+    assert.strictEqual(type('first([Maybe.None, Maybe.Some(true)])'), 'Maybe<bool>');
+    assert.strictEqual(type('map(["a"], length)'), 'list<int>');
+    assert.strictEqual(type('map(["a"], id)'), 'list<string>');
+    assert.strictEqual(type('s.top()'), 'Maybe<string>');
+    assert.strictEqual(type('(new s).map(length).top()'), 'Maybe<int>');
+    assert.strictEqual(typeOf(types + 'match (first([Maybe.Some("")])) { Some(x) {} None {} }', 'x'), 'string');
+    assert.strictEqual(typeOf(types + 'let x: Pair<int, list<Maybe<int>>>= 1', 'x'), 'Pair<int, list<Maybe<int>>>');
+    assert.strictEqual(typeOf('fn f<T>(x: *T) { let y = *x }', 'y'), 'T');
+});
+
+test('renames methods and type parameters', () => {
+    const source = 'struct P { x: int }\nfn P.|get(self: *P) -> int = self.x\nfn get() {}\nprint(P { x: 1 }.get())';
+    assert.strictEqual(renamed(source, 'read'), source.replace('|get', 'read').replace('}.get', '}.read'));
+    assert.throws(() => renamed(source, 'x'), /already used/);
+    assert.strictEqual(renamed('fn f<|T>(x: T) -> T { let y: T = x }\nstruct T {}', 'U'), 'fn f<U>(x: U) -> U { let y: U = x }\nstruct T {}');
+    assert.deepStrictEqual(renameIn('use "lib.he"\nP {}.|get()', 'h', { '/lib.he': 'struct P {}\nfn P.get(self: P) {}' }), {
+        '/main.he': 'use "lib.he"\nP {}.h()', '/lib.he': 'struct P {}\nfn P.h(self: P) {}',
+    });
+});
+
 test('knows which cases a match is missing', () => {
     const { matches: [match] } = he.analyze('enum E { A, B, C }\nlet e = E.A\nmatch (e) { B { } }');
     assert.deepStrictEqual([match.type.name, match.covered], ['E', ['B']]);
@@ -158,6 +208,7 @@ test('offers members after a dot', () => {
     const types = 'enum E { A, B }\nstruct P { x: int, y: int }\n';
     assert.deepStrictEqual(options(types + 'let e = E.|\nlet z = 1'), ['A', 'B']);
     assert.deepStrictEqual(options(types + 'fn f(p: *P) {\n p.|\n}'), ['x', 'y']);
+    assert.deepStrictEqual(options(types + 'fn P.length(self: P) {}\nlet p = P { x: 1, y: 1 }\np.|\n'), ['x', 'y', 'length']);
     assert.deepStrictEqual(options('let l = [1]\nl.pu|'), ['len', 'push', 'pop']);
     assert.deepStrictEqual(options('"a".|'), ['len', 'ptr']);
 });
@@ -225,9 +276,9 @@ test('columns are converted from bytes', () => {
 });
 
 const read = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null);
-if (hlc) {
-    test(`agrees with ${hlc} on ${files.length} files`, async () => {
-        const home = compiler.findHome(hlc, [root]);
+if (helium) {
+    test(`agrees with ${helium} on ${files.length} files`, async () => {
+        const home = compiler.findHome(helium, [root]);
         const project = new Project(read, home);
         for (const file of files) {
             const scratch = compiler.makeScratch();
@@ -235,11 +286,11 @@ if (hlc) {
             const program = project.files(file).map((f) => [f, read(f)]);
             const input = compiler.mirror(scratch, file, program, project.home);
             try {
-                const result = await compiler.compile(hlc, input, { link: false });
+                const result = await compiler.compile(helium, input, { mode: 'ir' });
                 // tests/run.py checks the messages.
-                const expected = /^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /m.exec(text);
-                if (expected) {
-                    assert.deepStrictEqual(result.errors.map((e) => [e.line, e.col]), [[+expected[1], +expected[2]]], file);
+                const expected = [...text.matchAll(/^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /gm)];
+                if (expected.length) {
+                    assert.deepStrictEqual(result.errors.map((e) => [e.line, e.col]), expected.map((e) => [+e[1], +e[2]]), file);
                 }
                 assert.strictEqual(result.ok, result.errors.length === 0, `${file}: ${result.output}`);
                 if (!result.ok) continue;
@@ -263,7 +314,7 @@ if (hlc) {
         }
     });
 } else {
-    console.log('skipped: hlc was not found, so its errors were not checked');
+    console.log('skipped: the compiler was not found, so its errors were not checked');
 }
 
 (async () => {

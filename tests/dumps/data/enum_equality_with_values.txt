@@ -1,0 +1,51 @@
+=== tokens
+enum_equality_with_values.he:2:1 `enum` newline
+enum_equality_with_values.he:2:6 identifier "E"
+enum_equality_with_values.he:2:8 `{`
+enum_equality_with_values.he:2:10 identifier "A"
+enum_equality_with_values.he:2:11 `(`
+enum_equality_with_values.he:2:12 identifier "x"
+enum_equality_with_values.he:2:13 `:`
+enum_equality_with_values.he:2:15 identifier "list"
+enum_equality_with_values.he:2:19 `<`
+enum_equality_with_values.he:2:20 `int`
+enum_equality_with_values.he:2:23 `>`
+enum_equality_with_values.he:2:24 `)`
+enum_equality_with_values.he:2:25 `,`
+enum_equality_with_values.he:2:27 identifier "B"
+enum_equality_with_values.he:2:29 `}`
+enum_equality_with_values.he:3:1 `println` newline
+enum_equality_with_values.he:3:8 `(`
+enum_equality_with_values.he:3:9 identifier "E"
+enum_equality_with_values.he:3:10 `.`
+enum_equality_with_values.he:3:11 identifier "A"
+enum_equality_with_values.he:3:12 `(`
+enum_equality_with_values.he:3:13 `[`
+enum_equality_with_values.he:3:14 int literal "1"
+enum_equality_with_values.he:3:15 `]`
+enum_equality_with_values.he:3:16 `)`
+enum_equality_with_values.he:3:18 `==`
+enum_equality_with_values.he:3:21 identifier "E"
+enum_equality_with_values.he:3:22 `.`
+enum_equality_with_values.he:3:23 identifier "B"
+enum_equality_with_values.he:3:24 `)`
+enum_equality_with_values.he:4:1 end of file newline
+=== tree
+enum_equality_with_values.he:2:6 enum E
+  enum_equality_with_values.he:2:10 variant A
+    enum_equality_with_values.he:2:12 field x: list<int>
+  enum_equality_with_values.he:2:27 variant B
+enum_equality_with_values.he:3:1 expression
+  enum_equality_with_values.he:3:1 builtin `println`
+    enum_equality_with_values.he:3:9 binary `==` at enum_equality_with_values.he:3:18
+      enum_equality_with_values.he:3:9 call
+        enum_equality_with_values.he:3:9 field A
+          enum_equality_with_values.he:3:9 name E
+        enum_equality_with_values.he:3:13 list
+          enum_equality_with_values.he:3:14 int 1
+      enum_equality_with_values.he:3:21 field B
+        enum_equality_with_values.he:3:21 name E
+=== types
+enum_equality_with_values.he:3:18: error: `==` doesn't work on E and E
+  3 | println(E.A([1]) == E.B)
+    |                  ^

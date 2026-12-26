@@ -1,0 +1,7 @@
+//! error: 5:6: a range has no indexes; use one name
+//! error: 6:8: expected `in`, found identifier
+//! error: 7:13: expected `)`, found `..`
+
+for (i, x in 0..3) {}
+for (i of [1]) {}
+for (i in (0..3)) {}

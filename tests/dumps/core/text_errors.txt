@@ -1,0 +1,18 @@
+=== tokens
+text_errors.he:10:10: error: this `{` isn't closed on the same line; write `\{` if it is part of the text
+  10 | println("{")
+     |          ^
+=== tree
+text_errors.he:10:10: error: this `{` isn't closed on the same line; write `\{` if it is part of the text
+  10 | println("{")
+     |          ^
+text_errors.he:11:15: error: expected `}` in a string, found int literal
+  11 | println("a {1 2} b")
+     |               ^
+=== types
+text_errors.he:10:10: error: this `{` isn't closed on the same line; write `\{` if it is part of the text
+  10 | println("{")
+     |          ^
+text_errors.he:11:15: error: expected `}` in a string, found int literal
+  11 | println("a {1 2} b")
+     |               ^

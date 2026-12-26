@@ -17,34 +17,43 @@ fn fib(n: int) -> int {
     -> fib(n - 1) + fib(n - 2)
 }
 
-let i = 0
-while (i < 10) {
-    println(fib(i))
-    i = i + 1
+for (i in 0..10) {
+    println("fib({i}) = {fib(i)}")
 }
 ```
 
 ## Building
 
-You need CMake 3.20 or later, a C++20 compiler, LLVM (tested with 22.1), and `clang`, which `hlc`
-runs to produce the final program. On macOS, `hlc` uses the `clang` from Xcode or its command line
-tools.
+You need `clang`. On macOS, it comes with Xcode's command line tools: `xcode-select --install`.
 
 ```bash
-cmake -S . -B build
-cmake --build build
+./bootstrap.sh
 ```
+
+This makes `build/helium`. The compiler is [written in Helium](compiler), so the script downloads a released
+one to compile it with. Then the result compiles itself twice more, to check that it comes out the same.
 
 ## Usage
 
 ```bash
-./build/hlc example.he   # writes example.ll (LLVM IR) and the program itself, example
-./example
+./build/helium run example.he           # runs a program
+./build/helium build example.he         # writes the program, example, and example.ll with its LLVM IR
+./build/helium build -o hi example.he   # the same, but calls it hi
+./build/helium check example.he         # only looks for errors
 ```
 
-This also builds `build/helium`, the same compiler [written in Helium](compiler). You can use it in place
-of `hlc`. With `--dump tokens`, `--dump tree` or `--dump types` before the file name, both show what a
-stage makes of a program instead of compiling it.
+Add `--release` to `run` or `build` for a faster program, which takes longer to build. Anything after the file
+name in `helium run` goes to the program. `helium example.he` is short for `helium build example.he`.
+
+All errors in a program are reported at once, unless there are syntax errors: those come first.
+
+```
+example.he:3:13: error: `nope` is not declared
+  3 | let x = 1 + nope
+    |             ^
+```
+
+`helium --dump tokens`, `--dump tree` and `--dump types` show what a stage of the compiler makes of a program.
 
 There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
 `top_words.he` finds the most common ones.
@@ -58,6 +67,16 @@ from an outer one.
 let x = 42
 let name: string = "helium"
 x = x + 1
+x += 1        // also -=, *=, /= and %=
+```
+
+**Constants** are declared at the top level with `const`, and can be used everywhere, also in functions. Their
+value has to be known when the program is compiled: it can use literals, operators, conversions, enum variants
+without values and other constants.
+
+```he
+const VERSION = 2
+const TITLE = "Helium {VERSION}"
 ```
 
 **Types**
@@ -79,7 +98,7 @@ x = x + 1
 |---|---|
 | `\|\|` | conditions |
 | `&&` | conditions |
-| `==` `!=` | numbers, `bool`s, `string`s, pointers, and enums without values |
+| `==` `!=` | numbers, `bool`s, `string`s, pointers, and structs and enums that are made of those |
 | `<` `>` `<=` `>=` | `int` |
 | `+` `-` | `int`; `+` also joins two `string`s |
 | `*` `/` `%` | `int` |
@@ -88,10 +107,26 @@ x = x + 1
 A **condition** is a `bool`, a number (true unless it is 0), a `string` (true unless it is empty) or a
 pointer (true unless it is `null`).
 
-**Control flow** is `if`/`elif`/`else`, `while`, `break` and `continue`.
+**Control flow** is `if`/`elif`/`else`, `while`, `for`, `break` and `continue`.
+
+```he
+for (x in [1, 2, 3]) { println(x) }                    // also goes through the bytes of a string
+for (i, name in ["a", "b"]) { println("{i}: {name}") }
+for (i in 0..10) { println(i) }                        // 0 to 9
+```
+
+Use `_` for a name that you don't need. A list can grow or shrink while you loop over it.
+
+**Text** in a string that is between `{` and `}` is an expression, whose value becomes part of the string. It can
+be a number, `bool`, `string` or byte. Write `\{` for an actual brace; `{}` is also just that.
+
+```he
+let z = 3
+println("z = {z}, and one more is {z + 1}")
+```
 
 **Functions** return a value with `->`, or are written as a single expression. They can be called
-before they are declared, but can't use top-level variables.
+before they are declared, but can't use top-level variables, only constants.
 
 ```he
 fn max(a: int, b: int) -> int {
@@ -138,7 +173,8 @@ println(last.value)    // 3
 ```
 
 **Enums** are one of several variants, which can have values. `match` takes them apart, and has to
-handle every variant or have an `else`. It works on pointers to enums too.
+handle every variant or have an `else`. It works on pointers to enums too. With numbers and strings, `match`
+compares with constants, and needs an `else`.
 
 ```he
 enum Shape {
@@ -156,7 +192,65 @@ fn area(shape: Shape) -> int {
 }
 
 println(area(Shape.Rect(2, 5)))
+
+match (2 + 2) {
+    4 { println("four") }
+    else { println("something else") }
+}
 ```
+
+**Methods** are functions that belong to a struct or enum. The value before the dot becomes the first parameter:
+a pointer to it or a copy of it, whichever the method asks for. If it is a pointer, the method can change the
+original.
+
+```he
+struct Point {
+    x: int
+    y: int
+}
+
+fn Point.move(self: *Point, dx: int) { self.x += dx }
+fn Point.is_origin(self: Point) -> bool = self.x == 0 && self.y == 0
+
+let p = Point { x: -1, y: 0 }
+p.move(1)
+println(p.is_origin())  // true
+```
+
+Don't keep such a pointer after the method returns, unless the value was made with `new`: a variable is gone when
+its function ends.
+
+**Generics** work with any type. In a declaration, the names in `<>` stand for types; where it is used, Helium
+works out which ones from the arguments, or from the type that the result should have.
+
+```he
+struct Pair<A, B> {
+    first: A
+    second: B
+}
+
+enum Maybe<T> {
+    None
+    Some(value: T)
+}
+
+fn find<T>(xs: list<T>, matches: func(T) -> bool) -> Maybe<T> {
+    for (x in xs) {
+        if (matches(x)) { -> Maybe.Some(x) }
+    }
+    -> Maybe.None
+}
+
+fn Pair.flip<A, B>(self: Pair<A, B>) -> Pair<B, A> = Pair { first: self.second, second: self.first }
+
+fn is_big(x: int) -> bool = x > 10
+let found = find([5, 20], is_big)            // a Maybe<int>
+let nothing: Maybe<string> = Maybe.None      // only the annotation says which type
+println(Pair { first: 1, second: "a" }.flip().first)  // a
+```
+
+Generic code can't assume anything about a `T`: it can store, pass and return one, but not add, compare or print
+it. Pass a function for that, like `matches` above.
 
 **Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and
 `use <std.io>` is part of the standard library. They can only contain declarations. All files share
@@ -167,30 +261,44 @@ one namespace.
 | `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
 | `<std.bits>` | `bit_and`, `bit_or`, `bit_xor`, `bit_not`, `shift_left`, `shift_right`, single bits |
 | `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
+| `<std.compare>` | `int_is_less`, `string_is_less`, `same_int`, `same_string`: to pass to `sort` and others |
 | `<std.csv>` | `parse_csv`, `to_csv` |
 | `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
 | `<std.flags>` | `parse_flags` for command-line options, `has_flag`, `flag_or` |
 | `<std.format>` | `format("{} is {}", [...])`, `format_table`, `format_size`, `group_digits`, `to_hex`, `parse_base` |
 | `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy_file`, `move_file`, `delete_file` |
-| `<std.hash>` | `hash_string`, `crc32`, `sha256` |
+| `<std.hash>` | `hash_string`, `hash_int`, `crc32`, `sha256` |
 | `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
 | `<std.json>` | `parse_json`, `json_to_string`, `json_to_pretty_string`, `json_get` |
-| `<std.list>` | `sort_ints`, `map_ints`, `filter_ints`, `index_of_int`, ..., the same for strings, `range`, `sum` |
-| `<std.map>` | `StringMap`, `IntMap` and `StringSet`: hash tables with strings as keys |
+| `<std.list>` | `sort(xs, is_less)`, `map_list`, `filter_list`, `find_item`, `insert_item`, `binary_search`, ..., `range`, `sum` |
+| `<std.map>` | `Map<K, V>` and `Set<T>`: `string_map()`, `int_map()`, `string_set()`, `int_set()`, or `new_map` for other keys |
 | `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
-| `<std.maybe>` | `MaybeInt`, `MaybeString`, `int_or`, `string_or` |
+| `<std.maybe>` | `Maybe<T>`, with `or(fallback)` and `is_some()` |
 | `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
 | `<std.path>` | `join_path`, `base_name`, `dir_name`, `extension`, `normalize_path` |
-| `<std.queue>` | `IntQueue`, `StringQueue` and `PriorityQueue` |
-| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle_ints` |
+| `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
+| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle` |
 | `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `to_upper`, `pad_left`, `parse_int`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
 | `<std.all>` | all of the above |
 
+```he
+use <std.list>
+use <std.map>
+
+let ages: Map<string, int> = string_map()
+ages.set("Ann", 40)
+ages.set("Bob", 7)
+println(ages.get("Cy").or(0))       // 0
+let names = copy_list(ages.keys)
+sort(names, string_is_less)
+```
+
 Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
 program uses `<std.math>`, or another library that does, it can't declare its own `max`.
 
-`hlc` finds the library in the directory it was built from. Set `HELIUM_HOME` to use another one.
+`helium` finds the library in the closest directory above itself that has `std` in it. Set `HELIUM_HOME` to
+use another one.
 
 **C functions** can be declared with `extern fn`. Write C's `int` as `c_int`; it converts to and from
 `int` automatically. A `string` is passed as a NUL-terminated copy.
@@ -202,46 +310,37 @@ system("date")
 
 **Built-in functions** are `print(x)`, `println(x)` and `exit(code)`.
 
-**Escapes** in strings and characters are `\n`, `\t`, `\r`, `\0`, `\"`, `\'` and `\\`.
+**Escapes** in strings and characters are `\n`, `\t`, `\r`, `\0`, `\"`, `\'`, `\\`, `\{` and `\}`.
 
 **Newlines** end a statement, unless they are inside parentheses or square brackets, or follow an operator.
 
 ## Tests
 
 ```bash
-python3 tests/run.py build/hlc         # everything
-python3 tests/run.py build/hlc core    # only tests with "core" in their name
-python3 tests/run.py build/helium      # the compiler written in Helium
-python3 tests/compare.py build/hlc build/helium   # whether the two agree on every stage
+python3 tests/run.py                       # compiles and runs every program in tests/
+python3 tests/run.py build/helium core     # only tests with "core" in their name
+python3 tests/cli.py                       # checks the command line
+python3 tests/dumps.py                     # compares the tokens, tree and types with the expected ones
+node editors/vscode/spec/run.js            # the VS Code extension
 ```
 
-Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments.
+Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments. If you change
+what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check the difference.
 
-`ctest --test-dir build -j3` runs all of these.
+## Changing the compiler
 
-### Bootstrapping
+`bootstrap.sh` starts from the *seed*: the LLVM IR of the release that `seed.txt` names. So `compiler/` and `std/`
+can only use what that release supports. To use a new feature in the compiler itself, add it, release it, and then
+use it.
 
-```bash
-./bootstrap.sh
-```
+To make a release, attach `build/helium.ll` to it, and put its tag and checksum in `seed.txt`. The file is the
+same on macOS and Linux. To try a seed before releasing it, set `HELIUM_SEED` to its path.
 
-This builds the Helium compiler with the C++ one, and then twice more with itself. It checks that the last
-two come out identical, and runs the tests on the result: `build/bootstrap/stage2/helium`. The git tag
-`bootstrap` marks the first version where this works, to start from if all you have is a C++ compiler.
+The git tag `bootstrap` marks the last version that had a compiler written in C++, which can start from nothing.
 
 ## Project structure
 
-The compiler in `src/` is written in C++:
-
-- `src/main.cpp` runs the stages below, then `clang`
-- `src/tokenization.hpp` turns source text into tokens
-- `src/loader.hpp` finds the files that a program uses
-- `src/parser.hpp` turns tokens into a tree
-- `src/checker.hpp` resolves names and checks types
-- `src/generation.hpp` turns the tree into LLVM IR
-- `src/dump.hpp` shows the tokens or the tree as text, for `--dump`
-
-The one in `compiler/` is written in Helium. A change to the language has to be made in both.
+The compiler is in `compiler/`:
 
 - `compiler/helium.he` runs the stages below, then `clang`
 - `compiler/errors.he` reports errors, with their place in the source
@@ -257,3 +356,8 @@ The rest:
 
 - `std/` is the standard library, written in Helium
 - `editors/vscode/` is the extension for VS Code
+
+## License
+
+Helium is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): you may share and change
+it if you give credit, but not for commercial purposes. See [`LICENSE`](LICENSE) for the exact terms.

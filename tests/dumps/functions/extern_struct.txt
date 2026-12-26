@@ -1,0 +1,27 @@
+=== tokens
+extern_struct.he:2:1 `struct` newline
+extern_struct.he:2:8 identifier "P"
+extern_struct.he:2:10 `{`
+extern_struct.he:2:12 identifier "x"
+extern_struct.he:2:13 `:`
+extern_struct.he:2:15 `int`
+extern_struct.he:2:19 `}`
+extern_struct.he:3:1 `extern` newline
+extern_struct.he:3:8 `fn`
+extern_struct.he:3:11 identifier "f"
+extern_struct.he:3:12 `(`
+extern_struct.he:3:15 identifier "p"
+extern_struct.he:3:16 `:`
+extern_struct.he:3:18 identifier "P"
+extern_struct.he:3:19 `)`
+extern_struct.he:4:1 end of file newline
+=== tree
+extern_struct.he:2:8 struct P
+  extern_struct.he:2:12 field x: int
+extern_struct.he:3:11 extern fn f
+  extern_struct.he:3:15 param p: P
+  extern_struct.he:3:11 returns void
+=== types
+extern_struct.he:3:15: error: C functions can't take or return a P; use a pointer
+  3 | extern fn f(  p: P)
+    |               ^

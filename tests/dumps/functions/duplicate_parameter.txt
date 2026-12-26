@@ -1,0 +1,24 @@
+=== tokens
+duplicate_parameter.he:2:1 `fn` newline
+duplicate_parameter.he:2:4 identifier "f"
+duplicate_parameter.he:2:5 `(`
+duplicate_parameter.he:2:6 identifier "a"
+duplicate_parameter.he:2:7 `:`
+duplicate_parameter.he:2:9 `int`
+duplicate_parameter.he:2:12 `,`
+duplicate_parameter.he:2:14 identifier "a"
+duplicate_parameter.he:2:15 `:`
+duplicate_parameter.he:2:17 `int`
+duplicate_parameter.he:2:20 `)`
+duplicate_parameter.he:2:22 `{`
+duplicate_parameter.he:2:23 `}`
+duplicate_parameter.he:3:1 end of file newline
+=== tree
+duplicate_parameter.he:2:4 fn f
+  duplicate_parameter.he:2:6 param a: int
+  duplicate_parameter.he:2:14 param a: int
+  duplicate_parameter.he:2:4 returns void
+=== types
+duplicate_parameter.he:2:14: error: `a` is already declared in this scope
+  2 | fn f(a: int, a: int) {}
+    |              ^

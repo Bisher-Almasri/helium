@@ -1,0 +1,18 @@
+=== tokens
+nested.he:2:1 `{` newline
+nested.he:2:3 `fn`
+nested.he:2:6 identifier "f"
+nested.he:2:7 `(`
+nested.he:2:8 `)`
+nested.he:2:10 `{`
+nested.he:2:11 `}`
+nested.he:2:13 `}`
+nested.he:3:1 end of file newline
+=== tree
+nested.he:2:3: error: functions can only be declared at the top level
+  2 | { fn f() {} }
+    |   ^
+=== types
+nested.he:2:3: error: functions can only be declared at the top level
+  2 | { fn f() {} }
+    |   ^

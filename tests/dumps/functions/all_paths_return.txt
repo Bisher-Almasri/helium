@@ -1,0 +1,196 @@
+=== tokens
+all_paths_return.he:2:1 `fn` newline
+all_paths_return.he:2:4 identifier "a"
+all_paths_return.he:2:5 `(`
+all_paths_return.he:2:6 identifier "x"
+all_paths_return.he:2:7 `:`
+all_paths_return.he:2:9 `int`
+all_paths_return.he:2:12 `)`
+all_paths_return.he:2:14 `->`
+all_paths_return.he:2:17 `int`
+all_paths_return.he:2:21 `{`
+all_paths_return.he:2:23 `if`
+all_paths_return.he:2:26 `(`
+all_paths_return.he:2:27 identifier "x"
+all_paths_return.he:2:28 `)`
+all_paths_return.he:2:30 `{`
+all_paths_return.he:2:32 `->`
+all_paths_return.he:2:35 int literal "1"
+all_paths_return.he:2:37 `}`
+all_paths_return.he:2:39 `else`
+all_paths_return.he:2:44 `{`
+all_paths_return.he:2:46 `->`
+all_paths_return.he:2:49 int literal "2"
+all_paths_return.he:2:51 `}`
+all_paths_return.he:2:53 `}`
+all_paths_return.he:3:1 `fn` newline
+all_paths_return.he:3:4 identifier "b"
+all_paths_return.he:3:5 `(`
+all_paths_return.he:3:6 identifier "x"
+all_paths_return.he:3:7 `:`
+all_paths_return.he:3:9 `int`
+all_paths_return.he:3:12 `)`
+all_paths_return.he:3:14 `->`
+all_paths_return.he:3:17 `int`
+all_paths_return.he:3:21 `{`
+all_paths_return.he:3:23 `while`
+all_paths_return.he:3:29 `(`
+all_paths_return.he:3:30 `true`
+all_paths_return.he:3:34 `)`
+all_paths_return.he:3:36 `{`
+all_paths_return.he:3:38 identifier "x"
+all_paths_return.he:3:40 `=`
+all_paths_return.he:3:42 identifier "x"
+all_paths_return.he:3:44 `+`
+all_paths_return.he:3:46 int literal "1"
+all_paths_return.he:3:48 `if`
+all_paths_return.he:3:51 `(`
+all_paths_return.he:3:52 identifier "x"
+all_paths_return.he:3:54 `==`
+all_paths_return.he:3:57 int literal "20"
+all_paths_return.he:3:59 `)`
+all_paths_return.he:3:61 `{`
+all_paths_return.he:3:63 `->`
+all_paths_return.he:3:66 identifier "x"
+all_paths_return.he:3:68 `}`
+all_paths_return.he:3:70 `}`
+all_paths_return.he:3:72 `}`
+all_paths_return.he:4:1 `fn` newline
+all_paths_return.he:4:4 identifier "c"
+all_paths_return.he:4:5 `(`
+all_paths_return.he:4:6 `)`
+all_paths_return.he:4:8 `->`
+all_paths_return.he:4:11 `int`
+all_paths_return.he:4:15 `{`
+all_paths_return.he:4:17 `exit`
+all_paths_return.he:4:21 `(`
+all_paths_return.he:4:22 identifier "a"
+all_paths_return.he:4:23 `(`
+all_paths_return.he:4:24 int literal "1"
+all_paths_return.he:4:25 `)`
+all_paths_return.he:4:27 `*`
+all_paths_return.he:4:29 int literal "100"
+all_paths_return.he:4:33 `+`
+all_paths_return.he:4:35 identifier "b"
+all_paths_return.he:4:36 `(`
+all_paths_return.he:4:37 int literal "3"
+all_paths_return.he:4:38 `)`
+all_paths_return.he:4:40 `+`
+all_paths_return.he:4:42 identifier "a"
+all_paths_return.he:4:43 `(`
+all_paths_return.he:4:44 int literal "0"
+all_paths_return.he:4:45 `)`
+all_paths_return.he:4:47 `+`
+all_paths_return.he:4:49 int literal "1"
+all_paths_return.he:4:50 `)`
+all_paths_return.he:4:52 `}`
+all_paths_return.he:5:1 identifier "c" newline
+all_paths_return.he:5:2 `(`
+all_paths_return.he:5:3 `)`
+all_paths_return.he:6:1 end of file newline
+=== tree
+all_paths_return.he:2:4 fn a
+  all_paths_return.he:2:6 param x: int
+  all_paths_return.he:2:4 returns int
+  all_paths_return.he:2:23 if
+    all_paths_return.he:2:27 name x
+  all_paths_return.he:2:23 then
+    all_paths_return.he:2:32 return
+      all_paths_return.he:2:35 int 1
+  all_paths_return.he:2:23 else
+    all_paths_return.he:2:39 scope
+      all_paths_return.he:2:46 return
+        all_paths_return.he:2:49 int 2
+all_paths_return.he:3:4 fn b
+  all_paths_return.he:3:6 param x: int
+  all_paths_return.he:3:4 returns int
+  all_paths_return.he:3:23 while
+    all_paths_return.he:3:30 bool true
+  all_paths_return.he:3:23 do
+    all_paths_return.he:3:38 assign
+      all_paths_return.he:3:38 name x
+      all_paths_return.he:3:42 binary `+` at all_paths_return.he:3:44
+        all_paths_return.he:3:42 name x
+        all_paths_return.he:3:46 int 1
+    all_paths_return.he:3:48 if
+      all_paths_return.he:3:52 binary `==` at all_paths_return.he:3:54
+        all_paths_return.he:3:52 name x
+        all_paths_return.he:3:57 int 20
+    all_paths_return.he:3:48 then
+      all_paths_return.he:3:63 return
+        all_paths_return.he:3:66 name x
+all_paths_return.he:4:4 fn c
+  all_paths_return.he:4:4 returns int
+  all_paths_return.he:4:17 expression
+    all_paths_return.he:4:17 builtin `exit`
+      all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:47
+        all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:40
+          all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:33
+            all_paths_return.he:4:22 binary `*` at all_paths_return.he:4:27
+              all_paths_return.he:4:22 call
+                all_paths_return.he:4:22 name a
+                all_paths_return.he:4:24 int 1
+              all_paths_return.he:4:29 int 100
+            all_paths_return.he:4:35 call
+              all_paths_return.he:4:35 name b
+              all_paths_return.he:4:37 int 3
+          all_paths_return.he:4:42 call
+            all_paths_return.he:4:42 name a
+            all_paths_return.he:4:44 int 0
+        all_paths_return.he:4:49 int 1
+all_paths_return.he:5:1 expression
+  all_paths_return.he:5:1 call
+    all_paths_return.he:5:1 name c
+=== types
+all_paths_return.he:2:4 fn a
+  all_paths_return.he:2:6 param x: int
+  all_paths_return.he:2:4 returns int
+  all_paths_return.he:2:23 if
+    all_paths_return.he:2:27 name x (variable) : int
+  all_paths_return.he:2:23 then
+    all_paths_return.he:2:32 return
+      all_paths_return.he:2:35 int 1 : int
+  all_paths_return.he:2:23 else
+    all_paths_return.he:2:39 scope
+      all_paths_return.he:2:46 return
+        all_paths_return.he:2:49 int 2 : int
+all_paths_return.he:3:4 fn b
+  all_paths_return.he:3:6 param x: int
+  all_paths_return.he:3:4 returns int
+  all_paths_return.he:3:23 while
+    all_paths_return.he:3:30 bool true : bool
+  all_paths_return.he:3:23 do
+    all_paths_return.he:3:38 assign
+      all_paths_return.he:3:38 name x (variable) : int
+      all_paths_return.he:3:42 binary `+` at all_paths_return.he:3:44 : int
+        all_paths_return.he:3:42 name x (variable) : int
+        all_paths_return.he:3:46 int 1 : int
+    all_paths_return.he:3:48 if
+      all_paths_return.he:3:52 binary `==` at all_paths_return.he:3:54 : bool
+        all_paths_return.he:3:52 name x (variable) : int
+        all_paths_return.he:3:57 int 20 : int
+    all_paths_return.he:3:48 then
+      all_paths_return.he:3:63 return
+        all_paths_return.he:3:66 name x (variable) : int
+all_paths_return.he:4:4 fn c
+  all_paths_return.he:4:4 returns int
+  all_paths_return.he:4:17 expression
+    all_paths_return.he:4:17 builtin `exit` : void
+      all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:47 : int
+        all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:40 : int
+          all_paths_return.he:4:22 binary `+` at all_paths_return.he:4:33 : int
+            all_paths_return.he:4:22 binary `*` at all_paths_return.he:4:27 : int
+              all_paths_return.he:4:22 call (function) : int
+                all_paths_return.he:4:22 name a (function) : func(int) -> int
+                all_paths_return.he:4:24 int 1 : int
+              all_paths_return.he:4:29 int 100 : int
+            all_paths_return.he:4:35 call (function) : int
+              all_paths_return.he:4:35 name b (function) : func(int) -> int
+              all_paths_return.he:4:37 int 3 : int
+          all_paths_return.he:4:42 call (function) : int
+            all_paths_return.he:4:42 name a (function) : func(int) -> int
+            all_paths_return.he:4:44 int 0 : int
+        all_paths_return.he:4:49 int 1 : int
+all_paths_return.he:5:1 expression
+  all_paths_return.he:5:1 call (function) : int
+    all_paths_return.he:5:1 name c (function) : func() -> int

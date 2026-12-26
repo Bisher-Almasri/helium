@@ -1,0 +1,128 @@
+=== tokens
+break_in_match.he:2:1 `enum` newline
+break_in_match.he:2:6 identifier "E"
+break_in_match.he:2:8 `{`
+break_in_match.he:2:10 identifier "Go"
+break_in_match.he:2:12 `,`
+break_in_match.he:2:14 identifier "Stop"
+break_in_match.he:2:19 `}`
+break_in_match.he:3:1 `let` newline
+break_in_match.he:3:5 identifier "i"
+break_in_match.he:3:7 `=`
+break_in_match.he:3:9 int literal "0"
+break_in_match.he:4:1 `while` newline
+break_in_match.he:4:7 `(`
+break_in_match.he:4:8 `true`
+break_in_match.he:4:12 `)`
+break_in_match.he:4:14 `{`
+break_in_match.he:5:5 `let` newline
+break_in_match.he:5:9 identifier "e"
+break_in_match.he:5:11 `=`
+break_in_match.he:5:13 identifier "E"
+break_in_match.he:5:14 `.`
+break_in_match.he:5:15 identifier "Go"
+break_in_match.he:6:5 `if` newline
+break_in_match.he:6:8 `(`
+break_in_match.he:6:9 identifier "i"
+break_in_match.he:6:11 `==`
+break_in_match.he:6:14 int literal "3"
+break_in_match.he:6:15 `)`
+break_in_match.he:6:17 `{`
+break_in_match.he:6:19 identifier "e"
+break_in_match.he:6:21 `=`
+break_in_match.he:6:23 identifier "E"
+break_in_match.he:6:24 `.`
+break_in_match.he:6:25 identifier "Stop"
+break_in_match.he:6:30 `}`
+break_in_match.he:7:5 `match` newline
+break_in_match.he:7:11 `(`
+break_in_match.he:7:12 identifier "e"
+break_in_match.he:7:13 `)`
+break_in_match.he:7:15 `{`
+break_in_match.he:8:9 identifier "Go" newline
+break_in_match.he:8:12 `{`
+break_in_match.he:8:14 identifier "i"
+break_in_match.he:8:16 `=`
+break_in_match.he:8:18 identifier "i"
+break_in_match.he:8:20 `+`
+break_in_match.he:8:22 int literal "1"
+break_in_match.he:8:24 `}`
+break_in_match.he:9:9 identifier "Stop" newline
+break_in_match.he:9:14 `{`
+break_in_match.he:9:16 `break`
+break_in_match.he:9:22 `}`
+break_in_match.he:10:5 `}` newline
+break_in_match.he:11:1 `}` newline
+break_in_match.he:12:1 `println` newline
+break_in_match.he:12:8 `(`
+break_in_match.he:12:9 identifier "i"
+break_in_match.he:12:10 `)`
+break_in_match.he:13:1 end of file newline
+=== tree
+break_in_match.he:2:6 enum E
+  break_in_match.he:2:10 variant Go
+  break_in_match.he:2:14 variant Stop
+break_in_match.he:3:5 let i: auto
+  break_in_match.he:3:9 int 0
+break_in_match.he:4:1 while
+  break_in_match.he:4:8 bool true
+break_in_match.he:4:1 do
+  break_in_match.he:5:9 let e: auto
+    break_in_match.he:5:13 field Go
+      break_in_match.he:5:13 name E
+  break_in_match.he:6:5 if
+    break_in_match.he:6:9 binary `==` at break_in_match.he:6:11
+      break_in_match.he:6:9 name i
+      break_in_match.he:6:14 int 3
+  break_in_match.he:6:5 then
+    break_in_match.he:6:19 assign
+      break_in_match.he:6:19 name e
+      break_in_match.he:6:23 field Stop
+        break_in_match.he:6:23 name E
+  break_in_match.he:7:5 match
+    break_in_match.he:7:12 name e
+  break_in_match.he:8:9 arm Go
+    break_in_match.he:8:14 assign
+      break_in_match.he:8:14 name i
+      break_in_match.he:8:18 binary `+` at break_in_match.he:8:20
+        break_in_match.he:8:18 name i
+        break_in_match.he:8:22 int 1
+  break_in_match.he:9:9 arm Stop
+    break_in_match.he:9:16 break
+break_in_match.he:12:1 expression
+  break_in_match.he:12:1 builtin `println`
+    break_in_match.he:12:9 name i
+=== types
+break_in_match.he:2:6 enum E
+  break_in_match.he:2:10 variant Go
+  break_in_match.he:2:14 variant Stop
+break_in_match.he:3:5 let i: auto
+  break_in_match.he:3:9 int 0 : int
+break_in_match.he:4:1 while
+  break_in_match.he:4:8 bool true : bool
+break_in_match.he:4:1 do
+  break_in_match.he:5:9 let e: auto
+    break_in_match.he:5:13 field Go (variant 0) : E
+      break_in_match.he:5:13 name E (type) : none
+  break_in_match.he:6:5 if
+    break_in_match.he:6:9 binary `==` at break_in_match.he:6:11 : bool
+      break_in_match.he:6:9 name i (variable) : int
+      break_in_match.he:6:14 int 3 : int
+  break_in_match.he:6:5 then
+    break_in_match.he:6:19 assign
+      break_in_match.he:6:19 name e (variable) : E
+      break_in_match.he:6:23 field Stop (variant 1) : E
+        break_in_match.he:6:23 name E (type) : none
+  break_in_match.he:7:5 match
+    break_in_match.he:7:12 name e (variable) : E
+  break_in_match.he:8:9 arm Go (variant 0)
+    break_in_match.he:8:14 assign
+      break_in_match.he:8:14 name i (variable) : int
+      break_in_match.he:8:18 binary `+` at break_in_match.he:8:20 : int
+        break_in_match.he:8:18 name i (variable) : int
+        break_in_match.he:8:22 int 1 : int
+  break_in_match.he:9:9 arm Stop (variant 1)
+    break_in_match.he:9:16 break
+break_in_match.he:12:1 expression
+  break_in_match.he:12:1 builtin `println` : void
+    break_in_match.he:12:9 name i (variable) : int

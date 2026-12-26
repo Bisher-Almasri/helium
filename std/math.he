@@ -53,9 +53,9 @@ fn pow(base: int, exponent: int) -> int {
     if (exponent < 0) { panic("pow: the exponent is negative") }
     let result = 1
     while (exponent > 0) {
-        if (is_odd(exponent)) { result = result * base }
-        base = base * base
-        exponent = exponent / 2
+        if (is_odd(exponent)) { result *= base }
+        base *= base
+        exponent /= 2
     }
     -> result
 }
@@ -69,7 +69,7 @@ fn pow_mod(base: int, exponent: int, modulus: int) -> int {
     while (exponent > 0) {
         if (is_odd(exponent)) { result = result * base % modulus }
         base = base * base % modulus
-        exponent = exponent / 2
+        exponent /= 2
     }
     -> result
 }
@@ -96,8 +96,8 @@ fn log(x: int, base: int) -> int {
     if (base < 2) { panic("log: the base is less than 2") }
     let result = 0
     while (x >= base) {
-        x = x / base
-        result = result + 1
+        x /= base
+        result += 1
     }
     -> result
 }
@@ -124,8 +124,8 @@ fn factorial(n: int) -> int {
     if (n < 0) { panic("factorial: the number is negative") }
     let result = 1
     while (n > 1) {
-        result = result * n
-        n = n - 1
+        result *= n
+        n -= 1
     }
     -> result
 }
@@ -137,7 +137,7 @@ fn is_prime(n: int) -> bool {
     let i = 5
     while (i <= n / i) {
         if (n % i == 0 || n % (i + 2) == 0) { -> false }
-        i = i + 6
+        i += 6
     }
     -> true
 }

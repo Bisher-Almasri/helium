@@ -1,25 +1,21 @@
 // A value that may be missing. `match` makes sure that both cases are handled.
 
-enum MaybeInt {
-    Some(value: int)
+enum Maybe<T> {
+    Some(value: T)
     None
 }
 
-enum MaybeString {
-    Some(value: string)
-    None
-}
-
-fn int_or(maybe: MaybeInt, fallback: int) -> int {
-    match (maybe) {
+// The value, or `fallback` if it is missing.
+fn Maybe.or<T>(self: Maybe<T>, fallback: T) -> T {
+    match (self) {
         Some(value) { -> value }
         None { -> fallback }
     }
 }
 
-fn string_or(maybe: MaybeString, fallback: string) -> string {
-    match (maybe) {
-        Some(value) { -> value }
-        None { -> fallback }
+fn Maybe.is_some<T>(self: Maybe<T>) -> bool {
+    match (self) {
+        Some(_) { -> true }
+        None { -> false }
     }
 }

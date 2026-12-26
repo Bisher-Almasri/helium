@@ -1,0 +1,715 @@
+=== tokens
+equality.he:8:1 `struct` newline
+equality.he:8:8 identifier "Point"
+equality.he:8:14 `{`
+equality.he:8:16 identifier "x"
+equality.he:8:17 `:`
+equality.he:8:19 `int`
+equality.he:8:22 `,`
+equality.he:8:24 identifier "y"
+equality.he:8:25 `:`
+equality.he:8:27 `int`
+equality.he:8:31 `}`
+equality.he:9:1 `struct` newline
+equality.he:9:8 identifier "Named"
+equality.he:9:14 `{`
+equality.he:9:16 identifier "name"
+equality.he:9:20 `:`
+equality.he:9:22 `string`
+equality.he:9:28 `,`
+equality.he:9:30 identifier "at"
+equality.he:9:32 `:`
+equality.he:9:34 identifier "Point"
+equality.he:9:39 `,`
+equality.he:9:41 identifier "c"
+equality.he:9:42 `:`
+equality.he:9:44 `byte`
+equality.he:9:48 `,`
+equality.he:9:50 identifier "ok"
+equality.he:9:52 `:`
+equality.he:9:54 `bool`
+equality.he:9:59 `}`
+equality.he:10:1 `enum` newline
+equality.he:10:6 identifier "Shape"
+equality.he:10:12 `{`
+equality.he:11:5 identifier "Circle" newline
+equality.he:11:11 `(`
+equality.he:11:12 identifier "center"
+equality.he:11:18 `:`
+equality.he:11:20 identifier "Point"
+equality.he:11:25 `,`
+equality.he:11:27 identifier "radius"
+equality.he:11:33 `:`
+equality.he:11:35 `int`
+equality.he:11:38 `)`
+equality.he:12:5 identifier "Label" newline
+equality.he:12:10 `(`
+equality.he:12:11 identifier "text"
+equality.he:12:15 `:`
+equality.he:12:17 `string`
+equality.he:12:23 `)`
+equality.he:13:5 identifier "Empty" newline
+equality.he:14:1 `}` newline
+equality.he:16:1 `let` newline
+equality.he:16:5 identifier "p"
+equality.he:16:7 `=`
+equality.he:16:9 identifier "Point"
+equality.he:16:15 `{`
+equality.he:16:17 identifier "x"
+equality.he:16:18 `:`
+equality.he:16:20 int literal "1"
+equality.he:16:21 `,`
+equality.he:16:23 identifier "y"
+equality.he:16:24 `:`
+equality.he:16:26 int literal "2"
+equality.he:16:28 `}`
+equality.he:17:1 `println` newline
+equality.he:17:8 `(`
+equality.he:17:9 string literal
+equality.he:17:11 identifier "p"
+equality.he:17:13 `==`
+equality.he:17:16 identifier "Point"
+equality.he:17:22 `{`
+equality.he:17:24 identifier "x"
+equality.he:17:25 `:`
+equality.he:17:27 int literal "1"
+equality.he:17:28 `,`
+equality.he:17:30 identifier "y"
+equality.he:17:31 `:`
+equality.he:17:33 int literal "2"
+equality.he:17:35 `}`
+equality.he:17:36 `}` in a string " "
+equality.he:17:39 identifier "p"
+equality.he:17:41 `==`
+equality.he:17:44 identifier "Point"
+equality.he:17:50 `{`
+equality.he:17:52 identifier "x"
+equality.he:17:53 `:`
+equality.he:17:55 int literal "1"
+equality.he:17:56 `,`
+equality.he:17:58 identifier "y"
+equality.he:17:59 `:`
+equality.he:17:61 int literal "3"
+equality.he:17:63 `}`
+equality.he:17:64 `}` in a string " "
+equality.he:17:67 identifier "p"
+equality.he:17:69 `!=`
+equality.he:17:72 identifier "Point"
+equality.he:17:78 `{`
+equality.he:17:80 identifier "x"
+equality.he:17:81 `:`
+equality.he:17:83 int literal "2"
+equality.he:17:84 `,`
+equality.he:17:86 identifier "y"
+equality.he:17:87 `:`
+equality.he:17:89 int literal "2"
+equality.he:17:91 `}`
+equality.he:17:92 `}` in a string
+equality.he:17:94 `)`
+equality.he:19:1 `fn` newline
+equality.he:19:4 identifier "named"
+equality.he:19:9 `(`
+equality.he:19:10 identifier "name"
+equality.he:19:14 `:`
+equality.he:19:16 `string`
+equality.he:19:22 `)`
+equality.he:19:24 `->`
+equality.he:19:27 identifier "Named"
+equality.he:19:33 `=`
+equality.he:19:35 identifier "Named"
+equality.he:19:41 `{`
+equality.he:19:43 identifier "name"
+equality.he:19:47 `:`
+equality.he:19:49 identifier "name"
+equality.he:19:53 `,`
+equality.he:19:55 identifier "at"
+equality.he:19:57 `:`
+equality.he:19:59 identifier "Point"
+equality.he:19:65 `{`
+equality.he:19:67 identifier "x"
+equality.he:19:68 `:`
+equality.he:19:70 int literal "1"
+equality.he:19:71 `,`
+equality.he:19:73 identifier "y"
+equality.he:19:74 `:`
+equality.he:19:76 int literal "1"
+equality.he:19:78 `}`
+equality.he:19:79 `,`
+equality.he:19:81 identifier "c"
+equality.he:19:82 `:`
+equality.he:19:84 character literal "c"
+equality.he:19:87 `,`
+equality.he:19:89 identifier "ok"
+equality.he:19:91 `:`
+equality.he:19:93 `true`
+equality.he:19:98 `}`
+equality.he:20:1 `let` newline
+equality.he:20:5 identifier "other"
+equality.he:20:11 `=`
+equality.he:20:13 identifier "named"
+equality.he:20:18 `(`
+equality.he:20:19 string literal "a"
+equality.he:20:22 `)`
+equality.he:21:1 identifier "other" newline
+equality.he:21:6 `.`
+equality.he:21:7 identifier "at"
+equality.he:21:9 `.`
+equality.he:21:10 identifier "y"
+equality.he:21:12 `=`
+equality.he:21:14 int literal "2"
+equality.he:22:1 `println` newline
+equality.he:22:8 `(`
+equality.he:22:9 string literal
+equality.he:22:11 identifier "named"
+equality.he:22:16 `(`
+equality.he:22:17 string literal "a"
+equality.he:22:20 `)`
+equality.he:22:22 `==`
+equality.he:22:25 identifier "named"
+equality.he:22:30 `(`
+equality.he:22:31 string literal "a"
+equality.he:22:35 `+`
+equality.he:22:37 string literal ""
+equality.he:22:39 `)`
+equality.he:22:40 `}` in a string " "
+equality.he:22:43 identifier "named"
+equality.he:22:48 `(`
+equality.he:22:49 string literal "a"
+equality.he:22:52 `)`
+equality.he:22:54 `==`
+equality.he:22:57 identifier "named"
+equality.he:22:62 `(`
+equality.he:22:63 string literal "b"
+equality.he:22:66 `)`
+equality.he:22:67 `}` in a string " "
+equality.he:22:70 identifier "named"
+equality.he:22:75 `(`
+equality.he:22:76 string literal "a"
+equality.he:22:79 `)`
+equality.he:22:81 `==`
+equality.he:22:84 identifier "other"
+equality.he:22:89 `}` in a string
+equality.he:22:91 `)`
+equality.he:24:1 `let` newline
+equality.he:24:5 identifier "circle"
+equality.he:24:12 `=`
+equality.he:24:14 identifier "Shape"
+equality.he:24:19 `.`
+equality.he:24:20 identifier "Circle"
+equality.he:24:26 `(`
+equality.he:24:27 identifier "p"
+equality.he:24:28 `,`
+equality.he:24:30 int literal "3"
+equality.he:24:31 `)`
+equality.he:25:1 `print` newline
+equality.he:25:6 `(`
+equality.he:25:7 string literal
+equality.he:25:9 identifier "circle"
+equality.he:25:16 `==`
+equality.he:25:19 identifier "Shape"
+equality.he:25:24 `.`
+equality.he:25:25 identifier "Circle"
+equality.he:25:31 `(`
+equality.he:25:32 identifier "p"
+equality.he:25:33 `,`
+equality.he:25:35 int literal "3"
+equality.he:25:36 `)`
+equality.he:25:37 `}` in a string " "
+equality.he:25:40 identifier "circle"
+equality.he:25:47 `==`
+equality.he:25:50 identifier "Shape"
+equality.he:25:55 `.`
+equality.he:25:56 identifier "Circle"
+equality.he:25:62 `(`
+equality.he:25:63 identifier "p"
+equality.he:25:64 `,`
+equality.he:25:66 int literal "4"
+equality.he:25:67 `)`
+equality.he:25:68 `}` in a string " "
+equality.he:25:71 `)`
+equality.he:26:1 `println` newline
+equality.he:26:8 `(`
+equality.he:26:9 string literal
+equality.he:26:11 identifier "circle"
+equality.he:26:18 `==`
+equality.he:26:21 identifier "Shape"
+equality.he:26:26 `.`
+equality.he:26:27 identifier "Empty"
+equality.he:26:32 `}` in a string " "
+equality.he:26:35 identifier "Shape"
+equality.he:26:40 `.`
+equality.he:26:41 identifier "Empty"
+equality.he:26:47 `==`
+equality.he:26:50 identifier "Shape"
+equality.he:26:55 `.`
+equality.he:26:56 identifier "Empty"
+equality.he:26:61 `}` in a string
+equality.he:26:63 `)`
+equality.he:27:1 `println` newline
+equality.he:27:8 `(`
+equality.he:27:9 string literal
+equality.he:27:11 identifier "Shape"
+equality.he:27:16 `.`
+equality.he:27:17 identifier "Label"
+equality.he:27:22 `(`
+equality.he:27:23 string literal "a"
+equality.he:27:26 `)`
+equality.he:27:28 `==`
+equality.he:27:31 identifier "Shape"
+equality.he:27:36 `.`
+equality.he:27:37 identifier "Label"
+equality.he:27:42 `(`
+equality.he:27:43 string literal "b"
+equality.he:27:46 `)`
+equality.he:27:47 `}` in a string " "
+equality.he:27:50 identifier "Shape"
+equality.he:27:55 `.`
+equality.he:27:56 identifier "Label"
+equality.he:27:61 `(`
+equality.he:27:62 string literal "ab"
+equality.he:27:66 `)`
+equality.he:27:68 `==`
+equality.he:27:71 identifier "Shape"
+equality.he:27:76 `.`
+equality.he:27:77 identifier "Label"
+equality.he:27:82 `(`
+equality.he:27:83 string literal "a"
+equality.he:27:87 `+`
+equality.he:27:89 string literal "b"
+equality.he:27:92 `)`
+equality.he:27:93 `}` in a string
+equality.he:27:95 `)`
+equality.he:28:1 `let` newline
+equality.he:28:5 identifier "found"
+equality.he:28:11 `=`
+equality.he:28:13 `false`
+equality.he:29:1 `for` newline
+equality.he:29:5 `(`
+equality.he:29:6 identifier "shape"
+equality.he:29:12 identifier "in"
+equality.he:29:15 `[`
+equality.he:29:16 identifier "Shape"
+equality.he:29:21 `.`
+equality.he:29:22 identifier "Empty"
+equality.he:29:27 `,`
+equality.he:29:29 identifier "circle"
+equality.he:29:35 `]`
+equality.he:29:36 `)`
+equality.he:29:38 `{`
+equality.he:29:40 identifier "found"
+equality.he:29:46 `=`
+equality.he:29:48 identifier "found"
+equality.he:29:54 `||`
+equality.he:29:57 identifier "shape"
+equality.he:29:63 `==`
+equality.he:29:66 identifier "circle"
+equality.he:29:73 `}`
+equality.he:30:1 `println` newline
+equality.he:30:8 `(`
+equality.he:30:9 identifier "found"
+equality.he:30:14 `)`
+equality.he:33:1 `let` newline
+equality.he:33:5 identifier "a"
+equality.he:33:7 `=`
+equality.he:33:9 `new`
+equality.he:33:13 identifier "p"
+equality.he:34:1 `println` newline
+equality.he:34:8 `(`
+equality.he:34:9 string literal
+equality.he:34:11 identifier "a"
+equality.he:34:13 `==`
+equality.he:34:16 identifier "a"
+equality.he:34:17 `}` in a string " "
+equality.he:34:20 identifier "a"
+equality.he:34:22 `==`
+equality.he:34:25 `new`
+equality.he:34:29 identifier "p"
+equality.he:34:30 `}` in a string
+equality.he:34:32 `)`
+equality.he:35:1 end of file newline
+=== tree
+equality.he:8:8 struct Point
+  equality.he:8:16 field x: int
+  equality.he:8:24 field y: int
+equality.he:9:8 struct Named
+  equality.he:9:16 field name: string
+  equality.he:9:30 field at: Point
+  equality.he:9:41 field c: byte
+  equality.he:9:50 field ok: bool
+equality.he:10:6 enum Shape
+  equality.he:11:5 variant Circle
+    equality.he:11:12 field center: Point
+    equality.he:11:27 field radius: int
+  equality.he:12:5 variant Label
+    equality.he:12:11 field text: string
+  equality.he:13:5 variant Empty
+equality.he:19:4 fn named
+  equality.he:19:10 param name: string
+  equality.he:19:4 returns Named
+  equality.he:19:35 struct Named
+    equality.he:19:43 set name
+      equality.he:19:49 name name
+    equality.he:19:55 set at
+      equality.he:19:59 struct Point
+        equality.he:19:67 set x
+          equality.he:19:70 int 1
+        equality.he:19:73 set y
+          equality.he:19:76 int 1
+    equality.he:19:81 set c
+      equality.he:19:84 byte 99
+    equality.he:19:89 set ok
+      equality.he:19:93 bool true
+equality.he:16:5 let p: auto
+  equality.he:16:9 struct Point
+    equality.he:16:17 set x
+      equality.he:16:20 int 1
+    equality.he:16:23 set y
+      equality.he:16:26 int 2
+equality.he:17:1 expression
+  equality.he:17:1 builtin `println`
+    equality.he:17:9 text
+      equality.he:17:11 binary `==` at equality.he:17:13
+        equality.he:17:11 name p
+        equality.he:17:16 struct Point
+          equality.he:17:24 set x
+            equality.he:17:27 int 1
+          equality.he:17:30 set y
+            equality.he:17:33 int 2
+      equality.he:17:36 string " "
+      equality.he:17:39 binary `==` at equality.he:17:41
+        equality.he:17:39 name p
+        equality.he:17:44 struct Point
+          equality.he:17:52 set x
+            equality.he:17:55 int 1
+          equality.he:17:58 set y
+            equality.he:17:61 int 3
+      equality.he:17:64 string " "
+      equality.he:17:67 binary `!=` at equality.he:17:69
+        equality.he:17:67 name p
+        equality.he:17:72 struct Point
+          equality.he:17:80 set x
+            equality.he:17:83 int 2
+          equality.he:17:86 set y
+            equality.he:17:89 int 2
+equality.he:20:5 let other: auto
+  equality.he:20:13 call
+    equality.he:20:13 name named
+    equality.he:20:19 string "a"
+equality.he:21:1 assign
+  equality.he:21:1 field y
+    equality.he:21:1 field at
+      equality.he:21:1 name other
+  equality.he:21:14 int 2
+equality.he:22:1 expression
+  equality.he:22:1 builtin `println`
+    equality.he:22:9 text
+      equality.he:22:11 binary `==` at equality.he:22:22
+        equality.he:22:11 call
+          equality.he:22:11 name named
+          equality.he:22:17 string "a"
+        equality.he:22:25 call
+          equality.he:22:25 name named
+          equality.he:22:31 binary `+` at equality.he:22:35
+            equality.he:22:31 string "a"
+            equality.he:22:37 string ""
+      equality.he:22:40 string " "
+      equality.he:22:43 binary `==` at equality.he:22:54
+        equality.he:22:43 call
+          equality.he:22:43 name named
+          equality.he:22:49 string "a"
+        equality.he:22:57 call
+          equality.he:22:57 name named
+          equality.he:22:63 string "b"
+      equality.he:22:67 string " "
+      equality.he:22:70 binary `==` at equality.he:22:81
+        equality.he:22:70 call
+          equality.he:22:70 name named
+          equality.he:22:76 string "a"
+        equality.he:22:84 name other
+equality.he:24:5 let circle: auto
+  equality.he:24:14 call
+    equality.he:24:14 field Circle
+      equality.he:24:14 name Shape
+    equality.he:24:27 name p
+    equality.he:24:30 int 3
+equality.he:25:1 expression
+  equality.he:25:1 builtin `print`
+    equality.he:25:7 text
+      equality.he:25:9 binary `==` at equality.he:25:16
+        equality.he:25:9 name circle
+        equality.he:25:19 call
+          equality.he:25:19 field Circle
+            equality.he:25:19 name Shape
+          equality.he:25:32 name p
+          equality.he:25:35 int 3
+      equality.he:25:37 string " "
+      equality.he:25:40 binary `==` at equality.he:25:47
+        equality.he:25:40 name circle
+        equality.he:25:50 call
+          equality.he:25:50 field Circle
+            equality.he:25:50 name Shape
+          equality.he:25:63 name p
+          equality.he:25:66 int 4
+      equality.he:25:68 string " "
+equality.he:26:1 expression
+  equality.he:26:1 builtin `println`
+    equality.he:26:9 text
+      equality.he:26:11 binary `==` at equality.he:26:18
+        equality.he:26:11 name circle
+        equality.he:26:21 field Empty
+          equality.he:26:21 name Shape
+      equality.he:26:32 string " "
+      equality.he:26:35 binary `==` at equality.he:26:47
+        equality.he:26:35 field Empty
+          equality.he:26:35 name Shape
+        equality.he:26:50 field Empty
+          equality.he:26:50 name Shape
+equality.he:27:1 expression
+  equality.he:27:1 builtin `println`
+    equality.he:27:9 text
+      equality.he:27:11 binary `==` at equality.he:27:28
+        equality.he:27:11 call
+          equality.he:27:11 field Label
+            equality.he:27:11 name Shape
+          equality.he:27:23 string "a"
+        equality.he:27:31 call
+          equality.he:27:31 field Label
+            equality.he:27:31 name Shape
+          equality.he:27:43 string "b"
+      equality.he:27:47 string " "
+      equality.he:27:50 binary `==` at equality.he:27:68
+        equality.he:27:50 call
+          equality.he:27:50 field Label
+            equality.he:27:50 name Shape
+          equality.he:27:62 string "ab"
+        equality.he:27:71 call
+          equality.he:27:71 field Label
+            equality.he:27:71 name Shape
+          equality.he:27:83 binary `+` at equality.he:27:87
+            equality.he:27:83 string "a"
+            equality.he:27:89 string "b"
+equality.he:28:5 let found: auto
+  equality.he:28:13 bool false
+equality.he:29:1 for shape
+  equality.he:29:15 list
+    equality.he:29:16 field Empty
+      equality.he:29:16 name Shape
+    equality.he:29:29 name circle
+equality.he:29:1 do
+  equality.he:29:40 assign
+    equality.he:29:40 name found
+    equality.he:29:48 binary `||` at equality.he:29:54
+      equality.he:29:48 name found
+      equality.he:29:57 binary `==` at equality.he:29:63
+        equality.he:29:57 name shape
+        equality.he:29:66 name circle
+equality.he:30:1 expression
+  equality.he:30:1 builtin `println`
+    equality.he:30:9 name found
+equality.he:33:5 let a: auto
+  equality.he:33:9 new
+    equality.he:33:13 name p
+equality.he:34:1 expression
+  equality.he:34:1 builtin `println`
+    equality.he:34:9 text
+      equality.he:34:11 binary `==` at equality.he:34:13
+        equality.he:34:11 name a
+        equality.he:34:16 name a
+      equality.he:34:17 string " "
+      equality.he:34:20 binary `==` at equality.he:34:22
+        equality.he:34:20 name a
+        equality.he:34:25 new
+          equality.he:34:29 name p
+=== types
+equality.he:8:8 struct Point
+  equality.he:8:16 field x: int
+  equality.he:8:24 field y: int
+equality.he:9:8 struct Named
+  equality.he:9:16 field name: string
+  equality.he:9:30 field at: Point
+  equality.he:9:41 field c: byte
+  equality.he:9:50 field ok: bool
+equality.he:10:6 enum Shape
+  equality.he:11:5 variant Circle
+    equality.he:11:12 field center: Point
+    equality.he:11:27 field radius: int
+  equality.he:12:5 variant Label
+    equality.he:12:11 field text: string
+  equality.he:13:5 variant Empty
+equality.he:19:4 fn named
+  equality.he:19:10 param name: string
+  equality.he:19:4 returns Named
+  equality.he:19:35 struct Named : Named
+    equality.he:19:43 set name (0)
+      equality.he:19:49 name name (variable) : string
+    equality.he:19:55 set at (1)
+      equality.he:19:59 struct Point : Point
+        equality.he:19:67 set x (0)
+          equality.he:19:70 int 1 : int
+        equality.he:19:73 set y (1)
+          equality.he:19:76 int 1 : int
+    equality.he:19:81 set c (2)
+      equality.he:19:84 byte 99 : byte
+    equality.he:19:89 set ok (3)
+      equality.he:19:93 bool true : bool
+equality.he:16:5 let p: auto
+  equality.he:16:9 struct Point : Point
+    equality.he:16:17 set x (0)
+      equality.he:16:20 int 1 : int
+    equality.he:16:23 set y (1)
+      equality.he:16:26 int 2 : int
+equality.he:17:1 expression
+  equality.he:17:1 builtin `println` : void
+    equality.he:17:9 text : string
+      equality.he:17:11 binary `==` at equality.he:17:13 : bool
+        equality.he:17:11 name p (variable) : Point
+        equality.he:17:16 struct Point : Point
+          equality.he:17:24 set x (0)
+            equality.he:17:27 int 1 : int
+          equality.he:17:30 set y (1)
+            equality.he:17:33 int 2 : int
+      equality.he:17:36 string " " : string
+      equality.he:17:39 binary `==` at equality.he:17:41 : bool
+        equality.he:17:39 name p (variable) : Point
+        equality.he:17:44 struct Point : Point
+          equality.he:17:52 set x (0)
+            equality.he:17:55 int 1 : int
+          equality.he:17:58 set y (1)
+            equality.he:17:61 int 3 : int
+      equality.he:17:64 string " " : string
+      equality.he:17:67 binary `!=` at equality.he:17:69 : bool
+        equality.he:17:67 name p (variable) : Point
+        equality.he:17:72 struct Point : Point
+          equality.he:17:80 set x (0)
+            equality.he:17:83 int 2 : int
+          equality.he:17:86 set y (1)
+            equality.he:17:89 int 2 : int
+equality.he:20:5 let other: auto
+  equality.he:20:13 call (function) : Named
+    equality.he:20:13 name named (function) : func(string) -> Named
+    equality.he:20:19 string "a" : string
+equality.he:21:1 assign
+  equality.he:21:1 field y (field 1) : int
+    equality.he:21:1 field at (field 1) : Point
+      equality.he:21:1 name other (variable) : Named
+  equality.he:21:14 int 2 : int
+equality.he:22:1 expression
+  equality.he:22:1 builtin `println` : void
+    equality.he:22:9 text : string
+      equality.he:22:11 binary `==` at equality.he:22:22 : bool
+        equality.he:22:11 call (function) : Named
+          equality.he:22:11 name named (function) : func(string) -> Named
+          equality.he:22:17 string "a" : string
+        equality.he:22:25 call (function) : Named
+          equality.he:22:25 name named (function) : func(string) -> Named
+          equality.he:22:31 binary `+` at equality.he:22:35 : string
+            equality.he:22:31 string "a" : string
+            equality.he:22:37 string "" : string
+      equality.he:22:40 string " " : string
+      equality.he:22:43 binary `==` at equality.he:22:54 : bool
+        equality.he:22:43 call (function) : Named
+          equality.he:22:43 name named (function) : func(string) -> Named
+          equality.he:22:49 string "a" : string
+        equality.he:22:57 call (function) : Named
+          equality.he:22:57 name named (function) : func(string) -> Named
+          equality.he:22:63 string "b" : string
+      equality.he:22:67 string " " : string
+      equality.he:22:70 binary `==` at equality.he:22:81 : bool
+        equality.he:22:70 call (function) : Named
+          equality.he:22:70 name named (function) : func(string) -> Named
+          equality.he:22:76 string "a" : string
+        equality.he:22:84 name other (variable) : Named
+equality.he:24:5 let circle: auto
+  equality.he:24:14 call (variant) : Shape
+    equality.he:24:14 field Circle (variant 0) : Shape
+      equality.he:24:14 name Shape (type) : none
+    equality.he:24:27 name p (variable) : Point
+    equality.he:24:30 int 3 : int
+equality.he:25:1 expression
+  equality.he:25:1 builtin `print` : void
+    equality.he:25:7 text : string
+      equality.he:25:9 binary `==` at equality.he:25:16 : bool
+        equality.he:25:9 name circle (variable) : Shape
+        equality.he:25:19 call (variant) : Shape
+          equality.he:25:19 field Circle (variant 0) : Shape
+            equality.he:25:19 name Shape (type) : none
+          equality.he:25:32 name p (variable) : Point
+          equality.he:25:35 int 3 : int
+      equality.he:25:37 string " " : string
+      equality.he:25:40 binary `==` at equality.he:25:47 : bool
+        equality.he:25:40 name circle (variable) : Shape
+        equality.he:25:50 call (variant) : Shape
+          equality.he:25:50 field Circle (variant 0) : Shape
+            equality.he:25:50 name Shape (type) : none
+          equality.he:25:63 name p (variable) : Point
+          equality.he:25:66 int 4 : int
+      equality.he:25:68 string " " : string
+equality.he:26:1 expression
+  equality.he:26:1 builtin `println` : void
+    equality.he:26:9 text : string
+      equality.he:26:11 binary `==` at equality.he:26:18 : bool
+        equality.he:26:11 name circle (variable) : Shape
+        equality.he:26:21 field Empty (variant 2) : Shape
+          equality.he:26:21 name Shape (type) : none
+      equality.he:26:32 string " " : string
+      equality.he:26:35 binary `==` at equality.he:26:47 : bool
+        equality.he:26:35 field Empty (variant 2) : Shape
+          equality.he:26:35 name Shape (type) : none
+        equality.he:26:50 field Empty (variant 2) : Shape
+          equality.he:26:50 name Shape (type) : none
+equality.he:27:1 expression
+  equality.he:27:1 builtin `println` : void
+    equality.he:27:9 text : string
+      equality.he:27:11 binary `==` at equality.he:27:28 : bool
+        equality.he:27:11 call (variant) : Shape
+          equality.he:27:11 field Label (variant 1) : Shape
+            equality.he:27:11 name Shape (type) : none
+          equality.he:27:23 string "a" : string
+        equality.he:27:31 call (variant) : Shape
+          equality.he:27:31 field Label (variant 1) : Shape
+            equality.he:27:31 name Shape (type) : none
+          equality.he:27:43 string "b" : string
+      equality.he:27:47 string " " : string
+      equality.he:27:50 binary `==` at equality.he:27:68 : bool
+        equality.he:27:50 call (variant) : Shape
+          equality.he:27:50 field Label (variant 1) : Shape
+            equality.he:27:50 name Shape (type) : none
+          equality.he:27:62 string "ab" : string
+        equality.he:27:71 call (variant) : Shape
+          equality.he:27:71 field Label (variant 1) : Shape
+            equality.he:27:71 name Shape (type) : none
+          equality.he:27:83 binary `+` at equality.he:27:87 : string
+            equality.he:27:83 string "a" : string
+            equality.he:27:89 string "b" : string
+equality.he:28:5 let found: auto
+  equality.he:28:13 bool false : bool
+equality.he:29:1 for shape
+  equality.he:29:15 list : list<Shape>
+    equality.he:29:16 field Empty (variant 2) : Shape
+      equality.he:29:16 name Shape (type) : none
+    equality.he:29:29 name circle (variable) : Shape
+equality.he:29:1 do
+  equality.he:29:40 assign
+    equality.he:29:40 name found (variable) : bool
+    equality.he:29:48 binary `||` at equality.he:29:54 : bool
+      equality.he:29:48 name found (variable) : bool
+      equality.he:29:57 binary `==` at equality.he:29:63 : bool
+        equality.he:29:57 name shape (variable) : Shape
+        equality.he:29:66 name circle (variable) : Shape
+equality.he:30:1 expression
+  equality.he:30:1 builtin `println` : void
+    equality.he:30:9 name found (variable) : bool
+equality.he:33:5 let a: auto
+  equality.he:33:9 new : *Point
+    equality.he:33:13 name p (variable) : Point
+equality.he:34:1 expression
+  equality.he:34:1 builtin `println` : void
+    equality.he:34:9 text : string
+      equality.he:34:11 binary `==` at equality.he:34:13 : bool
+        equality.he:34:11 name a (variable) : *Point
+        equality.he:34:16 name a (variable) : *Point
+      equality.he:34:17 string " " : string
+      equality.he:34:20 binary `==` at equality.he:34:22 : bool
+        equality.he:34:20 name a (variable) : *Point
+        equality.he:34:25 new : *Point
+          equality.he:34:29 name p (variable) : Point

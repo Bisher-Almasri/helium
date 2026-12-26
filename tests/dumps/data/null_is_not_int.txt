@@ -1,0 +1,15 @@
+=== tokens
+null_is_not_int.he:2:1 `let` newline
+null_is_not_int.he:2:5 identifier "p"
+null_is_not_int.he:2:6 `:`
+null_is_not_int.he:2:8 `int`
+null_is_not_int.he:2:12 `=`
+null_is_not_int.he:2:14 `null`
+null_is_not_int.he:3:1 end of file newline
+=== tree
+null_is_not_int.he:2:5 let p: int
+  null_is_not_int.he:2:14 null
+=== types
+null_is_not_int.he:2:14: error: expected int, found null
+  2 | let p: int = null
+    |              ^

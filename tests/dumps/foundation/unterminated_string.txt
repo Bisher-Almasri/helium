@@ -1,0 +1,12 @@
+=== tokens
+unterminated_string.he:2:7: error: unterminated string
+  2 | print("abc
+    |       ^
+=== tree
+unterminated_string.he:2:7: error: unterminated string
+  2 | print("abc
+    |       ^
+=== types
+unterminated_string.he:2:7: error: unterminated string
+  2 | print("abc
+    |       ^

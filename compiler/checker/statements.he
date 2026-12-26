@@ -1,20 +1,21 @@
 // Checks statements. These functions return whether execution can continue past the end of the statement.
 
+use <std.map>
 use <std.string>
 use "../errors.he"
 use "../tokens/token.he"
 use "../tree/tree.he"
 use "calls.he"
 use "checker.he"
+use "constants.he"
 use "expressions.he"
 use "names.he"
+use "operators.he"
 
 fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
     let falls_through = true
-    let i = 0
-    while (i < stmts.len) {
-        if (!check_stmt(c, stmts[i])) { falls_through = false }
-        i = i + 1
+    for (stmt in stmts) {
+        if (!check_stmt(c, stmt)) { falls_through = false }
     }
     -> falls_through
 }
@@ -32,9 +33,10 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             // Check the value first: in `let x = x + 1`, it refers to an outer `x`.
             let type = check_expr(c, node.value, node.type)
             if (node.type) {
-                expect_type(node.value, node.type)
+                expect_type(c, node.value, node.type)
+                type = node.type
             } elif (type.kind == TypeKind.Void) {
-                fail(node.value.loc, "this has no value to store")
+                type = fail(c, node.value.loc, "this has no value to store")
             }
             node.variable = declare(c, node.name, type)
             -> true
@@ -44,31 +46,45 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             check_expecting(c, value, target.type)
             -> true
         }
+        Update(op, target, value) {
+            check_target(c, target)
+            check_expr(c, value, target.type)
+            let shown = "`" + tok_text(op.kind) + "=`"
+            let result = operator_type(c, op, shown, target.type, value.type)
+            if (!same_type(result, target.type)) {
+                fail(c, op.loc, "the result of " + shown + " is " + show_type(result) + ", but this is " + show_type(target.type))
+            }
+            -> true
+        }
         Expression(expr) {
-            check_expr(c, expr, null)
+            if (is_unknown(check_expr(c, expr, null))) { -> true }
             match (expr.kind) {
                 Builtin(function, _) { -> function != Tok.Exit }
                 Call(_) { -> true }
-                else { fail(stmt.loc, "the value of this expression is not used") }
+                else { fail(c, stmt.loc, "the value of this expression is not used") }
             }
             -> true
         }
         Return(value) {
-            if (!c.function) { fail(stmt.loc, "`->` can only be used in a function") }
+            if (!c.function) {
+                fail(c, stmt.loc, "`->` can only be used in a function")
+                if (value) { check_expr(c, value, null) }
+                -> false
+            }
             if (value) {
                 check_return_value(c, value)
             } elif (c.function.ret.kind != TypeKind.Void) {
-                fail(stmt.loc, "expected a value of type " + show_type(c.function.ret) + " after `->`")
+                fail(c, stmt.loc, "expected a value of type " + show_type(c.function.ret) + " after `->`")
             }
             -> false
         }
         Break {
-            if (c.loop_has_break.len == 0) { fail(stmt.loc, "`break` can only be used in a loop") }
-            c.loop_has_break[c.loop_has_break.len - 1] = true
+            if (c.loop_has_break.len == 0) { fail(c, stmt.loc, "`break` can only be used in a loop") }
+            if (c.loop_has_break.len > 0) { c.loop_has_break[c.loop_has_break.len - 1] = true }
             -> false
         }
         Continue {
-            if (c.loop_has_break.len == 0) { fail(stmt.loc, "`continue` can only be used in a loop") }
+            if (c.loop_has_break.len == 0) { fail(c, stmt.loc, "`continue` can only be used in a loop") }
             -> false
         }
         Block(scope) { -> check_scope(c, scope) }
@@ -91,88 +107,182 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
                 else { -> true }
             }
         }
+        For(node) {
+            check_for(c, node)
+            -> true
+        }
         Match(node) { -> check_match(c, stmt.loc, node) }
     }
 }
 
+fn check_for(c: *Checker, node: *ForStmt) {
+    let type = new_type(TypeKind.Int)
+    if (node.end) {
+        check_expecting(c, node.items, type)
+        check_expecting(c, node.end, type)
+    } else {
+        let items = check_expr(c, node.items, null)
+        if (items.kind == TypeKind.List) {
+            type = items.elem
+        } elif (items.kind == TypeKind.String) {
+            type = new_type(TypeKind.Byte)
+        } elif (is_unknown(items)) {
+            type = items
+        } else {
+            let hint = ""
+            if (items.kind == TypeKind.Int) { hint = "; for a range, write `0..n`" }
+            type = fail(c, node.items.loc, "can't loop over " + show_type(items) + hint)
+        }
+    }
+
+    // The body shares a scope with the names.
+    push_scope(c)
+    if (node.index.value != "") { node.index_variable = declare_unless_ignored(c, node.index, new_type(TypeKind.Int)) }
+    node.variable = declare_unless_ignored(c, node.name, type)
+    c.loop_has_break.push(false)
+    check_stmts(c, node.scope.stmts)
+    c.loop_has_break.pop()
+    pop_scope(c)
+}
+
+// Returns null for the name `_`.
+fn declare_unless_ignored(c: *Checker, name: Token, type: *Type) -> *Variable {
+    if (name.value == "_") { -> null }
+    -> declare(c, name, type)
+}
+
 fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
     let type = check_expr(c, node.value, null)
-    if (type.kind == TypeKind.Pointer) { type = type.elem }
-    if (type.kind != TypeKind.Enum) { fail(node.value.loc, "can't match on " + show_type(type)) }
-    let decl = type.enum_decl
+    if (type.kind == TypeKind.Pointer) {
+        if (type.elem.kind == TypeKind.Enum) { type = type.elem }
+    }
+    if (type.kind == TypeKind.Enum) { -> check_variant_match(c, loc, node, type) }
 
+    if (is_number(type) || type.kind == TypeKind.String) { -> check_value_match(c, loc, node, type) }
+    if (!is_unknown(type)) { fail(c, node.value.loc, "can't match on " + show_type(type)) }
+
+    // Find the errors in the arms anyway.
+    let falls_through = true
+    for (arm in node.arms) {
+        check_arm(c, arm, [])
+    }
+    if (node.else_scope) { check_scope(c, node.else_scope) }
+    -> falls_through
+}
+
+// Checks the body of an arm. `types` are those of the variant's values, if they are known.
+fn check_arm(c: *Checker, arm: *MatchArm, types: list<*Type>) -> bool {
+    // The body shares a scope with the bindings.
+    push_scope(c)
+    for (i, binding in arm.bindings) {
+        let type = new_type(TypeKind.Unknown)
+        if (i < types.len) { type = types[i] }
+        arm.variables.push(declare_unless_ignored(c, binding, type))
+    }
+    let falls_through = check_stmts(c, arm.scope.stmts)
+    pop_scope(c)
+    -> falls_through
+}
+
+fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
+    let decl = type.enum_decl
     let falls_through = false
+    let is_known = true // whether every arm has a variant that exists
     let covered: list<bool> = []
     while (covered.len < decl.variants.len) { covered.push(false) }
 
-    let i = 0
-    while (i < node.arms.len) {
-        let arm = node.arms[i]
+    for (arm in node.arms) {
         let name = arm.name.value
-        arm.variant = find_variant(decl, arm.name)
-        if (covered[arm.variant.index]) { fail(arm.name.loc, "`" + name + "` is already handled above") }
-        covered[arm.variant.index] = true
-
-        let fields = arm.variant.fields
-        if (arm.bindings.len > 0 && arm.bindings.len != fields.len) {
-            fail(arm.name.loc, "`" + name + "` has " + show_count(fields.len, "value") + ", not " + string(arm.bindings.len))
+        let types: list<*Type> = []
+        if (arm.pattern) {
+            fail(c, arm.name.loc, "expected a variant of `" + decl.name.value + "`")
+            is_known = false
+        } else {
+            arm.variant = find_variant(decl, arm.name)
+            if (!arm.variant) {
+                fail_no_variant(c, decl, arm.name)
+                is_known = false
+            }
         }
-
-        // The body shares a scope with the bindings.
-        push_scope(c)
-        let k = 0
-        while (k < arm.bindings.len) {
-            let variable: *Variable = null
-            if (arm.bindings[k].value != "_") { variable = declare(c, arm.bindings[k], fields[k].type) }
-            arm.variables.push(variable)
-            k = k + 1
+        if (arm.variant) {
+            if (covered[arm.variant.index]) { fail(c, arm.name.loc, "`" + name + "` is already handled above") }
+            covered[arm.variant.index] = true
+            types = field_types(arm.variant.fields, bindings_of(type))
+            if (arm.bindings.len > 0 && arm.bindings.len != types.len) {
+                fail(c, arm.name.loc, "`" + name + "` has " + show_count(types.len, "value") + ", not " + string(arm.bindings.len))
+            }
         }
-        if (check_stmts(c, arm.scope.stmts)) { falls_through = true }
-        pop_scope(c)
-        i = i + 1
+        if (check_arm(c, arm, types)) { falls_through = true }
     }
 
     if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
 
     let missing: list<string> = []
-    i = 0
-    while (i < covered.len) {
-        if (!covered[i]) { missing.push("`" + decl.variants[i].name.value + "`") }
-        i = i + 1
+    for (i, is_covered in covered) {
+        if (!is_covered) { missing.push("`" + decl.variants[i].name.value + "`") }
     }
-    if (missing.len > 0) { fail(loc, "this match doesn't handle " + join(missing, ", ")) }
+    if (missing.len > 0 && is_known) { fail(c, loc, "this match doesn't handle " + join(missing, ", ")) }
     -> falls_through
+}
+
+// A match on a number or string
+fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
+    let falls_through = false
+    let seen = string_set()
+    for (arm in node.arms) {
+        // The parser reads any name as a variant, but here it can only be a constant.
+        if (!arm.pattern) { arm.pattern = new_name(arm.name) }
+        if (arm.bindings.len > 0) { fail(c, arm.name.loc, "expected a value, since this is a match on " + show_type(type)) }
+
+        let found = check_expr(c, arm.pattern, type)
+        if (!is_number(type) || !is_number(found)) { expect_type(c, arm.pattern, type) }
+        if (!is_unknown(found)) {
+            arm.pattern = evaluate(c, arm.pattern)
+            if (arm.pattern) {
+                let value = show_constant(arm.pattern)
+                if (!seen.add(value)) { fail(c, arm.name.loc, value + " is already handled above") }
+            }
+        }
+        if (check_arm(c, arm, [])) { falls_through = true }
+    }
+
+    if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
+    fail(c, loc, "a match on " + show_type(type) + " needs an `else`")
+    -> true
 }
 
 // The left side of an assignment
 fn check_target(c: *Checker, target: *Expr) {
     match (target.kind) {
         Name(node) {
-            if (!find_variable(c, node.name) && find_function(c, node.name)) {
-                fail(target.loc, "can't assign to the function `" + node.name + "`")
+            let what = ""
+            if (find_const(c, node.name)) { what = "constant" } elif (find_function(c, node.name)) { what = "function" }
+            if (!find_variable(c, node.name) && what != "") {
+                target.type = fail(c, target.loc, "can't assign to the " + what + " `" + node.name + "`")
+                ->
             }
         }
         else {}
     }
 
-    check_expr(c, target, null)
+    if (is_unknown(check_expr(c, target, null))) { -> }
     match (target.kind) {
         Index(base, _) {
             if (base.type.kind == TypeKind.String) {
-                fail(target.loc, "strings can't be changed; build a new one, or use a list<byte>")
+                fail(c, target.loc, "strings can't be changed; build a new one, or use a list<byte>")
             }
         }
         else {}
     }
-    if (!is_addressable(target)) { fail(target.loc, "can't assign to this") }
+    if (!is_addressable(target)) { fail(c, target.loc, "can't assign to this") }
 }
 
 fn check_return_value(c: *Checker, expr: *Expr) {
     let function = c.function
     let type = check_expr(c, expr, function.ret)
-    if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void) {
+    if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void && !is_unknown(type)) {
         let name = show_type(type)
-        fail(expr.loc, "`" + function.name.value + "` has no return type, but this is " + name + "; add `-> " + name + "` to its signature")
+        fail(c, expr.loc, "`" + function.name.value + "` has no return type, but this is " + name + "; add `-> " + name + "` to its signature")
     }
-    expect_type(expr, function.ret)
+    expect_type(c, expr, function.ret)
 }

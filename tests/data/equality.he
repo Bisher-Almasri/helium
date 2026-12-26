@@ -1,0 +1,34 @@
+//! out: true false true
+//! out: true false false
+//! out: true false false true
+//! out: false true
+//! out: true
+//! out: true false
+
+struct Point { x: int, y: int }
+struct Named { name: string, at: Point, c: byte, ok: bool }
+enum Shape {
+    Circle(center: Point, radius: int)
+    Label(text: string)
+    Empty
+}
+
+let p = Point { x: 1, y: 2 }
+println("{p == Point { x: 1, y: 2 }} {p == Point { x: 1, y: 3 }} {p != Point { x: 2, y: 2 }}")
+
+fn named(name: string) -> Named = Named { name: name, at: Point { x: 1, y: 1 }, c: 'c', ok: true }
+let other = named("a")
+other.at.y = 2
+println("{named("a") == named("a" + "")} {named("a") == named("b")} {named("a") == other}")
+
+let circle = Shape.Circle(p, 3)
+print("{circle == Shape.Circle(p, 3)} {circle == Shape.Circle(p, 4)} ")
+println("{circle == Shape.Empty} {Shape.Empty == Shape.Empty}")
+println("{Shape.Label("a") == Shape.Label("b")} {Shape.Label("ab") == Shape.Label("a" + "b")}")
+let found = false
+for (shape in [Shape.Empty, circle]) { found = found || shape == circle }
+println(found)
+
+// Pointers are equal if they point to the same thing.
+let a = new p
+println("{a == a} {a == new p}")

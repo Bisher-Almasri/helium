@@ -1,0 +1,167 @@
+=== tokens
+bytes.he:10:1 `let` newline
+bytes.he:10:5 identifier "c"
+bytes.he:10:7 `=`
+bytes.he:10:9 character literal "a"
+bytes.he:11:1 `println` newline
+bytes.he:11:8 `(`
+bytes.he:11:9 identifier "c"
+bytes.he:11:10 `)`
+bytes.he:12:1 `println` newline
+bytes.he:12:8 `(`
+bytes.he:12:9 `int`
+bytes.he:12:12 `(`
+bytes.he:12:13 identifier "c"
+bytes.he:12:14 `)`
+bytes.he:12:15 `)`
+bytes.he:13:1 `println` newline
+bytes.he:13:8 `(`
+bytes.he:13:9 character literal "7"
+bytes.he:13:13 `-`
+bytes.he:13:15 character literal "0"
+bytes.he:13:18 `)`
+bytes.he:14:1 `println` newline
+bytes.he:14:8 `(`
+bytes.he:14:9 character literal "a"
+bytes.he:14:13 `<`
+bytes.he:14:15 character literal "b"
+bytes.he:14:18 `)`
+bytes.he:15:1 `println` newline
+bytes.he:15:8 `(`
+bytes.he:15:9 `byte`
+bytes.he:15:13 `(`
+bytes.he:15:14 int literal "200"
+bytes.he:15:17 `)`
+bytes.he:15:19 `>`
+bytes.he:15:21 character literal "a"
+bytes.he:15:24 `)`
+bytes.he:16:1 `println` newline
+bytes.he:16:8 `(`
+bytes.he:16:9 `byte`
+bytes.he:16:13 `(`
+bytes.he:16:14 int literal "257"
+bytes.he:16:17 `)`
+bytes.he:16:19 `+`
+bytes.he:16:21 int literal "0"
+bytes.he:16:22 `)`
+bytes.he:17:1 `println` newline
+bytes.he:17:8 `(`
+bytes.he:17:9 `int`
+bytes.he:17:12 `(`
+bytes.he:17:13 `byte`
+bytes.he:17:17 `(`
+bytes.he:17:18 `-`
+bytes.he:17:19 int literal "1"
+bytes.he:17:20 `)`
+bytes.he:17:21 `)`
+bytes.he:17:22 `)`
+bytes.he:18:1 `println` newline
+bytes.he:18:8 `(`
+bytes.he:18:9 character literal "'"
+bytes.he:18:13 `)`
+bytes.he:19:1 `if` newline
+bytes.he:19:4 `(`
+bytes.he:19:5 `!`
+bytes.he:19:6 character literal "\00"
+bytes.he:19:10 `)`
+bytes.he:19:12 `{`
+bytes.he:19:14 `println`
+bytes.he:19:21 `(`
+bytes.he:19:22 string literal "zero"
+bytes.he:19:28 `)`
+bytes.he:19:30 `}`
+bytes.he:20:1 end of file newline
+=== tree
+bytes.he:10:5 let c: auto
+  bytes.he:10:9 byte 97
+bytes.he:11:1 expression
+  bytes.he:11:1 builtin `println`
+    bytes.he:11:9 name c
+bytes.he:12:1 expression
+  bytes.he:12:1 builtin `println`
+    bytes.he:12:9 cast int
+      bytes.he:12:13 name c
+bytes.he:13:1 expression
+  bytes.he:13:1 builtin `println`
+    bytes.he:13:9 binary `-` at bytes.he:13:13
+      bytes.he:13:9 byte 55
+      bytes.he:13:15 byte 48
+bytes.he:14:1 expression
+  bytes.he:14:1 builtin `println`
+    bytes.he:14:9 binary `<` at bytes.he:14:13
+      bytes.he:14:9 byte 97
+      bytes.he:14:15 byte 98
+bytes.he:15:1 expression
+  bytes.he:15:1 builtin `println`
+    bytes.he:15:9 binary `>` at bytes.he:15:19
+      bytes.he:15:9 cast byte
+        bytes.he:15:14 int 200
+      bytes.he:15:21 byte 97
+bytes.he:16:1 expression
+  bytes.he:16:1 builtin `println`
+    bytes.he:16:9 binary `+` at bytes.he:16:19
+      bytes.he:16:9 cast byte
+        bytes.he:16:14 int 257
+      bytes.he:16:21 int 0
+bytes.he:17:1 expression
+  bytes.he:17:1 builtin `println`
+    bytes.he:17:9 cast int
+      bytes.he:17:13 cast byte
+        bytes.he:17:18 int -1
+bytes.he:18:1 expression
+  bytes.he:18:1 builtin `println`
+    bytes.he:18:9 byte 39
+bytes.he:19:1 if
+  bytes.he:19:5 unary `!`
+    bytes.he:19:6 byte 0
+bytes.he:19:1 then
+  bytes.he:19:14 expression
+    bytes.he:19:14 builtin `println`
+      bytes.he:19:22 string "zero"
+=== types
+bytes.he:10:5 let c: auto
+  bytes.he:10:9 byte 97 : byte
+bytes.he:11:1 expression
+  bytes.he:11:1 builtin `println` : void
+    bytes.he:11:9 name c (variable) : byte
+bytes.he:12:1 expression
+  bytes.he:12:1 builtin `println` : void
+    bytes.he:12:9 cast int : int
+      bytes.he:12:13 name c (variable) : byte
+bytes.he:13:1 expression
+  bytes.he:13:1 builtin `println` : void
+    bytes.he:13:9 binary `-` at bytes.he:13:13 : int
+      bytes.he:13:9 byte 55 : byte
+      bytes.he:13:15 byte 48 : byte
+bytes.he:14:1 expression
+  bytes.he:14:1 builtin `println` : void
+    bytes.he:14:9 binary `<` at bytes.he:14:13 : bool
+      bytes.he:14:9 byte 97 : byte
+      bytes.he:14:15 byte 98 : byte
+bytes.he:15:1 expression
+  bytes.he:15:1 builtin `println` : void
+    bytes.he:15:9 binary `>` at bytes.he:15:19 : bool
+      bytes.he:15:9 cast byte : byte
+        bytes.he:15:14 int 200 : int
+      bytes.he:15:21 byte 97 : byte
+bytes.he:16:1 expression
+  bytes.he:16:1 builtin `println` : void
+    bytes.he:16:9 binary `+` at bytes.he:16:19 : int
+      bytes.he:16:9 cast byte : byte
+        bytes.he:16:14 int 257 : int
+      bytes.he:16:21 int 0 : int
+bytes.he:17:1 expression
+  bytes.he:17:1 builtin `println` : void
+    bytes.he:17:9 cast int : int
+      bytes.he:17:13 cast byte : byte
+        bytes.he:17:18 int -1 : int
+bytes.he:18:1 expression
+  bytes.he:18:1 builtin `println` : void
+    bytes.he:18:9 byte 39 : byte
+bytes.he:19:1 if
+  bytes.he:19:5 unary `!` : bool
+    bytes.he:19:6 byte 0 : byte
+bytes.he:19:1 then
+  bytes.he:19:14 expression
+    bytes.he:19:14 builtin `println` : void
+      bytes.he:19:22 string "zero" : string

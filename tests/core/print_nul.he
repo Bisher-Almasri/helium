@@ -1,0 +1,5 @@
+//! out: 4
+// A NUL is a character like any other.
+let text = "a\0b\0"
+println(text.len)
+print("")

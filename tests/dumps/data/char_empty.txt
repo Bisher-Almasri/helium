@@ -1,0 +1,12 @@
+=== tokens
+char_empty.he:2:9: error: expected a character after `'`
+  2 | let c = ''
+    |         ^
+=== tree
+char_empty.he:2:9: error: expected a character after `'`
+  2 | let c = ''
+    |         ^
+=== types
+char_empty.he:2:9: error: expected a character after `'`
+  2 | let c = ''
+    |         ^

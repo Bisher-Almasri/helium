@@ -1,0 +1,20 @@
+=== tokens
+const_misplaced.he:2:1 `fn` newline
+const_misplaced.he:2:4 identifier "f"
+const_misplaced.he:2:5 `(`
+const_misplaced.he:2:6 `)`
+const_misplaced.he:2:8 `{`
+const_misplaced.he:3:5 `const` newline
+const_misplaced.he:3:11 identifier "A"
+const_misplaced.he:3:13 `=`
+const_misplaced.he:3:15 int literal "1"
+const_misplaced.he:4:1 `}` newline
+const_misplaced.he:5:1 end of file newline
+=== tree
+const_misplaced.he:3:5: error: constants can only be declared at the top level; use `let` here
+  3 |     const A = 1
+    |     ^
+=== types
+const_misplaced.he:3:5: error: constants can only be declared at the top level; use `let` here
+  3 |     const A = 1
+    |     ^

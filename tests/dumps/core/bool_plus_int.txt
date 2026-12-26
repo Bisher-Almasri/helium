@@ -1,0 +1,18 @@
+=== tokens
+bool_plus_int.he:2:1 `println` newline
+bool_plus_int.he:2:8 `(`
+bool_plus_int.he:2:9 `true`
+bool_plus_int.he:2:14 `+`
+bool_plus_int.he:2:16 int literal "1"
+bool_plus_int.he:2:17 `)`
+bool_plus_int.he:3:1 end of file newline
+=== tree
+bool_plus_int.he:2:1 expression
+  bool_plus_int.he:2:1 builtin `println`
+    bool_plus_int.he:2:9 binary `+` at bool_plus_int.he:2:14
+      bool_plus_int.he:2:9 bool true
+      bool_plus_int.he:2:16 int 1
+=== types
+bool_plus_int.he:2:14: error: `+` doesn't work on bool and int
+  2 | println(true + 1)
+    |              ^

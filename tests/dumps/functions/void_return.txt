@@ -1,0 +1,72 @@
+=== tokens
+void_return.he:2:1 `fn` newline
+void_return.he:2:4 identifier "f"
+void_return.he:2:5 `(`
+void_return.he:2:6 identifier "x"
+void_return.he:2:7 `:`
+void_return.he:2:9 `int`
+void_return.he:2:12 `)`
+void_return.he:2:14 `{`
+void_return.he:3:5 `if` newline
+void_return.he:3:8 `(`
+void_return.he:3:9 identifier "x"
+void_return.he:3:11 `<`
+void_return.he:3:13 int literal "10"
+void_return.he:3:15 `)`
+void_return.he:3:17 `{`
+void_return.he:4:9 `println` newline
+void_return.he:4:16 `(`
+void_return.he:4:17 string literal "small"
+void_return.he:4:24 `)`
+void_return.he:5:9 `->` newline
+void_return.he:6:5 `}` newline
+void_return.he:7:5 `println` newline
+void_return.he:7:12 `(`
+void_return.he:7:13 string literal "big"
+void_return.he:7:18 `)`
+void_return.he:8:1 `}` newline
+void_return.he:9:1 identifier "f" newline
+void_return.he:9:2 `(`
+void_return.he:9:3 int literal "1"
+void_return.he:9:4 `)`
+void_return.he:10:1 end of file newline
+=== tree
+void_return.he:2:4 fn f
+  void_return.he:2:6 param x: int
+  void_return.he:2:4 returns void
+  void_return.he:3:5 if
+    void_return.he:3:9 binary `<` at void_return.he:3:11
+      void_return.he:3:9 name x
+      void_return.he:3:13 int 10
+  void_return.he:3:5 then
+    void_return.he:4:9 expression
+      void_return.he:4:9 builtin `println`
+        void_return.he:4:17 string "small"
+    void_return.he:5:9 return
+  void_return.he:7:5 expression
+    void_return.he:7:5 builtin `println`
+      void_return.he:7:13 string "big"
+void_return.he:9:1 expression
+  void_return.he:9:1 call
+    void_return.he:9:1 name f
+    void_return.he:9:3 int 1
+=== types
+void_return.he:2:4 fn f
+  void_return.he:2:6 param x: int
+  void_return.he:2:4 returns void
+  void_return.he:3:5 if
+    void_return.he:3:9 binary `<` at void_return.he:3:11 : bool
+      void_return.he:3:9 name x (variable) : int
+      void_return.he:3:13 int 10 : int
+  void_return.he:3:5 then
+    void_return.he:4:9 expression
+      void_return.he:4:9 builtin `println` : void
+        void_return.he:4:17 string "small" : string
+    void_return.he:5:9 return
+  void_return.he:7:5 expression
+    void_return.he:7:5 builtin `println` : void
+      void_return.he:7:13 string "big" : string
+void_return.he:9:1 expression
+  void_return.he:9:1 call (function) : void
+    void_return.he:9:1 name f (function) : func(int) -> void
+    void_return.he:9:3 int 1 : int

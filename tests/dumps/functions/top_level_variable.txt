@@ -1,0 +1,24 @@
+=== tokens
+top_level_variable.he:2:1 `let` newline
+top_level_variable.he:2:5 identifier "x"
+top_level_variable.he:2:7 `=`
+top_level_variable.he:2:9 int literal "1"
+top_level_variable.he:3:1 `fn` newline
+top_level_variable.he:3:4 identifier "f"
+top_level_variable.he:3:5 `(`
+top_level_variable.he:3:6 `)`
+top_level_variable.he:3:8 `->`
+top_level_variable.he:3:11 `int`
+top_level_variable.he:3:15 `=`
+top_level_variable.he:3:17 identifier "x"
+top_level_variable.he:4:1 end of file newline
+=== tree
+top_level_variable.he:3:4 fn f
+  top_level_variable.he:3:4 returns int
+  top_level_variable.he:3:17 name x
+top_level_variable.he:2:5 let x: auto
+  top_level_variable.he:2:9 int 1
+=== types
+top_level_variable.he:3:17: error: `x` is a top-level variable, which functions can't use; pass it as a parameter
+  3 | fn f() -> int = x
+    |                 ^

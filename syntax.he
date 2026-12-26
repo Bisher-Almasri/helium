@@ -30,5 +30,4 @@ let z = compare(x, y)
 
 let message: auto = "Done"
 
-// Not supported yet: println("z = {z}, message = {message}")
-println("z = " + string(z) + ", message = " + message)
+println("z = {z}, message = {message}")

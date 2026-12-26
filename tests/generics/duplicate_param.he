@@ -1,0 +1,2 @@
+//! error: 2:12: `T` is already declared
+fn pair<T, T>(x: T) {}

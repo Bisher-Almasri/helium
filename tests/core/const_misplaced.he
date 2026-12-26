@@ -1,0 +1,4 @@
+//! error: 3:5: constants can only be declared at the top level; use `let` here
+fn f() {
+    const A = 1
+}

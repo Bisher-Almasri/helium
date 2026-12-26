@@ -1,0 +1,60 @@
+=== tokens
+newline_continues.he:3:1 `let` newline
+newline_continues.he:3:5 identifier "x"
+newline_continues.he:3:7 `=`
+newline_continues.he:3:9 int literal "1"
+newline_continues.he:3:11 `+`
+newline_continues.he:4:5 int literal "2" newline
+newline_continues.he:4:7 `+`
+newline_continues.he:5:5 int literal "3" newline
+newline_continues.he:6:1 `println` newline
+newline_continues.he:6:8 `(`
+newline_continues.he:6:9 identifier "x"
+newline_continues.he:6:10 `)`
+newline_continues.he:7:1 `let` newline
+newline_continues.he:7:5 identifier "y"
+newline_continues.he:7:7 `=`
+newline_continues.he:7:9 `(`
+newline_continues.he:7:10 int literal "1"
+newline_continues.he:8:5 `+` newline
+newline_continues.he:8:7 int literal "2"
+newline_continues.he:8:8 `)`
+newline_continues.he:9:1 `println` newline
+newline_continues.he:9:8 `(`
+newline_continues.he:9:9 identifier "y"
+newline_continues.he:9:10 `)`
+newline_continues.he:10:1 end of file newline
+=== tree
+newline_continues.he:3:5 let x: auto
+  newline_continues.he:3:9 binary `+` at newline_continues.he:4:7
+    newline_continues.he:3:9 binary `+` at newline_continues.he:3:11
+      newline_continues.he:3:9 int 1
+      newline_continues.he:4:5 int 2
+    newline_continues.he:5:5 int 3
+newline_continues.he:6:1 expression
+  newline_continues.he:6:1 builtin `println`
+    newline_continues.he:6:9 name x
+newline_continues.he:7:5 let y: auto
+  newline_continues.he:7:10 binary `+` at newline_continues.he:8:5
+    newline_continues.he:7:10 int 1
+    newline_continues.he:8:7 int 2
+newline_continues.he:9:1 expression
+  newline_continues.he:9:1 builtin `println`
+    newline_continues.he:9:9 name y
+=== types
+newline_continues.he:3:5 let x: auto
+  newline_continues.he:3:9 binary `+` at newline_continues.he:4:7 : int
+    newline_continues.he:3:9 binary `+` at newline_continues.he:3:11 : int
+      newline_continues.he:3:9 int 1 : int
+      newline_continues.he:4:5 int 2 : int
+    newline_continues.he:5:5 int 3 : int
+newline_continues.he:6:1 expression
+  newline_continues.he:6:1 builtin `println` : void
+    newline_continues.he:6:9 name x (variable) : int
+newline_continues.he:7:5 let y: auto
+  newline_continues.he:7:10 binary `+` at newline_continues.he:8:5 : int
+    newline_continues.he:7:10 int 1 : int
+    newline_continues.he:8:7 int 2 : int
+newline_continues.he:9:1 expression
+  newline_continues.he:9:1 builtin `println` : void
+    newline_continues.he:9:9 name y (variable) : int

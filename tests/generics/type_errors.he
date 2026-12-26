@@ -1,0 +1,39 @@
+//! error: 21:9: `Pair` needs 2 types, as in `Pair<A, B>`
+//! error: 22:9: `Box` needs 1 type, as in `Box<T>`
+//! error: 23:9: `Point` isn't generic, so it can't have types in `<>`
+//! error: 24:15: there is no type named `Missing`
+//! error: 25:9: there is no type named `T`
+//! error: 27:22: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+//! error: 28:9: can't tell what `T` is in `None`; write out the type of the result, as in `let x: list<int> = ...`
+//! error: 29:19: expected Box<int>, found Box<string>
+//! error: 30:21: expected Maybe<int>, found Maybe<string>
+//! error: 31:22: expected Box<string>, found int
+//! error: 32:9: can't tell what `B` is in `Pair`; write out the type of the result, as in `let x: list<int> = ...`
+//! error: 33:37: Pair has no field `third`
+//! error: 34:19: expected Box<int>, found Pair<int, int>
+//! error: 35:26: `==` doesn't work on Box<int> and Box<string>
+//! error: 37:31: expected string, found int
+struct Pair<A, B> { first: A, second: B }
+struct Box<T> { value: T }
+struct Point { x: int }
+enum Maybe<T> { None, Some(value: T) }
+
+fn a(x: Pair<int>) {}
+fn b(x: Box) {}
+fn c(x: Point<int>) {}
+fn d(x: Maybe<Missing>) {}
+fn f(x: T) {}
+
+let g = Box { value: null }
+let h = Maybe.None
+let i: Box<int> = Box { value: "text" }
+let j: Maybe<int> = Maybe.Some("text")
+let k: Box<string> = Box { value: 1 }.value
+let l = Pair { first: 1 }
+let m = Pair { first: 1, second: 2, third: 3 }
+let n: Box<int> = Pair { first: 1, second: 2 }
+println(Box { value: 1 } == Box { value: "a" })
+match (Maybe.Some(1)) {
+    Some(x) { let y: string = x }
+    None {}
+}

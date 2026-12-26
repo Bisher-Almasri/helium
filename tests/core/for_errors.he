@@ -1,0 +1,19 @@
+//! error: 9:11: can't loop over int; for a range, write `0..n`
+//! error: 10:11: can't loop over bool
+//! error: 11:14: expected int, found string
+//! error: 13:27: `x` is not declared
+//! error: 14:1: `break` can only be used in a loop
+//! error: 17:4: not every path through `f` returns a value
+
+let n = 3
+for (i in n) { let y: string = i }
+for (i in true) {}
+for (i in 0.."a") {}
+
+for (x in [1]) {} println(x)
+break
+
+// The list may be empty.
+fn f(xs: list<int>) -> int {
+    for (x in xs) { -> x }
+}

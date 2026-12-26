@@ -11,12 +11,12 @@ fn bit_and(a: int, b: int) -> int {
         if (b == -1) { -> result + place * a }
         let a_bit = a % 2 != 0
         let b_bit = b % 2 != 0
-        if (a_bit && b_bit) { result = result + place }
-        if (a < 0 && a_bit) { a = a - 1 }
-        if (b < 0 && b_bit) { b = b - 1 }
-        a = a / 2
-        b = b / 2
-        place = place * 2
+        if (a_bit && b_bit) { result += place }
+        if (a < 0 && a_bit) { a -= 1 }
+        if (b < 0 && b_bit) { b -= 1 }
+        a /= 2
+        b /= 2
+        place *= 2
     }
 }
 
@@ -30,8 +30,8 @@ fn bit_not(a: int) -> int = -a - 1
 fn power_of_two(count: int) -> int {
     let result = 1
     while (count > 0) {
-        result = result * 2
-        count = count - 1
+        result *= 2
+        count -= 1
     }
     -> result
 }
@@ -68,11 +68,9 @@ fn clear_bit(a: int, index: int) -> int = bit_and(a, bit_not(shift_left(1, index
 // How many bits are 1.
 fn count_bits(a: int) -> int {
     let count = 0
-    let i = 0
-    while (i < 64) {
-        if (a % 2 != 0) { count = count + 1 }
+    for (i in 0..64) {
+        if (a % 2 != 0) { count += 1 }
         a = shift_right(a, 1)
-        i = i + 1
     }
     -> count
 }

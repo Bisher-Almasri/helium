@@ -1,0 +1,111 @@
+//! out: 1
+//! out: a
+//! out: 7
+//! out: a
+//! out: true
+//! out: <1><2><3>
+//! out: 125
+//! out: 3
+//! out: 2
+//! out: pushed
+//! out: 0
+//! out: 5
+//! out: 6
+//! out: text
+//! out: 8
+//! out: 2
+//! out: g
+//! out: 1
+
+// Generic functions work out what `T` is from their arguments, or from where the result goes.
+
+fn first<T>(xs: list<T>) -> T = xs[0]
+
+fn identity<T>(x: T) -> T { -> x }
+
+fn swap<T>(xs: list<T>, i: int, j: int) {
+    let old = xs[i]
+    xs[i] = xs[j]
+    xs[j] = old
+}
+
+fn map<T, U>(xs: list<T>, f: func(T) -> U) -> list<U> {
+    let result: list<U> = []
+    for (x in xs) { result.push(f(x)) }
+    -> result
+}
+
+fn repeat<T>(x: T, count: int) -> list<T> {
+    let result: list<T> = []
+    for (_ in 0..count) { result.push(x) }
+    -> result
+}
+
+fn sort<T>(xs: list<T>, is_less: func(T, T) -> bool) {
+    for (i in 1..xs.len) {
+        let k = i
+        while (k > 0 && is_less(xs[k], xs[k - 1])) {
+            swap(xs, k, k - 1)
+            k -= 1
+        }
+    }
+}
+
+fn nothing<T>() -> list<T> = []
+
+fn or_else<T>(x: *T, fallback: T) -> T {
+    if (x) { -> *x }
+    -> fallback
+}
+
+// A type parameter can have the name of another type.
+struct T { x: int }
+
+fn is_less(a: int, b: int) -> bool = a < b
+fn is_shorter(a: string, b: string) -> bool = a.len < b.len
+fn show(x: int) -> string = "<{x}>"
+fn length(text: string) -> int = text.len
+
+println(first([1, 2, 3]))
+println(first(["a", "b"]))
+println(first([T { x: 7 }]).x)
+println(identity('a'))
+println(identity(identity(true)))
+
+let numbers = [3, 1, 2]
+sort(numbers, is_less)
+for (text in map(numbers, show)) { print(text) }
+println("")
+let words = ["three", "a", "to"]
+sort(words, is_shorter)
+for (count in map(words, length)) { print(count) }
+println("")
+
+println(repeat("x", 3).len)
+println(repeat(repeat(1, 2), 3)[2].len)
+
+// Only the result says what T is.
+let empty: list<string> = nothing()
+empty.push("pushed")
+println(empty[0])
+
+fn texts() -> list<string> = nothing()
+println(texts().len)
+
+println(or_else(null, 5))
+println(or_else(new 6, 5))
+println(or_else(new "text", ""))
+
+// As values, where the type is known
+let f: func(int) -> int = identity
+println(f(8))
+println(map([1, 2], identity)[1])
+let g: func(list<string>) -> string = first
+println(g(["g"]))
+
+// Something generic can use itself with another type, as long as that ends.
+fn depth<T>(x: T, xs: list<T>) -> int {
+    if (xs.len == 0) { -> 0 }
+    -> 1 + depth(x, nothing())
+}
+println(depth(1, [1, 2]))

@@ -1,5 +1,5 @@
 // Lists the most common words in files, or in its input:
-//     hlc examples/top_words.he && ./top_words --count 5 README.MD
+//     build/helium examples/top_words.he && ./top_words --count 5 README.MD
 
 use <std.flags>
 use <std.format>
@@ -9,12 +9,10 @@ use <std.map>
 use <std.os>
 use <std.queue>
 
-fn count_words(text: string, counts: IntMap) {
+fn count_words(text: string, counts: Map<string, int>) {
     let words = split_words(to_lower(text))
-    let i = 0
-    while (i < words.len) {
-        int_map_add(counts, words[i], 1)
-        i = i + 1
+    for (word in words) {
+        counts.add(word, 1)
     }
 }
 
@@ -25,33 +23,29 @@ if (count < 0 || flags.missing.len > 0 || unknown_flags(flags, ["count"]).len > 
     exit(2)
 }
 
-let counts = int_map()
+let counts: Map<string, int> = string_map()
 if (flags.rest.len == 0) { count_words(read_input(), counts) }
-let i = 0
-while (i < flags.rest.len) {
-    match (read_file(flags.rest[i])) {
+for (path in flags.rest) {
+    match (read_file(path)) {
         Ok(text) { count_words(text, counts) }
         Failed {
-            eprintln("top_words: can't read " + flags.rest[i])
+            eprintln("top_words: can't read " + path)
             exit(1)
         }
     }
-    i = i + 1
 }
 
 // Sort the words first, so that ties always come out the same way: the position breaks them.
-let words = copy_strings(int_map_keys(counts))
-sort_strings(words)
-let queue = priority_queue()
-i = 0
-while (i < words.len) {
-    priority_queue_push(queue, i - int_map_get_or(counts, words[i], 0) * words.len, i)
-    i = i + 1
+let words = copy_list(counts.keys)
+sort(words, string_is_less)
+let queue: PriorityQueue<string> = new_priority_queue()
+for (i, word in words) {
+    queue.push(i - counts.get_or(word, 0) * words.len, word)
 }
 
 let rows: list<list<string>> = []
-while (rows.len < count && priority_queue_len(queue) > 0) {
-    let word = words[priority_queue_pop(queue)]
-    rows.push([word, group_digits(int_map_get_or(counts, word, 0))])
+while (rows.len < count && queue.len() > 0) {
+    let word = queue.pop()
+    rows.push([word, group_digits(counts.get_or(word, 0))])
 }
 print(format_table(rows))

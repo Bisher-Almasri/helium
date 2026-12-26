@@ -1,0 +1,127 @@
+=== tokens
+for_errors.he:8:1 `let` newline
+for_errors.he:8:5 identifier "n"
+for_errors.he:8:7 `=`
+for_errors.he:8:9 int literal "3"
+for_errors.he:9:1 `for` newline
+for_errors.he:9:5 `(`
+for_errors.he:9:6 identifier "i"
+for_errors.he:9:8 identifier "in"
+for_errors.he:9:11 identifier "n"
+for_errors.he:9:12 `)`
+for_errors.he:9:14 `{`
+for_errors.he:9:16 `let`
+for_errors.he:9:20 identifier "y"
+for_errors.he:9:21 `:`
+for_errors.he:9:23 `string`
+for_errors.he:9:30 `=`
+for_errors.he:9:32 identifier "i"
+for_errors.he:9:34 `}`
+for_errors.he:10:1 `for` newline
+for_errors.he:10:5 `(`
+for_errors.he:10:6 identifier "i"
+for_errors.he:10:8 identifier "in"
+for_errors.he:10:11 `true`
+for_errors.he:10:15 `)`
+for_errors.he:10:17 `{`
+for_errors.he:10:18 `}`
+for_errors.he:11:1 `for` newline
+for_errors.he:11:5 `(`
+for_errors.he:11:6 identifier "i"
+for_errors.he:11:8 identifier "in"
+for_errors.he:11:11 int literal "0"
+for_errors.he:11:12 `..`
+for_errors.he:11:14 string literal "a"
+for_errors.he:11:17 `)`
+for_errors.he:11:19 `{`
+for_errors.he:11:20 `}`
+for_errors.he:13:1 `for` newline
+for_errors.he:13:5 `(`
+for_errors.he:13:6 identifier "x"
+for_errors.he:13:8 identifier "in"
+for_errors.he:13:11 `[`
+for_errors.he:13:12 int literal "1"
+for_errors.he:13:13 `]`
+for_errors.he:13:14 `)`
+for_errors.he:13:16 `{`
+for_errors.he:13:17 `}`
+for_errors.he:13:19 `println`
+for_errors.he:13:26 `(`
+for_errors.he:13:27 identifier "x"
+for_errors.he:13:28 `)`
+for_errors.he:14:1 `break` newline
+for_errors.he:17:1 `fn` newline
+for_errors.he:17:4 identifier "f"
+for_errors.he:17:5 `(`
+for_errors.he:17:6 identifier "xs"
+for_errors.he:17:8 `:`
+for_errors.he:17:10 identifier "list"
+for_errors.he:17:14 `<`
+for_errors.he:17:15 `int`
+for_errors.he:17:18 `>`
+for_errors.he:17:19 `)`
+for_errors.he:17:21 `->`
+for_errors.he:17:24 `int`
+for_errors.he:17:28 `{`
+for_errors.he:18:5 `for` newline
+for_errors.he:18:9 `(`
+for_errors.he:18:10 identifier "x"
+for_errors.he:18:12 identifier "in"
+for_errors.he:18:15 identifier "xs"
+for_errors.he:18:17 `)`
+for_errors.he:18:19 `{`
+for_errors.he:18:21 `->`
+for_errors.he:18:24 identifier "x"
+for_errors.he:18:26 `}`
+for_errors.he:19:1 `}` newline
+for_errors.he:20:1 end of file newline
+=== tree
+for_errors.he:17:4 fn f
+  for_errors.he:17:6 param xs: list<int>
+  for_errors.he:17:4 returns int
+  for_errors.he:18:5 for x
+    for_errors.he:18:15 name xs
+  for_errors.he:18:5 do
+    for_errors.he:18:21 return
+      for_errors.he:18:24 name x
+for_errors.he:8:5 let n: auto
+  for_errors.he:8:9 int 3
+for_errors.he:9:1 for i
+  for_errors.he:9:11 name n
+for_errors.he:9:1 do
+  for_errors.he:9:20 let y: string
+    for_errors.he:9:32 name i
+for_errors.he:10:1 for i
+  for_errors.he:10:11 bool true
+for_errors.he:10:1 do
+for_errors.he:11:1 for i
+  for_errors.he:11:11 int 0
+  for_errors.he:11:14 string "a"
+for_errors.he:11:1 do
+for_errors.he:13:1 for x
+  for_errors.he:13:11 list
+    for_errors.he:13:12 int 1
+for_errors.he:13:1 do
+for_errors.he:13:19 expression
+  for_errors.he:13:19 builtin `println`
+    for_errors.he:13:27 name x
+for_errors.he:14:1 break
+=== types
+for_errors.he:9:11: error: can't loop over int; for a range, write `0..n`
+  9 | for (i in n) { let y: string = i }
+    |           ^
+for_errors.he:10:11: error: can't loop over bool
+  10 | for (i in true) {}
+     |           ^
+for_errors.he:11:14: error: expected int, found string
+  11 | for (i in 0.."a") {}
+     |              ^
+for_errors.he:13:27: error: `x` is not declared
+  13 | for (x in [1]) {} println(x)
+     |                           ^
+for_errors.he:14:1: error: `break` can only be used in a loop
+  14 | break
+     | ^
+for_errors.he:17:4: error: not every path through `f` returns a value
+  17 | fn f(xs: list<int>) -> int {
+     |    ^

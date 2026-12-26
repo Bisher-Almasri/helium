@@ -1,0 +1,2 @@
+//! error: 2:11: a C function can't be generic, or a method
+extern fn free<T>(x: *T)

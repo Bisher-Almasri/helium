@@ -1,0 +1,19 @@
+=== tokens
+missing_brace.he:2:1 `if` newline
+missing_brace.he:2:4 `(`
+missing_brace.he:2:5 int literal "1"
+missing_brace.he:2:6 `)`
+missing_brace.he:2:8 `{`
+missing_brace.he:2:10 `exit`
+missing_brace.he:2:14 `(`
+missing_brace.he:2:15 int literal "1"
+missing_brace.he:2:16 `)`
+missing_brace.he:3:1 end of file newline
+=== tree
+missing_brace.he:3:1: error: expected `}` to close the `{` at 2:8, found end of file
+  3 | 
+    | ^
+=== types
+missing_brace.he:3:1: error: expected `}` to close the `{` at 2:8, found end of file
+  3 | 
+    | ^

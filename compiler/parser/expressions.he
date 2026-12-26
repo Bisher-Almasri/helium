@@ -52,7 +52,7 @@ fn parse_unary(p: *Parser) -> *Expr {
     }
     if (accept(p, Tok.Minus)) {
         // Read `-` and its literal together: the smallest int has no positive counterpart.
-        if (at(p, Tok.IntLit)) { -> new_expr(token.loc, ExprKind.Int(int_value(advance(p), true))) }
+        if (at(p, Tok.IntLit)) { -> new_expr(token.loc, ExprKind.Int(int_value(p, advance(p), true))) }
         -> new_expr(token.loc, ExprKind.Unary(token.kind, parse_unary(p)))
     }
 
@@ -60,7 +60,7 @@ fn parse_unary(p: *Parser) -> *Expr {
     while (!at_expr_end(p)) {
         if (accept(p, Tok.OpenParen)) {
             let args = parse_list(p, Tok.CloseParen)
-            let node = new CallExpr { callee: expr, args: args, kind: CallKind.Function }
+            let node = new CallExpr { callee: expr, args: args, kind: CallKind.Function, type_args: [] }
             expr = new_expr(expr.loc, ExprKind.Call(node))
         } elif (accept(p, Tok.OpenSquare)) {
             expr = parse_index(p, expr)
@@ -76,7 +76,7 @@ fn parse_unary(p: *Parser) -> *Expr {
 
 // base[index] or base[from:to]. The `[` was already read.
 fn parse_index(p: *Parser, base: *Expr) -> *Expr {
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     let from: *Expr = null
     if (!at(p, Tok.Colon)) { from = parse_expr(p) }
     let kind = ExprKind.Index(base, from)
@@ -85,7 +85,7 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
         if (!at(p, Tok.CloseSquare)) { to = parse_expr(p) }
         kind = ExprKind.Slice(base, from, to)
     }
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, Tok.CloseSquare)
     -> new_expr(base.loc, kind)
 }
@@ -93,21 +93,21 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
 // Parses expressions separated by commas, up to and including `close`.
 fn parse_list(p: *Parser, close: Tok) -> list<*Expr> {
     let items: list<*Expr> = []
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     while (!at(p, close)) {
         items.push(parse_expr(p))
         if (!accept(p, Tok.Comma)) { break }
     }
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, close)
     -> items
 }
 
 fn parse_parenthesized(p: *Parser) -> *Expr {
     expect(p, Tok.OpenParen)
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     let expr = parse_expr(p)
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, Tok.CloseParen)
     -> expr
 }
@@ -116,7 +116,7 @@ fn parse_term(p: *Parser) -> *Expr {
     let token = peek(p, 0)
     let loc = token.loc
     match (token.kind) {
-        IntLit { -> new_expr(loc, ExprKind.Int(int_value(advance(p), false))) }
+        IntLit { -> new_expr(loc, ExprKind.Int(int_value(p, advance(p), false))) }
         True {
             advance(p)
             -> new_expr(loc, ExprKind.Bool(true))
@@ -126,6 +126,7 @@ fn parse_term(p: *Parser) -> *Expr {
             -> new_expr(loc, ExprKind.Bool(false))
         }
         StringLit { -> new_expr(loc, ExprKind.String(advance(p).value)) }
+        TextStart { -> parse_text(p) }
         CharLit { -> new_expr(loc, ExprKind.Byte(advance(p).value[0])) }
         Null {
             advance(p)
@@ -134,7 +135,7 @@ fn parse_term(p: *Parser) -> *Expr {
         Ident {
             advance(p)
             if (at_struct_body(p)) { -> parse_struct_expr(p, token) }
-            -> new_expr(loc, ExprKind.Name(new NameExpr { name: token.value, variable: null, function: null }))
+            -> new_name(token)
         }
         OpenSquare {
             advance(p)
@@ -149,9 +150,23 @@ fn parse_term(p: *Parser) -> *Expr {
         Println { -> parse_builtin(p) }
         else {
             fail_expected(p, "an expression")
-            exit(1)
+            -> new_expr(loc, ExprKind.Null)
         }
     }
+}
+
+// A string with expressions in it
+fn parse_text(p: *Parser) -> *Expr {
+    let loc = peek(p, 0).loc
+    let parts: list<*Expr> = []
+    while (!p.is_lost) {
+        let token = advance(p)
+        if (token.value.len > 0) { parts.push(new_expr(token.loc, ExprKind.String(token.value))) }
+        if (token.kind == Tok.TextEnd) { break }
+        parts.push(parse_expr(p))
+        if (!at(p, Tok.TextMiddle) && !at(p, Tok.TextEnd)) { fail_expected(p, show_tok(Tok.TextEnd)) }
+    }
+    -> new_expr(loc, ExprKind.Text(parts))
 }
 
 fn parse_cast(p: *Parser) -> *Expr {
@@ -180,29 +195,30 @@ fn parse_struct_expr(p: *Parser, name: Token) -> *Expr {
     // Newlines count again in here, even if the expression itself is inside parentheses.
     let outer_depth = p.bracket_depth
     p.bracket_depth = 0
-    while (!at(p, Tok.CloseBrace)) {
+    while (!at(p, Tok.CloseBrace) && !p.is_lost) {
         let field = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
         fields.push(StructExprField { name: field, value: parse_expr(p), index: 0 })
         accept(p, Tok.Comma)
     }
-    advance(p)
+    expect(p, Tok.CloseBrace)
     p.bracket_depth = outer_depth
-    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(p, name), fields: fields }))
+    -> new_expr(name.loc, ExprKind.Struct(new StructExpr { type: new_named_type(name), fields: fields }))
 }
 
-fn int_value(token: Token, negative: bool) -> int {
+fn int_value(p: *Parser, token: Token, negative: bool) -> int {
     // Count down from zero, since the smallest int has no positive counterpart.
     let smallest = -9223372036854775808
     let value = 0
-    let i = 0
-    while (i < token.value.len) {
-        let digit = token.value[i] - '0'
-        if (value < (smallest + digit) / 10) { fail(token.loc, "number doesn't fit in an int (64 bits)") }
+    for (c in token.value) {
+        let digit = c - '0'
+        if (value < (smallest + digit) / 10) {
+            report(p.errors, token.loc, "number doesn't fit in an int (64 bits)")
+            -> 0
+        }
         value = value * 10 - digit
-        i = i + 1
     }
     if (negative) { -> value }
-    if (value == smallest) { fail(token.loc, "number doesn't fit in an int (64 bits)") }
+    if (value == smallest) { report(p.errors, token.loc, "number doesn't fit in an int (64 bits)") }
     -> -value
 }

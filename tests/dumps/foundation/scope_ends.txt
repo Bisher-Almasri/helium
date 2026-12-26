@@ -1,0 +1,23 @@
+=== tokens
+scope_ends.he:2:1 `{` newline
+scope_ends.he:2:3 `let`
+scope_ends.he:2:7 identifier "q"
+scope_ends.he:2:9 `=`
+scope_ends.he:2:11 int literal "8"
+scope_ends.he:2:13 `}`
+scope_ends.he:3:1 `exit` newline
+scope_ends.he:3:5 `(`
+scope_ends.he:3:6 identifier "q"
+scope_ends.he:3:7 `)`
+scope_ends.he:4:1 end of file newline
+=== tree
+scope_ends.he:2:1 scope
+  scope_ends.he:2:7 let q: auto
+    scope_ends.he:2:11 int 8
+scope_ends.he:3:1 expression
+  scope_ends.he:3:1 builtin `exit`
+    scope_ends.he:3:6 name q
+=== types
+scope_ends.he:3:6: error: `q` is not declared
+  3 | exit(q)
+    |      ^

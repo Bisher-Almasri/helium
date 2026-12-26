@@ -33,9 +33,9 @@ fn read_file(path: string) -> FileText {
         }
         let count = fread(chunk, 1, size, file)
         if (count == 0) { break }
-        text = text + string(chunk, count)
+        text += string(chunk, count)
         // Doubling keeps the total amount of copying proportional to the size of the file.
-        size = size * 2
+        size *= 2
     }
 
     let failed = ferror(file) != 0
@@ -79,21 +79,21 @@ fn write_with_mode(path: string, text: string, mode: string) -> bool {
 }
 
 // Reads a line from stdin, without its line ending. It is None at the end of the input.
-fn read_line() -> MaybeString {
+fn read_line() -> Maybe<string> {
     let line: list<byte> = []
     let c = getchar()
-    if (c == -1) { -> MaybeString.None }
+    if (c == -1) { -> Maybe.None }
     while (c != -1 && c != '\n') {
         line.push(byte(c))
         c = getchar()
     }
     let text = string(line)
     if (c == '\n') { text = remove_suffix(text, "\r") }
-    -> MaybeString.Some(text)
+    -> Maybe.Some(text)
 }
 
 // Asks a question and reads the answer.
-fn prompt(question: string) -> MaybeString {
+fn prompt(question: string) -> Maybe<string> {
     print(question)
     flush()
     -> read_line()

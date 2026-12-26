@@ -1,0 +1,157 @@
+=== tokens
+infinite_types.he:5:1 `struct` newline
+infinite_types.he:5:8 identifier "Box"
+infinite_types.he:5:11 `<`
+infinite_types.he:5:12 identifier "T"
+infinite_types.he:5:13 `>`
+infinite_types.he:5:15 `{`
+infinite_types.he:5:17 identifier "value"
+infinite_types.he:5:22 `:`
+infinite_types.he:5:24 identifier "T"
+infinite_types.he:5:26 `}`
+infinite_types.he:6:1 `struct` newline
+infinite_types.he:6:8 identifier "A"
+infinite_types.he:6:10 `{`
+infinite_types.he:6:12 identifier "box"
+infinite_types.he:6:15 `:`
+infinite_types.he:6:17 identifier "Box"
+infinite_types.he:6:20 `<`
+infinite_types.he:6:21 identifier "A"
+infinite_types.he:6:22 `>`
+infinite_types.he:6:24 `}`
+infinite_types.he:7:1 `struct` newline
+infinite_types.he:7:8 identifier "Growing"
+infinite_types.he:7:15 `<`
+infinite_types.he:7:16 identifier "T"
+infinite_types.he:7:17 `>`
+infinite_types.he:7:19 `{`
+infinite_types.he:7:21 identifier "inner"
+infinite_types.he:7:26 `:`
+infinite_types.he:7:28 `*`
+infinite_types.he:7:29 `int`
+infinite_types.he:7:32 `,`
+infinite_types.he:7:34 identifier "next"
+infinite_types.he:7:38 `:`
+infinite_types.he:7:40 identifier "Growing"
+infinite_types.he:7:47 `<`
+infinite_types.he:7:48 identifier "Box"
+infinite_types.he:7:51 `<`
+infinite_types.he:7:52 identifier "T"
+infinite_types.he:7:53 `>`
+infinite_types.he:7:54 `>`
+infinite_types.he:7:56 `}`
+infinite_types.he:8:1 `enum` newline
+infinite_types.he:8:6 identifier "Doubling"
+infinite_types.he:8:14 `<`
+infinite_types.he:8:15 identifier "T"
+infinite_types.he:8:16 `>`
+infinite_types.he:8:18 `{`
+infinite_types.he:8:20 identifier "One"
+infinite_types.he:8:23 `(`
+infinite_types.he:8:24 identifier "value"
+infinite_types.he:8:29 `:`
+infinite_types.he:8:31 identifier "T"
+infinite_types.he:8:32 `)`
+infinite_types.he:8:33 `,`
+infinite_types.he:8:35 identifier "Two"
+infinite_types.he:8:38 `(`
+infinite_types.he:8:39 identifier "next"
+infinite_types.he:8:43 `:`
+infinite_types.he:8:45 identifier "Doubling"
+infinite_types.he:8:53 `<`
+infinite_types.he:8:54 identifier "Box"
+infinite_types.he:8:57 `<`
+infinite_types.he:8:58 identifier "Doubling"
+infinite_types.he:8:66 `<`
+infinite_types.he:8:67 identifier "T"
+infinite_types.he:8:68 `>`
+infinite_types.he:8:69 `>`
+infinite_types.he:8:70 `>`
+infinite_types.he:8:71 `)`
+infinite_types.he:8:73 `}`
+infinite_types.he:11:1 `struct` newline
+infinite_types.he:11:8 identifier "Tree"
+infinite_types.he:11:12 `<`
+infinite_types.he:11:13 identifier "T"
+infinite_types.he:11:14 `>`
+infinite_types.he:11:16 `{`
+infinite_types.he:11:18 identifier "value"
+infinite_types.he:11:23 `:`
+infinite_types.he:11:25 identifier "T"
+infinite_types.he:11:26 `,`
+infinite_types.he:11:28 identifier "children"
+infinite_types.he:11:36 `:`
+infinite_types.he:11:38 identifier "list"
+infinite_types.he:11:42 `<`
+infinite_types.he:11:43 identifier "Tree"
+infinite_types.he:11:47 `<`
+infinite_types.he:11:48 identifier "T"
+infinite_types.he:11:49 `>`
+infinite_types.he:11:50 `>`
+infinite_types.he:11:52 `}`
+infinite_types.he:12:1 `struct` newline
+infinite_types.he:12:8 identifier "Node"
+infinite_types.he:12:12 `<`
+infinite_types.he:12:13 identifier "T"
+infinite_types.he:12:14 `>`
+infinite_types.he:12:16 `{`
+infinite_types.he:12:18 identifier "value"
+infinite_types.he:12:23 `:`
+infinite_types.he:12:25 identifier "T"
+infinite_types.he:12:26 `,`
+infinite_types.he:12:28 identifier "next"
+infinite_types.he:12:32 `:`
+infinite_types.he:12:34 `*`
+infinite_types.he:12:35 identifier "Node"
+infinite_types.he:12:39 `<`
+infinite_types.he:12:40 identifier "Node"
+infinite_types.he:12:44 `<`
+infinite_types.he:12:45 identifier "T"
+infinite_types.he:12:46 `>`
+infinite_types.he:12:47 `>`
+infinite_types.he:12:49 `}`
+infinite_types.he:15:1 `struct` newline
+infinite_types.he:15:8 identifier "T"
+infinite_types.he:15:10 `{`
+infinite_types.he:15:12 identifier "box"
+infinite_types.he:15:15 `:`
+infinite_types.he:15:17 identifier "Box"
+infinite_types.he:15:20 `<`
+infinite_types.he:15:21 identifier "T"
+infinite_types.he:15:22 `>`
+infinite_types.he:15:24 `}`
+infinite_types.he:16:1 end of file newline
+=== tree
+infinite_types.he:5:8 struct Box<T>
+  infinite_types.he:5:17 field value: T
+infinite_types.he:6:8 struct A
+  infinite_types.he:6:12 field box: Box<A>
+infinite_types.he:7:8 struct Growing<T>
+  infinite_types.he:7:21 field inner: *int
+  infinite_types.he:7:34 field next: Growing<Box<T>>
+infinite_types.he:11:8 struct Tree<T>
+  infinite_types.he:11:18 field value: T
+  infinite_types.he:11:28 field children: list<Tree<T>>
+infinite_types.he:12:8 struct Node<T>
+  infinite_types.he:12:18 field value: T
+  infinite_types.he:12:28 field next: *Node<Node<T>>
+infinite_types.he:15:8 struct T
+  infinite_types.he:15:12 field box: Box<T>
+infinite_types.he:8:6 enum Doubling<T>
+  infinite_types.he:8:20 variant One
+    infinite_types.he:8:24 field value: T
+  infinite_types.he:8:35 variant Two
+    infinite_types.he:8:39 field next: Doubling<Box<Doubling<T>>>
+=== types
+infinite_types.he:6:8: error: `A` contains itself, so it would be infinitely large; use a pointer (`*A`)
+  6 | struct A { box: Box<A> }
+    |        ^
+infinite_types.he:7:8: error: `Growing` contains itself, so it would be infinitely large; use a pointer (`*Growing`)
+  7 | struct Growing<T> { inner: *int, next: Growing<Box<T>> }
+    |        ^
+infinite_types.he:8:6: error: `Doubling` contains itself, so it would be infinitely large; use a pointer (`*Doubling`)
+  8 | enum Doubling<T> { One(value: T), Two(next: Doubling<Box<Doubling<T>>>) }
+    |      ^
+infinite_types.he:15:8: error: `T` contains itself, so it would be infinitely large; use a pointer (`*T`)
+  15 | struct T { box: Box<T> }
+     |        ^

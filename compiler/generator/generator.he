@@ -1,11 +1,11 @@
-// Turns a checked tree into LLVM IR, as text. A port of src/generation.hpp. The IR isn't the same, since that
-// one uses LLVM's own library to write it, but the programs behave the same.
+// Turns a checked tree into LLVM IR, as text. It is the same on every system: clang fills in what
+// it needs to know about the one it runs on.
 //
 // See https://llvm.org/docs/LangRef.html for what the instructions mean.
 
 use <std.map>
-use <std.os>
 use <std.string>
+use "../errors.he"
 use "../tree/tree.he"
 use "functions.he"
 use "instructions.he"
@@ -16,13 +16,17 @@ use "types.he"
 
 struct Generator {
     program: *Program
+    errors: Errors
     out: list<byte>       // the finished part of the output
-    declared: StringSet   // the C functions that are already declared
-    constants: KeyIndex   // the text of every string constant; @str.0 is the first
-    is_mac: bool
+    declared: Set<string> // the C functions that are already declared
+    types: Set<string>    // the structs and enums that are already defined, by their name in LLVM
+    copied: Set<string>   // the names of all functions in `copies`
+    copies: list<Copy>    // the copies of generic functions to generate
+    constants: Map<string, int> // the number of every string constant: 0 for @str.0
 
-    // The function that is being generated. Its variables have to be allocated at its start: in a loop, they
-    // would take up more of the stack each time.
+    // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its
+    // variables have to be allocated at its start: in a loop, they would take up more of the stack each time.
+    bindings: Bindings
     allocations: list<byte>
     body: list<byte>
     next_value: int
@@ -32,19 +36,29 @@ struct Generator {
     loops: list<Loop>  // innermost last
 }
 
+struct Copy {
+    function: *Function
+    type_args: list<*Type>
+}
+
 // The labels to jump to
 struct Loop {
-    cond: string
+    next: string // for `continue`
     end: string
 }
 
-fn generate(program: *Program) -> string {
+// Stops with an error if it would never end.
+fn generate(program: *Program, errors: Errors) -> string {
     let g = new Generator {
         program: program
+        errors: errors
         out: []
         declared: string_set()
-        constants: key_index()
-        is_mac: platform() == "macos"
+        types: string_set()
+        copied: string_set()
+        copies: []
+        constants: string_map()
+        bindings: no_bindings()
         allocations: []
         body: []
         next_value: 0
@@ -54,20 +68,15 @@ fn generate(program: *Program) -> string {
         loops: []
     }
 
-    gen_type_decls(g)
     append(g.out, runtime())
-    string_set_add(g.declared, "helium_arg_count")
-    string_set_add(g.declared, "helium_arg")
+    g.declared.add_all(["helium_arg_count", "helium_arg"])
 
-    let i = 0
-    while (i < program.functions.len) {
-        let function = program.functions[i]
+    for (function in program.functions) {
         if (function.is_extern) {
             if (!function.is_repeated) { gen_extern_function(g, function) }
-        } else {
+        } elif (function.type_params.len == 0) {
             gen_function(g, function)
         }
-        i = i + 1
     }
 
     start_function(g)
@@ -77,6 +86,12 @@ fn generate(program: *Program) -> string {
     gen_stmts(g, program.stmts)
     if (!g.is_ended) { end_block(g, "ret i32 0") }
     finish_function(g, "define i32 @main(i32 %argc, ptr %argv)")
+
+    // A copy may add more of them.
+    for (copy in g.copies) {
+        g.bindings = Bindings { params: copy.function.type_params, types: copy.type_args }
+        gen_function(g, copy.function)
+    }
 
     gen_constants(g)
     -> string(g.out)

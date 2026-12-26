@@ -11,9 +11,9 @@ use <std.maybe>
 use <std.string>
 
 struct Flags {
-    values: StringMap     // without the dashes; "" for an option without a value
-    rest: list<string>    // the arguments that aren't options
-    missing: list<string> // options at the very end that need a value, but have none
+    values: Map<string, string> // without the dashes; "" for an option without a value
+    rest: list<string>          // the arguments that aren't options
+    missing: list<string>       // options at the very end that need a value, but have none
 }
 
 // Understands `--name`, `--name=value`, `-n`, and for the names in `with_value` also `--name value`.
@@ -24,9 +24,9 @@ fn parse_flags(arguments: list<string>, with_value: list<string>) -> Flags {
     let i = 1
     while (i < arguments.len) {
         let argument = arguments[i]
-        i = i + 1
+        i += 1
         if (argument == "--") {
-            extend_strings(flags.rest, slice_strings(arguments, i, arguments.len))
+            extend_list(flags.rest, slice_list(arguments, i, arguments.len))
             break
         }
         if (argument == "-" || !starts_with(argument, "-")) {
@@ -37,12 +37,12 @@ fn parse_flags(arguments: list<string>, with_value: list<string>) -> Flags {
         let name = remove_prefix(argument[1:], "-")
         let equals = index_of(name, "=")
         if (equals != -1) {
-            string_map_set(flags.values, name[:equals], name[equals + 1:])
-        } elif (!contains_string(with_value, name)) {
-            string_map_set(flags.values, name, "")
+            flags.values.set(name[:equals], name[equals + 1:])
+        } elif (!has_item(with_value, name, same_string)) {
+            flags.values.set(name, "")
         } elif (i < arguments.len) {
-            string_map_set(flags.values, name, arguments[i])
-            i = i + 1
+            flags.values.set(name, arguments[i])
+            i += 1
         } else {
             flags.missing.push(name)
         }
@@ -50,21 +50,19 @@ fn parse_flags(arguments: list<string>, with_value: list<string>) -> Flags {
     -> flags
 }
 
-fn has_flag(flags: Flags, name: string) -> bool = string_map_has(flags.values, name)
+fn has_flag(flags: Flags, name: string) -> bool = flags.values.has(name)
 
-fn get_flag(flags: Flags, name: string) -> MaybeString = string_map_get(flags.values, name)
+fn get_flag(flags: Flags, name: string) -> Maybe<string> = flags.values.get(name)
 
 fn flag_or(flags: Flags, name: string, fallback: string) -> string =
-    string_map_get_or(flags.values, name, fallback)
+    flags.values.get_or(name, fallback)
 
 // The options that aren't in `known`, for an error message.
 fn unknown_flags(flags: Flags, known: list<string>) -> list<string> {
     let unknown: list<string> = []
-    let names = string_map_keys(flags.values)
-    let i = 0
-    while (i < names.len) {
-        if (!contains_string(known, names[i])) { unknown.push(names[i]) }
-        i = i + 1
+    let names = flags.values.keys
+    for (name in names) {
+        if (!has_item(known, name, same_string)) { unknown.push(name) }
     }
     -> unknown
 }

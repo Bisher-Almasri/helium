@@ -17,10 +17,8 @@ fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string
     declare_c(g, "dprintf", "i32", "i32, ptr, ...")
     let format = gen_constant(g, "%s: runtime error: " + message + "\n")
     let call = "call i32 (i32, ptr, ...) @dprintf(i32 2, ptr " + format + ", ptr " + gen_constant(g, show_loc(loc))
-    let i = 0
-    while (i < args.len) {
-        call = call + ", i64 " + args[i]
-        i = i + 1
+    for (arg in args) {
+        call += ", i64 " + arg
     }
     emit(g, call + ")")
     gen_exit(g, "1")

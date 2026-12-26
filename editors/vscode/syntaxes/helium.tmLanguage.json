@@ -32,6 +32,9 @@
           "include": "#let"
         },
         {
+          "include": "#for"
+        },
+        {
           "include": "#types"
         },
         {
@@ -58,7 +61,7 @@
       "patterns": [
         {
           "comment": "Expectations read by tests/run.py",
-          "match": "^(//!) (out|exit|error)(:)(.*)$",
+          "match": "^(//!) (out|err|exit|args|in|error|shown)(:)(.*)$",
           "captures": {
             "0": {
               "name": "comment.line.documentation.helium"
@@ -115,17 +118,37 @@
       "patterns": [
         {
           "name": "constant.character.escape.helium",
-          "match": "\\\\[ntr0\"'\\\\]"
+          "match": "\\\\[ntr0\"'\\\\{}]"
         },
         {
           "name": "invalid.illegal.unknown-escape.helium",
           "match": "\\\\."
+        },
+        {
+          "name": "meta.embedded.expression.helium",
+          "begin": "\\{(?!\\})",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.helium"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.helium"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#code"
+            }
+          ]
         }
       ]
     },
     "chars": {
       "name": "string.quoted.single.helium",
-      "match": "(')(?:(\\\\[ntr0'\"\\\\])|(\\\\.)|[^'\\\\])(')",
+      "match": "(')(?:(\\\\[ntr0'\"\\\\{}])|(\\\\.)|[^'\\\\])(')",
       "captures": {
         "1": {
           "name": "punctuation.definition.string.begin.helium"
@@ -159,7 +182,7 @@
       }
     },
     "function-declaration": {
-      "begin": "\\b(?:(extern)\\s+)?(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+      "begin": "\\b(?:(extern)\\s+)?(fn)\\s+(?:([A-Za-z_][A-Za-z0-9_]*)(\\.))?([A-Za-z_][A-Za-z0-9_]*)\\s*(?:(<)([^()]*)(>)\\s*)?(\\()",
       "beginCaptures": {
         "1": {
           "name": "storage.modifier.extern.helium"
@@ -168,9 +191,24 @@
           "name": "storage.type.function.helium"
         },
         "3": {
-          "name": "entity.name.function.helium"
+          "name": "entity.name.type.helium"
         },
         "4": {
+          "name": "punctuation.accessor.helium"
+        },
+        "5": {
+          "name": "entity.name.function.helium"
+        },
+        "6": {
+          "name": "punctuation.definition.typeparameters.begin.helium"
+        },
+        "7": {
+          "name": "entity.name.type.parameter.helium"
+        },
+        "8": {
+          "name": "punctuation.definition.typeparameters.end.helium"
+        },
+        "9": {
           "name": "punctuation.definition.parameters.begin.helium"
         }
       },
@@ -261,10 +299,10 @@
       }
     },
     "let": {
-      "match": "\\b(let)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "match": "\\b(let|const)\\s+([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
         "1": {
-          "name": "storage.type.let.helium"
+          "name": "storage.type.$1.helium"
         },
         "2": {
           "name": "variable.other.declaration.helium"
@@ -295,7 +333,7 @@
         },
         {
           "name": "keyword.control.loop.helium",
-          "match": "\\b(while|break|continue)\\b"
+          "match": "\\b(while|for|break|continue)\\b"
         },
         {
           "name": "storage.type.function.helium",
@@ -307,7 +345,7 @@
         },
         {
           "name": "storage.type.helium",
-          "match": "\\b(let|struct|enum)\\b"
+          "match": "\\b(let|const|struct|enum)\\b"
         },
         {
           "name": "keyword.control.import.helium",
@@ -358,6 +396,10 @@
           "match": "->"
         },
         {
+          "name": "keyword.operator.range.helium",
+          "match": "\\.\\."
+        },
+        {
           "name": "keyword.operator.comparison.helium",
           "match": "==|!=|<=|>=|<|>"
         },
@@ -367,7 +409,7 @@
         },
         {
           "name": "keyword.operator.assignment.helium",
-          "match": "="
+          "match": "[-+*/%]?="
         },
         {
           "name": "keyword.operator.arithmetic.helium",
@@ -406,6 +448,29 @@
     "names": {
       "name": "variable.other.helium",
       "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+    },
+    "for": {
+      "match": "\\b(for)\\s*(\\()\\s*([A-Za-z_][A-Za-z0-9_]*)(?:\\s*(,)\\s*([A-Za-z_][A-Za-z0-9_]*))?\\s+(in)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.loop.helium"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.helium"
+        },
+        "3": {
+          "name": "variable.other.declaration.helium"
+        },
+        "4": {
+          "name": "punctuation.separator.comma.helium"
+        },
+        "5": {
+          "name": "variable.other.declaration.helium"
+        },
+        "6": {
+          "name": "keyword.control.loop.in.helium"
+        }
+      }
     }
   }
 }

@@ -72,7 +72,7 @@ fn days_in_month(year: int, month: int) -> int {
 // follow a pattern. The calendar repeats every 400 years, which is 146097 days.
 
 fn days_since_1970(year: int, month: int, day: int) -> int {
-    if (month <= 2) { year = year - 1 }
+    if (month <= 2) { year -= 1 }
     let era = floor_div(year, 400)
     let year_of_era = modulo(year, 400)
     let day_of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1
@@ -139,18 +139,16 @@ fn format_timestamp(timestamp: int) -> string {
 
 // Reads what format_date or format_timestamp wrote. It is None if the text is anything else, or a date
 // that doesn't exist.
-fn parse_timestamp(text: string) -> MaybeInt {
-    if (text.len == 10) { text = text + "T00:00:00Z" }
+fn parse_timestamp(text: string) -> Maybe<int> {
+    if (text.len == 10) { text += "T00:00:00Z" }
     let pattern = "0000-00-00T00:00:00Z"
-    if (text.len != pattern.len) { -> MaybeInt.None }
-    let i = 0
-    while (i < text.len) {
+    if (text.len != pattern.len) { -> Maybe.None }
+    for (i, c in text) {
         if (pattern[i] == '0') {
-            if (!is_digit(text[i])) { -> MaybeInt.None }
-        } elif (text[i] != pattern[i]) {
-            -> MaybeInt.None
+            if (!is_digit(c)) { -> Maybe.None }
+        } elif (c != pattern[i]) {
+            -> Maybe.None
         }
-        i = i + 1
     }
 
     let date = DateTime {
@@ -162,8 +160,8 @@ fn parse_timestamp(text: string) -> MaybeInt {
         second: parse_int_or(text[17:19], 0)
     }
     if (date.month < 1 || date.month > 12 || date.hour > 23 || date.minute > 59 || date.second > 59) {
-        -> MaybeInt.None
+        -> Maybe.None
     }
-    if (date.day < 1 || date.day > days_in_month(date.year, date.month)) { -> MaybeInt.None }
-    -> MaybeInt.Some(timestamp_from_date(date))
+    if (date.day < 1 || date.day > days_in_month(date.year, date.month)) { -> Maybe.None }
+    -> Maybe.Some(timestamp_from_date(date))
 }

@@ -1,0 +1,28 @@
+=== tokens
+conflict.he:2:1 `use` newline
+conflict.he:2:5 string literal "lib/shapes.he"
+conflict.he:3:1 `fn` newline
+conflict.he:3:4 identifier "area"
+conflict.he:3:8 `(`
+conflict.he:3:9 `)`
+conflict.he:3:11 `{`
+conflict.he:3:12 `}`
+conflict.he:4:1 end of file newline
+=== tree
+lib/shapes.he:1:8 struct Rect
+  lib/shapes.he:2:5 field width: int
+  lib/shapes.he:3:5 field height: int
+conflict.he:3:4 fn area
+  conflict.he:3:4 returns void
+lib/shapes.he:6:4 fn area
+  lib/shapes.he:6:9 param rect: Rect
+  lib/shapes.he:6:4 returns int
+  lib/shapes.he:6:30 binary `*` at lib/shapes.he:6:41
+    lib/shapes.he:6:30 field width
+      lib/shapes.he:6:30 name rect
+    lib/shapes.he:6:43 field height
+      lib/shapes.he:6:43 name rect
+=== types
+lib/shapes.he:6:4: error: function `area` is already declared at conflict.he:3:4
+  6 | fn area(rect: Rect) -> int = rect.width * rect.height
+    |    ^

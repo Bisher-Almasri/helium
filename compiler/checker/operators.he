@@ -5,6 +5,7 @@ use "../tokens/token.he"
 use "../tree/tree.he"
 use "checker.he"
 use "expressions.he"
+use "generics.he"
 
 fn is_number(type: *Type) -> bool = type.kind == TypeKind.Int || type.kind == TypeKind.Byte
 
@@ -15,45 +16,65 @@ fn check_binary(c: *Checker, op: Token, lhs: *Expr, rhs: *Expr) -> *Type {
         -> new_type(TypeKind.Bool)
     }
 
-    // Check a `null` last, since it gets its type from the other side.
-    if (is_null_literal(lhs)) {
-        check_expr(c, lhs, check_expr(c, rhs, null))
-    } else {
-        check_expr(c, rhs, check_expr(c, lhs, null))
+    // Something like `null` gets its type from the other side, so check it last.
+    let first = lhs
+    let second = rhs
+    if (needs_type(c, lhs)) {
+        first = rhs
+        second = lhs
     }
+    let hint = check_expr(c, first, null)
+    // The other side of a number doesn't have to be the same type: it may be a byte.
+    if (is_number(hint)) { hint = null }
+    check_expr(c, second, hint)
 
-    let ok = is_number(lhs.type) && is_number(rhs.type)
-    let result = TypeKind.Int
-    if (op.kind == Tok.Equal || op.kind == Tok.NotEqual) {
-        ok = ok || (same_type(lhs.type, rhs.type) && has_equality(lhs.type))
-        result = TypeKind.Bool
-    } elif (is_ordering(op.kind)) {
-        result = TypeKind.Bool
-    } elif (op.kind == Tok.Plus && lhs.type.kind == TypeKind.String && rhs.type.kind == TypeKind.String) {
-        ok = true
-        result = TypeKind.String
-    }
+    -> operator_type(c, op, show_tok(op.kind), lhs.type, rhs.type)
+}
 
-    if (!ok) {
-        fail(op.loc, show_tok(op.kind) + " doesn't work on " + show_type(lhs.type) + " and " + show_type(rhs.type))
+// The type of `a op b`. `shown` is how the operator is written, for errors.
+fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) -> *Type {
+    let is_comparison = op.kind == Tok.Equal || op.kind == Tok.NotEqual || is_ordering(op.kind)
+    if (is_number(a) && is_number(b)) {
+        if (is_comparison) { -> new_type(TypeKind.Bool) }
+        -> new_type(TypeKind.Int)
     }
-    -> new_type(result)
+    if (is_unknown(a) || is_unknown(b)) {
+        if (is_comparison) { -> new_type(TypeKind.Bool) }
+        -> new_type(TypeKind.Unknown)
+    }
+    if (is_comparison && !is_ordering(op.kind) && same_type(a, b) && has_equality(a)) { -> new_type(TypeKind.Bool) }
+    if (op.kind == Tok.Plus && a.kind == TypeKind.String && b.kind == TypeKind.String) { -> a }
+    -> fail(c, op.loc, shown + " doesn't work on " + show_type(a) + " and " + show_type(b))
 }
 
 fn is_ordering(op: Tok) -> bool =
     op == Tok.Less || op == Tok.Greater || op == Tok.LessEqual || op == Tok.GreaterEqual
 
-// Whether `==` works on two values of this type. Enums can only be compared if none of their variants have
-// values.
+// Whether `==` works on two values of this type. Structs and enums are compared by what is in them, so it has
+// to work on all of that. It doesn't work on lists: since those are shared, it wouldn't be clear whether it
+// asks if they are the same list, or have the same items.
 fn has_equality(type: *Type) -> bool {
-    if (type.kind == TypeKind.Enum) {
-        let variants = type.enum_decl.variants
-        let i = 0
-        while (i < variants.len) {
-            if (variants[i].fields.len > 0) { -> false }
-            i = i + 1
+    match (type.kind) {
+        Struct { -> all_have_equality(field_types(type.struct_decl.fields, bindings_of(type))) }
+        Enum {
+            for (variant in type.enum_decl.variants) {
+                if (!all_have_equality(field_types(variant.fields, bindings_of(type)))) { -> false }
+            }
+            -> true
         }
-        -> true
+        Int { -> true }
+        Byte { -> true }
+        Bool { -> true }
+        String { -> true }
+        Pointer { -> true }
+        Unknown { -> true }
+        else { -> false }
     }
-    -> type.kind == TypeKind.Bool || type.kind == TypeKind.String || type.kind == TypeKind.Pointer
+}
+
+fn all_have_equality(types: list<*Type>) -> bool {
+    for (type in types) {
+        if (!has_equality(type)) { -> false }
+    }
+    -> true
 }

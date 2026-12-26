@@ -1,2 +1,2 @@
-//! error: 2:10: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+//! error: 2:10: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
 print("ab\q")

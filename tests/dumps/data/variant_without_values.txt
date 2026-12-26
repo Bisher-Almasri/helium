@@ -1,0 +1,35 @@
+=== tokens
+variant_without_values.he:2:1 `enum` newline
+variant_without_values.he:2:6 identifier "E"
+variant_without_values.he:2:8 `{`
+variant_without_values.he:2:10 identifier "A"
+variant_without_values.he:2:11 `(`
+variant_without_values.he:2:12 identifier "x"
+variant_without_values.he:2:13 `:`
+variant_without_values.he:2:15 `int`
+variant_without_values.he:2:18 `)`
+variant_without_values.he:2:19 `,`
+variant_without_values.he:2:21 identifier "B"
+variant_without_values.he:2:23 `}`
+variant_without_values.he:3:1 `let` newline
+variant_without_values.he:3:5 identifier "e"
+variant_without_values.he:3:7 `=`
+variant_without_values.he:3:9 identifier "E"
+variant_without_values.he:3:10 `.`
+variant_without_values.he:3:11 identifier "B"
+variant_without_values.he:3:12 `(`
+variant_without_values.he:3:13 `)`
+variant_without_values.he:4:1 end of file newline
+=== tree
+variant_without_values.he:2:6 enum E
+  variant_without_values.he:2:10 variant A
+    variant_without_values.he:2:12 field x: int
+  variant_without_values.he:2:21 variant B
+variant_without_values.he:3:5 let e: auto
+  variant_without_values.he:3:9 call
+    variant_without_values.he:3:9 field B
+      variant_without_values.he:3:9 name E
+=== types
+variant_without_values.he:3:9: error: `B` has no values; remove the parentheses
+  3 | let e = E.B()
+    |         ^

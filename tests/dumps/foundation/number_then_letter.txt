@@ -1,0 +1,12 @@
+=== tokens
+number_then_letter.he:2:10: error: unexpected `a` in a number
+  2 | let x = 1a
+    |          ^
+=== tree
+number_then_letter.he:2:10: error: unexpected `a` in a number
+  2 | let x = 1a
+    |          ^
+=== types
+number_then_letter.he:2:10: error: unexpected `a` in a number
+  2 | let x = 1a
+    |          ^

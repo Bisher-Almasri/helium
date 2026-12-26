@@ -1,20 +1,20 @@
 // Understands Helium source well enough to drive the editor. It has no dependency on VS Code.
 //
-// Unlike hlc it never fails: it skips whatever it can't read and carries on, because the file is
-// usually half-typed. It doesn't report errors either; those come from hlc itself.
+// Unlike the compiler it never fails: it skips whatever it can't read and carries on, because the file is
+// usually half-typed. It doesn't report errors either; those come from the compiler.
 //
-// It follows src/tokenization.hpp, parser.hpp and checker.hpp; keep it in step with them.
+// It follows compiler/tokens/, parser/ and checker/; keep it in step with them.
 
 'use strict';
 
-const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'break', 'continue', 'fn', 'extern',
-    'struct', 'enum', 'match', 'use', 'new', 'null', 'true', 'false']);
+const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'for', 'break', 'continue', 'fn', 'extern',
+    'struct', 'enum', 'match', 'use', 'const', 'new', 'null', 'true', 'false']);
 const TYPES = new Set(['int', 'byte', 'string', 'bool', 'void', 'func', 'c_int', 'auto']);
 const CASTS = new Set(['int', 'byte', 'string']); // types that can be called to convert a value
 const BUILTINS = new Set(['exit', 'print', 'println']);
 const RESERVED = new Set([...KEYWORDS, ...TYPES, ...BUILTINS]);
 
-const SYMBOLS = ['->', '==', '!=', '<=', '>=', '&&', '||'];
+const SYMBOLS = ['->', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '..'];
 const PRECEDENCE = {
     '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6,
 };
@@ -22,16 +22,27 @@ const PRECEDENCE = {
 // --- Tokens ---
 
 // Offsets are UTF-16 code units, as in VS Code. `nl` says whether a newline came before the token.
+//
+// A string with expressions in it is split up: `"a {x} b"` is the string `"a {`, the tokens of `x`, and the
+// string `} b"`. All but the last of its strings have `opens` set.
 function tokenize(text) {
     const tokens = [];
     const comments = [];
     let i = 0;
     let nl = false;
-    const add = (type, end) => {
-        tokens.push({ type, text: text.slice(i, end), start: i, end, nl });
+    const depths = []; // for each string we are inside an expression of, how many `{` are open in that
+    const add = (type, end, opens = false) => {
+        tokens.push({ type, text: text.slice(i, end), start: i, end, nl, opens });
         i = end;
         nl = false;
     };
+
+    // Reads a string, or the rest of one, up to the next expression in it.
+    function addString() {
+        const { end, opens } = stringPart(text, i);
+        if (opens) depths.push(0);
+        add('string', end, opens);
+    }
 
     while (i < text.length) {
         const c = text[i];
@@ -60,11 +71,15 @@ function tokenize(text) {
             while (end < text.length && /\w/.test(text[end])) end++;
             add('int', end);
         } else if (c === '"') {
-            add('string', stringEnd(text, i));
+            addString();
+        } else if (c === '}' && depths[depths.length - 1] === 0) {
+            depths.pop();
+            addString();
         } else if (c === "'") {
             const literal = /^'(?:\\.|[^'\\\n])'/u.exec(text.slice(i, i + 5));
             add('char', i + (literal ? literal[0].length : 1));
         } else {
+            if (depths.length && (c === '{' || c === '}')) depths[depths.length - 1] += c === '{' ? 1 : -1;
             const symbol = SYMBOLS.find((s) => text.startsWith(s, i));
             add('symbol', i + (symbol ? symbol.length : 1));
         }
@@ -75,17 +90,52 @@ function tokenize(text) {
 
 // Strings may span lines. One that is never closed ends with its line, so that typing a `"`
 // doesn't hide the rest of the file.
-function stringEnd(text, start) {
+function stringPart(text, start) {
+    let opened = 0; // after the first `{` of an expression
     for (let i = start + 1; i < text.length; i++) {
         if (text[i] === '\\') i++;
-        else if (text[i] === '"') return i + 1;
+        else if (text[i] === '"') return opened ? { end: opened, opens: true } : { end: i + 1, opens: false };
+        else if (text[i] === '{' && text[i + 1] !== '}') {
+            const close = closingBrace(text, i + 1);
+            if (close < 0) continue;
+            opened = opened || i + 1;
+            i = close;
+        }
     }
     const newline = text.indexOf('\n', start);
-    return newline < 0 ? text.length : newline;
+    return { end: newline < 0 ? text.length : newline, opens: false };
+}
+
+// Where an expression in a string ends, or -1 if that isn't on the same line.
+function closingBrace(text, start) {
+    let depth = 0;
+    for (let i = start; i < text.length && text[i] !== '\n'; i++) {
+        if (text[i] === '}' && depth-- === 0) return i;
+        if (text[i] === '{') depth++;
+        if (text[i] === "'") i += text[i + 1] === '\\' ? 3 : 2;
+        if (text[i] === '"') {
+            i = closingQuote(text, i + 1);
+            if (i < 0) return -1;
+        }
+    }
+    return -1;
+}
+
+function closingQuote(text, start) {
+    for (let i = start; i < text.length && text[i] !== '\n'; i++) {
+        if (text[i] === '"') return i;
+        if (text[i] === '\\') i++;
+        if (text[i] === '{') {
+            i = closingBrace(text, i + 1);
+            if (i < 0) return -1;
+        }
+    }
+    return -1;
 }
 
 // --- Types ---
-// A type is { k, ... }, or null if it isn't known.
+// A type is { k, ... }, or null if it isn't known. A function that can still be used with different types has
+// the symbols of its type parameters in `generic`.
 
 const simple = (k) => ({ k });
 const INT = simple('int');
@@ -101,14 +151,66 @@ function typeToString(type) {
         case 'func': return `func(${type.params.map(typeToString).join(', ')}) -> ${typeToString(type.ret)}`;
         case 'pointer': return `*${typeToString(type.of)}`;
         case 'list': return `list<${typeToString(type.of)}>`;
-        case 'named': return type.name;
+        case 'named': return type.args.length ? `${type.name}<${type.args.map(typeToString).join(', ')}>` : type.name;
+        case 'param': return type.symbol.name;
         default: return type.k;
     }
 }
 
 const isKnown = (type) =>
     !!type && (type.k === 'func' ? type.params.every(isKnown) && isKnown(type.ret)
-        : 'of' in type ? isKnown(type.of) : true);
+        : type.k === 'named' ? type.args.every(isKnown)
+            : 'of' in type ? isKnown(type.of) : true);
+
+const paramType = (symbol) => ({ k: 'param', symbol });
+
+// `bindings` is a Map from the symbols of type parameters to types. One that is bound to null isn't known.
+function substitute(type, bindings) {
+    if (!type || !bindings.size) return type;
+    switch (type.k) {
+        case 'param': return bindings.has(type.symbol) ? bindings.get(type.symbol) : type;
+        case 'func': return { k: 'func', params: type.params.map((t) => substitute(t, bindings)), ret: substitute(type.ret, bindings) };
+        case 'named': return type.args.length ? { ...type, args: type.args.map((t) => substitute(t, bindings)) } : type;
+        case 'pointer':
+        case 'list': return { k: type.k, of: substitute(type.of, bindings) };
+        default: return type;
+    }
+}
+
+// Binds the type parameters in `pattern` to what they have to be for it to fit `actual`.
+function unify(pattern, actual, bindings) {
+    if (!pattern || !actual) return;
+    if (pattern.k === 'param' && bindings.has(pattern.symbol)) {
+        if (!isKnown(bindings.get(pattern.symbol))) bindings.set(pattern.symbol, actual);
+    } else if (pattern.k === actual.k) {
+        if (pattern.k === 'func') {
+            pattern.params.forEach((t, i) => unify(t, actual.params[i], bindings));
+            unify(pattern.ret, actual.ret, bindings);
+        } else if (pattern.k === 'named' && pattern.name === actual.name) {
+            pattern.args.forEach((t, i) => unify(t, actual.args[i], bindings));
+        } else if ('of' in pattern) {
+            unify(pattern.of, actual.of, bindings);
+        }
+    }
+}
+
+// The type parameters of something generic, before anything is known about them
+const unbound = (typeParams) => new Map((typeParams || []).map((symbol) => [symbol, null]));
+
+// Binds type parameters from the arguments of a call.
+function infer(patterns, args, bindings) {
+    patterns.forEach((pattern, i) => {
+        if (args[i] && !args[i].generic) unify(pattern, args[i], bindings);
+    });
+    // What a generic function is used as depends on the other arguments.
+    patterns.forEach((pattern, i) => {
+        if (!args[i] || !args[i].generic) return;
+        const own = unbound(args[i].generic);
+        unify(args[i], substitute(pattern, bindings), own);
+        unify(pattern, substitute(args[i], own), bindings);
+    });
+    return bindings;
+}
 
 // Inside the language, C's `c_int` is an `int`.
 const visible = (type) => (type && type.k === 'c_int' ? INT : type);
@@ -126,7 +228,7 @@ const visible = (type) => (type && type.k === 'c_int' ? INT : type);
  *   matches  { start, end, bodyStart, bodyEnd, type, covered, patterns }
  *   uses     { path, start, end, isLibrary }
  *
- * `imports` are the functions, structs and enums from every other file in the program.
+ * `imports` are the functions, constants, structs and enums from every other file in the program.
  */
 function analyze(text, imports = []) {
     const { tokens, comments } = tokenize(text);
@@ -139,9 +241,13 @@ function analyze(text, imports = []) {
     const uses = [];
 
     // These can be used before they are declared. Types and functions may share a name.
-    const functions = new Map();
+    const functions = new Map(); // and constants
     const types = new Map();
-    const tableOf = (symbol) => (symbol.kind === 'function' ? functions : types);
+    const methods = new Map(); // by the name of their type, a dot, and their own name
+    const keyOf = (symbol) => (symbol.kind === 'method' ? `${symbol.receiver}.${symbol.name}` : symbol.name);
+    const tableOf = (symbol) => (symbol.kind === 'method' ? methods
+        : symbol.kind === 'function' || symbol.kind === 'constant' ? functions : types);
+    let typeParams = []; // of the declaration that we are in
     let scopes = [];
     let outer = null; // the top-level scope, while inside a function
     let pos = 0;
@@ -201,7 +307,7 @@ function analyze(text, imports = []) {
         for (let i = scopes.length - 1; i >= 0; i--) {
             if (scopes[i].names.has(name)) return scopes[i].names.get(name);
         }
-        // hlc rejects a function that uses a top-level variable, but going to it still helps.
+        // The compiler rejects a function that uses a top-level variable, but going to it still helps.
         return functions.get(name) || (outer && outer.names.get(name)) || null;
     }
 
@@ -233,18 +339,31 @@ function analyze(text, imports = []) {
 
             if (is('fn') && peek(1).type === 'ident') {
                 const isExtern = pos > 0 && tokens[pos - 1].text === 'extern';
+                const declStart = isExtern ? tokens[pos - 1].start : start;
                 next();
-                const name = next();
-                const symbol = addSymbol('function', name, isExtern ? tokens[pos - 3].start : start, null, {
-                    topLevel: true, params: [], isExtern,
+                let name = next();
+                let receiver = null;
+                if (is('.') && peek(1).type === 'ident') {
+                    receiver = name;
+                    next();
+                    name = next();
+                }
+                const symbol = addSymbol(receiver ? 'method' : 'function', name, declStart, null, {
+                    topLevel: true, params: [], isExtern, receiver: receiver && receiver.text, receiverToken: receiver,
                 });
                 symbol.doc = docAbove(symbol.declStart);
+                if (!tableOf(symbol).has(keyOf(symbol))) tableOf(symbol).set(keyOf(symbol), symbol);
+                symbol.token = name;
+            } else if (depth === 0 && is('const') && peek(1).type === 'ident') {
+                next();
+                const name = next();
+                const symbol = addSymbol('constant', name, start, null, { topLevel: true, doc: docAbove(start) });
                 if (!functions.has(symbol.name)) functions.set(symbol.name, symbol);
                 symbol.token = name;
             } else if (depth === 0 && isTypeDeclaration()) {
                 const kind = next().text;
                 const name = next();
-                const symbol = addSymbol(kind, name, start, { k: 'named', name: name.text }, {
+                const symbol = addSymbol(kind, name, start, { k: 'named', name: name.text, args: [] }, {
                     topLevel: true, detail: `${kind} ${name.text}`, doc: docAbove(start), members: [],
                 });
                 symbol.token = name;
@@ -254,7 +373,11 @@ function analyze(text, imports = []) {
             }
         }
         for (const symbol of imports) {
-            if (!tableOf(symbol).has(symbol.name)) tableOf(symbol).set(symbol.name, symbol);
+            if (!tableOf(symbol).has(keyOf(symbol))) tableOf(symbol).set(keyOf(symbol), symbol);
+        }
+        for (const symbol of symbols.filter((s) => s.receiverToken)) {
+            symbol.container = types.get(symbol.receiver) || null;
+            addRef(symbol.receiverToken, symbol.container);
         }
         const byToken = new Map(symbols.map((s) => [s.token, s]));
 
@@ -262,14 +385,66 @@ function analyze(text, imports = []) {
         for (pos = 0; !atEnd();) {
             const symbol = byToken.get(next());
             if (!symbol) continue;
-            if (symbol.kind === 'function') readSignature(symbol);
+            if (symbol.kind === 'constant') {
+                symbol.valueAt = pos;
+                continue;
+            }
+            typeParams = symbol.typeParams = readTypeParams(symbol);
+            if (symbol.kind === 'function' || symbol.kind === 'method') readSignature(symbol);
             else readMembers(symbol);
+            typeParams = [];
+        }
+        for (const symbol of byToken.values()) {
+            if (symbol.kind === 'constant') typeOfConstant(symbol);
         }
         return byToken;
     }
 
+    // Constants can use ones that are declared later, so this may be called while it is working on another one.
+    function typeOfConstant(symbol) {
+        if (symbol.valueAt === undefined) return symbol.type;
+        const saved = [pos, parens, scopes];
+        const lists = [refs, calls, lets, members];
+        const lengths = lists.map((list) => list.length);
+        pos = symbol.valueAt;
+        parens = 0;
+        scopes = [];
+        symbol.valueAt = undefined;
+        const annotated = accept(':') ? parseType() : null;
+        const value = accept('=') ? parseExpression() : null;
+        symbol.type = annotated || value;
+        symbol.detail = `const ${symbol.name}: ${typeToString(symbol.type)}`;
+        // The value is read again later, in its own place.
+        lists.forEach((list, i) => { list.length = lengths[i]; });
+        [pos, parens, scopes] = saved;
+        return symbol.type;
+    }
+
+    function parseConst(byToken) {
+        next();
+        const symbol = byToken.get(next());
+        if (accept(':')) parseType();
+        if (accept('=')) parseExpression();
+        if (symbol) symbol.declEnd = lastEnd();
+    }
+
     const isTypeDeclaration = () =>
-        (is('struct') || is('enum')) && peek(1).type === 'ident' && is('{', 2);
+        (is('struct') || is('enum')) && peek(1).type === 'ident' && (is('{', 2) || is('<', 2));
+
+    // The `<A, B>` in a declaration
+    function readTypeParams(container) {
+        const params = [];
+        if (!accept('<')) return params;
+        while (peek().type === 'ident') {
+            const name = next();
+            const symbol = addSymbol('typeParameter', name, name.start, null, { container, detail: `type ${name.text}` });
+            symbol.type = paramType(symbol);
+            params.push(symbol);
+            if (!accept(',')) break;
+        }
+        accept('>');
+        return params;
+    }
 
     function readSignature(symbol) {
         const params = [];
@@ -287,10 +462,13 @@ function analyze(text, imports = []) {
         symbol.params = params;
         symbol.type = { k: 'func', params: params.map((p) => visible(p.type)), ret: visible(ret) };
         symbol.signatureEnd = lastEnd();
+        symbol.typeParams.forEach((t) => { t.scopeEnd = symbol.signatureEnd; });
         symbol.detail = text.slice(start, lastEnd()).replace(/\s+/g, ' ');
     }
 
     function readMembers(symbol) {
+        symbol.type.args = symbol.typeParams.map(paramType);
+        symbol.detail = `${symbol.kind} ${typeToString(symbol.type)}`;
         accept('{');
         while (!atEnd() && !is('}') && !is('fn') && !is('extern')) {
             const name = next();
@@ -321,6 +499,7 @@ function analyze(text, imports = []) {
             }
         }
         symbol.declEnd = is('}') ? next().end : lastEnd();
+        symbol.typeParams.forEach((t) => { t.scopeEnd = symbol.declEnd; });
     }
 
     function parseType() {
@@ -348,24 +527,44 @@ function analyze(text, imports = []) {
         next();
         if (token.text === 'list' && accept('<')) {
             const of = parseType();
-            if (is('>=')) {
-                // In `let x: list<int>= y`, leave the `=` for the caller.
-                const rest = peek();
-                tokens[pos] = { ...rest, text: '=', start: rest.start + 1 };
-            } else {
-                accept('>');
-            }
+            closeTypeArgs();
             return { k: 'list', of };
         }
+        const param = typeParams.find((s) => s.name === token.text);
+        if (param) {
+            addRef(token, param);
+            return param.type;
+        }
         addRef(token, types.get(token.text));
-        return { k: 'named', name: token.text };
+        const args = [];
+        if (accept('<')) {
+            while (!atEnd() && !is('>') && !is('>=')) {
+                const before = pos;
+                args.push(parseType());
+                if (!accept(',') || pos === before) break;
+            }
+            closeTypeArgs();
+        }
+        return { k: 'named', name: token.text, args };
+    }
+
+    function closeTypeArgs() {
+        if (is('>=')) {
+            // In `let x: list<int>= y`, leave the `=` for the caller.
+            const rest = peek();
+            tokens[pos] = { ...rest, text: '=', start: rest.start + 1 };
+        } else {
+            accept('>');
+        }
     }
 
     function parseFn(byToken) {
         accept('extern');
         next();
+        if (is('.', 1) && byToken.has(peek(2))) pos += 2;
         const symbol = byToken.get(peek());
         if (!symbol) return;
+        typeParams = symbol.typeParams;
 
         const saved = scopes;
         const savedOuter = outer;
@@ -391,6 +590,8 @@ function analyze(text, imports = []) {
         symbol.declEnd = lastEnd();
         symbol.bodyEnd = scopeLimit(isExpression);
         popScope(symbol.bodyEnd);
+        symbol.typeParams.forEach((t) => { t.scopeEnd = symbol.bodyEnd; });
+        typeParams = [];
         scopes = saved;
         outer = savedOuter;
         parens = savedParens;
@@ -430,6 +631,8 @@ function analyze(text, imports = []) {
             next();
             parseCondition();
             parseScope();
+        } else if (is('for')) {
+            parseFor();
         } else if (accept('else')) {
             parseScope();
         } else if (is('{')) {
@@ -443,7 +646,7 @@ function analyze(text, imports = []) {
         } else {
             const lhs = refs.length;
             parseExpression();
-            if (is('=') && !peek().nl) {
+            if (/^[-+*/%]?=$/.test(peek().text) && !peek().nl) {
                 // `x = 1` writes x. In `a.b = 1`, only the last name is written.
                 const target = refs.slice(lhs).reverse().find((r) => r.end === tokens[pos - 1].end);
                 if (target) target.write = true;
@@ -453,6 +656,41 @@ function analyze(text, imports = []) {
         }
         if (pos === start) next();
     }
+
+    // for (x in xs), for (i, x in xs) or for (i in 0..n)
+    function parseFor() {
+        next();
+        const names = [];
+        let type = null;
+        if (accept('(')) {
+            parens++;
+            while (peek().type === 'ident') {
+                names.push(next());
+                if (!accept(',')) break;
+            }
+            if (is('in')) {
+                next().type = 'keyword'; // only here
+                type = itemOf(parseExpression());
+                if (accept('..')) {
+                    parseExpression();
+                    type = INT;
+                }
+            }
+            parens--;
+            accept(')');
+        }
+        // The body shares a scope with the names.
+        pushScope();
+        names.forEach((name, i) => {
+            const own = names.length > 1 && i === 0 ? INT : type;
+            if (name.text !== '_') declare('variable', name, name.start, own, { detail: `${name.text}: ${typeToString(own)}` });
+        });
+        if (accept('{')) parseBlock();
+        popScope(scopeLimit());
+    }
+
+    // What a loop over a value of this type goes through
+    const itemOf = (type) => (!type ? null : type.k === 'list' ? type.of : type.k === 'string' ? BYTE : null);
 
     function parseLet() {
         const start = next().start;
@@ -496,7 +734,7 @@ function analyze(text, imports = []) {
     function parseMatch() {
         const start = next().start;
         let type = is('(') ? parseTerm().type : null;
-        if (type && type.k === 'pointer') type = type.of;
+        type = pointee(type);
         const enumeration = declarationOf(type, 'enum');
         const match = { start, end: 0, bodyStart: peek().end, bodyEnd: 0, type: enumeration, covered: [], patterns: [] };
         if (!accept('{')) return;
@@ -512,9 +750,17 @@ function analyze(text, imports = []) {
                 parseScope();
                 continue;
             }
-            if (name.type !== 'ident') continue;
+            if (name.type !== 'ident') {
+                // A value to compare with
+                pos--;
+                const before = pos;
+                parseUnary();
+                if (pos === before) next();
+                parseScope();
+                continue;
+            }
             const variant = memberOf(enumeration, name.text);
-            addRef(name, variant);
+            addRef(name, variant || (enumeration ? null : find(name.text)));
             if (variant) match.covered.push(variant.name);
 
             // The body shares a scope with the bindings.
@@ -523,7 +769,7 @@ function analyze(text, imports = []) {
                 for (let i = 0; peek().type === 'ident'; i++) {
                     const binding = next();
                     const field = variant && variant.params[i];
-                    const bound = field ? field.type : null;
+                    const bound = field ? substitute(field.type, bindingsOf(type)) : null;
                     if (binding.text !== '_') {
                         declare('variable', binding, binding.start, bound, { detail: `${binding.text}: ${typeToString(bound)}` });
                     }
@@ -545,6 +791,14 @@ function analyze(text, imports = []) {
         const symbol = type && type.k === 'named' ? types.get(type.name) : null;
         return symbol && symbol.kind === kind ? symbol : null;
     };
+
+    const pointee = (type) => (type && type.k === 'pointer' ? type.of : type);
+
+    // What the type parameters of a struct or enum stand for in a type
+    function bindingsOf(type) {
+        const symbol = type && type.k === 'named' ? types.get(type.name) : null;
+        return new Map(((symbol && symbol.typeParams) || []).map((param, i) => [param, type.args[i] || null]));
+    }
 
     const memberOf = (owner, name) => (owner && owner.members.find((m) => m.name === name)) || null;
 
@@ -591,16 +845,17 @@ function analyze(text, imports = []) {
         let { type, callee } = parseTerm();
         while (!exprEnded()) {
             if (is('(')) {
-                parseArgs(callee, type);
-                // Calling a variant gives the enum, which is already its type.
-                if (!callee || callee.kind !== 'variant') type = type && type.k === 'func' ? type.ret : null;
+                const args = parseArgs(callee, type);
+                if (type && type.k === 'func') type = substitute(type.ret, infer(type.params, args, unbound(type.generic)));
+                else type = null;
                 callee = null;
             } else if (is('[')) {
                 type = parseIndex(type);
                 callee = null;
             } else if (is('.')) {
-                callee = parseMember(type, callee);
-                type = callee ? callee.type : null;
+                const base = type;
+                callee = parseMember(base, callee);
+                type = callee ? typeOfMember(callee, pointee(base)) : null;
             } else {
                 break;
             }
@@ -635,28 +890,51 @@ function analyze(text, imports = []) {
         return member;
     }
 
+    // The type of a member of a value of type `base`
+    function typeOfMember(member, base) {
+        if (member.kind === 'variant') {
+            const generic = member.container.typeParams || [];
+            if (!member.params.length) return substitute(member.type, unbound(generic));
+            return { k: 'func', params: member.params.map((p) => p.type), ret: member.type, generic };
+        }
+        if (member.kind === 'method') {
+            // The value before the dot is the first argument.
+            const bindings = unbound(member.typeParams);
+            const [self, ...params] = member.type.params;
+            unify(pointee(self), base, bindings);
+            const generic = [...bindings.keys()].filter((symbol) => !bindings.get(symbol));
+            generic.forEach((symbol) => bindings.delete(symbol));
+            return { ...substitute({ k: 'func', params, ret: member.type.ret }, bindings), generic };
+        }
+        return substitute(member.type, bindingsOf(base));
+    }
+
     function membersOf(type) {
         if (!type) return [];
         if (type.k === 'string') return STRING_MEMBERS;
         if (type.k === 'list') return listMembers(type);
-        const struct = declarationOf(type.k === 'pointer' ? type.of : type, 'struct');
-        return struct ? struct.members : [];
+        const target = pointee(type);
+        if (!target || target.k !== 'named') return [];
+        const struct = declarationOf(target, 'struct');
+        return [...(struct ? struct.members : []), ...[...methods.values()].filter((m) => m.receiver === target.name)];
     }
 
     function parseArgs(callee, type) {
         const call = { open: next().start, close: 0, commas: [], callee, type };
         calls.push(call);
+        const args = [];
         parens++;
         while (!atEnd() && !is(')')) {
             const start = pos;
             // Stop at a new statement: the `)` hasn't been typed yet.
             if (peek().type === 'keyword' && !startsExpression(peek().text)) break;
-            parseExpression();
+            args.push(parseExpression());
             if (is(',')) call.commas.push(next().start);
             else if (pos === start || !is(')')) break;
         }
         parens--;
         call.close = is(')') ? next().start : peek().start;
+        return args;
     }
 
     const startsExpression = (word) => ['true', 'false', 'null', 'new'].includes(word) || BUILTINS.has(word) || CASTS.has(word);
@@ -666,7 +944,15 @@ function analyze(text, imports = []) {
         const result = (type, callee = null) => ({ type, callee });
         switch (token.type) {
             case 'int': next(); return result(INT);
-            case 'string': next(); return result(STRING);
+            case 'string': {
+                parens++;
+                while (next().opens) {
+                    parseExpression();
+                    if (peek().type !== 'string') break;
+                }
+                parens--;
+                return result(STRING);
+            }
             case 'char': next(); return result(BYTE);
             case 'keyword':
                 if (token.text === 'true' || token.text === 'false') {
@@ -686,7 +972,10 @@ function analyze(text, imports = []) {
                 if (atStructBody()) return result(parseStructLiteral(token));
                 const symbol = find(token.text) || (is('.') || is('{') ? types.get(token.text) : null) || null;
                 addRef(token, symbol);
-                return symbol && symbol.kind !== 'enum' && symbol.kind !== 'struct' ? result(symbol.type, symbol) : result(null, symbol);
+                if (symbol && symbol.kind === 'constant') return result(typeOfConstant(symbol), symbol);
+                if (!symbol || symbol.kind === 'enum' || symbol.kind === 'struct') return result(null, symbol);
+                if (symbol.kind !== 'function' || !symbol.type) return result(symbol.type, symbol);
+                return result({ ...symbol.type, generic: symbol.typeParams }, symbol);
             }
             default: break;
         }
@@ -703,7 +992,7 @@ function analyze(text, imports = []) {
             while (!atEnd() && !is(']')) {
                 const start = pos;
                 const item = parseExpression();
-                of = of || item;
+                if (!isKnown(of)) of = item || of;
                 if (!accept(',') || pos === start) break;
             }
             parens--;
@@ -718,6 +1007,7 @@ function analyze(text, imports = []) {
 
     function parseStructLiteral(name) {
         const struct = types.get(name.text);
+        const bindings = unbound(struct && struct.typeParams);
         addRef(name, struct);
         next();
         // Newlines count again in here, even if the literal itself is inside parentheses.
@@ -725,13 +1015,14 @@ function analyze(text, imports = []) {
         parens = 0;
         while (peek().type === 'ident') {
             const field = next();
-            addRef(field, memberOf(struct, field.text));
-            if (accept(':')) parseExpression();
+            const member = memberOf(struct, field.text);
+            addRef(field, member);
+            if (accept(':')) infer([member && member.type], [parseExpression()], bindings);
             accept(',');
         }
         accept('}');
         parens = savedParens;
-        return { k: 'named', name: name.text };
+        return { k: 'named', name: name.text, args: [...bindings.values()] };
     }
 
     // --- Run ---
@@ -742,6 +1033,8 @@ function analyze(text, imports = []) {
     while (!atEnd()) {
         if (atFn() && peek(is('extern') ? 2 : 1).type === 'ident') {
             parseFn(byToken);
+        } else if (is('const') && peek(1).type === 'ident') {
+            parseConst(byToken);
         } else if (isTypeDeclaration()) {
             next();
             const symbol = byToken.get(next());
@@ -793,11 +1086,11 @@ const refsTo = (analysis, symbol) => analysis.refs.filter((r) => r.symbol === sy
 
 // Everything that can be named at an offset, with inner declarations hiding outer ones.
 function visibleAt(analysis, offset, imports = []) {
-    const inFn = analysis.symbols.some((s) => s.kind === 'function' && s.end < offset && offset <= s.bodyEnd);
+    const inFn = analysis.symbols.some((s) => (s.kind === 'function' || s.kind === 'method') && s.end < offset && offset <= s.bodyEnd);
     const found = new Map();
     for (const symbol of analysis.symbols) {
-        if (symbol.kind === 'field' || symbol.kind === 'variant') continue;
-        const isLocal = symbol.kind === 'variable' || symbol.kind === 'parameter';
+        if (['field', 'variant', 'method'].includes(symbol.kind)) continue;
+        const isLocal = ['variable', 'parameter', 'typeParameter'].includes(symbol.kind);
         if (isLocal) {
             if (offset < symbol.scopeStart || offset > symbol.scopeEnd) continue;
             if (symbol.topLevel && inFn) continue; // functions can't use these
@@ -807,7 +1100,7 @@ function visibleAt(analysis, offset, imports = []) {
         if (wins) found.set(symbol.name, symbol);
     }
     for (const symbol of imports) {
-        if (!found.has(symbol.name)) found.set(symbol.name, symbol);
+        if (symbol.kind !== 'method' && !found.has(symbol.name)) found.set(symbol.name, symbol);
     }
     return [...found.values()];
 }

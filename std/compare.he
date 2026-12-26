@@ -1,0 +1,10 @@
+// Functions that compare two values, to pass to sort() and others that work with any type. For a type of your
+// own, write one like these.
+
+use <std.string>
+
+fn int_is_less(a: int, b: int) -> bool = a < b
+fn string_is_less(a: string, b: string) -> bool = compare_strings(a, b) < 0
+
+fn same_int(a: int, b: int) -> bool = a == b
+fn same_string(a: string, b: string) -> bool = a == b

@@ -1,0 +1,165 @@
+=== tokens
+use.he:3:1 `use` newline
+use.he:3:5 string literal "lib/animals.he"
+use.he:4:1 `use` newline
+use.he:4:5 string literal "lib/shapes.he"
+use.he:5:1 `use` newline
+use.he:5:5 string literal "lib/shapes.he"
+use.he:6:1 `println` newline
+use.he:6:8 `(`
+use.he:6:9 identifier "area"
+use.he:6:13 `(`
+use.he:6:14 identifier "Rect"
+use.he:6:19 `{`
+use.he:6:21 identifier "width"
+use.he:6:26 `:`
+use.he:6:28 int literal "2"
+use.he:6:29 `,`
+use.he:6:31 identifier "height"
+use.he:6:37 `:`
+use.he:6:39 int literal "5"
+use.he:6:41 `}`
+use.he:6:42 `)`
+use.he:6:43 `)`
+use.he:7:1 `println` newline
+use.he:7:8 `(`
+use.he:7:9 identifier "describe"
+use.he:7:17 `(`
+use.he:7:18 identifier "Animal"
+use.he:7:24 `.`
+use.he:7:25 identifier "Cat"
+use.he:7:28 `)`
+use.he:7:29 `)`
+use.he:8:1 end of file newline
+=== tree
+lib/shapes.he:1:8 struct Rect
+  lib/shapes.he:2:5 field width: int
+  lib/shapes.he:3:5 field height: int
+lib/animals.he:4:6 enum Animal
+  lib/animals.he:4:15 variant Cat
+  lib/animals.he:4:20 variant Dog
+lib/animals.he:6:4 fn describe
+  lib/animals.he:6:13 param animal: Animal
+  lib/animals.he:6:4 returns string
+  lib/animals.he:6:41 binary `+` at lib/animals.he:6:65
+    lib/animals.he:6:41 binary `+` at lib/animals.he:6:54
+      lib/animals.he:6:41 call
+        lib/animals.he:6:41 name name
+        lib/animals.he:6:46 name animal
+      lib/animals.he:6:56 string " says "
+    lib/animals.he:6:67 call
+      lib/animals.he:6:67 name sound
+      lib/animals.he:6:73 name animal
+lib/sounds.he:3:4 fn name
+  lib/sounds.he:3:9 param animal: Animal
+  lib/sounds.he:3:4 returns string
+  lib/sounds.he:4:5 match
+    lib/sounds.he:4:12 name animal
+  lib/sounds.he:5:9 arm Cat
+    lib/sounds.he:5:15 return
+      lib/sounds.he:5:18 string "cat"
+  lib/sounds.he:6:9 arm Dog
+    lib/sounds.he:6:15 return
+      lib/sounds.he:6:18 string "dog"
+lib/sounds.he:10:4 fn sound
+  lib/sounds.he:10:10 param animal: Animal
+  lib/sounds.he:10:4 returns string
+  lib/sounds.he:11:5 if
+    lib/sounds.he:11:9 binary `==` at lib/sounds.he:11:16
+      lib/sounds.he:11:9 name animal
+      lib/sounds.he:11:19 field Cat
+        lib/sounds.he:11:19 name Animal
+  lib/sounds.he:11:5 then
+    lib/sounds.he:11:33 return
+      lib/sounds.he:11:36 string "meow"
+  lib/sounds.he:12:5 return
+    lib/sounds.he:12:8 string "woof"
+lib/shapes.he:6:4 fn area
+  lib/shapes.he:6:9 param rect: Rect
+  lib/shapes.he:6:4 returns int
+  lib/shapes.he:6:30 binary `*` at lib/shapes.he:6:41
+    lib/shapes.he:6:30 field width
+      lib/shapes.he:6:30 name rect
+    lib/shapes.he:6:43 field height
+      lib/shapes.he:6:43 name rect
+use.he:6:1 expression
+  use.he:6:1 builtin `println`
+    use.he:6:9 call
+      use.he:6:9 name area
+      use.he:6:14 struct Rect
+        use.he:6:21 set width
+          use.he:6:28 int 2
+        use.he:6:31 set height
+          use.he:6:39 int 5
+use.he:7:1 expression
+  use.he:7:1 builtin `println`
+    use.he:7:9 call
+      use.he:7:9 name describe
+      use.he:7:18 field Cat
+        use.he:7:18 name Animal
+=== types
+lib/shapes.he:1:8 struct Rect
+  lib/shapes.he:2:5 field width: int
+  lib/shapes.he:3:5 field height: int
+lib/animals.he:4:6 enum Animal
+  lib/animals.he:4:15 variant Cat
+  lib/animals.he:4:20 variant Dog
+lib/animals.he:6:4 fn describe
+  lib/animals.he:6:13 param animal: Animal
+  lib/animals.he:6:4 returns string
+  lib/animals.he:6:41 binary `+` at lib/animals.he:6:65 : string
+    lib/animals.he:6:41 binary `+` at lib/animals.he:6:54 : string
+      lib/animals.he:6:41 call (function) : string
+        lib/animals.he:6:41 name name (function) : func(Animal) -> string
+        lib/animals.he:6:46 name animal (variable) : Animal
+      lib/animals.he:6:56 string " says " : string
+    lib/animals.he:6:67 call (function) : string
+      lib/animals.he:6:67 name sound (function) : func(Animal) -> string
+      lib/animals.he:6:73 name animal (variable) : Animal
+lib/sounds.he:3:4 fn name
+  lib/sounds.he:3:9 param animal: Animal
+  lib/sounds.he:3:4 returns string
+  lib/sounds.he:4:5 match
+    lib/sounds.he:4:12 name animal (variable) : Animal
+  lib/sounds.he:5:9 arm Cat (variant 0)
+    lib/sounds.he:5:15 return
+      lib/sounds.he:5:18 string "cat" : string
+  lib/sounds.he:6:9 arm Dog (variant 1)
+    lib/sounds.he:6:15 return
+      lib/sounds.he:6:18 string "dog" : string
+lib/sounds.he:10:4 fn sound
+  lib/sounds.he:10:10 param animal: Animal
+  lib/sounds.he:10:4 returns string
+  lib/sounds.he:11:5 if
+    lib/sounds.he:11:9 binary `==` at lib/sounds.he:11:16 : bool
+      lib/sounds.he:11:9 name animal (variable) : Animal
+      lib/sounds.he:11:19 field Cat (variant 0) : Animal
+        lib/sounds.he:11:19 name Animal (type) : none
+  lib/sounds.he:11:5 then
+    lib/sounds.he:11:33 return
+      lib/sounds.he:11:36 string "meow" : string
+  lib/sounds.he:12:5 return
+    lib/sounds.he:12:8 string "woof" : string
+lib/shapes.he:6:4 fn area
+  lib/shapes.he:6:9 param rect: Rect
+  lib/shapes.he:6:4 returns int
+  lib/shapes.he:6:30 binary `*` at lib/shapes.he:6:41 : int
+    lib/shapes.he:6:30 field width (field 0) : int
+      lib/shapes.he:6:30 name rect (variable) : Rect
+    lib/shapes.he:6:43 field height (field 1) : int
+      lib/shapes.he:6:43 name rect (variable) : Rect
+use.he:6:1 expression
+  use.he:6:1 builtin `println` : void
+    use.he:6:9 call (function) : int
+      use.he:6:9 name area (function) : func(Rect) -> int
+      use.he:6:14 struct Rect : Rect
+        use.he:6:21 set width (0)
+          use.he:6:28 int 2 : int
+        use.he:6:31 set height (1)
+          use.he:6:39 int 5 : int
+use.he:7:1 expression
+  use.he:7:1 builtin `println` : void
+    use.he:7:9 call (function) : string
+      use.he:7:9 name describe (function) : func(Animal) -> string
+      use.he:7:18 field Cat (variant 0) : Animal
+        use.he:7:18 name Animal (type) : none

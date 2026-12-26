@@ -1,0 +1,15 @@
+=== tokens
+byte_is_not_int.he:2:1 `let` newline
+byte_is_not_int.he:2:5 identifier "x"
+byte_is_not_int.he:2:6 `:`
+byte_is_not_int.he:2:8 `int`
+byte_is_not_int.he:2:12 `=`
+byte_is_not_int.he:2:14 character literal "a"
+byte_is_not_int.he:3:1 end of file newline
+=== tree
+byte_is_not_int.he:2:5 let x: int
+  byte_is_not_int.he:2:14 byte 97
+=== types
+byte_is_not_int.he:2:14: error: expected int, found byte
+  2 | let x: int = 'a'
+    |              ^

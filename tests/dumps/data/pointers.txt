@@ -1,0 +1,332 @@
+=== tokens
+pointers.he:8:1 `struct` newline
+pointers.he:8:8 identifier "Node"
+pointers.he:8:13 `{`
+pointers.he:9:5 identifier "value" newline
+pointers.he:9:10 `:`
+pointers.he:9:12 `int`
+pointers.he:10:5 identifier "next" newline
+pointers.he:10:9 `:`
+pointers.he:10:11 `*`
+pointers.he:10:12 identifier "Node"
+pointers.he:11:1 `}` newline
+pointers.he:13:1 `let` newline
+pointers.he:13:5 identifier "p"
+pointers.he:13:7 `=`
+pointers.he:13:9 `new`
+pointers.he:13:13 int literal "1"
+pointers.he:14:1 `let` newline
+pointers.he:14:5 identifier "q"
+pointers.he:14:7 `=`
+pointers.he:14:9 identifier "p"
+pointers.he:15:1 `println` newline
+pointers.he:15:8 `(`
+pointers.he:15:9 `*`
+pointers.he:15:10 identifier "p"
+pointers.he:15:11 `)`
+pointers.he:16:1 `*` newline
+pointers.he:16:2 identifier "q"
+pointers.he:16:4 `=`
+pointers.he:16:6 int literal "2"
+pointers.he:17:1 `println` newline
+pointers.he:17:8 `(`
+pointers.he:17:9 `*`
+pointers.he:17:10 identifier "p"
+pointers.he:17:11 `)`
+pointers.he:18:1 `let` newline
+pointers.he:18:5 identifier "pp"
+pointers.he:18:8 `=`
+pointers.he:18:10 `new`
+pointers.he:18:14 identifier "p"
+pointers.he:19:1 `*` newline
+pointers.he:19:2 `*`
+pointers.he:19:3 identifier "pp"
+pointers.he:19:6 `=`
+pointers.he:19:8 int literal "5"
+pointers.he:20:1 `println` newline
+pointers.he:20:8 `(`
+pointers.he:20:9 `*`
+pointers.he:20:10 identifier "p"
+pointers.he:20:11 `)`
+pointers.he:21:1 `println` newline
+pointers.he:21:8 `(`
+pointers.he:21:9 identifier "p"
+pointers.he:21:11 `==`
+pointers.he:21:14 identifier "q"
+pointers.he:21:15 `)`
+pointers.he:22:1 `println` newline
+pointers.he:22:8 `(`
+pointers.he:22:9 identifier "p"
+pointers.he:22:11 `==`
+pointers.he:22:14 `new`
+pointers.he:22:18 int literal "5"
+pointers.he:22:19 `)`
+pointers.he:24:1 `let` newline
+pointers.he:24:5 identifier "list"
+pointers.he:24:9 `:`
+pointers.he:24:11 `*`
+pointers.he:24:12 identifier "Node"
+pointers.he:24:17 `=`
+pointers.he:24:19 `null`
+pointers.he:25:1 `let` newline
+pointers.he:25:5 identifier "i"
+pointers.he:25:7 `=`
+pointers.he:25:9 int literal "3"
+pointers.he:26:1 `while` newline
+pointers.he:26:7 `(`
+pointers.he:26:8 identifier "i"
+pointers.he:26:10 `>`
+pointers.he:26:12 int literal "0"
+pointers.he:26:13 `)`
+pointers.he:26:15 `{`
+pointers.he:27:5 identifier "list" newline
+pointers.he:27:10 `=`
+pointers.he:27:12 `new`
+pointers.he:27:16 identifier "Node"
+pointers.he:27:21 `{`
+pointers.he:27:23 identifier "value"
+pointers.he:27:28 `:`
+pointers.he:27:30 identifier "i"
+pointers.he:27:31 `,`
+pointers.he:27:33 identifier "next"
+pointers.he:27:37 `:`
+pointers.he:27:39 identifier "list"
+pointers.he:27:44 `}`
+pointers.he:28:5 identifier "i" newline
+pointers.he:28:7 `=`
+pointers.he:28:9 identifier "i"
+pointers.he:28:11 `-`
+pointers.he:28:13 int literal "1"
+pointers.he:29:1 `}` newline
+pointers.he:30:1 `while` newline
+pointers.he:30:7 `(`
+pointers.he:30:8 identifier "list"
+pointers.he:30:12 `)`
+pointers.he:30:14 `{`
+pointers.he:31:5 `print` newline
+pointers.he:31:10 `(`
+pointers.he:31:11 identifier "list"
+pointers.he:31:15 `.`
+pointers.he:31:16 identifier "value"
+pointers.he:31:21 `)`
+pointers.he:32:5 `print` newline
+pointers.he:32:10 `(`
+pointers.he:32:11 string literal " "
+pointers.he:32:14 `)`
+pointers.he:33:5 identifier "list" newline
+pointers.he:33:10 `=`
+pointers.he:33:12 identifier "list"
+pointers.he:33:16 `.`
+pointers.he:33:17 identifier "next"
+pointers.he:34:1 `}` newline
+pointers.he:35:1 `println` newline
+pointers.he:35:8 `(`
+pointers.he:35:9 string literal ""
+pointers.he:35:11 `)`
+pointers.he:36:1 `if` newline
+pointers.he:36:4 `(`
+pointers.he:36:5 identifier "list"
+pointers.he:36:10 `==`
+pointers.he:36:13 `null`
+pointers.he:36:18 `&&`
+pointers.he:36:21 `null`
+pointers.he:36:26 `==`
+pointers.he:36:29 identifier "list"
+pointers.he:36:33 `)`
+pointers.he:36:35 `{`
+pointers.he:36:37 `println`
+pointers.he:36:44 `(`
+pointers.he:36:45 string literal "end"
+pointers.he:36:50 `)`
+pointers.he:36:52 `}`
+pointers.he:37:1 end of file newline
+=== tree
+pointers.he:8:8 struct Node
+  pointers.he:9:5 field value: int
+  pointers.he:10:5 field next: *Node
+pointers.he:13:5 let p: auto
+  pointers.he:13:9 new
+    pointers.he:13:13 int 1
+pointers.he:14:5 let q: auto
+  pointers.he:14:9 name p
+pointers.he:15:1 expression
+  pointers.he:15:1 builtin `println`
+    pointers.he:15:9 unary `*`
+      pointers.he:15:10 name p
+pointers.he:16:1 assign
+  pointers.he:16:1 unary `*`
+    pointers.he:16:2 name q
+  pointers.he:16:6 int 2
+pointers.he:17:1 expression
+  pointers.he:17:1 builtin `println`
+    pointers.he:17:9 unary `*`
+      pointers.he:17:10 name p
+pointers.he:18:5 let pp: auto
+  pointers.he:18:10 new
+    pointers.he:18:14 name p
+pointers.he:19:1 assign
+  pointers.he:19:1 unary `*`
+    pointers.he:19:2 unary `*`
+      pointers.he:19:3 name pp
+  pointers.he:19:8 int 5
+pointers.he:20:1 expression
+  pointers.he:20:1 builtin `println`
+    pointers.he:20:9 unary `*`
+      pointers.he:20:10 name p
+pointers.he:21:1 expression
+  pointers.he:21:1 builtin `println`
+    pointers.he:21:9 binary `==` at pointers.he:21:11
+      pointers.he:21:9 name p
+      pointers.he:21:14 name q
+pointers.he:22:1 expression
+  pointers.he:22:1 builtin `println`
+    pointers.he:22:9 binary `==` at pointers.he:22:11
+      pointers.he:22:9 name p
+      pointers.he:22:14 new
+        pointers.he:22:18 int 5
+pointers.he:24:5 let list: *Node
+  pointers.he:24:19 null
+pointers.he:25:5 let i: auto
+  pointers.he:25:9 int 3
+pointers.he:26:1 while
+  pointers.he:26:8 binary `>` at pointers.he:26:10
+    pointers.he:26:8 name i
+    pointers.he:26:12 int 0
+pointers.he:26:1 do
+  pointers.he:27:5 assign
+    pointers.he:27:5 name list
+    pointers.he:27:12 new
+      pointers.he:27:16 struct Node
+        pointers.he:27:23 set value
+          pointers.he:27:30 name i
+        pointers.he:27:33 set next
+          pointers.he:27:39 name list
+  pointers.he:28:5 assign
+    pointers.he:28:5 name i
+    pointers.he:28:9 binary `-` at pointers.he:28:11
+      pointers.he:28:9 name i
+      pointers.he:28:13 int 1
+pointers.he:30:1 while
+  pointers.he:30:8 name list
+pointers.he:30:1 do
+  pointers.he:31:5 expression
+    pointers.he:31:5 builtin `print`
+      pointers.he:31:11 field value
+        pointers.he:31:11 name list
+  pointers.he:32:5 expression
+    pointers.he:32:5 builtin `print`
+      pointers.he:32:11 string " "
+  pointers.he:33:5 assign
+    pointers.he:33:5 name list
+    pointers.he:33:12 field next
+      pointers.he:33:12 name list
+pointers.he:35:1 expression
+  pointers.he:35:1 builtin `println`
+    pointers.he:35:9 string ""
+pointers.he:36:1 if
+  pointers.he:36:5 binary `&&` at pointers.he:36:18
+    pointers.he:36:5 binary `==` at pointers.he:36:10
+      pointers.he:36:5 name list
+      pointers.he:36:13 null
+    pointers.he:36:21 binary `==` at pointers.he:36:26
+      pointers.he:36:21 null
+      pointers.he:36:29 name list
+pointers.he:36:1 then
+  pointers.he:36:37 expression
+    pointers.he:36:37 builtin `println`
+      pointers.he:36:45 string "end"
+=== types
+pointers.he:8:8 struct Node
+  pointers.he:9:5 field value: int
+  pointers.he:10:5 field next: *Node
+pointers.he:13:5 let p: auto
+  pointers.he:13:9 new : *int
+    pointers.he:13:13 int 1 : int
+pointers.he:14:5 let q: auto
+  pointers.he:14:9 name p (variable) : *int
+pointers.he:15:1 expression
+  pointers.he:15:1 builtin `println` : void
+    pointers.he:15:9 unary `*` : int
+      pointers.he:15:10 name p (variable) : *int
+pointers.he:16:1 assign
+  pointers.he:16:1 unary `*` : int
+    pointers.he:16:2 name q (variable) : *int
+  pointers.he:16:6 int 2 : int
+pointers.he:17:1 expression
+  pointers.he:17:1 builtin `println` : void
+    pointers.he:17:9 unary `*` : int
+      pointers.he:17:10 name p (variable) : *int
+pointers.he:18:5 let pp: auto
+  pointers.he:18:10 new : **int
+    pointers.he:18:14 name p (variable) : *int
+pointers.he:19:1 assign
+  pointers.he:19:1 unary `*` : int
+    pointers.he:19:2 unary `*` : *int
+      pointers.he:19:3 name pp (variable) : **int
+  pointers.he:19:8 int 5 : int
+pointers.he:20:1 expression
+  pointers.he:20:1 builtin `println` : void
+    pointers.he:20:9 unary `*` : int
+      pointers.he:20:10 name p (variable) : *int
+pointers.he:21:1 expression
+  pointers.he:21:1 builtin `println` : void
+    pointers.he:21:9 binary `==` at pointers.he:21:11 : bool
+      pointers.he:21:9 name p (variable) : *int
+      pointers.he:21:14 name q (variable) : *int
+pointers.he:22:1 expression
+  pointers.he:22:1 builtin `println` : void
+    pointers.he:22:9 binary `==` at pointers.he:22:11 : bool
+      pointers.he:22:9 name p (variable) : *int
+      pointers.he:22:14 new : *int
+        pointers.he:22:18 int 5 : int
+pointers.he:24:5 let list: *Node
+  pointers.he:24:19 null : *Node
+pointers.he:25:5 let i: auto
+  pointers.he:25:9 int 3 : int
+pointers.he:26:1 while
+  pointers.he:26:8 binary `>` at pointers.he:26:10 : bool
+    pointers.he:26:8 name i (variable) : int
+    pointers.he:26:12 int 0 : int
+pointers.he:26:1 do
+  pointers.he:27:5 assign
+    pointers.he:27:5 name list (variable) : *Node
+    pointers.he:27:12 new : *Node
+      pointers.he:27:16 struct Node : Node
+        pointers.he:27:23 set value (0)
+          pointers.he:27:30 name i (variable) : int
+        pointers.he:27:33 set next (1)
+          pointers.he:27:39 name list (variable) : *Node
+  pointers.he:28:5 assign
+    pointers.he:28:5 name i (variable) : int
+    pointers.he:28:9 binary `-` at pointers.he:28:11 : int
+      pointers.he:28:9 name i (variable) : int
+      pointers.he:28:13 int 1 : int
+pointers.he:30:1 while
+  pointers.he:30:8 name list (variable) : *Node
+pointers.he:30:1 do
+  pointers.he:31:5 expression
+    pointers.he:31:5 builtin `print` : void
+      pointers.he:31:11 field value (field 0) : int
+        pointers.he:31:11 name list (variable) : *Node
+  pointers.he:32:5 expression
+    pointers.he:32:5 builtin `print` : void
+      pointers.he:32:11 string " " : string
+  pointers.he:33:5 assign
+    pointers.he:33:5 name list (variable) : *Node
+    pointers.he:33:12 field next (field 1) : *Node
+      pointers.he:33:12 name list (variable) : *Node
+pointers.he:35:1 expression
+  pointers.he:35:1 builtin `println` : void
+    pointers.he:35:9 string "" : string
+pointers.he:36:1 if
+  pointers.he:36:5 binary `&&` at pointers.he:36:18 : bool
+    pointers.he:36:5 binary `==` at pointers.he:36:10 : bool
+      pointers.he:36:5 name list (variable) : *Node
+      pointers.he:36:13 null : *Node
+    pointers.he:36:21 binary `==` at pointers.he:36:26 : bool
+      pointers.he:36:21 null : *Node
+      pointers.he:36:29 name list (variable) : *Node
+pointers.he:36:1 then
+  pointers.he:36:37 expression
+    pointers.he:36:37 builtin `println` : void
+      pointers.he:36:45 string "end" : string

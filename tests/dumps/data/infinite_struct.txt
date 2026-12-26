@@ -1,0 +1,32 @@
+=== tokens
+infinite_struct.he:2:1 `struct` newline
+infinite_struct.he:2:8 identifier "A"
+infinite_struct.he:2:10 `{`
+infinite_struct.he:2:12 identifier "b"
+infinite_struct.he:2:13 `:`
+infinite_struct.he:2:15 identifier "B"
+infinite_struct.he:2:17 `}`
+infinite_struct.he:3:1 `enum` newline
+infinite_struct.he:3:6 identifier "B"
+infinite_struct.he:3:8 `{`
+infinite_struct.he:3:10 identifier "None"
+infinite_struct.he:3:14 `,`
+infinite_struct.he:3:16 identifier "Some"
+infinite_struct.he:3:20 `(`
+infinite_struct.he:3:21 identifier "a"
+infinite_struct.he:3:22 `:`
+infinite_struct.he:3:24 identifier "A"
+infinite_struct.he:3:25 `)`
+infinite_struct.he:3:27 `}`
+infinite_struct.he:4:1 end of file newline
+=== tree
+infinite_struct.he:2:8 struct A
+  infinite_struct.he:2:12 field b: B
+infinite_struct.he:3:6 enum B
+  infinite_struct.he:3:10 variant None
+  infinite_struct.he:3:16 variant Some
+    infinite_struct.he:3:21 field a: A
+=== types
+infinite_struct.he:2:8: error: `A` contains itself, so it would be infinitely large; use a pointer (`*A`)
+  2 | struct A { b: B }
+    |        ^

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compiles and runs every .he file under tests/, and checks what happens.
 
-    python3 tests/run.py build/hlc [filter]
+    python3 tests/run.py [compiler] [filter]     the compiler is build/helium if left out
 
 Each test says what it expects in comments:
 
@@ -11,7 +11,9 @@ Each test says what it expects in comments:
     //! args: a b           arguments to run the program with
     //! in: hello           one line of input (repeat for more lines)
     //! error: 4:7: message the compiler must reject the file with this error at line 4, column 7
-                            (or `file.he:4:7: message`, if the error is in another file)
+                            (or `file.he:4:7: message`, if the error is in another file).
+                            Repeat it for more errors, in the order they are shown
+    //! shown:   2 | x      a line below an error, which shows the source. Either list all of them, or none
 
 A test passes only if its output matches exactly and compiling it prints no warnings.
 
@@ -40,7 +42,7 @@ class Test:
     def __init__(self, source, directory=None):
         self.source = source
         self.directory = directory
-        self.out, self.err, self.code, self.args, self.input, self.error = "", "", 0, [], "", None
+        self.out, self.err, self.code, self.args, self.input, self.errors, self.shown = "", "", 0, [], "", [], []
         for line in source.splitlines():
             if not line.startswith("//! "):
                 continue
@@ -57,7 +59,9 @@ class Test:
             elif key == "in":
                 self.input += value + "\n"
             elif key == "error":
-                self.error = value if re.match(r"\S+\.he:", value) else f"program.he:{value}"
+                self.errors.append(value if re.match(r"\S+\.he:", value) else f"program.he:{value}")
+            elif key == "shown":
+                self.shown.append(value)
             else:
                 raise ValueError(f"unknown expectation: {line}")
 
@@ -66,20 +70,24 @@ def run(command, cwd, stdin=""):
     return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT)
 
 
-def check(hlc, test):
+def check(compiler, test):
     """Returns what went wrong, or None if the test passed."""
     with tempfile.TemporaryDirectory() as directory:
         Path(directory, "program.he").write_text(test.source)
         if test.directory and Path(test.directory, "lib").is_dir():
             shutil.copytree(Path(test.directory, "lib"), Path(directory, "lib"))
         try:
-            compiled = run([hlc, "program.he"], directory)
-            if test.error is not None:
-                # The location is checked too. A crash has no message, so it can't pass.
-                file, line, col, message = test.error.split(":", 3)
-                want = f"{file}:{line}:{col}: error:{message}\n"
-                if compiled.returncode != 1 or compiled.stderr != want:
-                    return f"expected error: {want}got ({compiled.returncode}): {compiled.stderr}"
+            compiled = run([compiler, "program.he"], directory)
+            if test.errors:
+                # The locations are checked too. A crash has no message, so it can't pass.
+                want = [re.sub(r"^(.+?:\d+:\d+): ", r"\1: error: ", error) for error in test.errors]
+                # Leave out the source lines that are shown below each error, which start with spaces.
+                got = [line for line in compiled.stderr.splitlines() if not line.startswith("  ")]
+                if compiled.returncode != 1 or got != want:
+                    return "expected errors:\n" + "\n".join(want) + f"\ngot ({compiled.returncode}):\n{compiled.stderr}"
+                shown = [line for line in compiled.stderr.splitlines() if line.startswith("  ")]
+                if test.shown and shown != test.shown:
+                    return "expected to show:\n" + "\n".join(test.shown) + "\ngot:\n" + "\n".join(shown)
                 return None
             if compiled.returncode != 0 or compiled.stderr:
                 return f"compiler returned {compiled.returncode}:\n{compiled.stderr}"
@@ -98,9 +106,9 @@ def check(hlc, test):
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) > 3:
         sys.exit(__doc__)
-    hlc = str(Path(sys.argv[1]).resolve())
+    compiler = str(Path(sys.argv[1] if len(sys.argv) > 1 else TESTS.parent / "build/helium").resolve())
     name_filter = sys.argv[2] if len(sys.argv) == 3 else ""
 
     tests = {
@@ -109,13 +117,6 @@ def main():
         if path.parent.name != "lib"
     }
     tests |= {name: Test(source) for name, source in GENERATED.items()}
-
-    # main.he lists its expected output in a comment at the end instead.
-    test = Test((TESTS.parent / "src/helium/main.he").read_text())
-    listed = test.source.rpartition("// expected output")[2]
-    test.out = "".join(line.strip()[3:] + "\n" for line in listed.splitlines() if line.strip().startswith(">> "))
-    test.code = 3
-    tests["src/helium/main"] = test
 
     # The example reads real files, so check it against one with known contents.
     test = Test((TESTS.parent / "examples/wc.he").read_text(), TESTS / "modules")
@@ -130,7 +131,7 @@ def main():
 
     names = sorted(name for name in tests if name_filter in name)
     with ThreadPoolExecutor() as pool:
-        problems = list(pool.map(lambda name: check(hlc, tests[name]), names))
+        problems = list(pool.map(lambda name: check(compiler, tests[name]), names))
 
     failed = 0
     for name, problem in zip(names, problems):

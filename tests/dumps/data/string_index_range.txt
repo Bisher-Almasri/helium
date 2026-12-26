@@ -1,0 +1,37 @@
+=== tokens
+string_index_range.he:3:1 `let` newline
+string_index_range.he:3:5 identifier "s"
+string_index_range.he:3:7 `=`
+string_index_range.he:3:9 string literal "abc"
+string_index_range.he:4:1 `let` newline
+string_index_range.he:4:5 identifier "i"
+string_index_range.he:4:7 `=`
+string_index_range.he:4:9 int literal "3"
+string_index_range.he:5:1 `print` newline
+string_index_range.he:5:6 `(`
+string_index_range.he:5:7 identifier "s"
+string_index_range.he:5:8 `[`
+string_index_range.he:5:9 identifier "i"
+string_index_range.he:5:10 `]`
+string_index_range.he:5:11 `)`
+string_index_range.he:6:1 end of file newline
+=== tree
+string_index_range.he:3:5 let s: auto
+  string_index_range.he:3:9 string "abc"
+string_index_range.he:4:5 let i: auto
+  string_index_range.he:4:9 int 3
+string_index_range.he:5:1 expression
+  string_index_range.he:5:1 builtin `print`
+    string_index_range.he:5:7 index
+      string_index_range.he:5:7 name s
+      string_index_range.he:5:9 name i
+=== types
+string_index_range.he:3:5 let s: auto
+  string_index_range.he:3:9 string "abc" : string
+string_index_range.he:4:5 let i: auto
+  string_index_range.he:4:9 int 3 : int
+string_index_range.he:5:1 expression
+  string_index_range.he:5:1 builtin `print` : void
+    string_index_range.he:5:7 index : byte
+      string_index_range.he:5:7 name s (variable) : string
+      string_index_range.he:5:9 name i (variable) : int

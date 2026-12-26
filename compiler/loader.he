@@ -1,4 +1,4 @@
-// Finds and parses the files that a program is made of. A port of src/loader.hpp.
+// Finds and parses the files that a program is made of.
 
 use <std.fs>
 use <std.io>
@@ -16,38 +16,45 @@ extern fn realpath(path: string, buffer: *byte) -> string
 
 struct Loader {
     program: *Program
-    loaded: StringSet
+    loaded: Set<string>
+    errors: Errors
 }
 
 // Parses the main file and every file it uses, directly or not. All of them share one namespace.
-fn load_program(path: string) -> *Program {
-    let program = new Program { structs: [], enums: [], named_types: [], functions: [], stmts: [] }
-    load_file(Loader { program: program, loaded: string_set() }, path, no_loc(), true)
+// Stops if there are syntax errors, since parts of the program would be missing.
+fn load_program(path: string, errors: Errors) -> *Program {
+    let program = new Program { structs: [], enums: [], consts: [], named_types: [], functions: [], stmts: [] }
+    load_file(Loader { program: program, loaded: string_set(), errors: errors }, path, no_loc(), true)
+    stop_if_errors(errors)
     -> program
 }
 
 fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) {
-    if (!is_file(path)) { fail(used_at, "can't find `" + path + "`") }
+    if (!is_file(path)) {
+        report(loader.errors, used_at, "can't find `" + path + "`")
+        ->
+    }
 
     // Load each file once, even if two files use each other.
-    if (!string_set_add(loader.loaded, realpath(path, null))) { -> }
+    if (!loader.loaded.add(realpath(path, null))) { -> }
 
-    let uses = parse_file(read_tokens(path, used_at), loader.program, is_main)
-    let i = 0
-    while (i < uses.len) {
+    let uses = parse_file(read_tokens(path, used_at, loader.errors), loader.program, loader.errors, is_main)
+    for (file in uses) {
         let base = dir_name(path)
-        if (uses[i].is_library) { base = library_dir() }
-        load_file(loader, normalize_path(join_path(base, uses[i].path)), uses[i].loc, false)
-        i = i + 1
+        if (file.is_library) { base = library_dir() }
+        load_file(loader, normalize_path(join_path(base, file.path)), file.loc, false)
     }
 }
 
-fn read_tokens(path: string, used_at: Loc) -> list<Token> {
+fn read_tokens(path: string, used_at: Loc, errors: Errors) -> list<Token> {
     match (read_file(path)) {
-        Ok(text) { -> tokenize(text, path) }
+        Ok(text) {
+            add_source(errors, path, text)
+            -> tokenize(text, path, errors)
+        }
         Failed {
-            fail(used_at, "can't open `" + path + "`")
-            exit(1)
+            report(errors, used_at, "can't open `" + path + "`")
+            -> tokenize("", path, errors)
         }
     }
 }

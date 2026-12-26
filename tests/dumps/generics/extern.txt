@@ -1,0 +1,22 @@
+=== tokens
+extern.he:2:1 `extern` newline
+extern.he:2:8 `fn`
+extern.he:2:11 identifier "free"
+extern.he:2:15 `<`
+extern.he:2:16 identifier "T"
+extern.he:2:17 `>`
+extern.he:2:18 `(`
+extern.he:2:19 identifier "x"
+extern.he:2:20 `:`
+extern.he:2:22 `*`
+extern.he:2:23 identifier "T"
+extern.he:2:24 `)`
+extern.he:3:1 end of file newline
+=== tree
+extern.he:2:11: error: a C function can't be generic, or a method
+  2 | extern fn free<T>(x: *T)
+    |           ^
+=== types
+extern.he:2:11: error: a C function can't be generic, or a method
+  2 | extern fn free<T>(x: *T)
+    |           ^

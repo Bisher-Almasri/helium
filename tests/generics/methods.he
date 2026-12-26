@@ -1,0 +1,102 @@
+//! out: 25
+//! out: 4
+//! out: 14
+//! out: 4
+//! out: 32
+//! out: 5 4
+//! out: 61
+//! out: 2
+//! out: 105
+//! out: 5
+//! out: 1
+//! out: 4
+//! out: empty
+//! out: bc
+//! out: 3
+//! out: 8
+
+// `self` is a pointer or a value, whichever the method asks for. The caller writes the same for both.
+
+struct Point {
+    x: int
+    y: int
+}
+
+fn Point.length(self: *Point) -> int = self.x * self.x + self.y * self.y
+fn Point.move(self: *Point, dx: int, dy: int) {
+    self.x += dx
+    self.y += dy
+}
+fn Point.moved(self: Point, dx: int) -> Point {
+    self.x += dx
+    -> self
+}
+
+// The same name for another type, and for a function
+enum Shape {
+    Dot
+    Line(from: Point, to: Point)
+}
+fn Shape.length(self: Shape) -> int {
+    match (self) {
+        Dot { -> 0 }
+        Line(from, to) { -> to.x - from.x }
+    }
+}
+fn length(text: string) -> int = text.len
+
+struct Stack<T> { items: list<T> }
+
+fn new_stack<T>() -> *Stack<T> = new Stack { items: [] }
+fn Stack.add<T>(self: *Stack<T>, item: T) -> *Stack<T> {
+    self.items.push(item)
+    -> self
+}
+fn Stack.top<T>(self: *Stack<T>, fallback: T) -> T {
+    if (self.items.len == 0) { -> fallback }
+    -> self.items[self.items.len - 1]
+}
+fn Stack.map<T, U>(self: Stack<T>, f: func(T) -> U) -> Stack<U> {
+    let result: Stack<U> = Stack { items: [] }
+    for (item in self.items) { result.add(f(item)) }
+    -> result
+}
+// Only for some stacks
+fn Stack.sum(self: Stack<int>) -> int {
+    let sum = 0
+    for (item in self.items) { sum += item }
+    -> sum
+}
+
+let p = Point { x: 3, y: 4 }
+println(p.length())
+p.move(1, 0) // changes `p` itself
+println(p.x)
+println(p.moved(10).x) // changes a copy
+println(p.x)
+
+let q = new p
+println(q.length())
+q.move(1, 1)
+println("{q.x} {p.x}")
+println(q.moved(1).length())
+println(Point { x: 1, y: 1 }.length())
+
+let points = [p, *q]
+points[1].move(100, 0)
+println(points[1].x)
+println(q.x)
+
+println(Shape.Line(p, *q).length())
+println(length("four"))
+
+let stack: *Stack<string> = new_stack()
+println(stack.top("empty"))
+stack.add("a").add("bc")
+println(stack.top("empty"))
+println(stack.map(length).sum())
+
+// A field that is a function isn't a method.
+struct Button { on_click: func(int) -> int }
+fn double(x: int) -> int = x * 2
+println(Button { on_click: double }.on_click(4))

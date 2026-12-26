@@ -1,0 +1,507 @@
+=== tokens
+errors.he:24:1 `fn` newline
+errors.he:24:4 identifier "show"
+errors.he:24:8 `<`
+errors.he:24:9 identifier "T"
+errors.he:24:10 `>`
+errors.he:24:11 `(`
+errors.he:24:12 identifier "x"
+errors.he:24:13 `:`
+errors.he:24:15 identifier "T"
+errors.he:24:16 `)`
+errors.he:24:18 `{`
+errors.he:24:20 `println`
+errors.he:24:27 `(`
+errors.he:24:28 identifier "x"
+errors.he:24:29 `)`
+errors.he:24:31 `}`
+errors.he:25:1 `fn` newline
+errors.he:25:4 identifier "add"
+errors.he:25:7 `<`
+errors.he:25:8 identifier "T"
+errors.he:25:9 `>`
+errors.he:25:10 `(`
+errors.he:25:11 identifier "a"
+errors.he:25:12 `:`
+errors.he:25:14 identifier "T"
+errors.he:25:15 `,`
+errors.he:25:17 identifier "b"
+errors.he:25:18 `:`
+errors.he:25:20 identifier "T"
+errors.he:25:21 `)`
+errors.he:25:23 `->`
+errors.he:25:26 identifier "T"
+errors.he:25:28 `=`
+errors.he:25:30 identifier "a"
+errors.he:25:32 `+`
+errors.he:25:34 identifier "b"
+errors.he:26:1 `fn` newline
+errors.he:26:4 identifier "same"
+errors.he:26:8 `<`
+errors.he:26:9 identifier "T"
+errors.he:26:10 `>`
+errors.he:26:11 `(`
+errors.he:26:12 identifier "a"
+errors.he:26:13 `:`
+errors.he:26:15 identifier "T"
+errors.he:26:16 `,`
+errors.he:26:18 identifier "b"
+errors.he:26:19 `:`
+errors.he:26:21 identifier "T"
+errors.he:26:22 `)`
+errors.he:26:24 `->`
+errors.he:26:27 `bool`
+errors.he:26:32 `=`
+errors.he:26:34 identifier "a"
+errors.he:26:36 `==`
+errors.he:26:39 identifier "b"
+errors.he:27:1 `fn` newline
+errors.he:27:4 identifier "wrong"
+errors.he:27:9 `<`
+errors.he:27:10 identifier "T"
+errors.he:27:11 `,`
+errors.he:27:13 identifier "U"
+errors.he:27:14 `>`
+errors.he:27:15 `(`
+errors.he:27:16 identifier "x"
+errors.he:27:17 `:`
+errors.he:27:19 identifier "T"
+errors.he:27:20 `)`
+errors.he:27:22 `->`
+errors.he:27:25 identifier "U"
+errors.he:27:27 `=`
+errors.he:27:29 identifier "x"
+errors.he:28:1 `fn` newline
+errors.he:28:4 identifier "member"
+errors.he:28:10 `<`
+errors.he:28:11 identifier "T"
+errors.he:28:12 `>`
+errors.he:28:13 `(`
+errors.he:28:14 identifier "x"
+errors.he:28:15 `:`
+errors.he:28:17 identifier "T"
+errors.he:28:18 `)`
+errors.he:28:20 `->`
+errors.he:28:23 `int`
+errors.he:28:27 `=`
+errors.he:28:29 identifier "x"
+errors.he:28:30 `.`
+errors.he:28:31 identifier "len"
+errors.he:29:1 `fn` newline
+errors.he:29:4 identifier "test"
+errors.he:29:8 `<`
+errors.he:29:9 identifier "T"
+errors.he:29:10 `>`
+errors.he:29:11 `(`
+errors.he:29:12 identifier "x"
+errors.he:29:13 `:`
+errors.he:29:15 identifier "T"
+errors.he:29:16 `)`
+errors.he:29:18 `{`
+errors.he:29:20 `if`
+errors.he:29:23 `(`
+errors.he:29:24 identifier "x"
+errors.he:29:25 `)`
+errors.he:29:27 `{`
+errors.he:29:28 `}`
+errors.he:29:30 `}`
+errors.he:30:1 `fn` newline
+errors.he:30:4 identifier "number"
+errors.he:30:10 `<`
+errors.he:30:11 identifier "T"
+errors.he:30:12 `>`
+errors.he:30:13 `(`
+errors.he:30:14 `)`
+errors.he:30:16 `->`
+errors.he:30:19 identifier "T"
+errors.he:30:21 `=`
+errors.he:30:23 int literal "0"
+errors.he:33:1 `fn` newline
+errors.he:33:4 identifier "pick"
+errors.he:33:8 `<`
+errors.he:33:9 identifier "T"
+errors.he:33:10 `>`
+errors.he:33:11 `(`
+errors.he:33:12 identifier "a"
+errors.he:33:13 `:`
+errors.he:33:15 identifier "T"
+errors.he:33:16 `,`
+errors.he:33:18 identifier "b"
+errors.he:33:19 `:`
+errors.he:33:21 identifier "T"
+errors.he:33:22 `)`
+errors.he:33:24 `->`
+errors.he:33:27 identifier "T"
+errors.he:33:29 `=`
+errors.he:33:31 identifier "a"
+errors.he:34:1 `fn` newline
+errors.he:34:4 identifier "make"
+errors.he:34:8 `<`
+errors.he:34:9 identifier "T"
+errors.he:34:10 `>`
+errors.he:34:11 `(`
+errors.he:34:12 `)`
+errors.he:34:14 `->`
+errors.he:34:17 identifier "T"
+errors.he:34:19 `{`
+errors.he:34:21 `exit`
+errors.he:34:25 `(`
+errors.he:34:26 int literal "1"
+errors.he:34:27 `)`
+errors.he:34:29 `}`
+errors.he:35:1 `fn` newline
+errors.he:35:4 identifier "call"
+errors.he:35:8 `<`
+errors.he:35:9 identifier "T"
+errors.he:35:10 `>`
+errors.he:35:11 `(`
+errors.he:35:12 identifier "f"
+errors.he:35:13 `:`
+errors.he:35:15 `func`
+errors.he:35:19 `(`
+errors.he:35:20 identifier "T"
+errors.he:35:21 `)`
+errors.he:35:23 `->`
+errors.he:35:26 identifier "T"
+errors.he:35:27 `)`
+errors.he:35:29 `{`
+errors.he:35:30 `}`
+errors.he:36:1 `fn` newline
+errors.he:36:4 identifier "run"
+errors.he:36:7 `(`
+errors.he:36:8 identifier "f"
+errors.he:36:9 `:`
+errors.he:36:11 `func`
+errors.he:36:15 `(`
+errors.he:36:16 `)`
+errors.he:36:17 `)`
+errors.he:36:19 `{`
+errors.he:36:20 `}`
+errors.he:37:1 `fn` newline
+errors.he:37:4 identifier "map"
+errors.he:37:7 `<`
+errors.he:37:8 identifier "T"
+errors.he:37:9 `,`
+errors.he:37:11 identifier "U"
+errors.he:37:12 `>`
+errors.he:37:13 `(`
+errors.he:37:14 identifier "x"
+errors.he:37:15 `:`
+errors.he:37:17 identifier "T"
+errors.he:37:18 `,`
+errors.he:37:20 identifier "f"
+errors.he:37:21 `:`
+errors.he:37:23 `func`
+errors.he:37:27 `(`
+errors.he:37:28 identifier "T"
+errors.he:37:29 `)`
+errors.he:37:31 `->`
+errors.he:37:34 identifier "U"
+errors.he:37:35 `)`
+errors.he:37:37 `->`
+errors.he:37:40 identifier "U"
+errors.he:37:42 `=`
+errors.he:37:44 identifier "f"
+errors.he:37:45 `(`
+errors.he:37:46 identifier "x"
+errors.he:37:47 `)`
+errors.he:38:1 `fn` newline
+errors.he:38:4 identifier "length"
+errors.he:38:10 `(`
+errors.he:38:11 identifier "text"
+errors.he:38:15 `:`
+errors.he:38:17 `string`
+errors.he:38:23 `)`
+errors.he:38:25 `->`
+errors.he:38:28 `int`
+errors.he:38:32 `=`
+errors.he:38:34 identifier "text"
+errors.he:38:38 `.`
+errors.he:38:39 identifier "len"
+errors.he:39:1 `fn` newline
+errors.he:39:4 identifier "stop"
+errors.he:39:8 `(`
+errors.he:39:9 `)`
+errors.he:39:11 `{`
+errors.he:39:12 `}`
+errors.he:41:1 identifier "pick" newline
+errors.he:41:5 `(`
+errors.he:41:6 int literal "1"
+errors.he:41:7 `,`
+errors.he:41:9 string literal "a"
+errors.he:41:12 `)`
+errors.he:42:1 identifier "pick" newline
+errors.he:42:5 `(`
+errors.he:42:6 `[`
+errors.he:42:7 int literal "1"
+errors.he:42:8 `]`
+errors.he:42:9 `,`
+errors.he:42:11 `[`
+errors.he:42:12 string literal "a"
+errors.he:42:15 `]`
+errors.he:42:16 `)`
+errors.he:43:1 `let` newline
+errors.he:43:5 identifier "a"
+errors.he:43:7 `=`
+errors.he:43:9 identifier "make"
+errors.he:43:13 `(`
+errors.he:43:14 `)`
+errors.he:44:1 `let` newline
+errors.he:44:5 identifier "b"
+errors.he:44:6 `:`
+errors.he:44:8 `int`
+errors.he:44:12 `=`
+errors.he:44:14 identifier "pick"
+errors.he:44:18 `(`
+errors.he:44:19 string literal "a"
+errors.he:44:22 `,`
+errors.he:44:24 string literal "b"
+errors.he:44:27 `)`
+errors.he:45:1 `let` newline
+errors.he:45:5 identifier "c"
+errors.he:45:7 `=`
+errors.he:45:9 identifier "pick"
+errors.he:46:1 identifier "call" newline
+errors.he:46:5 `(`
+errors.he:46:6 identifier "pick"
+errors.he:46:10 `)`
+errors.he:47:1 identifier "pick" newline
+errors.he:47:5 `(`
+errors.he:47:6 int literal "1"
+errors.he:47:7 `)`
+errors.he:48:1 identifier "map" newline
+errors.he:48:4 `(`
+errors.he:48:5 int literal "1"
+errors.he:48:6 `,`
+errors.he:48:8 identifier "length"
+errors.he:48:14 `)`
+errors.he:49:1 identifier "pick" newline
+errors.he:49:5 `(`
+errors.he:49:6 identifier "stop"
+errors.he:49:10 `(`
+errors.he:49:11 `)`
+errors.he:49:12 `,`
+errors.he:49:14 identifier "stop"
+errors.he:49:18 `(`
+errors.he:49:19 `)`
+errors.he:49:20 `)`
+errors.he:50:1 identifier "pick" newline
+errors.he:50:5 `(`
+errors.he:50:6 `null`
+errors.he:50:10 `,`
+errors.he:50:12 `null`
+errors.he:50:16 `)`
+errors.he:51:1 identifier "pick" newline
+errors.he:51:5 `(`
+errors.he:51:6 identifier "oops"
+errors.he:51:10 `,`
+errors.he:51:12 int literal "1"
+errors.he:51:13 `)`
+errors.he:52:1 `let` newline
+errors.he:52:5 identifier "d"
+errors.he:52:6 `:`
+errors.he:52:8 identifier "list"
+errors.he:52:12 `<`
+errors.he:52:13 `int`
+errors.he:52:16 `>`
+errors.he:52:18 `=`
+errors.he:52:20 `[`
+errors.he:52:21 identifier "pick"
+errors.he:52:25 `(`
+errors.he:52:26 int literal "1"
+errors.he:52:27 `,`
+errors.he:52:29 `true`
+errors.he:52:33 `)`
+errors.he:52:34 `]`
+errors.he:53:1 end of file newline
+=== tree
+errors.he:24:4 fn show<T>
+  errors.he:24:12 param x: T
+  errors.he:24:4 returns void
+  errors.he:24:20 expression
+    errors.he:24:20 builtin `println`
+      errors.he:24:28 name x
+errors.he:25:4 fn add<T>
+  errors.he:25:11 param a: T
+  errors.he:25:17 param b: T
+  errors.he:25:4 returns T
+  errors.he:25:30 binary `+` at errors.he:25:32
+    errors.he:25:30 name a
+    errors.he:25:34 name b
+errors.he:26:4 fn same<T>
+  errors.he:26:12 param a: T
+  errors.he:26:18 param b: T
+  errors.he:26:4 returns bool
+  errors.he:26:34 binary `==` at errors.he:26:36
+    errors.he:26:34 name a
+    errors.he:26:39 name b
+errors.he:27:4 fn wrong<T, U>
+  errors.he:27:16 param x: T
+  errors.he:27:4 returns U
+  errors.he:27:29 name x
+errors.he:28:4 fn member<T>
+  errors.he:28:14 param x: T
+  errors.he:28:4 returns int
+  errors.he:28:29 field len
+    errors.he:28:29 name x
+errors.he:29:4 fn test<T>
+  errors.he:29:12 param x: T
+  errors.he:29:4 returns void
+  errors.he:29:20 if
+    errors.he:29:24 name x
+  errors.he:29:20 then
+errors.he:30:4 fn number<T>
+  errors.he:30:4 returns T
+  errors.he:30:23 int 0
+errors.he:33:4 fn pick<T>
+  errors.he:33:12 param a: T
+  errors.he:33:18 param b: T
+  errors.he:33:4 returns T
+  errors.he:33:31 name a
+errors.he:34:4 fn make<T>
+  errors.he:34:4 returns T
+  errors.he:34:21 expression
+    errors.he:34:21 builtin `exit`
+      errors.he:34:26 int 1
+errors.he:35:4 fn call<T>
+  errors.he:35:12 param f: func(T) -> T
+  errors.he:35:4 returns void
+errors.he:36:4 fn run
+  errors.he:36:8 param f: func() -> void
+  errors.he:36:4 returns void
+errors.he:37:4 fn map<T, U>
+  errors.he:37:14 param x: T
+  errors.he:37:20 param f: func(T) -> U
+  errors.he:37:4 returns U
+  errors.he:37:44 call
+    errors.he:37:44 name f
+    errors.he:37:46 name x
+errors.he:38:4 fn length
+  errors.he:38:11 param text: string
+  errors.he:38:4 returns int
+  errors.he:38:34 field len
+    errors.he:38:34 name text
+errors.he:39:4 fn stop
+  errors.he:39:4 returns void
+errors.he:41:1 expression
+  errors.he:41:1 call
+    errors.he:41:1 name pick
+    errors.he:41:6 int 1
+    errors.he:41:9 string "a"
+errors.he:42:1 expression
+  errors.he:42:1 call
+    errors.he:42:1 name pick
+    errors.he:42:6 list
+      errors.he:42:7 int 1
+    errors.he:42:11 list
+      errors.he:42:12 string "a"
+errors.he:43:5 let a: auto
+  errors.he:43:9 call
+    errors.he:43:9 name make
+errors.he:44:5 let b: int
+  errors.he:44:14 call
+    errors.he:44:14 name pick
+    errors.he:44:19 string "a"
+    errors.he:44:24 string "b"
+errors.he:45:5 let c: auto
+  errors.he:45:9 name pick
+errors.he:46:1 expression
+  errors.he:46:1 call
+    errors.he:46:1 name call
+    errors.he:46:6 name pick
+errors.he:47:1 expression
+  errors.he:47:1 call
+    errors.he:47:1 name pick
+    errors.he:47:6 int 1
+errors.he:48:1 expression
+  errors.he:48:1 call
+    errors.he:48:1 name map
+    errors.he:48:5 int 1
+    errors.he:48:8 name length
+errors.he:49:1 expression
+  errors.he:49:1 call
+    errors.he:49:1 name pick
+    errors.he:49:6 call
+      errors.he:49:6 name stop
+    errors.he:49:14 call
+      errors.he:49:14 name stop
+errors.he:50:1 expression
+  errors.he:50:1 call
+    errors.he:50:1 name pick
+    errors.he:50:6 null
+    errors.he:50:12 null
+errors.he:51:1 expression
+  errors.he:51:1 call
+    errors.he:51:1 name pick
+    errors.he:51:6 name oops
+    errors.he:51:12 int 1
+errors.he:52:5 let d: list<int>
+  errors.he:52:20 list
+    errors.he:52:21 call
+      errors.he:52:21 name pick
+      errors.he:52:26 int 1
+      errors.he:52:29 bool true
+=== types
+errors.he:24:28: error: can't print T
+  24 | fn show<T>(x: T) { println(x) }
+     |                            ^
+errors.he:25:32: error: `+` doesn't work on T and T
+  25 | fn add<T>(a: T, b: T) -> T = a + b
+     |                                ^
+errors.he:26:36: error: `==` doesn't work on T and T
+  26 | fn same<T>(a: T, b: T) -> bool = a == b
+     |                                    ^
+errors.he:27:29: error: expected U, found T
+  27 | fn wrong<T, U>(x: T) -> U = x
+     |                             ^
+errors.he:28:31: error: T has no field `len`
+  28 | fn member<T>(x: T) -> int = x.len
+     |                               ^
+errors.he:29:24: error: T can't be used as a condition
+  29 | fn test<T>(x: T) { if (x) {} }
+     |                        ^
+errors.he:30:23: error: expected T, found int
+  30 | fn number<T>() -> T = 0
+     |                       ^
+errors.he:41:9: error: expected int, found string
+  41 | pick(1, "a")
+     |         ^
+errors.he:42:12: error: expected int, found string
+  42 | pick([1], ["a"])
+     |            ^
+errors.he:43:9: error: can't tell what `T` is in `make`; write out the type of the result, as in `let x: list<int> = ...`
+  43 | let a = make()
+     |         ^
+errors.he:44:14: error: expected int, found string
+  44 | let b: int = pick("a", "b")
+     |              ^
+errors.he:45:9: error: `pick` is generic, so it can only be used as a value where its type is known; write it out, as in `let f: func(int) -> int = ...`
+  45 | let c = pick
+     |         ^
+errors.he:46:6: error: `pick` is generic, so it can only be used as a value where its type is known; write it out, as in `let f: func(int) -> int = ...`
+  46 | call(pick)
+     |      ^
+errors.he:47:1: error: expected 2 arguments, found 1
+  47 | pick(1)
+     | ^
+errors.he:48:8: error: expected func(int) -> U, found func(string) -> int
+  48 | map(1, length)
+     |        ^
+errors.he:49:6: error: expected T, found void
+  49 | pick(stop(), stop())
+     |      ^
+errors.he:49:14: error: expected T, found void
+  49 | pick(stop(), stop())
+     |              ^
+errors.he:50:6: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+  50 | pick(null, null)
+     |      ^
+errors.he:50:12: error: can't tell what type this `null` has; write it out, as in `let p: *int = null`
+  50 | pick(null, null)
+     |            ^
+errors.he:51:6: error: `oops` is not declared
+  51 | pick(oops, 1)
+     |      ^
+errors.he:52:29: error: expected int, found bool
+  52 | let d: list<int> = [pick(1, true)]
+     |                             ^

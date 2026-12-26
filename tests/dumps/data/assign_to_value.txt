@@ -1,0 +1,46 @@
+=== tokens
+assign_to_value.he:2:1 `struct` newline
+assign_to_value.he:2:8 identifier "P"
+assign_to_value.he:2:10 `{`
+assign_to_value.he:2:12 identifier "x"
+assign_to_value.he:2:13 `:`
+assign_to_value.he:2:15 `int`
+assign_to_value.he:2:19 `}`
+assign_to_value.he:3:1 `fn` newline
+assign_to_value.he:3:4 identifier "f"
+assign_to_value.he:3:5 `(`
+assign_to_value.he:3:6 `)`
+assign_to_value.he:3:8 `->`
+assign_to_value.he:3:11 identifier "P"
+assign_to_value.he:3:13 `=`
+assign_to_value.he:3:15 identifier "P"
+assign_to_value.he:3:17 `{`
+assign_to_value.he:3:19 identifier "x"
+assign_to_value.he:3:20 `:`
+assign_to_value.he:3:22 int literal "1"
+assign_to_value.he:3:24 `}`
+assign_to_value.he:4:1 identifier "f" newline
+assign_to_value.he:4:2 `(`
+assign_to_value.he:4:3 `)`
+assign_to_value.he:4:4 `.`
+assign_to_value.he:4:5 identifier "x"
+assign_to_value.he:4:7 `=`
+assign_to_value.he:4:9 int literal "2"
+assign_to_value.he:5:1 end of file newline
+=== tree
+assign_to_value.he:2:8 struct P
+  assign_to_value.he:2:12 field x: int
+assign_to_value.he:3:4 fn f
+  assign_to_value.he:3:4 returns P
+  assign_to_value.he:3:15 struct P
+    assign_to_value.he:3:19 set x
+      assign_to_value.he:3:22 int 1
+assign_to_value.he:4:1 assign
+  assign_to_value.he:4:1 field x
+    assign_to_value.he:4:1 call
+      assign_to_value.he:4:1 name f
+  assign_to_value.he:4:9 int 2
+=== types
+assign_to_value.he:4:1: error: can't assign to this
+  4 | f().x = 2
+    | ^

@@ -1,0 +1,42 @@
+=== tokens
+scope_leak.he:2:1 `{` newline
+scope_leak.he:2:3 `let`
+scope_leak.he:2:7 identifier "q"
+scope_leak.he:2:8 `:`
+scope_leak.he:2:10 `int`
+scope_leak.he:2:14 `=`
+scope_leak.he:2:16 int literal "8"
+scope_leak.he:2:18 `{`
+scope_leak.he:2:20 `}`
+scope_leak.he:2:22 `}`
+scope_leak.he:2:24 `let`
+scope_leak.he:2:28 identifier "q"
+scope_leak.he:2:29 `:`
+scope_leak.he:2:31 `int`
+scope_leak.he:2:35 `=`
+scope_leak.he:2:37 int literal "5"
+scope_leak.he:3:1 `exit` newline
+scope_leak.he:3:5 `(`
+scope_leak.he:3:6 identifier "q"
+scope_leak.he:3:7 `)`
+scope_leak.he:4:1 end of file newline
+=== tree
+scope_leak.he:2:1 scope
+  scope_leak.he:2:7 let q: int
+    scope_leak.he:2:16 int 8
+  scope_leak.he:2:18 scope
+scope_leak.he:2:28 let q: int
+  scope_leak.he:2:37 int 5
+scope_leak.he:3:1 expression
+  scope_leak.he:3:1 builtin `exit`
+    scope_leak.he:3:6 name q
+=== types
+scope_leak.he:2:1 scope
+  scope_leak.he:2:7 let q: int
+    scope_leak.he:2:16 int 8 : int
+  scope_leak.he:2:18 scope
+scope_leak.he:2:28 let q: int
+  scope_leak.he:2:37 int 5 : int
+scope_leak.he:3:1 expression
+  scope_leak.he:3:1 builtin `exit` : void
+    scope_leak.he:3:6 name q (variable) : int

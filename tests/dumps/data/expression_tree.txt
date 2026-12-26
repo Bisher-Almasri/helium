@@ -1,0 +1,545 @@
+=== tokens
+expression_tree.he:4:1 `enum` newline
+expression_tree.he:4:6 identifier "Expr"
+expression_tree.he:4:11 `{`
+expression_tree.he:5:5 identifier "Num" newline
+expression_tree.he:5:8 `(`
+expression_tree.he:5:9 identifier "value"
+expression_tree.he:5:14 `:`
+expression_tree.he:5:16 `int`
+expression_tree.he:5:19 `)`
+expression_tree.he:6:5 identifier "Neg" newline
+expression_tree.he:6:8 `(`
+expression_tree.he:6:9 identifier "operand"
+expression_tree.he:6:16 `:`
+expression_tree.he:6:18 `*`
+expression_tree.he:6:19 identifier "Expr"
+expression_tree.he:6:23 `)`
+expression_tree.he:7:5 identifier "Binary" newline
+expression_tree.he:7:11 `(`
+expression_tree.he:7:12 identifier "op"
+expression_tree.he:7:14 `:`
+expression_tree.he:7:16 identifier "Op"
+expression_tree.he:7:18 `,`
+expression_tree.he:7:20 identifier "lhs"
+expression_tree.he:7:23 `:`
+expression_tree.he:7:25 `*`
+expression_tree.he:7:26 identifier "Expr"
+expression_tree.he:7:30 `,`
+expression_tree.he:7:32 identifier "rhs"
+expression_tree.he:7:35 `:`
+expression_tree.he:7:37 `*`
+expression_tree.he:7:38 identifier "Expr"
+expression_tree.he:7:42 `)`
+expression_tree.he:8:1 `}` newline
+expression_tree.he:10:1 `enum` newline
+expression_tree.he:10:6 identifier "Op"
+expression_tree.he:10:9 `{`
+expression_tree.he:10:11 identifier "Add"
+expression_tree.he:10:14 `,`
+expression_tree.he:10:16 identifier "Mul"
+expression_tree.he:10:20 `}`
+expression_tree.he:12:1 `fn` newline
+expression_tree.he:12:4 identifier "eval"
+expression_tree.he:12:8 `(`
+expression_tree.he:12:9 identifier "expr"
+expression_tree.he:12:13 `:`
+expression_tree.he:12:15 `*`
+expression_tree.he:12:16 identifier "Expr"
+expression_tree.he:12:20 `)`
+expression_tree.he:12:22 `->`
+expression_tree.he:12:25 `int`
+expression_tree.he:12:29 `{`
+expression_tree.he:13:5 `match` newline
+expression_tree.he:13:11 `(`
+expression_tree.he:13:12 identifier "expr"
+expression_tree.he:13:16 `)`
+expression_tree.he:13:18 `{`
+expression_tree.he:14:9 identifier "Num" newline
+expression_tree.he:14:12 `(`
+expression_tree.he:14:13 identifier "value"
+expression_tree.he:14:18 `)`
+expression_tree.he:14:20 `{`
+expression_tree.he:14:22 `->`
+expression_tree.he:14:25 identifier "value"
+expression_tree.he:14:31 `}`
+expression_tree.he:15:9 identifier "Neg" newline
+expression_tree.he:15:12 `(`
+expression_tree.he:15:13 identifier "operand"
+expression_tree.he:15:20 `)`
+expression_tree.he:15:22 `{`
+expression_tree.he:15:24 `->`
+expression_tree.he:15:27 `-`
+expression_tree.he:15:28 identifier "eval"
+expression_tree.he:15:32 `(`
+expression_tree.he:15:33 identifier "operand"
+expression_tree.he:15:40 `)`
+expression_tree.he:15:42 `}`
+expression_tree.he:16:9 identifier "Binary" newline
+expression_tree.he:16:15 `(`
+expression_tree.he:16:16 identifier "op"
+expression_tree.he:16:18 `,`
+expression_tree.he:16:20 identifier "lhs"
+expression_tree.he:16:23 `,`
+expression_tree.he:16:25 identifier "rhs"
+expression_tree.he:16:28 `)`
+expression_tree.he:16:30 `{`
+expression_tree.he:17:13 `match` newline
+expression_tree.he:17:19 `(`
+expression_tree.he:17:20 identifier "op"
+expression_tree.he:17:22 `)`
+expression_tree.he:17:24 `{`
+expression_tree.he:18:17 identifier "Add" newline
+expression_tree.he:18:21 `{`
+expression_tree.he:18:23 `->`
+expression_tree.he:18:26 identifier "eval"
+expression_tree.he:18:30 `(`
+expression_tree.he:18:31 identifier "lhs"
+expression_tree.he:18:34 `)`
+expression_tree.he:18:36 `+`
+expression_tree.he:18:38 identifier "eval"
+expression_tree.he:18:42 `(`
+expression_tree.he:18:43 identifier "rhs"
+expression_tree.he:18:46 `)`
+expression_tree.he:18:48 `}`
+expression_tree.he:19:17 identifier "Mul" newline
+expression_tree.he:19:21 `{`
+expression_tree.he:19:23 `->`
+expression_tree.he:19:26 identifier "eval"
+expression_tree.he:19:30 `(`
+expression_tree.he:19:31 identifier "lhs"
+expression_tree.he:19:34 `)`
+expression_tree.he:19:36 `*`
+expression_tree.he:19:38 identifier "eval"
+expression_tree.he:19:42 `(`
+expression_tree.he:19:43 identifier "rhs"
+expression_tree.he:19:46 `)`
+expression_tree.he:19:48 `}`
+expression_tree.he:20:13 `}` newline
+expression_tree.he:21:9 `}` newline
+expression_tree.he:22:5 `}` newline
+expression_tree.he:23:1 `}` newline
+expression_tree.he:25:1 `fn` newline
+expression_tree.he:25:4 identifier "show"
+expression_tree.he:25:8 `(`
+expression_tree.he:25:9 identifier "expr"
+expression_tree.he:25:13 `:`
+expression_tree.he:25:15 `*`
+expression_tree.he:25:16 identifier "Expr"
+expression_tree.he:25:20 `)`
+expression_tree.he:25:22 `->`
+expression_tree.he:25:25 `string`
+expression_tree.he:25:32 `{`
+expression_tree.he:26:5 `match` newline
+expression_tree.he:26:11 `(`
+expression_tree.he:26:12 identifier "expr"
+expression_tree.he:26:16 `)`
+expression_tree.he:26:18 `{`
+expression_tree.he:27:9 identifier "Num" newline
+expression_tree.he:27:12 `(`
+expression_tree.he:27:13 identifier "value"
+expression_tree.he:27:18 `)`
+expression_tree.he:27:20 `{`
+expression_tree.he:27:22 `->`
+expression_tree.he:27:25 `string`
+expression_tree.he:27:31 `(`
+expression_tree.he:27:32 identifier "value"
+expression_tree.he:27:37 `)`
+expression_tree.he:27:39 `}`
+expression_tree.he:28:9 identifier "Neg" newline
+expression_tree.he:28:12 `(`
+expression_tree.he:28:13 identifier "operand"
+expression_tree.he:28:20 `)`
+expression_tree.he:28:22 `{`
+expression_tree.he:28:24 `->`
+expression_tree.he:28:27 string literal "-"
+expression_tree.he:28:31 `+`
+expression_tree.he:28:33 identifier "show"
+expression_tree.he:28:37 `(`
+expression_tree.he:28:38 identifier "operand"
+expression_tree.he:28:45 `)`
+expression_tree.he:28:47 `}`
+expression_tree.he:29:9 identifier "Binary" newline
+expression_tree.he:29:15 `(`
+expression_tree.he:29:16 identifier "op"
+expression_tree.he:29:18 `,`
+expression_tree.he:29:20 identifier "lhs"
+expression_tree.he:29:23 `,`
+expression_tree.he:29:25 identifier "rhs"
+expression_tree.he:29:28 `)`
+expression_tree.he:29:30 `{`
+expression_tree.he:30:13 `let` newline
+expression_tree.he:30:17 identifier "sign"
+expression_tree.he:30:22 `=`
+expression_tree.he:30:24 string literal " * "
+expression_tree.he:31:13 `if` newline
+expression_tree.he:31:16 `(`
+expression_tree.he:31:17 identifier "op"
+expression_tree.he:31:20 `==`
+expression_tree.he:31:23 identifier "Op"
+expression_tree.he:31:25 `.`
+expression_tree.he:31:26 identifier "Add"
+expression_tree.he:31:29 `)`
+expression_tree.he:31:31 `{`
+expression_tree.he:31:33 identifier "sign"
+expression_tree.he:31:38 `=`
+expression_tree.he:31:40 string literal " + "
+expression_tree.he:31:46 `}`
+expression_tree.he:32:13 `->` newline
+expression_tree.he:32:16 string literal "("
+expression_tree.he:32:20 `+`
+expression_tree.he:32:22 identifier "show"
+expression_tree.he:32:26 `(`
+expression_tree.he:32:27 identifier "lhs"
+expression_tree.he:32:30 `)`
+expression_tree.he:32:32 `+`
+expression_tree.he:32:34 identifier "sign"
+expression_tree.he:32:39 `+`
+expression_tree.he:32:41 identifier "show"
+expression_tree.he:32:45 `(`
+expression_tree.he:32:46 identifier "rhs"
+expression_tree.he:32:49 `)`
+expression_tree.he:32:51 `+`
+expression_tree.he:32:53 string literal ")"
+expression_tree.he:33:9 `}` newline
+expression_tree.he:34:5 `}` newline
+expression_tree.he:35:1 `}` newline
+expression_tree.he:37:1 `let` newline
+expression_tree.he:37:5 identifier "sum"
+expression_tree.he:37:9 `=`
+expression_tree.he:37:11 `new`
+expression_tree.he:37:15 identifier "Expr"
+expression_tree.he:37:19 `.`
+expression_tree.he:37:20 identifier "Binary"
+expression_tree.he:37:26 `(`
+expression_tree.he:37:27 identifier "Op"
+expression_tree.he:37:29 `.`
+expression_tree.he:37:30 identifier "Add"
+expression_tree.he:37:33 `,`
+expression_tree.he:37:35 `new`
+expression_tree.he:37:39 identifier "Expr"
+expression_tree.he:37:43 `.`
+expression_tree.he:37:44 identifier "Num"
+expression_tree.he:37:47 `(`
+expression_tree.he:37:48 int literal "2"
+expression_tree.he:37:49 `)`
+expression_tree.he:37:50 `,`
+expression_tree.he:37:52 `new`
+expression_tree.he:37:56 identifier "Expr"
+expression_tree.he:37:60 `.`
+expression_tree.he:37:61 identifier "Num"
+expression_tree.he:37:64 `(`
+expression_tree.he:37:65 int literal "3"
+expression_tree.he:37:66 `)`
+expression_tree.he:37:67 `)`
+expression_tree.he:38:1 `let` newline
+expression_tree.he:38:5 identifier "tree"
+expression_tree.he:38:10 `=`
+expression_tree.he:38:12 `new`
+expression_tree.he:38:16 identifier "Expr"
+expression_tree.he:38:20 `.`
+expression_tree.he:38:21 identifier "Binary"
+expression_tree.he:38:27 `(`
+expression_tree.he:38:28 identifier "Op"
+expression_tree.he:38:30 `.`
+expression_tree.he:38:31 identifier "Mul"
+expression_tree.he:38:34 `,`
+expression_tree.he:38:36 identifier "sum"
+expression_tree.he:38:39 `,`
+expression_tree.he:38:41 `new`
+expression_tree.he:38:45 identifier "Expr"
+expression_tree.he:38:49 `.`
+expression_tree.he:38:50 identifier "Neg"
+expression_tree.he:38:53 `(`
+expression_tree.he:38:54 `new`
+expression_tree.he:38:58 identifier "Expr"
+expression_tree.he:38:62 `.`
+expression_tree.he:38:63 identifier "Num"
+expression_tree.he:38:66 `(`
+expression_tree.he:38:67 int literal "4"
+expression_tree.he:38:68 `)`
+expression_tree.he:38:69 `)`
+expression_tree.he:38:70 `)`
+expression_tree.he:39:1 `println` newline
+expression_tree.he:39:8 `(`
+expression_tree.he:39:9 identifier "show"
+expression_tree.he:39:13 `(`
+expression_tree.he:39:14 identifier "tree"
+expression_tree.he:39:18 `)`
+expression_tree.he:39:19 `)`
+expression_tree.he:40:1 `println` newline
+expression_tree.he:40:8 `(`
+expression_tree.he:40:9 identifier "eval"
+expression_tree.he:40:13 `(`
+expression_tree.he:40:14 identifier "tree"
+expression_tree.he:40:18 `)`
+expression_tree.he:40:19 `)`
+expression_tree.he:41:1 end of file newline
+=== tree
+expression_tree.he:4:6 enum Expr
+  expression_tree.he:5:5 variant Num
+    expression_tree.he:5:9 field value: int
+  expression_tree.he:6:5 variant Neg
+    expression_tree.he:6:9 field operand: *Expr
+  expression_tree.he:7:5 variant Binary
+    expression_tree.he:7:12 field op: Op
+    expression_tree.he:7:20 field lhs: *Expr
+    expression_tree.he:7:32 field rhs: *Expr
+expression_tree.he:10:6 enum Op
+  expression_tree.he:10:11 variant Add
+  expression_tree.he:10:16 variant Mul
+expression_tree.he:12:4 fn eval
+  expression_tree.he:12:9 param expr: *Expr
+  expression_tree.he:12:4 returns int
+  expression_tree.he:13:5 match
+    expression_tree.he:13:12 name expr
+  expression_tree.he:14:9 arm Num value
+    expression_tree.he:14:22 return
+      expression_tree.he:14:25 name value
+  expression_tree.he:15:9 arm Neg operand
+    expression_tree.he:15:24 return
+      expression_tree.he:15:27 unary `-`
+        expression_tree.he:15:28 call
+          expression_tree.he:15:28 name eval
+          expression_tree.he:15:33 name operand
+  expression_tree.he:16:9 arm Binary op lhs rhs
+    expression_tree.he:17:13 match
+      expression_tree.he:17:20 name op
+    expression_tree.he:18:17 arm Add
+      expression_tree.he:18:23 return
+        expression_tree.he:18:26 binary `+` at expression_tree.he:18:36
+          expression_tree.he:18:26 call
+            expression_tree.he:18:26 name eval
+            expression_tree.he:18:31 name lhs
+          expression_tree.he:18:38 call
+            expression_tree.he:18:38 name eval
+            expression_tree.he:18:43 name rhs
+    expression_tree.he:19:17 arm Mul
+      expression_tree.he:19:23 return
+        expression_tree.he:19:26 binary `*` at expression_tree.he:19:36
+          expression_tree.he:19:26 call
+            expression_tree.he:19:26 name eval
+            expression_tree.he:19:31 name lhs
+          expression_tree.he:19:38 call
+            expression_tree.he:19:38 name eval
+            expression_tree.he:19:43 name rhs
+expression_tree.he:25:4 fn show
+  expression_tree.he:25:9 param expr: *Expr
+  expression_tree.he:25:4 returns string
+  expression_tree.he:26:5 match
+    expression_tree.he:26:12 name expr
+  expression_tree.he:27:9 arm Num value
+    expression_tree.he:27:22 return
+      expression_tree.he:27:25 cast string
+        expression_tree.he:27:32 name value
+  expression_tree.he:28:9 arm Neg operand
+    expression_tree.he:28:24 return
+      expression_tree.he:28:27 binary `+` at expression_tree.he:28:31
+        expression_tree.he:28:27 string "-"
+        expression_tree.he:28:33 call
+          expression_tree.he:28:33 name show
+          expression_tree.he:28:38 name operand
+  expression_tree.he:29:9 arm Binary op lhs rhs
+    expression_tree.he:30:17 let sign: auto
+      expression_tree.he:30:24 string " * "
+    expression_tree.he:31:13 if
+      expression_tree.he:31:17 binary `==` at expression_tree.he:31:20
+        expression_tree.he:31:17 name op
+        expression_tree.he:31:23 field Add
+          expression_tree.he:31:23 name Op
+    expression_tree.he:31:13 then
+      expression_tree.he:31:33 assign
+        expression_tree.he:31:33 name sign
+        expression_tree.he:31:40 string " + "
+    expression_tree.he:32:13 return
+      expression_tree.he:32:16 binary `+` at expression_tree.he:32:51
+        expression_tree.he:32:16 binary `+` at expression_tree.he:32:39
+          expression_tree.he:32:16 binary `+` at expression_tree.he:32:32
+            expression_tree.he:32:16 binary `+` at expression_tree.he:32:20
+              expression_tree.he:32:16 string "("
+              expression_tree.he:32:22 call
+                expression_tree.he:32:22 name show
+                expression_tree.he:32:27 name lhs
+            expression_tree.he:32:34 name sign
+          expression_tree.he:32:41 call
+            expression_tree.he:32:41 name show
+            expression_tree.he:32:46 name rhs
+        expression_tree.he:32:53 string ")"
+expression_tree.he:37:5 let sum: auto
+  expression_tree.he:37:11 new
+    expression_tree.he:37:15 call
+      expression_tree.he:37:15 field Binary
+        expression_tree.he:37:15 name Expr
+      expression_tree.he:37:27 field Add
+        expression_tree.he:37:27 name Op
+      expression_tree.he:37:35 new
+        expression_tree.he:37:39 call
+          expression_tree.he:37:39 field Num
+            expression_tree.he:37:39 name Expr
+          expression_tree.he:37:48 int 2
+      expression_tree.he:37:52 new
+        expression_tree.he:37:56 call
+          expression_tree.he:37:56 field Num
+            expression_tree.he:37:56 name Expr
+          expression_tree.he:37:65 int 3
+expression_tree.he:38:5 let tree: auto
+  expression_tree.he:38:12 new
+    expression_tree.he:38:16 call
+      expression_tree.he:38:16 field Binary
+        expression_tree.he:38:16 name Expr
+      expression_tree.he:38:28 field Mul
+        expression_tree.he:38:28 name Op
+      expression_tree.he:38:36 name sum
+      expression_tree.he:38:41 new
+        expression_tree.he:38:45 call
+          expression_tree.he:38:45 field Neg
+            expression_tree.he:38:45 name Expr
+          expression_tree.he:38:54 new
+            expression_tree.he:38:58 call
+              expression_tree.he:38:58 field Num
+                expression_tree.he:38:58 name Expr
+              expression_tree.he:38:67 int 4
+expression_tree.he:39:1 expression
+  expression_tree.he:39:1 builtin `println`
+    expression_tree.he:39:9 call
+      expression_tree.he:39:9 name show
+      expression_tree.he:39:14 name tree
+expression_tree.he:40:1 expression
+  expression_tree.he:40:1 builtin `println`
+    expression_tree.he:40:9 call
+      expression_tree.he:40:9 name eval
+      expression_tree.he:40:14 name tree
+=== types
+expression_tree.he:4:6 enum Expr
+  expression_tree.he:5:5 variant Num
+    expression_tree.he:5:9 field value: int
+  expression_tree.he:6:5 variant Neg
+    expression_tree.he:6:9 field operand: *Expr
+  expression_tree.he:7:5 variant Binary
+    expression_tree.he:7:12 field op: Op
+    expression_tree.he:7:20 field lhs: *Expr
+    expression_tree.he:7:32 field rhs: *Expr
+expression_tree.he:10:6 enum Op
+  expression_tree.he:10:11 variant Add
+  expression_tree.he:10:16 variant Mul
+expression_tree.he:12:4 fn eval
+  expression_tree.he:12:9 param expr: *Expr
+  expression_tree.he:12:4 returns int
+  expression_tree.he:13:5 match
+    expression_tree.he:13:12 name expr (variable) : *Expr
+  expression_tree.he:14:9 arm Num value (variant 0)
+    expression_tree.he:14:22 return
+      expression_tree.he:14:25 name value (variable) : int
+  expression_tree.he:15:9 arm Neg operand (variant 1)
+    expression_tree.he:15:24 return
+      expression_tree.he:15:27 unary `-` : int
+        expression_tree.he:15:28 call (function) : int
+          expression_tree.he:15:28 name eval (function) : func(*Expr) -> int
+          expression_tree.he:15:33 name operand (variable) : *Expr
+  expression_tree.he:16:9 arm Binary op lhs rhs (variant 2)
+    expression_tree.he:17:13 match
+      expression_tree.he:17:20 name op (variable) : Op
+    expression_tree.he:18:17 arm Add (variant 0)
+      expression_tree.he:18:23 return
+        expression_tree.he:18:26 binary `+` at expression_tree.he:18:36 : int
+          expression_tree.he:18:26 call (function) : int
+            expression_tree.he:18:26 name eval (function) : func(*Expr) -> int
+            expression_tree.he:18:31 name lhs (variable) : *Expr
+          expression_tree.he:18:38 call (function) : int
+            expression_tree.he:18:38 name eval (function) : func(*Expr) -> int
+            expression_tree.he:18:43 name rhs (variable) : *Expr
+    expression_tree.he:19:17 arm Mul (variant 1)
+      expression_tree.he:19:23 return
+        expression_tree.he:19:26 binary `*` at expression_tree.he:19:36 : int
+          expression_tree.he:19:26 call (function) : int
+            expression_tree.he:19:26 name eval (function) : func(*Expr) -> int
+            expression_tree.he:19:31 name lhs (variable) : *Expr
+          expression_tree.he:19:38 call (function) : int
+            expression_tree.he:19:38 name eval (function) : func(*Expr) -> int
+            expression_tree.he:19:43 name rhs (variable) : *Expr
+expression_tree.he:25:4 fn show
+  expression_tree.he:25:9 param expr: *Expr
+  expression_tree.he:25:4 returns string
+  expression_tree.he:26:5 match
+    expression_tree.he:26:12 name expr (variable) : *Expr
+  expression_tree.he:27:9 arm Num value (variant 0)
+    expression_tree.he:27:22 return
+      expression_tree.he:27:25 cast string : string
+        expression_tree.he:27:32 name value (variable) : int
+  expression_tree.he:28:9 arm Neg operand (variant 1)
+    expression_tree.he:28:24 return
+      expression_tree.he:28:27 binary `+` at expression_tree.he:28:31 : string
+        expression_tree.he:28:27 string "-" : string
+        expression_tree.he:28:33 call (function) : string
+          expression_tree.he:28:33 name show (function) : func(*Expr) -> string
+          expression_tree.he:28:38 name operand (variable) : *Expr
+  expression_tree.he:29:9 arm Binary op lhs rhs (variant 2)
+    expression_tree.he:30:17 let sign: auto
+      expression_tree.he:30:24 string " * " : string
+    expression_tree.he:31:13 if
+      expression_tree.he:31:17 binary `==` at expression_tree.he:31:20 : bool
+        expression_tree.he:31:17 name op (variable) : Op
+        expression_tree.he:31:23 field Add (variant 0) : Op
+          expression_tree.he:31:23 name Op (type) : none
+    expression_tree.he:31:13 then
+      expression_tree.he:31:33 assign
+        expression_tree.he:31:33 name sign (variable) : string
+        expression_tree.he:31:40 string " + " : string
+    expression_tree.he:32:13 return
+      expression_tree.he:32:16 binary `+` at expression_tree.he:32:51 : string
+        expression_tree.he:32:16 binary `+` at expression_tree.he:32:39 : string
+          expression_tree.he:32:16 binary `+` at expression_tree.he:32:32 : string
+            expression_tree.he:32:16 binary `+` at expression_tree.he:32:20 : string
+              expression_tree.he:32:16 string "(" : string
+              expression_tree.he:32:22 call (function) : string
+                expression_tree.he:32:22 name show (function) : func(*Expr) -> string
+                expression_tree.he:32:27 name lhs (variable) : *Expr
+            expression_tree.he:32:34 name sign (variable) : string
+          expression_tree.he:32:41 call (function) : string
+            expression_tree.he:32:41 name show (function) : func(*Expr) -> string
+            expression_tree.he:32:46 name rhs (variable) : *Expr
+        expression_tree.he:32:53 string ")" : string
+expression_tree.he:37:5 let sum: auto
+  expression_tree.he:37:11 new : *Expr
+    expression_tree.he:37:15 call (variant) : Expr
+      expression_tree.he:37:15 field Binary (variant 2) : Expr
+        expression_tree.he:37:15 name Expr (type) : none
+      expression_tree.he:37:27 field Add (variant 0) : Op
+        expression_tree.he:37:27 name Op (type) : none
+      expression_tree.he:37:35 new : *Expr
+        expression_tree.he:37:39 call (variant) : Expr
+          expression_tree.he:37:39 field Num (variant 0) : Expr
+            expression_tree.he:37:39 name Expr (type) : none
+          expression_tree.he:37:48 int 2 : int
+      expression_tree.he:37:52 new : *Expr
+        expression_tree.he:37:56 call (variant) : Expr
+          expression_tree.he:37:56 field Num (variant 0) : Expr
+            expression_tree.he:37:56 name Expr (type) : none
+          expression_tree.he:37:65 int 3 : int
+expression_tree.he:38:5 let tree: auto
+  expression_tree.he:38:12 new : *Expr
+    expression_tree.he:38:16 call (variant) : Expr
+      expression_tree.he:38:16 field Binary (variant 2) : Expr
+        expression_tree.he:38:16 name Expr (type) : none
+      expression_tree.he:38:28 field Mul (variant 1) : Op
+        expression_tree.he:38:28 name Op (type) : none
+      expression_tree.he:38:36 name sum (variable) : *Expr
+      expression_tree.he:38:41 new : *Expr
+        expression_tree.he:38:45 call (variant) : Expr
+          expression_tree.he:38:45 field Neg (variant 1) : Expr
+            expression_tree.he:38:45 name Expr (type) : none
+          expression_tree.he:38:54 new : *Expr
+            expression_tree.he:38:58 call (variant) : Expr
+              expression_tree.he:38:58 field Num (variant 0) : Expr
+                expression_tree.he:38:58 name Expr (type) : none
+              expression_tree.he:38:67 int 4 : int
+expression_tree.he:39:1 expression
+  expression_tree.he:39:1 builtin `println` : void
+    expression_tree.he:39:9 call (function) : string
+      expression_tree.he:39:9 name show (function) : func(*Expr) -> string
+      expression_tree.he:39:14 name tree (variable) : *Expr
+expression_tree.he:40:1 expression
+  expression_tree.he:40:1 builtin `println` : void
+    expression_tree.he:40:9 call (function) : int
+      expression_tree.he:40:9 name eval (function) : func(*Expr) -> int
+      expression_tree.he:40:14 name tree (variable) : *Expr

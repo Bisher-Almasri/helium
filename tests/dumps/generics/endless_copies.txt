@@ -1,0 +1,107 @@
+=== tokens
+endless_copies.he:2:1 `struct` newline
+endless_copies.he:2:8 identifier "Box"
+endless_copies.he:2:11 `<`
+endless_copies.he:2:12 identifier "T"
+endless_copies.he:2:13 `>`
+endless_copies.he:2:15 `{`
+endless_copies.he:2:17 identifier "value"
+endless_copies.he:2:22 `:`
+endless_copies.he:2:24 identifier "T"
+endless_copies.he:2:26 `}`
+endless_copies.he:4:1 `fn` newline
+endless_copies.he:4:4 identifier "grow"
+endless_copies.he:4:8 `<`
+endless_copies.he:4:9 identifier "T"
+endless_copies.he:4:10 `>`
+endless_copies.he:4:11 `(`
+endless_copies.he:4:12 identifier "x"
+endless_copies.he:4:13 `:`
+endless_copies.he:4:15 identifier "T"
+endless_copies.he:4:16 `,`
+endless_copies.he:4:18 identifier "depth"
+endless_copies.he:4:23 `:`
+endless_copies.he:4:25 `int`
+endless_copies.he:4:28 `)`
+endless_copies.he:4:30 `{`
+endless_copies.he:5:5 `if` newline
+endless_copies.he:5:8 `(`
+endless_copies.he:5:9 identifier "depth"
+endless_copies.he:5:15 `>`
+endless_copies.he:5:17 int literal "0"
+endless_copies.he:5:18 `)`
+endless_copies.he:5:20 `{`
+endless_copies.he:5:22 identifier "grow"
+endless_copies.he:5:26 `(`
+endless_copies.he:5:27 identifier "Box"
+endless_copies.he:5:31 `{`
+endless_copies.he:5:33 identifier "value"
+endless_copies.he:5:38 `:`
+endless_copies.he:5:40 identifier "x"
+endless_copies.he:5:42 `}`
+endless_copies.he:5:43 `,`
+endless_copies.he:5:45 identifier "depth"
+endless_copies.he:5:51 `-`
+endless_copies.he:5:53 int literal "1"
+endless_copies.he:5:54 `)`
+endless_copies.he:5:56 `}`
+endless_copies.he:6:1 `}` newline
+endless_copies.he:8:1 identifier "grow" newline
+endless_copies.he:8:5 `(`
+endless_copies.he:8:6 int literal "1"
+endless_copies.he:8:7 `,`
+endless_copies.he:8:9 int literal "3"
+endless_copies.he:8:10 `)`
+endless_copies.he:9:1 end of file newline
+=== tree
+endless_copies.he:2:8 struct Box<T>
+  endless_copies.he:2:17 field value: T
+endless_copies.he:4:4 fn grow<T>
+  endless_copies.he:4:12 param x: T
+  endless_copies.he:4:18 param depth: int
+  endless_copies.he:4:4 returns void
+  endless_copies.he:5:5 if
+    endless_copies.he:5:9 binary `>` at endless_copies.he:5:15
+      endless_copies.he:5:9 name depth
+      endless_copies.he:5:17 int 0
+  endless_copies.he:5:5 then
+    endless_copies.he:5:22 expression
+      endless_copies.he:5:22 call
+        endless_copies.he:5:22 name grow
+        endless_copies.he:5:27 struct Box
+          endless_copies.he:5:33 set value
+            endless_copies.he:5:40 name x
+        endless_copies.he:5:45 binary `-` at endless_copies.he:5:51
+          endless_copies.he:5:45 name depth
+          endless_copies.he:5:53 int 1
+endless_copies.he:8:1 expression
+  endless_copies.he:8:1 call
+    endless_copies.he:8:1 name grow
+    endless_copies.he:8:6 int 1
+    endless_copies.he:8:9 int 3
+=== types
+endless_copies.he:2:8 struct Box<T>
+  endless_copies.he:2:17 field value: T
+endless_copies.he:4:4 fn grow<T>
+  endless_copies.he:4:12 param x: T
+  endless_copies.he:4:18 param depth: int
+  endless_copies.he:4:4 returns void
+  endless_copies.he:5:5 if
+    endless_copies.he:5:9 binary `>` at endless_copies.he:5:15 : bool
+      endless_copies.he:5:9 name depth (variable) : int
+      endless_copies.he:5:17 int 0 : int
+  endless_copies.he:5:5 then
+    endless_copies.he:5:22 expression
+      endless_copies.he:5:22 call (function) : void
+        endless_copies.he:5:22 name grow (function<Box<T>>) : func(Box<T>, int) -> void
+        endless_copies.he:5:27 struct Box : Box<T>
+          endless_copies.he:5:33 set value (0)
+            endless_copies.he:5:40 name x (variable) : T
+        endless_copies.he:5:45 binary `-` at endless_copies.he:5:51 : int
+          endless_copies.he:5:45 name depth (variable) : int
+          endless_copies.he:5:53 int 1 : int
+endless_copies.he:8:1 expression
+  endless_copies.he:8:1 call (function) : void
+    endless_copies.he:8:1 name grow (function<int>) : func(int, int) -> void
+    endless_copies.he:8:6 int 1 : int
+    endless_copies.he:8:9 int 3 : int

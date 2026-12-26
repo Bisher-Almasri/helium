@@ -1,0 +1,41 @@
+=== tokens
+match_missing.he:2:1 `enum` newline
+match_missing.he:2:6 identifier "E"
+match_missing.he:2:8 `{`
+match_missing.he:2:10 identifier "A"
+match_missing.he:2:11 `,`
+match_missing.he:2:13 identifier "B"
+match_missing.he:2:14 `,`
+match_missing.he:2:16 identifier "C"
+match_missing.he:2:17 `(`
+match_missing.he:2:18 identifier "x"
+match_missing.he:2:19 `:`
+match_missing.he:2:21 `int`
+match_missing.he:2:24 `)`
+match_missing.he:2:26 `}`
+match_missing.he:3:1 `match` newline
+match_missing.he:3:7 `(`
+match_missing.he:3:8 identifier "E"
+match_missing.he:3:9 `.`
+match_missing.he:3:10 identifier "A"
+match_missing.he:3:11 `)`
+match_missing.he:3:13 `{`
+match_missing.he:3:15 identifier "A"
+match_missing.he:3:17 `{`
+match_missing.he:3:18 `}`
+match_missing.he:3:20 `}`
+match_missing.he:4:1 end of file newline
+=== tree
+match_missing.he:2:6 enum E
+  match_missing.he:2:10 variant A
+  match_missing.he:2:13 variant B
+  match_missing.he:2:16 variant C
+    match_missing.he:2:18 field x: int
+match_missing.he:3:1 match
+  match_missing.he:3:8 field A
+    match_missing.he:3:8 name E
+match_missing.he:3:15 arm A
+=== types
+match_missing.he:3:1: error: this match doesn't handle `B`, `C`
+  3 | match (E.A) { A {} }
+    | ^

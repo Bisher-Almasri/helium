@@ -11,30 +11,30 @@ assert_int(sum(xs), 10)
 assert_int(smallest([3, -1, 2]), -1)
 assert_int(largest([3, -1, 2]), 3)
 
-let copy = copy_ints(xs)
+let copy = copy_list(xs)
 copy[0] = 9
 assert_int(xs[0], 0)
-assert_bool(equal_ints(slice_ints(xs, 1, 3), [1, 2]), true)
-assert_bool(equal_ints([1], [1, 2]), false)
-assert_bool(equal_ints([1, 3], [1, 2]), false)
-extend_ints(copy, copy)
+assert_bool(same_list(slice_list(xs, 1, 3), [1, 2], same_int), true)
+assert_bool(same_list([1], [1, 2], same_int), false)
+assert_bool(same_list([1, 3], [1, 2], same_int), false)
+extend_list(copy, copy)
 assert_int(copy.len, 10)
-clear_ints(copy)
+clear_list(copy)
 assert_int(copy.len, 0)
-assert_int(index_of_int(xs, 3), 3)
-assert_int(index_of_int(xs, 7), -1)
-assert_bool(contains_string(["a", "b"], "b"), true)
+assert_int(find_item(xs, 3, same_int), 3)
+assert_int(find_item(xs, 7, same_int), -1)
+assert_bool(has_item(["a", "b"], "b", same_string), true)
 
 let ys = [1, 3]
-insert_int(ys, 1, 2)
-insert_int(ys, 3, 4)
-insert_int(ys, 0, 0)
-assert_bool(equal_ints(ys, xs), true)
-assert_int(remove_int_at(ys, 1), 1)
-assert_int(remove_int_at(ys, 3), 4)
-assert_bool(equal_ints(ys, [0, 2, 3]), true)
-reverse_ints(ys)
-assert_bool(equal_ints(ys, [3, 2, 0]), true)
+insert_item(ys, 1, 2)
+insert_item(ys, 3, 4)
+insert_item(ys, 0, 0)
+assert_bool(same_list(ys, xs, same_int), true)
+assert_int(remove_item(ys, 1), 1)
+assert_int(remove_item(ys, 3), 4)
+assert_bool(same_list(ys, [0, 2, 3], same_int), true)
+reverse_list(ys)
+assert_bool(same_list(ys, [3, 2, 0], same_int), true)
 
 fn square(x: int) -> int = x * x
 fn is_odd(x: int) -> bool = x % 2 == 1
@@ -42,30 +42,30 @@ fn add(a: int, b: int) -> int = a + b
 fn shout(text: string) -> string = to_upper(text) + "!"
 fn descending(a: int, b: int) -> bool = a > b
 fn shorter(a: string, b: string) -> bool = a.len < b.len
-assert_bool(equal_ints(map_ints(xs, square), [0, 1, 4, 9, 16]), true)
-assert_bool(equal_ints(filter_ints(xs, is_odd), [1, 3]), true)
-assert_int(reduce_ints(xs, 100, add), 110)
-assert_string(join(map_strings(["a", "b"], shout), " "), "A! B!")
+assert_bool(same_list(map_list(xs, square), [0, 1, 4, 9, 16], same_int), true)
+assert_bool(same_list(filter_list(xs, is_odd), [1, 3], same_int), true)
+assert_int(reduce_list(xs, 100, add), 110)
+assert_string(join(map_list(["a", "b"], shout), " "), "A! B!")
 
 let numbers = [5, 3, 9, 1, 8, 2]
-sort_ints(numbers)
+sort(numbers, int_is_less)
 println(join_ints(numbers, ","))
-assert_int(binary_search_ints(numbers, 8), 4)
-assert_int(binary_search_ints(numbers, 4), -1)
-assert_int(binary_search_ints(numbers, 10), -1)
-sort_ints_by(numbers, descending)
+assert_int(binary_search(numbers, 8, int_is_less), 4)
+assert_int(binary_search(numbers, 4, int_is_less), -1)
+assert_int(binary_search(numbers, 10, int_is_less), -1)
+sort(numbers, descending)
 println(join_ints(numbers, ","))
 let words = ["c", "a", "d", "b"]
-sort_strings(words)
+sort(words, string_is_less)
 println(join(words, ","))
 // Words of the same length have to stay in order.
 let lengths = ["fff", "aa", "eee", "b", "cc", "dd"]
-sort_strings(lengths)
-sort_strings_by(lengths, shorter)
-sort_strings(lengths)
+sort(lengths, string_is_less)
+sort(lengths, shorter)
+sort(lengths, string_is_less)
 println(join(lengths, ","))
 let stable = ["z1", "y", "a1", "x", "m1"]
-sort_strings_by(stable, shorter)
+sort(stable, shorter)
 assert_string(join(stable, " "), "y x z1 a1 m1")
 
 // Every length up to 40, with repeated items
@@ -78,7 +78,7 @@ while (n < 40) {
         i = i + 1
     }
     let total = sum(list_of_n)
-    sort_ints(list_of_n)
+    sort(list_of_n, int_is_less)
     i = 1
     while (i < n) {
         assert(list_of_n[i - 1] <= list_of_n[i], "sorted")
@@ -87,3 +87,16 @@ while (n < 40) {
     assert_int(sum(list_of_n), total)
     n = n + 1
 }
+
+// Lists of any type
+struct Person { name: string, age: int }
+fn is_younger(a: Person, b: Person) -> bool = a.age < b.age
+fn name_of(person: Person) -> string = person.name
+fn add_age(total: int, person: Person) -> int = total + person.age
+let people = [Person { name: "Ann", age: 40 }, Person { name: "Bob", age: 7 }, Person { name: "Cy", age: 23 }]
+sort(people, is_younger)
+assert_string(join(map_list(people, name_of), " "), "Bob Cy Ann")
+assert_int(reduce_list(people, 0, add_age), 70)
+assert_int(binary_search(people, Person { name: "", age: 23 }, is_younger), 1)
+reverse_list(people)
+assert_string(people[0].name, "Ann")

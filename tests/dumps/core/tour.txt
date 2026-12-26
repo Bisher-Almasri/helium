@@ -1,0 +1,307 @@
+=== tokens
+tour.he:12:1 `let` newline
+tour.he:12:5 identifier "x"
+tour.he:12:6 `:`
+tour.he:12:8 `int`
+tour.he:12:12 `=`
+tour.he:12:14 int literal "42"
+tour.he:13:1 `let` newline
+tour.he:13:5 identifier "y"
+tour.he:13:6 `:`
+tour.he:13:8 `string`
+tour.he:13:15 `=`
+tour.he:13:17 string literal "hello"
+tour.he:21:1 `println` newline
+tour.he:21:8 `(`
+tour.he:21:9 identifier "x"
+tour.he:21:10 `+`
+tour.he:21:11 int literal "42"
+tour.he:21:13 `)`
+tour.he:23:1 `if` newline
+tour.he:23:4 `(`
+tour.he:23:5 int literal "0"
+tour.he:23:6 `)`
+tour.he:23:8 `{`
+tour.he:24:5 `println` newline
+tour.he:24:12 `(`
+tour.he:24:13 string literal "X"
+tour.he:24:16 `)`
+tour.he:25:1 `}` newline
+tour.he:26:1 `elif` newline
+tour.he:26:6 `(`
+tour.he:26:7 identifier "y"
+tour.he:26:8 `)`
+tour.he:26:10 `{`
+tour.he:27:5 `println` newline
+tour.he:27:12 `(`
+tour.he:27:13 string literal "Y"
+tour.he:27:16 `)`
+tour.he:28:1 `}` newline
+tour.he:29:1 `else` newline
+tour.he:29:6 `{`
+tour.he:30:5 `println` newline
+tour.he:30:12 `(`
+tour.he:30:13 string literal "Z"
+tour.he:30:16 `)`
+tour.he:31:1 `}` newline
+tour.he:33:1 `{` newline
+tour.he:34:5 `let` newline
+tour.he:34:9 identifier "xx"
+tour.he:34:11 `:`
+tour.he:34:13 `int`
+tour.he:34:17 `=`
+tour.he:34:19 int literal "45"
+tour.he:35:5 `println` newline
+tour.he:35:12 `(`
+tour.he:35:13 identifier "xx"
+tour.he:35:15 `)`
+tour.he:36:1 `}` newline
+tour.he:38:1 `let` newline
+tour.he:38:5 identifier "xx"
+tour.he:38:7 `:`
+tour.he:38:9 `string`
+tour.he:38:16 `=`
+tour.he:38:18 string literal "yo"
+tour.he:39:1 `println` newline
+tour.he:39:8 `(`
+tour.he:39:9 identifier "xx"
+tour.he:39:11 `)`
+tour.he:41:1 `println` newline
+tour.he:41:8 `(`
+tour.he:41:9 string literal "hello"
+tour.he:41:16 `)`
+tour.he:42:1 `print` newline
+tour.he:42:6 `(`
+tour.he:42:7 string literal "hello"
+tour.he:42:14 `)`
+tour.he:43:1 `print` newline
+tour.he:43:6 `(`
+tour.he:43:7 int literal "42"
+tour.he:43:9 `)`
+tour.he:44:1 `println` newline
+tour.he:44:8 `(`
+tour.he:44:9 int literal "42"
+tour.he:44:11 `)`
+tour.he:46:1 identifier "x" newline
+tour.he:46:3 `=`
+tour.he:46:5 int literal "5"
+tour.he:47:1 `println` newline
+tour.he:47:8 `(`
+tour.he:47:9 identifier "x"
+tour.he:47:10 `)`
+tour.he:49:1 identifier "x" newline
+tour.he:49:3 `=`
+tour.he:49:5 int literal "3"
+tour.he:51:1 identifier "y" newline
+tour.he:51:3 `=`
+tour.he:51:5 string literal "ror"
+tour.he:52:1 `println` newline
+tour.he:52:8 `(`
+tour.he:52:9 identifier "y"
+tour.he:52:10 `)`
+tour.he:55:1 `if` newline
+tour.he:55:4 `(`
+tour.he:55:5 int literal "0"
+tour.he:55:6 `)`
+tour.he:55:8 `{`
+tour.he:56:5 `println` newline
+tour.he:56:12 `(`
+tour.he:56:13 string literal "r"
+tour.he:56:16 `)`
+tour.he:57:1 `}` newline
+tour.he:57:3 `elif`
+tour.he:57:8 `(`
+tour.he:57:9 int literal "1"
+tour.he:57:10 `)`
+tour.he:57:12 `{`
+tour.he:58:5 `println` newline
+tour.he:58:12 `(`
+tour.he:58:13 string literal "e"
+tour.he:58:16 `)`
+tour.he:59:1 `}` newline
+tour.he:59:3 `else`
+tour.he:59:8 `{`
+tour.he:60:5 `println` newline
+tour.he:60:12 `(`
+tour.he:60:13 string literal "o"
+tour.he:60:16 `)`
+tour.he:61:1 `}` newline
+tour.he:63:1 `exit` newline
+tour.he:63:5 `(`
+tour.he:63:6 identifier "x"
+tour.he:63:7 `)`
+tour.he:64:1 end of file newline
+=== tree
+tour.he:12:5 let x: int
+  tour.he:12:14 int 42
+tour.he:13:5 let y: string
+  tour.he:13:17 string "hello"
+tour.he:21:1 expression
+  tour.he:21:1 builtin `println`
+    tour.he:21:9 binary `+` at tour.he:21:10
+      tour.he:21:9 name x
+      tour.he:21:11 int 42
+tour.he:23:1 if
+  tour.he:23:5 int 0
+tour.he:23:1 then
+  tour.he:24:5 expression
+    tour.he:24:5 builtin `println`
+      tour.he:24:13 string "X"
+tour.he:23:1 else
+  tour.he:26:1 if
+    tour.he:26:7 name y
+  tour.he:26:1 then
+    tour.he:27:5 expression
+      tour.he:27:5 builtin `println`
+        tour.he:27:13 string "Y"
+  tour.he:26:1 else
+    tour.he:29:1 scope
+      tour.he:30:5 expression
+        tour.he:30:5 builtin `println`
+          tour.he:30:13 string "Z"
+tour.he:33:1 scope
+  tour.he:34:9 let xx: int
+    tour.he:34:19 int 45
+  tour.he:35:5 expression
+    tour.he:35:5 builtin `println`
+      tour.he:35:13 name xx
+tour.he:38:5 let xx: string
+  tour.he:38:18 string "yo"
+tour.he:39:1 expression
+  tour.he:39:1 builtin `println`
+    tour.he:39:9 name xx
+tour.he:41:1 expression
+  tour.he:41:1 builtin `println`
+    tour.he:41:9 string "hello"
+tour.he:42:1 expression
+  tour.he:42:1 builtin `print`
+    tour.he:42:7 string "hello"
+tour.he:43:1 expression
+  tour.he:43:1 builtin `print`
+    tour.he:43:7 int 42
+tour.he:44:1 expression
+  tour.he:44:1 builtin `println`
+    tour.he:44:9 int 42
+tour.he:46:1 assign
+  tour.he:46:1 name x
+  tour.he:46:5 int 5
+tour.he:47:1 expression
+  tour.he:47:1 builtin `println`
+    tour.he:47:9 name x
+tour.he:49:1 assign
+  tour.he:49:1 name x
+  tour.he:49:5 int 3
+tour.he:51:1 assign
+  tour.he:51:1 name y
+  tour.he:51:5 string "ror"
+tour.he:52:1 expression
+  tour.he:52:1 builtin `println`
+    tour.he:52:9 name y
+tour.he:55:1 if
+  tour.he:55:5 int 0
+tour.he:55:1 then
+  tour.he:56:5 expression
+    tour.he:56:5 builtin `println`
+      tour.he:56:13 string "r"
+tour.he:55:1 else
+  tour.he:57:3 if
+    tour.he:57:9 int 1
+  tour.he:57:3 then
+    tour.he:58:5 expression
+      tour.he:58:5 builtin `println`
+        tour.he:58:13 string "e"
+  tour.he:57:3 else
+    tour.he:59:3 scope
+      tour.he:60:5 expression
+        tour.he:60:5 builtin `println`
+          tour.he:60:13 string "o"
+tour.he:63:1 expression
+  tour.he:63:1 builtin `exit`
+    tour.he:63:6 name x
+=== types
+tour.he:12:5 let x: int
+  tour.he:12:14 int 42 : int
+tour.he:13:5 let y: string
+  tour.he:13:17 string "hello" : string
+tour.he:21:1 expression
+  tour.he:21:1 builtin `println` : void
+    tour.he:21:9 binary `+` at tour.he:21:10 : int
+      tour.he:21:9 name x (variable) : int
+      tour.he:21:11 int 42 : int
+tour.he:23:1 if
+  tour.he:23:5 int 0 : int
+tour.he:23:1 then
+  tour.he:24:5 expression
+    tour.he:24:5 builtin `println` : void
+      tour.he:24:13 string "X" : string
+tour.he:23:1 else
+  tour.he:26:1 if
+    tour.he:26:7 name y (variable) : string
+  tour.he:26:1 then
+    tour.he:27:5 expression
+      tour.he:27:5 builtin `println` : void
+        tour.he:27:13 string "Y" : string
+  tour.he:26:1 else
+    tour.he:29:1 scope
+      tour.he:30:5 expression
+        tour.he:30:5 builtin `println` : void
+          tour.he:30:13 string "Z" : string
+tour.he:33:1 scope
+  tour.he:34:9 let xx: int
+    tour.he:34:19 int 45 : int
+  tour.he:35:5 expression
+    tour.he:35:5 builtin `println` : void
+      tour.he:35:13 name xx (variable) : int
+tour.he:38:5 let xx: string
+  tour.he:38:18 string "yo" : string
+tour.he:39:1 expression
+  tour.he:39:1 builtin `println` : void
+    tour.he:39:9 name xx (variable) : string
+tour.he:41:1 expression
+  tour.he:41:1 builtin `println` : void
+    tour.he:41:9 string "hello" : string
+tour.he:42:1 expression
+  tour.he:42:1 builtin `print` : void
+    tour.he:42:7 string "hello" : string
+tour.he:43:1 expression
+  tour.he:43:1 builtin `print` : void
+    tour.he:43:7 int 42 : int
+tour.he:44:1 expression
+  tour.he:44:1 builtin `println` : void
+    tour.he:44:9 int 42 : int
+tour.he:46:1 assign
+  tour.he:46:1 name x (variable) : int
+  tour.he:46:5 int 5 : int
+tour.he:47:1 expression
+  tour.he:47:1 builtin `println` : void
+    tour.he:47:9 name x (variable) : int
+tour.he:49:1 assign
+  tour.he:49:1 name x (variable) : int
+  tour.he:49:5 int 3 : int
+tour.he:51:1 assign
+  tour.he:51:1 name y (variable) : string
+  tour.he:51:5 string "ror" : string
+tour.he:52:1 expression
+  tour.he:52:1 builtin `println` : void
+    tour.he:52:9 name y (variable) : string
+tour.he:55:1 if
+  tour.he:55:5 int 0 : int
+tour.he:55:1 then
+  tour.he:56:5 expression
+    tour.he:56:5 builtin `println` : void
+      tour.he:56:13 string "r" : string
+tour.he:55:1 else
+  tour.he:57:3 if
+    tour.he:57:9 int 1 : int
+  tour.he:57:3 then
+    tour.he:58:5 expression
+      tour.he:58:5 builtin `println` : void
+        tour.he:58:13 string "e" : string
+  tour.he:57:3 else
+    tour.he:59:3 scope
+      tour.he:60:5 expression
+        tour.he:60:5 builtin `println` : void
+          tour.he:60:13 string "o" : string
+tour.he:63:1 expression
+  tour.he:63:1 builtin `exit` : void
+    tour.he:63:6 name x (variable) : int

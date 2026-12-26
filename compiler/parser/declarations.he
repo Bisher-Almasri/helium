@@ -21,7 +21,7 @@ fn parse_use(p: *Parser) -> FileUse {
 
     if (!accept(p, Tok.Less)) { fail_expected(p, "`<` or a file name in quotes") }
     let path = parse_path_part(p)
-    while (accept(p, Tok.Dot)) { path = path + "/" + parse_path_part(p) }
+    while (accept(p, Tok.Dot)) { path += "/" + parse_path_part(p) }
     expect(p, Tok.Greater)
     -> FileUse { loc: loc, path: path + ".he", is_library: true }
 }
@@ -29,10 +29,8 @@ fn parse_use(p: *Parser) -> FileUse {
 // A name in `use <...>`, which may be a keyword, as in <std.string>
 fn parse_path_part(p: *Parser) -> string {
     let words = keywords()
-    let i = 0
-    while (i < words.len) {
-        if (accept(p, words[i])) { -> tok_text(words[i]) }
-        i = i + 1
+    for (word in words) {
+        if (accept(p, word)) { -> tok_text(word) }
     }
     -> expect(p, Tok.Ident).value
 }
@@ -40,26 +38,39 @@ fn parse_path_part(p: *Parser) -> string {
 // Parses `name: type` until `close`. The commas are optional, so that each can have its own line.
 fn parse_fields(p: *Parser, close: Tok) -> list<FieldDecl> {
     let fields: list<FieldDecl> = []
-    while (!at(p, close)) {
+    while (!at(p, close) && !p.is_lost) {
         let name = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
         fields.push(FieldDecl { name: name, type: parse_type(p, false) })
         accept(p, Tok.Comma)
     }
-    advance(p)
+    expect(p, close)
     -> fields
+}
+
+fn parse_const(p: *Parser) -> *ConstDecl {
+    expect(p, Tok.Const)
+    let name = expect(p, Tok.Ident)
+    let type: *Type = null
+    if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
+    expect(p, Tok.Assign)
+    -> new ConstDecl { name: name, type: type, value: parse_expr(p), progress: Progress.Todo }
 }
 
 fn parse_struct(p: *Parser) -> *StructDecl {
     expect(p, Tok.Struct)
     let name = expect(p, Tok.Ident)
+    let type_params = parse_type_params(p)
     expect(p, Tok.OpenBrace)
-    -> new StructDecl { name: name, fields: parse_fields(p, Tok.CloseBrace), size_check: SizeCheck.Todo }
+    let fields = parse_fields(p, Tok.CloseBrace)
+    p.type_params = []
+    -> new StructDecl { name: name, type_params: type_params, fields: fields, is_infinite: false }
 }
 
 fn parse_enum(p: *Parser) -> *EnumDecl {
     expect(p, Tok.Enum)
     let name = expect(p, Tok.Ident)
+    let type_params = parse_type_params(p)
     expect(p, Tok.OpenBrace)
     let variants: list<*Variant> = []
     while (true) {
@@ -68,15 +79,22 @@ fn parse_enum(p: *Parser) -> *EnumDecl {
         if (accept(p, Tok.OpenParen)) { fields = parse_fields(p, Tok.CloseParen) }
         variants.push(new Variant { name: variant, fields: fields, index: variants.len })
         accept(p, Tok.Comma)
-        if (accept(p, Tok.CloseBrace)) { break }
+        if (accept(p, Tok.CloseBrace) || p.is_lost) { break }
     }
-    -> new EnumDecl { name: name, variants: variants, size_check: SizeCheck.Todo }
+    p.type_params = []
+    -> new EnumDecl { name: name, type_params: type_params, variants: variants, is_infinite: false }
 }
 
 fn parse_function(p: *Parser) -> *Function {
     let is_extern = accept(p, Tok.Extern)
     expect(p, Tok.Fn)
     let name = expect(p, Tok.Ident)
+    let receiver = name
+    if (accept(p, Tok.Dot)) { name = expect(p, Tok.Ident) } else { receiver.value = "" }
+    let type_params = parse_type_params(p)
+    if (is_extern && (receiver.value != "" || type_params.len > 0)) {
+        report(p.errors, name.loc, "a C function can't be generic, or a method")
+    }
 
     let params: list<*Param> = []
     expect(p, Tok.OpenParen)
@@ -92,15 +110,13 @@ fn parse_function(p: *Parser) -> *Function {
     if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, is_extern) }
 
     let type = new_type(TypeKind.Func)
-    let i = 0
-    while (i < params.len) {
-        type.params.push(visible_type(params[i].type))
-        i = i + 1
-    }
+    for (param in params) { type.params.push(visible_type(param.type)) }
     type.ret = visible_type(ret)
 
     let function = new Function {
+        receiver: receiver
         name: name
+        type_params: type_params
         params: params
         ret: ret
         type: type
@@ -108,16 +124,21 @@ fn parse_function(p: *Parser) -> *Function {
         body: null
         body_expr: null
         is_repeated: false
+        copies: 0
     }
-    if (is_extern) { -> function }
+    if (is_extern) {
+        p.type_params = []
+        -> function
+    }
 
     if (accept(p, Tok.Assign)) {
         function.body_expr = parse_expr(p)
     } elif (at(p, Tok.OpenBrace)) {
         function.body = parse_scope(p)
     } else {
-        fail_expected(p, "`{` or `=`")
+        fail_expected(p, "`\{` or `=`")
     }
+    p.type_params = []
     -> function
 }
 

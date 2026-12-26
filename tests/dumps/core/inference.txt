@@ -1,0 +1,84 @@
+=== tokens
+inference.he:5:1 `let` newline
+inference.he:5:5 identifier "x"
+inference.he:5:7 `=`
+inference.he:5:9 int literal "3"
+inference.he:6:1 `let` newline
+inference.he:6:5 identifier "s"
+inference.he:6:7 `=`
+inference.he:6:9 string literal "s"
+inference.he:7:1 `let` newline
+inference.he:7:5 identifier "b"
+inference.he:7:7 `=`
+inference.he:7:9 identifier "x"
+inference.he:7:11 `==`
+inference.he:7:14 int literal "3"
+inference.he:8:1 `let` newline
+inference.he:8:5 identifier "message"
+inference.he:8:12 `:`
+inference.he:8:14 `auto`
+inference.he:8:19 `=`
+inference.he:8:21 string literal "Done"
+inference.he:9:1 `println` newline
+inference.he:9:8 `(`
+inference.he:9:9 identifier "x"
+inference.he:9:10 `)`
+inference.he:10:1 `println` newline
+inference.he:10:8 `(`
+inference.he:10:9 identifier "s"
+inference.he:10:10 `)`
+inference.he:11:1 `println` newline
+inference.he:11:8 `(`
+inference.he:11:9 identifier "b"
+inference.he:11:10 `)`
+inference.he:12:1 `println` newline
+inference.he:12:8 `(`
+inference.he:12:9 identifier "message"
+inference.he:12:16 `)`
+inference.he:13:1 end of file newline
+=== tree
+inference.he:5:5 let x: auto
+  inference.he:5:9 int 3
+inference.he:6:5 let s: auto
+  inference.he:6:9 string "s"
+inference.he:7:5 let b: auto
+  inference.he:7:9 binary `==` at inference.he:7:11
+    inference.he:7:9 name x
+    inference.he:7:14 int 3
+inference.he:8:5 let message: auto
+  inference.he:8:21 string "Done"
+inference.he:9:1 expression
+  inference.he:9:1 builtin `println`
+    inference.he:9:9 name x
+inference.he:10:1 expression
+  inference.he:10:1 builtin `println`
+    inference.he:10:9 name s
+inference.he:11:1 expression
+  inference.he:11:1 builtin `println`
+    inference.he:11:9 name b
+inference.he:12:1 expression
+  inference.he:12:1 builtin `println`
+    inference.he:12:9 name message
+=== types
+inference.he:5:5 let x: auto
+  inference.he:5:9 int 3 : int
+inference.he:6:5 let s: auto
+  inference.he:6:9 string "s" : string
+inference.he:7:5 let b: auto
+  inference.he:7:9 binary `==` at inference.he:7:11 : bool
+    inference.he:7:9 name x (variable) : int
+    inference.he:7:14 int 3 : int
+inference.he:8:5 let message: auto
+  inference.he:8:21 string "Done" : string
+inference.he:9:1 expression
+  inference.he:9:1 builtin `println` : void
+    inference.he:9:9 name x (variable) : int
+inference.he:10:1 expression
+  inference.he:10:1 builtin `println` : void
+    inference.he:10:9 name s (variable) : string
+inference.he:11:1 expression
+  inference.he:11:1 builtin `println` : void
+    inference.he:11:9 name b (variable) : bool
+inference.he:12:1 expression
+  inference.he:12:1 builtin `println` : void
+    inference.he:12:9 name message (variable) : string

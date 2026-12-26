@@ -6,7 +6,7 @@
 //! exit: 1
 use <std.format>
 assert_string(format("{} is {}", ["x", string(42)]), "x is 42")
-assert_string(format("{{{}}}", ["a"]), "{a}")
+assert_string(format("\{\{{}\}\}", ["a"]), "\{a}")
 assert_string(format("{}", ["{}"]), "{}")
 assert_string(format("", []), "")
 assert_string(group_digits(1234567), "1,234,567")

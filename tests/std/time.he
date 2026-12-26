@@ -31,13 +31,13 @@ while (year < 2400) {
     }
 }
 
-assert_int(int_or(parse_timestamp("2026-12-26T14:30:05Z"), -1), 1798295405)
-assert_int(int_or(parse_timestamp("1970-01-02"), -1), 86400)
-assert_int(int_or(parse_timestamp("2026-02-29"), -1), -1)
-assert_int(int_or(parse_timestamp("2026-13-01"), -1), -1)
-assert_int(int_or(parse_timestamp("2026-1-01x"), -1), -1)
-assert_int(int_or(parse_timestamp("2026-12-26T24:00:00Z"), -1), -1)
-assert_int(int_or(parse_timestamp(""), -1), -1)
+assert_int(parse_timestamp("2026-12-26T14:30:05Z").or(-1), 1798295405)
+assert_int(parse_timestamp("1970-01-02").or(-1), 86400)
+assert_int(parse_timestamp("2026-02-29").or(-1), -1)
+assert_int(parse_timestamp("2026-13-01").or(-1), -1)
+assert_int(parse_timestamp("2026-1-01x").or(-1), -1)
+assert_int(parse_timestamp("2026-12-26T24:00:00Z").or(-1), -1)
+assert_int(parse_timestamp("").or(-1), -1)
 
 assert_string(format_duration(12), "12ms")
 assert_string(format_duration(-1050), "-1.050s")

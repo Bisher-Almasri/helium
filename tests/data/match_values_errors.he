@@ -1,0 +1,26 @@
+//! error: 11:1: a match on int needs an `else`
+//! error: 13:5: 1 is already handled above
+//! error: 14:5: 97 is already handled above
+//! error: 15:5: expected int, found string
+//! error: 16:5: `x` is a top-level variable, which functions can't use; pass it as a parameter
+//! error: 20:5: "a" is already handled above
+//! error: 24:23: expected a variant of `E`
+
+enum E { A, B }
+fn f(n: int, s: string, e: E) {
+match (n) {
+    1 {}
+    1 {} 97 {}
+    'a' {}
+    "a" {}
+    x {}
+}
+match (s) {
+    "a" {}
+    "a" {}
+    "b" {}
+    else {}
+}
+match (e) { A {} B {} 1 {} }
+}
+let x = 1

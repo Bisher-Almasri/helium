@@ -1,0 +1,48 @@
+=== tokens
+string_condition.he:2:1 `if` newline
+string_condition.he:2:4 `(`
+string_condition.he:2:5 string literal "a"
+string_condition.he:2:8 `)`
+string_condition.he:2:10 `{`
+string_condition.he:2:12 `println`
+string_condition.he:2:19 `(`
+string_condition.he:2:20 string literal "yes"
+string_condition.he:2:25 `)`
+string_condition.he:2:27 `}`
+string_condition.he:3:1 `if` newline
+string_condition.he:3:4 `(`
+string_condition.he:3:5 string literal ""
+string_condition.he:3:7 `)`
+string_condition.he:3:9 `{`
+string_condition.he:3:11 `println`
+string_condition.he:3:18 `(`
+string_condition.he:3:19 string literal "no"
+string_condition.he:3:23 `)`
+string_condition.he:3:25 `}`
+string_condition.he:4:1 end of file newline
+=== tree
+string_condition.he:2:1 if
+  string_condition.he:2:5 string "a"
+string_condition.he:2:1 then
+  string_condition.he:2:12 expression
+    string_condition.he:2:12 builtin `println`
+      string_condition.he:2:20 string "yes"
+string_condition.he:3:1 if
+  string_condition.he:3:5 string ""
+string_condition.he:3:1 then
+  string_condition.he:3:11 expression
+    string_condition.he:3:11 builtin `println`
+      string_condition.he:3:19 string "no"
+=== types
+string_condition.he:2:1 if
+  string_condition.he:2:5 string "a" : string
+string_condition.he:2:1 then
+  string_condition.he:2:12 expression
+    string_condition.he:2:12 builtin `println` : void
+      string_condition.he:2:20 string "yes" : string
+string_condition.he:3:1 if
+  string_condition.he:3:5 string "" : string
+string_condition.he:3:1 then
+  string_condition.he:3:11 expression
+    string_condition.he:3:11 builtin `println` : void
+      string_condition.he:3:19 string "no" : string

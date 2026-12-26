@@ -1,0 +1,15 @@
+//! error: 10:9: `nope` is not declared
+//! shown:   10 | let a = nope
+//! shown:      |         ^
+//! error: 12:8: `x` is not declared
+//! shown:   12 | 	print(x)
+//! shown:      | 	      ^
+//! error: 15:17: `+` doesn't work on string and int
+//! shown:   15 | let c = "é€" + 1
+//! shown:      |              ^
+let a = nope
+{
+	print(x)
+}
+let b = 1
+let c = "é€" + 1

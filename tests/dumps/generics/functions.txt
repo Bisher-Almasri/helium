@@ -1,0 +1,1425 @@
+=== tokens
+functions.he:22:1 `fn` newline
+functions.he:22:4 identifier "first"
+functions.he:22:9 `<`
+functions.he:22:10 identifier "T"
+functions.he:22:11 `>`
+functions.he:22:12 `(`
+functions.he:22:13 identifier "xs"
+functions.he:22:15 `:`
+functions.he:22:17 identifier "list"
+functions.he:22:21 `<`
+functions.he:22:22 identifier "T"
+functions.he:22:23 `>`
+functions.he:22:24 `)`
+functions.he:22:26 `->`
+functions.he:22:29 identifier "T"
+functions.he:22:31 `=`
+functions.he:22:33 identifier "xs"
+functions.he:22:35 `[`
+functions.he:22:36 int literal "0"
+functions.he:22:37 `]`
+functions.he:24:1 `fn` newline
+functions.he:24:4 identifier "identity"
+functions.he:24:12 `<`
+functions.he:24:13 identifier "T"
+functions.he:24:14 `>`
+functions.he:24:15 `(`
+functions.he:24:16 identifier "x"
+functions.he:24:17 `:`
+functions.he:24:19 identifier "T"
+functions.he:24:20 `)`
+functions.he:24:22 `->`
+functions.he:24:25 identifier "T"
+functions.he:24:27 `{`
+functions.he:24:29 `->`
+functions.he:24:32 identifier "x"
+functions.he:24:34 `}`
+functions.he:26:1 `fn` newline
+functions.he:26:4 identifier "swap"
+functions.he:26:8 `<`
+functions.he:26:9 identifier "T"
+functions.he:26:10 `>`
+functions.he:26:11 `(`
+functions.he:26:12 identifier "xs"
+functions.he:26:14 `:`
+functions.he:26:16 identifier "list"
+functions.he:26:20 `<`
+functions.he:26:21 identifier "T"
+functions.he:26:22 `>`
+functions.he:26:23 `,`
+functions.he:26:25 identifier "i"
+functions.he:26:26 `:`
+functions.he:26:28 `int`
+functions.he:26:31 `,`
+functions.he:26:33 identifier "j"
+functions.he:26:34 `:`
+functions.he:26:36 `int`
+functions.he:26:39 `)`
+functions.he:26:41 `{`
+functions.he:27:5 `let` newline
+functions.he:27:9 identifier "old"
+functions.he:27:13 `=`
+functions.he:27:15 identifier "xs"
+functions.he:27:17 `[`
+functions.he:27:18 identifier "i"
+functions.he:27:19 `]`
+functions.he:28:5 identifier "xs" newline
+functions.he:28:7 `[`
+functions.he:28:8 identifier "i"
+functions.he:28:9 `]`
+functions.he:28:11 `=`
+functions.he:28:13 identifier "xs"
+functions.he:28:15 `[`
+functions.he:28:16 identifier "j"
+functions.he:28:17 `]`
+functions.he:29:5 identifier "xs" newline
+functions.he:29:7 `[`
+functions.he:29:8 identifier "j"
+functions.he:29:9 `]`
+functions.he:29:11 `=`
+functions.he:29:13 identifier "old"
+functions.he:30:1 `}` newline
+functions.he:32:1 `fn` newline
+functions.he:32:4 identifier "map"
+functions.he:32:7 `<`
+functions.he:32:8 identifier "T"
+functions.he:32:9 `,`
+functions.he:32:11 identifier "U"
+functions.he:32:12 `>`
+functions.he:32:13 `(`
+functions.he:32:14 identifier "xs"
+functions.he:32:16 `:`
+functions.he:32:18 identifier "list"
+functions.he:32:22 `<`
+functions.he:32:23 identifier "T"
+functions.he:32:24 `>`
+functions.he:32:25 `,`
+functions.he:32:27 identifier "f"
+functions.he:32:28 `:`
+functions.he:32:30 `func`
+functions.he:32:34 `(`
+functions.he:32:35 identifier "T"
+functions.he:32:36 `)`
+functions.he:32:38 `->`
+functions.he:32:41 identifier "U"
+functions.he:32:42 `)`
+functions.he:32:44 `->`
+functions.he:32:47 identifier "list"
+functions.he:32:51 `<`
+functions.he:32:52 identifier "U"
+functions.he:32:53 `>`
+functions.he:32:55 `{`
+functions.he:33:5 `let` newline
+functions.he:33:9 identifier "result"
+functions.he:33:15 `:`
+functions.he:33:17 identifier "list"
+functions.he:33:21 `<`
+functions.he:33:22 identifier "U"
+functions.he:33:23 `>`
+functions.he:33:25 `=`
+functions.he:33:27 `[`
+functions.he:33:28 `]`
+functions.he:34:5 `for` newline
+functions.he:34:9 `(`
+functions.he:34:10 identifier "x"
+functions.he:34:12 identifier "in"
+functions.he:34:15 identifier "xs"
+functions.he:34:17 `)`
+functions.he:34:19 `{`
+functions.he:34:21 identifier "result"
+functions.he:34:27 `.`
+functions.he:34:28 identifier "push"
+functions.he:34:32 `(`
+functions.he:34:33 identifier "f"
+functions.he:34:34 `(`
+functions.he:34:35 identifier "x"
+functions.he:34:36 `)`
+functions.he:34:37 `)`
+functions.he:34:39 `}`
+functions.he:35:5 `->` newline
+functions.he:35:8 identifier "result"
+functions.he:36:1 `}` newline
+functions.he:38:1 `fn` newline
+functions.he:38:4 identifier "repeat"
+functions.he:38:10 `<`
+functions.he:38:11 identifier "T"
+functions.he:38:12 `>`
+functions.he:38:13 `(`
+functions.he:38:14 identifier "x"
+functions.he:38:15 `:`
+functions.he:38:17 identifier "T"
+functions.he:38:18 `,`
+functions.he:38:20 identifier "count"
+functions.he:38:25 `:`
+functions.he:38:27 `int`
+functions.he:38:30 `)`
+functions.he:38:32 `->`
+functions.he:38:35 identifier "list"
+functions.he:38:39 `<`
+functions.he:38:40 identifier "T"
+functions.he:38:41 `>`
+functions.he:38:43 `{`
+functions.he:39:5 `let` newline
+functions.he:39:9 identifier "result"
+functions.he:39:15 `:`
+functions.he:39:17 identifier "list"
+functions.he:39:21 `<`
+functions.he:39:22 identifier "T"
+functions.he:39:23 `>`
+functions.he:39:25 `=`
+functions.he:39:27 `[`
+functions.he:39:28 `]`
+functions.he:40:5 `for` newline
+functions.he:40:9 `(`
+functions.he:40:10 identifier "_"
+functions.he:40:12 identifier "in"
+functions.he:40:15 int literal "0"
+functions.he:40:16 `..`
+functions.he:40:18 identifier "count"
+functions.he:40:23 `)`
+functions.he:40:25 `{`
+functions.he:40:27 identifier "result"
+functions.he:40:33 `.`
+functions.he:40:34 identifier "push"
+functions.he:40:38 `(`
+functions.he:40:39 identifier "x"
+functions.he:40:40 `)`
+functions.he:40:42 `}`
+functions.he:41:5 `->` newline
+functions.he:41:8 identifier "result"
+functions.he:42:1 `}` newline
+functions.he:44:1 `fn` newline
+functions.he:44:4 identifier "sort"
+functions.he:44:8 `<`
+functions.he:44:9 identifier "T"
+functions.he:44:10 `>`
+functions.he:44:11 `(`
+functions.he:44:12 identifier "xs"
+functions.he:44:14 `:`
+functions.he:44:16 identifier "list"
+functions.he:44:20 `<`
+functions.he:44:21 identifier "T"
+functions.he:44:22 `>`
+functions.he:44:23 `,`
+functions.he:44:25 identifier "is_less"
+functions.he:44:32 `:`
+functions.he:44:34 `func`
+functions.he:44:38 `(`
+functions.he:44:39 identifier "T"
+functions.he:44:40 `,`
+functions.he:44:42 identifier "T"
+functions.he:44:43 `)`
+functions.he:44:45 `->`
+functions.he:44:48 `bool`
+functions.he:44:52 `)`
+functions.he:44:54 `{`
+functions.he:45:5 `for` newline
+functions.he:45:9 `(`
+functions.he:45:10 identifier "i"
+functions.he:45:12 identifier "in"
+functions.he:45:15 int literal "1"
+functions.he:45:16 `..`
+functions.he:45:18 identifier "xs"
+functions.he:45:20 `.`
+functions.he:45:21 identifier "len"
+functions.he:45:24 `)`
+functions.he:45:26 `{`
+functions.he:46:9 `let` newline
+functions.he:46:13 identifier "k"
+functions.he:46:15 `=`
+functions.he:46:17 identifier "i"
+functions.he:47:9 `while` newline
+functions.he:47:15 `(`
+functions.he:47:16 identifier "k"
+functions.he:47:18 `>`
+functions.he:47:20 int literal "0"
+functions.he:47:22 `&&`
+functions.he:47:25 identifier "is_less"
+functions.he:47:32 `(`
+functions.he:47:33 identifier "xs"
+functions.he:47:35 `[`
+functions.he:47:36 identifier "k"
+functions.he:47:37 `]`
+functions.he:47:38 `,`
+functions.he:47:40 identifier "xs"
+functions.he:47:42 `[`
+functions.he:47:43 identifier "k"
+functions.he:47:45 `-`
+functions.he:47:47 int literal "1"
+functions.he:47:48 `]`
+functions.he:47:49 `)`
+functions.he:47:50 `)`
+functions.he:47:52 `{`
+functions.he:48:13 identifier "swap" newline
+functions.he:48:17 `(`
+functions.he:48:18 identifier "xs"
+functions.he:48:20 `,`
+functions.he:48:22 identifier "k"
+functions.he:48:23 `,`
+functions.he:48:25 identifier "k"
+functions.he:48:27 `-`
+functions.he:48:29 int literal "1"
+functions.he:48:30 `)`
+functions.he:49:13 identifier "k" newline
+functions.he:49:15 `-=`
+functions.he:49:18 int literal "1"
+functions.he:50:9 `}` newline
+functions.he:51:5 `}` newline
+functions.he:52:1 `}` newline
+functions.he:54:1 `fn` newline
+functions.he:54:4 identifier "nothing"
+functions.he:54:11 `<`
+functions.he:54:12 identifier "T"
+functions.he:54:13 `>`
+functions.he:54:14 `(`
+functions.he:54:15 `)`
+functions.he:54:17 `->`
+functions.he:54:20 identifier "list"
+functions.he:54:24 `<`
+functions.he:54:25 identifier "T"
+functions.he:54:26 `>`
+functions.he:54:28 `=`
+functions.he:54:30 `[`
+functions.he:54:31 `]`
+functions.he:56:1 `fn` newline
+functions.he:56:4 identifier "or_else"
+functions.he:56:11 `<`
+functions.he:56:12 identifier "T"
+functions.he:56:13 `>`
+functions.he:56:14 `(`
+functions.he:56:15 identifier "x"
+functions.he:56:16 `:`
+functions.he:56:18 `*`
+functions.he:56:19 identifier "T"
+functions.he:56:20 `,`
+functions.he:56:22 identifier "fallback"
+functions.he:56:30 `:`
+functions.he:56:32 identifier "T"
+functions.he:56:33 `)`
+functions.he:56:35 `->`
+functions.he:56:38 identifier "T"
+functions.he:56:40 `{`
+functions.he:57:5 `if` newline
+functions.he:57:8 `(`
+functions.he:57:9 identifier "x"
+functions.he:57:10 `)`
+functions.he:57:12 `{`
+functions.he:57:14 `->`
+functions.he:57:17 `*`
+functions.he:57:18 identifier "x"
+functions.he:57:20 `}`
+functions.he:58:5 `->` newline
+functions.he:58:8 identifier "fallback"
+functions.he:59:1 `}` newline
+functions.he:62:1 `struct` newline
+functions.he:62:8 identifier "T"
+functions.he:62:10 `{`
+functions.he:62:12 identifier "x"
+functions.he:62:13 `:`
+functions.he:62:15 `int`
+functions.he:62:19 `}`
+functions.he:64:1 `fn` newline
+functions.he:64:4 identifier "is_less"
+functions.he:64:11 `(`
+functions.he:64:12 identifier "a"
+functions.he:64:13 `:`
+functions.he:64:15 `int`
+functions.he:64:18 `,`
+functions.he:64:20 identifier "b"
+functions.he:64:21 `:`
+functions.he:64:23 `int`
+functions.he:64:26 `)`
+functions.he:64:28 `->`
+functions.he:64:31 `bool`
+functions.he:64:36 `=`
+functions.he:64:38 identifier "a"
+functions.he:64:40 `<`
+functions.he:64:42 identifier "b"
+functions.he:65:1 `fn` newline
+functions.he:65:4 identifier "is_shorter"
+functions.he:65:14 `(`
+functions.he:65:15 identifier "a"
+functions.he:65:16 `:`
+functions.he:65:18 `string`
+functions.he:65:24 `,`
+functions.he:65:26 identifier "b"
+functions.he:65:27 `:`
+functions.he:65:29 `string`
+functions.he:65:35 `)`
+functions.he:65:37 `->`
+functions.he:65:40 `bool`
+functions.he:65:45 `=`
+functions.he:65:47 identifier "a"
+functions.he:65:48 `.`
+functions.he:65:49 identifier "len"
+functions.he:65:53 `<`
+functions.he:65:55 identifier "b"
+functions.he:65:56 `.`
+functions.he:65:57 identifier "len"
+functions.he:66:1 `fn` newline
+functions.he:66:4 identifier "show"
+functions.he:66:8 `(`
+functions.he:66:9 identifier "x"
+functions.he:66:10 `:`
+functions.he:66:12 `int`
+functions.he:66:15 `)`
+functions.he:66:17 `->`
+functions.he:66:20 `string`
+functions.he:66:27 `=`
+functions.he:66:29 string literal "<"
+functions.he:66:32 identifier "x"
+functions.he:66:33 `}` in a string ">"
+functions.he:67:1 `fn` newline
+functions.he:67:4 identifier "length"
+functions.he:67:10 `(`
+functions.he:67:11 identifier "text"
+functions.he:67:15 `:`
+functions.he:67:17 `string`
+functions.he:67:23 `)`
+functions.he:67:25 `->`
+functions.he:67:28 `int`
+functions.he:67:32 `=`
+functions.he:67:34 identifier "text"
+functions.he:67:38 `.`
+functions.he:67:39 identifier "len"
+functions.he:69:1 `println` newline
+functions.he:69:8 `(`
+functions.he:69:9 identifier "first"
+functions.he:69:14 `(`
+functions.he:69:15 `[`
+functions.he:69:16 int literal "1"
+functions.he:69:17 `,`
+functions.he:69:19 int literal "2"
+functions.he:69:20 `,`
+functions.he:69:22 int literal "3"
+functions.he:69:23 `]`
+functions.he:69:24 `)`
+functions.he:69:25 `)`
+functions.he:70:1 `println` newline
+functions.he:70:8 `(`
+functions.he:70:9 identifier "first"
+functions.he:70:14 `(`
+functions.he:70:15 `[`
+functions.he:70:16 string literal "a"
+functions.he:70:19 `,`
+functions.he:70:21 string literal "b"
+functions.he:70:24 `]`
+functions.he:70:25 `)`
+functions.he:70:26 `)`
+functions.he:71:1 `println` newline
+functions.he:71:8 `(`
+functions.he:71:9 identifier "first"
+functions.he:71:14 `(`
+functions.he:71:15 `[`
+functions.he:71:16 identifier "T"
+functions.he:71:18 `{`
+functions.he:71:20 identifier "x"
+functions.he:71:21 `:`
+functions.he:71:23 int literal "7"
+functions.he:71:25 `}`
+functions.he:71:26 `]`
+functions.he:71:27 `)`
+functions.he:71:28 `.`
+functions.he:71:29 identifier "x"
+functions.he:71:30 `)`
+functions.he:72:1 `println` newline
+functions.he:72:8 `(`
+functions.he:72:9 identifier "identity"
+functions.he:72:17 `(`
+functions.he:72:18 character literal "a"
+functions.he:72:21 `)`
+functions.he:72:22 `)`
+functions.he:73:1 `println` newline
+functions.he:73:8 `(`
+functions.he:73:9 identifier "identity"
+functions.he:73:17 `(`
+functions.he:73:18 identifier "identity"
+functions.he:73:26 `(`
+functions.he:73:27 `true`
+functions.he:73:31 `)`
+functions.he:73:32 `)`
+functions.he:73:33 `)`
+functions.he:75:1 `let` newline
+functions.he:75:5 identifier "numbers"
+functions.he:75:13 `=`
+functions.he:75:15 `[`
+functions.he:75:16 int literal "3"
+functions.he:75:17 `,`
+functions.he:75:19 int literal "1"
+functions.he:75:20 `,`
+functions.he:75:22 int literal "2"
+functions.he:75:23 `]`
+functions.he:76:1 identifier "sort" newline
+functions.he:76:5 `(`
+functions.he:76:6 identifier "numbers"
+functions.he:76:13 `,`
+functions.he:76:15 identifier "is_less"
+functions.he:76:22 `)`
+functions.he:77:1 `for` newline
+functions.he:77:5 `(`
+functions.he:77:6 identifier "text"
+functions.he:77:11 identifier "in"
+functions.he:77:14 identifier "map"
+functions.he:77:17 `(`
+functions.he:77:18 identifier "numbers"
+functions.he:77:25 `,`
+functions.he:77:27 identifier "show"
+functions.he:77:31 `)`
+functions.he:77:32 `)`
+functions.he:77:34 `{`
+functions.he:77:36 `print`
+functions.he:77:41 `(`
+functions.he:77:42 identifier "text"
+functions.he:77:46 `)`
+functions.he:77:48 `}`
+functions.he:78:1 `println` newline
+functions.he:78:8 `(`
+functions.he:78:9 string literal ""
+functions.he:78:11 `)`
+functions.he:79:1 `let` newline
+functions.he:79:5 identifier "words"
+functions.he:79:11 `=`
+functions.he:79:13 `[`
+functions.he:79:14 string literal "three"
+functions.he:79:21 `,`
+functions.he:79:23 string literal "a"
+functions.he:79:26 `,`
+functions.he:79:28 string literal "to"
+functions.he:79:32 `]`
+functions.he:80:1 identifier "sort" newline
+functions.he:80:5 `(`
+functions.he:80:6 identifier "words"
+functions.he:80:11 `,`
+functions.he:80:13 identifier "is_shorter"
+functions.he:80:23 `)`
+functions.he:81:1 `for` newline
+functions.he:81:5 `(`
+functions.he:81:6 identifier "count"
+functions.he:81:12 identifier "in"
+functions.he:81:15 identifier "map"
+functions.he:81:18 `(`
+functions.he:81:19 identifier "words"
+functions.he:81:24 `,`
+functions.he:81:26 identifier "length"
+functions.he:81:32 `)`
+functions.he:81:33 `)`
+functions.he:81:35 `{`
+functions.he:81:37 `print`
+functions.he:81:42 `(`
+functions.he:81:43 identifier "count"
+functions.he:81:48 `)`
+functions.he:81:50 `}`
+functions.he:82:1 `println` newline
+functions.he:82:8 `(`
+functions.he:82:9 string literal ""
+functions.he:82:11 `)`
+functions.he:84:1 `println` newline
+functions.he:84:8 `(`
+functions.he:84:9 identifier "repeat"
+functions.he:84:15 `(`
+functions.he:84:16 string literal "x"
+functions.he:84:19 `,`
+functions.he:84:21 int literal "3"
+functions.he:84:22 `)`
+functions.he:84:23 `.`
+functions.he:84:24 identifier "len"
+functions.he:84:27 `)`
+functions.he:85:1 `println` newline
+functions.he:85:8 `(`
+functions.he:85:9 identifier "repeat"
+functions.he:85:15 `(`
+functions.he:85:16 identifier "repeat"
+functions.he:85:22 `(`
+functions.he:85:23 int literal "1"
+functions.he:85:24 `,`
+functions.he:85:26 int literal "2"
+functions.he:85:27 `)`
+functions.he:85:28 `,`
+functions.he:85:30 int literal "3"
+functions.he:85:31 `)`
+functions.he:85:32 `[`
+functions.he:85:33 int literal "2"
+functions.he:85:34 `]`
+functions.he:85:35 `.`
+functions.he:85:36 identifier "len"
+functions.he:85:39 `)`
+functions.he:88:1 `let` newline
+functions.he:88:5 identifier "empty"
+functions.he:88:10 `:`
+functions.he:88:12 identifier "list"
+functions.he:88:16 `<`
+functions.he:88:17 `string`
+functions.he:88:23 `>`
+functions.he:88:25 `=`
+functions.he:88:27 identifier "nothing"
+functions.he:88:34 `(`
+functions.he:88:35 `)`
+functions.he:89:1 identifier "empty" newline
+functions.he:89:6 `.`
+functions.he:89:7 identifier "push"
+functions.he:89:11 `(`
+functions.he:89:12 string literal "pushed"
+functions.he:89:20 `)`
+functions.he:90:1 `println` newline
+functions.he:90:8 `(`
+functions.he:90:9 identifier "empty"
+functions.he:90:14 `[`
+functions.he:90:15 int literal "0"
+functions.he:90:16 `]`
+functions.he:90:17 `)`
+functions.he:92:1 `fn` newline
+functions.he:92:4 identifier "texts"
+functions.he:92:9 `(`
+functions.he:92:10 `)`
+functions.he:92:12 `->`
+functions.he:92:15 identifier "list"
+functions.he:92:19 `<`
+functions.he:92:20 `string`
+functions.he:92:26 `>`
+functions.he:92:28 `=`
+functions.he:92:30 identifier "nothing"
+functions.he:92:37 `(`
+functions.he:92:38 `)`
+functions.he:93:1 `println` newline
+functions.he:93:8 `(`
+functions.he:93:9 identifier "texts"
+functions.he:93:14 `(`
+functions.he:93:15 `)`
+functions.he:93:16 `.`
+functions.he:93:17 identifier "len"
+functions.he:93:20 `)`
+functions.he:95:1 `println` newline
+functions.he:95:8 `(`
+functions.he:95:9 identifier "or_else"
+functions.he:95:16 `(`
+functions.he:95:17 `null`
+functions.he:95:21 `,`
+functions.he:95:23 int literal "5"
+functions.he:95:24 `)`
+functions.he:95:25 `)`
+functions.he:96:1 `println` newline
+functions.he:96:8 `(`
+functions.he:96:9 identifier "or_else"
+functions.he:96:16 `(`
+functions.he:96:17 `new`
+functions.he:96:21 int literal "6"
+functions.he:96:22 `,`
+functions.he:96:24 int literal "5"
+functions.he:96:25 `)`
+functions.he:96:26 `)`
+functions.he:97:1 `println` newline
+functions.he:97:8 `(`
+functions.he:97:9 identifier "or_else"
+functions.he:97:16 `(`
+functions.he:97:17 `new`
+functions.he:97:21 string literal "text"
+functions.he:97:27 `,`
+functions.he:97:29 string literal ""
+functions.he:97:31 `)`
+functions.he:97:32 `)`
+functions.he:100:1 `let` newline
+functions.he:100:5 identifier "f"
+functions.he:100:6 `:`
+functions.he:100:8 `func`
+functions.he:100:12 `(`
+functions.he:100:13 `int`
+functions.he:100:16 `)`
+functions.he:100:18 `->`
+functions.he:100:21 `int`
+functions.he:100:25 `=`
+functions.he:100:27 identifier "identity"
+functions.he:101:1 `println` newline
+functions.he:101:8 `(`
+functions.he:101:9 identifier "f"
+functions.he:101:10 `(`
+functions.he:101:11 int literal "8"
+functions.he:101:12 `)`
+functions.he:101:13 `)`
+functions.he:102:1 `println` newline
+functions.he:102:8 `(`
+functions.he:102:9 identifier "map"
+functions.he:102:12 `(`
+functions.he:102:13 `[`
+functions.he:102:14 int literal "1"
+functions.he:102:15 `,`
+functions.he:102:17 int literal "2"
+functions.he:102:18 `]`
+functions.he:102:19 `,`
+functions.he:102:21 identifier "identity"
+functions.he:102:29 `)`
+functions.he:102:30 `[`
+functions.he:102:31 int literal "1"
+functions.he:102:32 `]`
+functions.he:102:33 `)`
+functions.he:103:1 `let` newline
+functions.he:103:5 identifier "g"
+functions.he:103:6 `:`
+functions.he:103:8 `func`
+functions.he:103:12 `(`
+functions.he:103:13 identifier "list"
+functions.he:103:17 `<`
+functions.he:103:18 `string`
+functions.he:103:24 `>`
+functions.he:103:25 `)`
+functions.he:103:27 `->`
+functions.he:103:30 `string`
+functions.he:103:37 `=`
+functions.he:103:39 identifier "first"
+functions.he:104:1 `println` newline
+functions.he:104:8 `(`
+functions.he:104:9 identifier "g"
+functions.he:104:10 `(`
+functions.he:104:11 `[`
+functions.he:104:12 string literal "g"
+functions.he:104:15 `]`
+functions.he:104:16 `)`
+functions.he:104:17 `)`
+functions.he:107:1 `fn` newline
+functions.he:107:4 identifier "depth"
+functions.he:107:9 `<`
+functions.he:107:10 identifier "T"
+functions.he:107:11 `>`
+functions.he:107:12 `(`
+functions.he:107:13 identifier "x"
+functions.he:107:14 `:`
+functions.he:107:16 identifier "T"
+functions.he:107:17 `,`
+functions.he:107:19 identifier "xs"
+functions.he:107:21 `:`
+functions.he:107:23 identifier "list"
+functions.he:107:27 `<`
+functions.he:107:28 identifier "T"
+functions.he:107:29 `>`
+functions.he:107:30 `)`
+functions.he:107:32 `->`
+functions.he:107:35 `int`
+functions.he:107:39 `{`
+functions.he:108:5 `if` newline
+functions.he:108:8 `(`
+functions.he:108:9 identifier "xs"
+functions.he:108:11 `.`
+functions.he:108:12 identifier "len"
+functions.he:108:16 `==`
+functions.he:108:19 int literal "0"
+functions.he:108:20 `)`
+functions.he:108:22 `{`
+functions.he:108:24 `->`
+functions.he:108:27 int literal "0"
+functions.he:108:29 `}`
+functions.he:109:5 `->` newline
+functions.he:109:8 int literal "1"
+functions.he:109:10 `+`
+functions.he:109:12 identifier "depth"
+functions.he:109:17 `(`
+functions.he:109:18 identifier "x"
+functions.he:109:19 `,`
+functions.he:109:21 identifier "nothing"
+functions.he:109:28 `(`
+functions.he:109:29 `)`
+functions.he:109:30 `)`
+functions.he:110:1 `}` newline
+functions.he:111:1 `println` newline
+functions.he:111:8 `(`
+functions.he:111:9 identifier "depth"
+functions.he:111:14 `(`
+functions.he:111:15 int literal "1"
+functions.he:111:16 `,`
+functions.he:111:18 `[`
+functions.he:111:19 int literal "1"
+functions.he:111:20 `,`
+functions.he:111:22 int literal "2"
+functions.he:111:23 `]`
+functions.he:111:24 `)`
+functions.he:111:25 `)`
+functions.he:112:1 end of file newline
+=== tree
+functions.he:62:8 struct T
+  functions.he:62:12 field x: int
+functions.he:22:4 fn first<T>
+  functions.he:22:13 param xs: list<T>
+  functions.he:22:4 returns T
+  functions.he:22:33 index
+    functions.he:22:33 name xs
+    functions.he:22:36 int 0
+functions.he:24:4 fn identity<T>
+  functions.he:24:16 param x: T
+  functions.he:24:4 returns T
+  functions.he:24:29 return
+    functions.he:24:32 name x
+functions.he:26:4 fn swap<T>
+  functions.he:26:12 param xs: list<T>
+  functions.he:26:25 param i: int
+  functions.he:26:33 param j: int
+  functions.he:26:4 returns void
+  functions.he:27:9 let old: auto
+    functions.he:27:15 index
+      functions.he:27:15 name xs
+      functions.he:27:18 name i
+  functions.he:28:5 assign
+    functions.he:28:5 index
+      functions.he:28:5 name xs
+      functions.he:28:8 name i
+    functions.he:28:13 index
+      functions.he:28:13 name xs
+      functions.he:28:16 name j
+  functions.he:29:5 assign
+    functions.he:29:5 index
+      functions.he:29:5 name xs
+      functions.he:29:8 name j
+    functions.he:29:13 name old
+functions.he:32:4 fn map<T, U>
+  functions.he:32:14 param xs: list<T>
+  functions.he:32:27 param f: func(T) -> U
+  functions.he:32:4 returns list<U>
+  functions.he:33:9 let result: list<U>
+    functions.he:33:27 list
+  functions.he:34:5 for x
+    functions.he:34:15 name xs
+  functions.he:34:5 do
+    functions.he:34:21 expression
+      functions.he:34:21 call
+        functions.he:34:21 field push
+          functions.he:34:21 name result
+        functions.he:34:33 call
+          functions.he:34:33 name f
+          functions.he:34:35 name x
+  functions.he:35:5 return
+    functions.he:35:8 name result
+functions.he:38:4 fn repeat<T>
+  functions.he:38:14 param x: T
+  functions.he:38:20 param count: int
+  functions.he:38:4 returns list<T>
+  functions.he:39:9 let result: list<T>
+    functions.he:39:27 list
+  functions.he:40:5 for _
+    functions.he:40:15 int 0
+    functions.he:40:18 name count
+  functions.he:40:5 do
+    functions.he:40:27 expression
+      functions.he:40:27 call
+        functions.he:40:27 field push
+          functions.he:40:27 name result
+        functions.he:40:39 name x
+  functions.he:41:5 return
+    functions.he:41:8 name result
+functions.he:44:4 fn sort<T>
+  functions.he:44:12 param xs: list<T>
+  functions.he:44:25 param is_less: func(T, T) -> bool
+  functions.he:44:4 returns void
+  functions.he:45:5 for i
+    functions.he:45:15 int 1
+    functions.he:45:18 field len
+      functions.he:45:18 name xs
+  functions.he:45:5 do
+    functions.he:46:13 let k: auto
+      functions.he:46:17 name i
+    functions.he:47:9 while
+      functions.he:47:16 binary `&&` at functions.he:47:22
+        functions.he:47:16 binary `>` at functions.he:47:18
+          functions.he:47:16 name k
+          functions.he:47:20 int 0
+        functions.he:47:25 call
+          functions.he:47:25 name is_less
+          functions.he:47:33 index
+            functions.he:47:33 name xs
+            functions.he:47:36 name k
+          functions.he:47:40 index
+            functions.he:47:40 name xs
+            functions.he:47:43 binary `-` at functions.he:47:45
+              functions.he:47:43 name k
+              functions.he:47:47 int 1
+    functions.he:47:9 do
+      functions.he:48:13 expression
+        functions.he:48:13 call
+          functions.he:48:13 name swap
+          functions.he:48:18 name xs
+          functions.he:48:22 name k
+          functions.he:48:25 binary `-` at functions.he:48:27
+            functions.he:48:25 name k
+            functions.he:48:29 int 1
+      functions.he:49:13 update `-` at functions.he:49:15
+        functions.he:49:13 name k
+        functions.he:49:18 int 1
+functions.he:54:4 fn nothing<T>
+  functions.he:54:4 returns list<T>
+  functions.he:54:30 list
+functions.he:56:4 fn or_else<T>
+  functions.he:56:15 param x: *T
+  functions.he:56:22 param fallback: T
+  functions.he:56:4 returns T
+  functions.he:57:5 if
+    functions.he:57:9 name x
+  functions.he:57:5 then
+    functions.he:57:14 return
+      functions.he:57:17 unary `*`
+        functions.he:57:18 name x
+  functions.he:58:5 return
+    functions.he:58:8 name fallback
+functions.he:64:4 fn is_less
+  functions.he:64:12 param a: int
+  functions.he:64:20 param b: int
+  functions.he:64:4 returns bool
+  functions.he:64:38 binary `<` at functions.he:64:40
+    functions.he:64:38 name a
+    functions.he:64:42 name b
+functions.he:65:4 fn is_shorter
+  functions.he:65:15 param a: string
+  functions.he:65:26 param b: string
+  functions.he:65:4 returns bool
+  functions.he:65:47 binary `<` at functions.he:65:53
+    functions.he:65:47 field len
+      functions.he:65:47 name a
+    functions.he:65:55 field len
+      functions.he:65:55 name b
+functions.he:66:4 fn show
+  functions.he:66:9 param x: int
+  functions.he:66:4 returns string
+  functions.he:66:29 text
+    functions.he:66:29 string "<"
+    functions.he:66:32 name x
+    functions.he:66:33 string ">"
+functions.he:67:4 fn length
+  functions.he:67:11 param text: string
+  functions.he:67:4 returns int
+  functions.he:67:34 field len
+    functions.he:67:34 name text
+functions.he:92:4 fn texts
+  functions.he:92:4 returns list<string>
+  functions.he:92:30 call
+    functions.he:92:30 name nothing
+functions.he:107:4 fn depth<T>
+  functions.he:107:13 param x: T
+  functions.he:107:19 param xs: list<T>
+  functions.he:107:4 returns int
+  functions.he:108:5 if
+    functions.he:108:9 binary `==` at functions.he:108:16
+      functions.he:108:9 field len
+        functions.he:108:9 name xs
+      functions.he:108:19 int 0
+  functions.he:108:5 then
+    functions.he:108:24 return
+      functions.he:108:27 int 0
+  functions.he:109:5 return
+    functions.he:109:8 binary `+` at functions.he:109:10
+      functions.he:109:8 int 1
+      functions.he:109:12 call
+        functions.he:109:12 name depth
+        functions.he:109:18 name x
+        functions.he:109:21 call
+          functions.he:109:21 name nothing
+functions.he:69:1 expression
+  functions.he:69:1 builtin `println`
+    functions.he:69:9 call
+      functions.he:69:9 name first
+      functions.he:69:15 list
+        functions.he:69:16 int 1
+        functions.he:69:19 int 2
+        functions.he:69:22 int 3
+functions.he:70:1 expression
+  functions.he:70:1 builtin `println`
+    functions.he:70:9 call
+      functions.he:70:9 name first
+      functions.he:70:15 list
+        functions.he:70:16 string "a"
+        functions.he:70:21 string "b"
+functions.he:71:1 expression
+  functions.he:71:1 builtin `println`
+    functions.he:71:9 field x
+      functions.he:71:9 call
+        functions.he:71:9 name first
+        functions.he:71:15 list
+          functions.he:71:16 struct T
+            functions.he:71:20 set x
+              functions.he:71:23 int 7
+functions.he:72:1 expression
+  functions.he:72:1 builtin `println`
+    functions.he:72:9 call
+      functions.he:72:9 name identity
+      functions.he:72:18 byte 97
+functions.he:73:1 expression
+  functions.he:73:1 builtin `println`
+    functions.he:73:9 call
+      functions.he:73:9 name identity
+      functions.he:73:18 call
+        functions.he:73:18 name identity
+        functions.he:73:27 bool true
+functions.he:75:5 let numbers: auto
+  functions.he:75:15 list
+    functions.he:75:16 int 3
+    functions.he:75:19 int 1
+    functions.he:75:22 int 2
+functions.he:76:1 expression
+  functions.he:76:1 call
+    functions.he:76:1 name sort
+    functions.he:76:6 name numbers
+    functions.he:76:15 name is_less
+functions.he:77:1 for text
+  functions.he:77:14 call
+    functions.he:77:14 name map
+    functions.he:77:18 name numbers
+    functions.he:77:27 name show
+functions.he:77:1 do
+  functions.he:77:36 expression
+    functions.he:77:36 builtin `print`
+      functions.he:77:42 name text
+functions.he:78:1 expression
+  functions.he:78:1 builtin `println`
+    functions.he:78:9 string ""
+functions.he:79:5 let words: auto
+  functions.he:79:13 list
+    functions.he:79:14 string "three"
+    functions.he:79:23 string "a"
+    functions.he:79:28 string "to"
+functions.he:80:1 expression
+  functions.he:80:1 call
+    functions.he:80:1 name sort
+    functions.he:80:6 name words
+    functions.he:80:13 name is_shorter
+functions.he:81:1 for count
+  functions.he:81:15 call
+    functions.he:81:15 name map
+    functions.he:81:19 name words
+    functions.he:81:26 name length
+functions.he:81:1 do
+  functions.he:81:37 expression
+    functions.he:81:37 builtin `print`
+      functions.he:81:43 name count
+functions.he:82:1 expression
+  functions.he:82:1 builtin `println`
+    functions.he:82:9 string ""
+functions.he:84:1 expression
+  functions.he:84:1 builtin `println`
+    functions.he:84:9 field len
+      functions.he:84:9 call
+        functions.he:84:9 name repeat
+        functions.he:84:16 string "x"
+        functions.he:84:21 int 3
+functions.he:85:1 expression
+  functions.he:85:1 builtin `println`
+    functions.he:85:9 field len
+      functions.he:85:9 index
+        functions.he:85:9 call
+          functions.he:85:9 name repeat
+          functions.he:85:16 call
+            functions.he:85:16 name repeat
+            functions.he:85:23 int 1
+            functions.he:85:26 int 2
+          functions.he:85:30 int 3
+        functions.he:85:33 int 2
+functions.he:88:5 let empty: list<string>
+  functions.he:88:27 call
+    functions.he:88:27 name nothing
+functions.he:89:1 expression
+  functions.he:89:1 call
+    functions.he:89:1 field push
+      functions.he:89:1 name empty
+    functions.he:89:12 string "pushed"
+functions.he:90:1 expression
+  functions.he:90:1 builtin `println`
+    functions.he:90:9 index
+      functions.he:90:9 name empty
+      functions.he:90:15 int 0
+functions.he:93:1 expression
+  functions.he:93:1 builtin `println`
+    functions.he:93:9 field len
+      functions.he:93:9 call
+        functions.he:93:9 name texts
+functions.he:95:1 expression
+  functions.he:95:1 builtin `println`
+    functions.he:95:9 call
+      functions.he:95:9 name or_else
+      functions.he:95:17 null
+      functions.he:95:23 int 5
+functions.he:96:1 expression
+  functions.he:96:1 builtin `println`
+    functions.he:96:9 call
+      functions.he:96:9 name or_else
+      functions.he:96:17 new
+        functions.he:96:21 int 6
+      functions.he:96:24 int 5
+functions.he:97:1 expression
+  functions.he:97:1 builtin `println`
+    functions.he:97:9 call
+      functions.he:97:9 name or_else
+      functions.he:97:17 new
+        functions.he:97:21 string "text"
+      functions.he:97:29 string ""
+functions.he:100:5 let f: func(int) -> int
+  functions.he:100:27 name identity
+functions.he:101:1 expression
+  functions.he:101:1 builtin `println`
+    functions.he:101:9 call
+      functions.he:101:9 name f
+      functions.he:101:11 int 8
+functions.he:102:1 expression
+  functions.he:102:1 builtin `println`
+    functions.he:102:9 index
+      functions.he:102:9 call
+        functions.he:102:9 name map
+        functions.he:102:13 list
+          functions.he:102:14 int 1
+          functions.he:102:17 int 2
+        functions.he:102:21 name identity
+      functions.he:102:31 int 1
+functions.he:103:5 let g: func(list<string>) -> string
+  functions.he:103:39 name first
+functions.he:104:1 expression
+  functions.he:104:1 builtin `println`
+    functions.he:104:9 call
+      functions.he:104:9 name g
+      functions.he:104:11 list
+        functions.he:104:12 string "g"
+functions.he:111:1 expression
+  functions.he:111:1 builtin `println`
+    functions.he:111:9 call
+      functions.he:111:9 name depth
+      functions.he:111:15 int 1
+      functions.he:111:18 list
+        functions.he:111:19 int 1
+        functions.he:111:22 int 2
+=== types
+functions.he:62:8 struct T
+  functions.he:62:12 field x: int
+functions.he:22:4 fn first<T>
+  functions.he:22:13 param xs: list<T>
+  functions.he:22:4 returns T
+  functions.he:22:33 index : T
+    functions.he:22:33 name xs (variable) : list<T>
+    functions.he:22:36 int 0 : int
+functions.he:24:4 fn identity<T>
+  functions.he:24:16 param x: T
+  functions.he:24:4 returns T
+  functions.he:24:29 return
+    functions.he:24:32 name x (variable) : T
+functions.he:26:4 fn swap<T>
+  functions.he:26:12 param xs: list<T>
+  functions.he:26:25 param i: int
+  functions.he:26:33 param j: int
+  functions.he:26:4 returns void
+  functions.he:27:9 let old: auto
+    functions.he:27:15 index : T
+      functions.he:27:15 name xs (variable) : list<T>
+      functions.he:27:18 name i (variable) : int
+  functions.he:28:5 assign
+    functions.he:28:5 index : T
+      functions.he:28:5 name xs (variable) : list<T>
+      functions.he:28:8 name i (variable) : int
+    functions.he:28:13 index : T
+      functions.he:28:13 name xs (variable) : list<T>
+      functions.he:28:16 name j (variable) : int
+  functions.he:29:5 assign
+    functions.he:29:5 index : T
+      functions.he:29:5 name xs (variable) : list<T>
+      functions.he:29:8 name j (variable) : int
+    functions.he:29:13 name old (variable) : T
+functions.he:32:4 fn map<T, U>
+  functions.he:32:14 param xs: list<T>
+  functions.he:32:27 param f: func(T) -> U
+  functions.he:32:4 returns list<U>
+  functions.he:33:9 let result: list<U>
+    functions.he:33:27 list : list<U>
+  functions.he:34:5 for x
+    functions.he:34:15 name xs (variable) : list<T>
+  functions.he:34:5 do
+    functions.he:34:21 expression
+      functions.he:34:21 call (push) : void
+        functions.he:34:21 field push (field 0) : none
+          functions.he:34:21 name result (variable) : list<U>
+        functions.he:34:33 call (function) : U
+          functions.he:34:33 name f (variable) : func(T) -> U
+          functions.he:34:35 name x (variable) : T
+  functions.he:35:5 return
+    functions.he:35:8 name result (variable) : list<U>
+functions.he:38:4 fn repeat<T>
+  functions.he:38:14 param x: T
+  functions.he:38:20 param count: int
+  functions.he:38:4 returns list<T>
+  functions.he:39:9 let result: list<T>
+    functions.he:39:27 list : list<T>
+  functions.he:40:5 for _
+    functions.he:40:15 int 0 : int
+    functions.he:40:18 name count (variable) : int
+  functions.he:40:5 do
+    functions.he:40:27 expression
+      functions.he:40:27 call (push) : void
+        functions.he:40:27 field push (field 0) : none
+          functions.he:40:27 name result (variable) : list<T>
+        functions.he:40:39 name x (variable) : T
+  functions.he:41:5 return
+    functions.he:41:8 name result (variable) : list<T>
+functions.he:44:4 fn sort<T>
+  functions.he:44:12 param xs: list<T>
+  functions.he:44:25 param is_less: func(T, T) -> bool
+  functions.he:44:4 returns void
+  functions.he:45:5 for i
+    functions.he:45:15 int 1 : int
+    functions.he:45:18 field len (length) : int
+      functions.he:45:18 name xs (variable) : list<T>
+  functions.he:45:5 do
+    functions.he:46:13 let k: auto
+      functions.he:46:17 name i (variable) : int
+    functions.he:47:9 while
+      functions.he:47:16 binary `&&` at functions.he:47:22 : bool
+        functions.he:47:16 binary `>` at functions.he:47:18 : bool
+          functions.he:47:16 name k (variable) : int
+          functions.he:47:20 int 0 : int
+        functions.he:47:25 call (function) : bool
+          functions.he:47:25 name is_less (variable) : func(T, T) -> bool
+          functions.he:47:33 index : T
+            functions.he:47:33 name xs (variable) : list<T>
+            functions.he:47:36 name k (variable) : int
+          functions.he:47:40 index : T
+            functions.he:47:40 name xs (variable) : list<T>
+            functions.he:47:43 binary `-` at functions.he:47:45 : int
+              functions.he:47:43 name k (variable) : int
+              functions.he:47:47 int 1 : int
+    functions.he:47:9 do
+      functions.he:48:13 expression
+        functions.he:48:13 call (function) : void
+          functions.he:48:13 name swap (function<T>) : func(list<T>, int, int) -> void
+          functions.he:48:18 name xs (variable) : list<T>
+          functions.he:48:22 name k (variable) : int
+          functions.he:48:25 binary `-` at functions.he:48:27 : int
+            functions.he:48:25 name k (variable) : int
+            functions.he:48:29 int 1 : int
+      functions.he:49:13 update `-` at functions.he:49:15
+        functions.he:49:13 name k (variable) : int
+        functions.he:49:18 int 1 : int
+functions.he:54:4 fn nothing<T>
+  functions.he:54:4 returns list<T>
+  functions.he:54:30 list : list<T>
+functions.he:56:4 fn or_else<T>
+  functions.he:56:15 param x: *T
+  functions.he:56:22 param fallback: T
+  functions.he:56:4 returns T
+  functions.he:57:5 if
+    functions.he:57:9 name x (variable) : *T
+  functions.he:57:5 then
+    functions.he:57:14 return
+      functions.he:57:17 unary `*` : T
+        functions.he:57:18 name x (variable) : *T
+  functions.he:58:5 return
+    functions.he:58:8 name fallback (variable) : T
+functions.he:64:4 fn is_less
+  functions.he:64:12 param a: int
+  functions.he:64:20 param b: int
+  functions.he:64:4 returns bool
+  functions.he:64:38 binary `<` at functions.he:64:40 : bool
+    functions.he:64:38 name a (variable) : int
+    functions.he:64:42 name b (variable) : int
+functions.he:65:4 fn is_shorter
+  functions.he:65:15 param a: string
+  functions.he:65:26 param b: string
+  functions.he:65:4 returns bool
+  functions.he:65:47 binary `<` at functions.he:65:53 : bool
+    functions.he:65:47 field len (length) : int
+      functions.he:65:47 name a (variable) : string
+    functions.he:65:55 field len (length) : int
+      functions.he:65:55 name b (variable) : string
+functions.he:66:4 fn show
+  functions.he:66:9 param x: int
+  functions.he:66:4 returns string
+  functions.he:66:29 text : string
+    functions.he:66:29 string "<" : string
+    functions.he:66:32 name x (variable) : int
+    functions.he:66:33 string ">" : string
+functions.he:67:4 fn length
+  functions.he:67:11 param text: string
+  functions.he:67:4 returns int
+  functions.he:67:34 field len (length) : int
+    functions.he:67:34 name text (variable) : string
+functions.he:92:4 fn texts
+  functions.he:92:4 returns list<string>
+  functions.he:92:30 call (function) : list<string>
+    functions.he:92:30 name nothing (function<string>) : func() -> list<string>
+functions.he:107:4 fn depth<T>
+  functions.he:107:13 param x: T
+  functions.he:107:19 param xs: list<T>
+  functions.he:107:4 returns int
+  functions.he:108:5 if
+    functions.he:108:9 binary `==` at functions.he:108:16 : bool
+      functions.he:108:9 field len (length) : int
+        functions.he:108:9 name xs (variable) : list<T>
+      functions.he:108:19 int 0 : int
+  functions.he:108:5 then
+    functions.he:108:24 return
+      functions.he:108:27 int 0 : int
+  functions.he:109:5 return
+    functions.he:109:8 binary `+` at functions.he:109:10 : int
+      functions.he:109:8 int 1 : int
+      functions.he:109:12 call (function) : int
+        functions.he:109:12 name depth (function<T>) : func(T, list<T>) -> int
+        functions.he:109:18 name x (variable) : T
+        functions.he:109:21 call (function) : list<T>
+          functions.he:109:21 name nothing (function<T>) : func() -> list<T>
+functions.he:69:1 expression
+  functions.he:69:1 builtin `println` : void
+    functions.he:69:9 call (function) : int
+      functions.he:69:9 name first (function<int>) : func(list<int>) -> int
+      functions.he:69:15 list : list<int>
+        functions.he:69:16 int 1 : int
+        functions.he:69:19 int 2 : int
+        functions.he:69:22 int 3 : int
+functions.he:70:1 expression
+  functions.he:70:1 builtin `println` : void
+    functions.he:70:9 call (function) : string
+      functions.he:70:9 name first (function<string>) : func(list<string>) -> string
+      functions.he:70:15 list : list<string>
+        functions.he:70:16 string "a" : string
+        functions.he:70:21 string "b" : string
+functions.he:71:1 expression
+  functions.he:71:1 builtin `println` : void
+    functions.he:71:9 field x (field 0) : int
+      functions.he:71:9 call (function) : T
+        functions.he:71:9 name first (function<T>) : func(list<T>) -> T
+        functions.he:71:15 list : list<T>
+          functions.he:71:16 struct T : T
+            functions.he:71:20 set x (0)
+              functions.he:71:23 int 7 : int
+functions.he:72:1 expression
+  functions.he:72:1 builtin `println` : void
+    functions.he:72:9 call (function) : byte
+      functions.he:72:9 name identity (function<byte>) : func(byte) -> byte
+      functions.he:72:18 byte 97 : byte
+functions.he:73:1 expression
+  functions.he:73:1 builtin `println` : void
+    functions.he:73:9 call (function) : bool
+      functions.he:73:9 name identity (function<bool>) : func(bool) -> bool
+      functions.he:73:18 call (function) : bool
+        functions.he:73:18 name identity (function<bool>) : func(bool) -> bool
+        functions.he:73:27 bool true : bool
+functions.he:75:5 let numbers: auto
+  functions.he:75:15 list : list<int>
+    functions.he:75:16 int 3 : int
+    functions.he:75:19 int 1 : int
+    functions.he:75:22 int 2 : int
+functions.he:76:1 expression
+  functions.he:76:1 call (function) : void
+    functions.he:76:1 name sort (function<int>) : func(list<int>, func(int, int) -> bool) -> void
+    functions.he:76:6 name numbers (variable) : list<int>
+    functions.he:76:15 name is_less (function) : func(int, int) -> bool
+functions.he:77:1 for text
+  functions.he:77:14 call (function) : list<string>
+    functions.he:77:14 name map (function<int, string>) : func(list<int>, func(int) -> string) -> list<string>
+    functions.he:77:18 name numbers (variable) : list<int>
+    functions.he:77:27 name show (function) : func(int) -> string
+functions.he:77:1 do
+  functions.he:77:36 expression
+    functions.he:77:36 builtin `print` : void
+      functions.he:77:42 name text (variable) : string
+functions.he:78:1 expression
+  functions.he:78:1 builtin `println` : void
+    functions.he:78:9 string "" : string
+functions.he:79:5 let words: auto
+  functions.he:79:13 list : list<string>
+    functions.he:79:14 string "three" : string
+    functions.he:79:23 string "a" : string
+    functions.he:79:28 string "to" : string
+functions.he:80:1 expression
+  functions.he:80:1 call (function) : void
+    functions.he:80:1 name sort (function<string>) : func(list<string>, func(string, string) -> bool) -> void
+    functions.he:80:6 name words (variable) : list<string>
+    functions.he:80:13 name is_shorter (function) : func(string, string) -> bool
+functions.he:81:1 for count
+  functions.he:81:15 call (function) : list<int>
+    functions.he:81:15 name map (function<string, int>) : func(list<string>, func(string) -> int) -> list<int>
+    functions.he:81:19 name words (variable) : list<string>
+    functions.he:81:26 name length (function) : func(string) -> int
+functions.he:81:1 do
+  functions.he:81:37 expression
+    functions.he:81:37 builtin `print` : void
+      functions.he:81:43 name count (variable) : int
+functions.he:82:1 expression
+  functions.he:82:1 builtin `println` : void
+    functions.he:82:9 string "" : string
+functions.he:84:1 expression
+  functions.he:84:1 builtin `println` : void
+    functions.he:84:9 field len (length) : int
+      functions.he:84:9 call (function) : list<string>
+        functions.he:84:9 name repeat (function<string>) : func(string, int) -> list<string>
+        functions.he:84:16 string "x" : string
+        functions.he:84:21 int 3 : int
+functions.he:85:1 expression
+  functions.he:85:1 builtin `println` : void
+    functions.he:85:9 field len (length) : int
+      functions.he:85:9 index : list<int>
+        functions.he:85:9 call (function) : list<list<int>>
+          functions.he:85:9 name repeat (function<list<int>>) : func(list<int>, int) -> list<list<int>>
+          functions.he:85:16 call (function) : list<int>
+            functions.he:85:16 name repeat (function<int>) : func(int, int) -> list<int>
+            functions.he:85:23 int 1 : int
+            functions.he:85:26 int 2 : int
+          functions.he:85:30 int 3 : int
+        functions.he:85:33 int 2 : int
+functions.he:88:5 let empty: list<string>
+  functions.he:88:27 call (function) : list<string>
+    functions.he:88:27 name nothing (function<string>) : func() -> list<string>
+functions.he:89:1 expression
+  functions.he:89:1 call (push) : void
+    functions.he:89:1 field push (field 0) : none
+      functions.he:89:1 name empty (variable) : list<string>
+    functions.he:89:12 string "pushed" : string
+functions.he:90:1 expression
+  functions.he:90:1 builtin `println` : void
+    functions.he:90:9 index : string
+      functions.he:90:9 name empty (variable) : list<string>
+      functions.he:90:15 int 0 : int
+functions.he:93:1 expression
+  functions.he:93:1 builtin `println` : void
+    functions.he:93:9 field len (length) : int
+      functions.he:93:9 call (function) : list<string>
+        functions.he:93:9 name texts (function) : func() -> list<string>
+functions.he:95:1 expression
+  functions.he:95:1 builtin `println` : void
+    functions.he:95:9 call (function) : int
+      functions.he:95:9 name or_else (function<int>) : func(*int, int) -> int
+      functions.he:95:17 null : *int
+      functions.he:95:23 int 5 : int
+functions.he:96:1 expression
+  functions.he:96:1 builtin `println` : void
+    functions.he:96:9 call (function) : int
+      functions.he:96:9 name or_else (function<int>) : func(*int, int) -> int
+      functions.he:96:17 new : *int
+        functions.he:96:21 int 6 : int
+      functions.he:96:24 int 5 : int
+functions.he:97:1 expression
+  functions.he:97:1 builtin `println` : void
+    functions.he:97:9 call (function) : string
+      functions.he:97:9 name or_else (function<string>) : func(*string, string) -> string
+      functions.he:97:17 new : *string
+        functions.he:97:21 string "text" : string
+      functions.he:97:29 string "" : string
+functions.he:100:5 let f: func(int) -> int
+  functions.he:100:27 name identity (function<int>) : func(int) -> int
+functions.he:101:1 expression
+  functions.he:101:1 builtin `println` : void
+    functions.he:101:9 call (function) : int
+      functions.he:101:9 name f (variable) : func(int) -> int
+      functions.he:101:11 int 8 : int
+functions.he:102:1 expression
+  functions.he:102:1 builtin `println` : void
+    functions.he:102:9 index : int
+      functions.he:102:9 call (function) : list<int>
+        functions.he:102:9 name map (function<int, int>) : func(list<int>, func(int) -> int) -> list<int>
+        functions.he:102:13 list : list<int>
+          functions.he:102:14 int 1 : int
+          functions.he:102:17 int 2 : int
+        functions.he:102:21 name identity (function<int>) : func(int) -> int
+      functions.he:102:31 int 1 : int
+functions.he:103:5 let g: func(list<string>) -> string
+  functions.he:103:39 name first (function<string>) : func(list<string>) -> string
+functions.he:104:1 expression
+  functions.he:104:1 builtin `println` : void
+    functions.he:104:9 call (function) : string
+      functions.he:104:9 name g (variable) : func(list<string>) -> string
+      functions.he:104:11 list : list<string>
+        functions.he:104:12 string "g" : string
+functions.he:111:1 expression
+  functions.he:111:1 builtin `println` : void
+    functions.he:111:9 call (function) : int
+      functions.he:111:9 name depth (function<int>) : func(int, list<int>) -> int
+      functions.he:111:15 int 1 : int
+      functions.he:111:18 list : list<int>
+        functions.he:111:19 int 1 : int
+        functions.he:111:22 int 2 : int

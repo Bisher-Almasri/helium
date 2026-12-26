@@ -1,0 +1,295 @@
+=== tokens
+extern.he:6:1 `extern` newline
+extern.he:6:8 `fn`
+extern.he:6:11 identifier "atoi"
+extern.he:6:15 `(`
+extern.he:6:16 identifier "s"
+extern.he:6:17 `:`
+extern.he:6:19 `string`
+extern.he:6:25 `)`
+extern.he:6:27 `->`
+extern.he:6:30 `c_int`
+extern.he:7:1 `extern` newline
+extern.he:7:8 `fn`
+extern.he:7:11 identifier "abs"
+extern.he:7:14 `(`
+extern.he:7:15 identifier "x"
+extern.he:7:16 `:`
+extern.he:7:18 `c_int`
+extern.he:7:23 `)`
+extern.he:7:25 `->`
+extern.he:7:28 `c_int`
+extern.he:8:1 `extern` newline
+extern.he:8:8 `fn`
+extern.he:8:11 identifier "labs"
+extern.he:8:15 `(`
+extern.he:8:16 identifier "x"
+extern.he:8:17 `:`
+extern.he:8:19 `int`
+extern.he:8:22 `)`
+extern.he:8:24 `->`
+extern.he:8:27 `int`
+extern.he:9:1 `extern` newline
+extern.he:9:8 `fn`
+extern.he:9:11 identifier "strlen"
+extern.he:9:17 `(`
+extern.he:9:18 identifier "s"
+extern.he:9:19 `:`
+extern.he:9:21 `string`
+extern.he:9:27 `)`
+extern.he:9:29 `->`
+extern.he:9:32 `int`
+extern.he:10:1 `extern` newline
+extern.he:10:8 `fn`
+extern.he:10:11 identifier "getenv"
+extern.he:10:17 `(`
+extern.he:10:18 identifier "name"
+extern.he:10:22 `:`
+extern.he:10:24 `string`
+extern.he:10:30 `)`
+extern.he:10:32 `->`
+extern.he:10:35 `string`
+extern.he:11:1 `extern` newline
+extern.he:11:8 `fn`
+extern.he:11:11 identifier "malloc"
+extern.he:11:17 `(`
+extern.he:11:18 identifier "size"
+extern.he:11:22 `:`
+extern.he:11:24 `int`
+extern.he:11:27 `)`
+extern.he:11:29 `->`
+extern.he:11:32 `int`
+extern.he:12:1 `extern` newline
+extern.he:12:8 `fn`
+extern.he:12:11 identifier "free"
+extern.he:12:15 `(`
+extern.he:12:16 identifier "pointer"
+extern.he:12:23 `:`
+extern.he:12:25 `int`
+extern.he:12:28 `)`
+extern.he:13:1 `extern` newline
+extern.he:13:8 `fn`
+extern.he:13:11 identifier "system"
+extern.he:13:17 `(`
+extern.he:13:18 identifier "command"
+extern.he:13:25 `:`
+extern.he:13:27 `string`
+extern.he:13:33 `)`
+extern.he:13:35 `->`
+extern.he:13:38 `c_int`
+extern.he:15:1 `println` newline
+extern.he:15:8 `(`
+extern.he:15:9 identifier "atoi"
+extern.he:15:13 `(`
+extern.he:15:14 string literal "-5"
+extern.he:15:18 `)`
+extern.he:15:19 `)`
+extern.he:16:1 `println` newline
+extern.he:16:8 `(`
+extern.he:16:9 `-`
+extern.he:16:10 identifier "abs"
+extern.he:16:13 `(`
+extern.he:16:14 `-`
+extern.he:16:15 int literal "7"
+extern.he:16:16 `)`
+extern.he:16:17 `)`
+extern.he:17:1 `println` newline
+extern.he:17:8 `(`
+extern.he:17:9 identifier "strlen"
+extern.he:17:15 `(`
+extern.he:17:16 string literal "hello"
+extern.he:17:23 `)`
+extern.he:17:24 `)`
+extern.he:18:1 `let` newline
+extern.he:18:5 identifier "pointer"
+extern.he:18:13 `=`
+extern.he:18:15 identifier "malloc"
+extern.he:18:21 `(`
+extern.he:18:22 int literal "16"
+extern.he:18:24 `)`
+extern.he:19:1 `println` newline
+extern.he:19:8 `(`
+extern.he:19:9 identifier "pointer"
+extern.he:19:17 `!=`
+extern.he:19:20 int literal "0"
+extern.he:19:21 `)`
+extern.he:20:1 identifier "free" newline
+extern.he:20:5 `(`
+extern.he:20:6 identifier "pointer"
+extern.he:20:13 `)`
+extern.he:21:1 `if` newline
+extern.he:21:4 `(`
+extern.he:21:5 `!`
+extern.he:21:6 identifier "getenv"
+extern.he:21:12 `(`
+extern.he:21:13 string literal "HELIUM_SURELY_NOT_SET"
+extern.he:21:36 `)`
+extern.he:21:37 `)`
+extern.he:21:39 `{`
+extern.he:21:41 `println`
+extern.he:21:48 `(`
+extern.he:21:49 string literal "no such variable"
+extern.he:21:67 `)`
+extern.he:21:69 `}`
+extern.he:22:1 `if` newline
+extern.he:22:4 `(`
+extern.he:22:5 identifier "system"
+extern.he:22:11 `(`
+extern.he:22:12 string literal "exit 0"
+extern.he:22:20 `)`
+extern.he:22:22 `!=`
+extern.he:22:25 int literal "0"
+extern.he:22:26 `)`
+extern.he:22:28 `{`
+extern.he:22:30 `exit`
+extern.he:22:34 `(`
+extern.he:22:35 int literal "1"
+extern.he:22:36 `)`
+extern.he:22:38 `}`
+extern.he:23:1 end of file newline
+=== tree
+extern.he:6:11 extern fn atoi
+  extern.he:6:16 param s: string
+  extern.he:6:11 returns c_int
+extern.he:7:11 extern fn abs
+  extern.he:7:15 param x: c_int
+  extern.he:7:11 returns c_int
+extern.he:8:11 extern fn labs
+  extern.he:8:16 param x: int
+  extern.he:8:11 returns int
+extern.he:9:11 extern fn strlen
+  extern.he:9:18 param s: string
+  extern.he:9:11 returns int
+extern.he:10:11 extern fn getenv
+  extern.he:10:18 param name: string
+  extern.he:10:11 returns string
+extern.he:11:11 extern fn malloc
+  extern.he:11:18 param size: int
+  extern.he:11:11 returns int
+extern.he:12:11 extern fn free
+  extern.he:12:16 param pointer: int
+  extern.he:12:11 returns void
+extern.he:13:11 extern fn system
+  extern.he:13:18 param command: string
+  extern.he:13:11 returns c_int
+extern.he:15:1 expression
+  extern.he:15:1 builtin `println`
+    extern.he:15:9 call
+      extern.he:15:9 name atoi
+      extern.he:15:14 string "-5"
+extern.he:16:1 expression
+  extern.he:16:1 builtin `println`
+    extern.he:16:9 unary `-`
+      extern.he:16:10 call
+        extern.he:16:10 name abs
+        extern.he:16:14 int -7
+extern.he:17:1 expression
+  extern.he:17:1 builtin `println`
+    extern.he:17:9 call
+      extern.he:17:9 name strlen
+      extern.he:17:16 string "hello"
+extern.he:18:5 let pointer: auto
+  extern.he:18:15 call
+    extern.he:18:15 name malloc
+    extern.he:18:22 int 16
+extern.he:19:1 expression
+  extern.he:19:1 builtin `println`
+    extern.he:19:9 binary `!=` at extern.he:19:17
+      extern.he:19:9 name pointer
+      extern.he:19:20 int 0
+extern.he:20:1 expression
+  extern.he:20:1 call
+    extern.he:20:1 name free
+    extern.he:20:6 name pointer
+extern.he:21:1 if
+  extern.he:21:5 unary `!`
+    extern.he:21:6 call
+      extern.he:21:6 name getenv
+      extern.he:21:13 string "HELIUM_SURELY_NOT_SET"
+extern.he:21:1 then
+  extern.he:21:41 expression
+    extern.he:21:41 builtin `println`
+      extern.he:21:49 string "no such variable"
+extern.he:22:1 if
+  extern.he:22:5 binary `!=` at extern.he:22:22
+    extern.he:22:5 call
+      extern.he:22:5 name system
+      extern.he:22:12 string "exit 0"
+    extern.he:22:25 int 0
+extern.he:22:1 then
+  extern.he:22:30 expression
+    extern.he:22:30 builtin `exit`
+      extern.he:22:35 int 1
+=== types
+extern.he:6:11 extern fn atoi
+  extern.he:6:16 param s: string
+  extern.he:6:11 returns c_int
+extern.he:7:11 extern fn abs
+  extern.he:7:15 param x: c_int
+  extern.he:7:11 returns c_int
+extern.he:8:11 extern fn labs
+  extern.he:8:16 param x: int
+  extern.he:8:11 returns int
+extern.he:9:11 extern fn strlen
+  extern.he:9:18 param s: string
+  extern.he:9:11 returns int
+extern.he:10:11 extern fn getenv
+  extern.he:10:18 param name: string
+  extern.he:10:11 returns string
+extern.he:11:11 extern fn malloc
+  extern.he:11:18 param size: int
+  extern.he:11:11 returns int
+extern.he:12:11 extern fn free
+  extern.he:12:16 param pointer: int
+  extern.he:12:11 returns void
+extern.he:13:11 extern fn system
+  extern.he:13:18 param command: string
+  extern.he:13:11 returns c_int
+extern.he:15:1 expression
+  extern.he:15:1 builtin `println` : void
+    extern.he:15:9 call (function) : int
+      extern.he:15:9 name atoi (function) : func(string) -> int
+      extern.he:15:14 string "-5" : string
+extern.he:16:1 expression
+  extern.he:16:1 builtin `println` : void
+    extern.he:16:9 unary `-` : int
+      extern.he:16:10 call (function) : int
+        extern.he:16:10 name abs (function) : func(int) -> int
+        extern.he:16:14 int -7 : int
+extern.he:17:1 expression
+  extern.he:17:1 builtin `println` : void
+    extern.he:17:9 call (function) : int
+      extern.he:17:9 name strlen (function) : func(string) -> int
+      extern.he:17:16 string "hello" : string
+extern.he:18:5 let pointer: auto
+  extern.he:18:15 call (function) : int
+    extern.he:18:15 name malloc (function) : func(int) -> int
+    extern.he:18:22 int 16 : int
+extern.he:19:1 expression
+  extern.he:19:1 builtin `println` : void
+    extern.he:19:9 binary `!=` at extern.he:19:17 : bool
+      extern.he:19:9 name pointer (variable) : int
+      extern.he:19:20 int 0 : int
+extern.he:20:1 expression
+  extern.he:20:1 call (function) : void
+    extern.he:20:1 name free (function) : func(int) -> void
+    extern.he:20:6 name pointer (variable) : int
+extern.he:21:1 if
+  extern.he:21:5 unary `!` : bool
+    extern.he:21:6 call (function) : string
+      extern.he:21:6 name getenv (function) : func(string) -> string
+      extern.he:21:13 string "HELIUM_SURELY_NOT_SET" : string
+extern.he:21:1 then
+  extern.he:21:41 expression
+    extern.he:21:41 builtin `println` : void
+      extern.he:21:49 string "no such variable" : string
+extern.he:22:1 if
+  extern.he:22:5 binary `!=` at extern.he:22:22 : bool
+    extern.he:22:5 call (function) : int
+      extern.he:22:5 name system (function) : func(string) -> int
+      extern.he:22:12 string "exit 0" : string
+    extern.he:22:25 int 0 : int
+extern.he:22:1 then
+  extern.he:22:30 expression
+    extern.he:22:30 builtin `exit` : void
+      extern.he:22:35 int 1 : int
