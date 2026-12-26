@@ -1,0 +1,136 @@
+// Follows `use` between files. It has no dependency on VS Code.
+//
+// As in src/loader.hpp, a file and everything it uses, directly or not, share one namespace.
+
+'use strict';
+
+const path = require('path');
+const he = require('./analyzer');
+
+const isMember = (symbol) => symbol.kind === 'field' || symbol.kind === 'variant';
+const isLocal = (symbol) => symbol.kind === 'variable' || symbol.kind === 'parameter';
+
+// Lives as long as no file changes. `read(file)` returns a file's text, or null. `home` is the
+// directory that `use <...>` starts from, or null if it isn't known.
+class Project {
+    constructor(read, home) {
+        this.read = read;
+        this.home = home;
+        this.alone = new Map(); // file -> its analysis without imports, or null
+        this.full = new Map(); // file -> its analysis with imports
+    }
+
+    analyzeAlone(file) {
+        if (!this.alone.has(file)) {
+            const text = this.read(file);
+            const analysis = text === null ? null : he.analyze(text);
+            if (analysis) analysis.symbols.forEach((s) => { s.file = file; });
+            this.alone.set(file, analysis);
+        }
+        return this.alone.get(file);
+    }
+
+    // Where a `use` leads. The file might not exist.
+    resolve(file, use) {
+        if (!use.path) return null;
+        if (!use.isLibrary) return path.isAbsolute(file) ? path.resolve(path.dirname(file), use.path) : null;
+        return this.home && path.join(this.home, use.path.replace(/\s/g, '').replace(/\./g, '/') + '.he');
+    }
+
+    // The file and everything it uses, directly or not.
+    files(file) {
+        const found = new Set([file]);
+        for (const from of found) {
+            const analysis = this.analyzeAlone(from);
+            for (const use of analysis ? analysis.uses : []) {
+                const target = this.resolve(from, use);
+                if (target && this.analyzeAlone(target)) found.add(target);
+            }
+        }
+        return [...found];
+    }
+
+    imports(file) {
+        return this.files(file).slice(1).flatMap((other) =>
+            this.analyzeAlone(other).symbols.filter((s) => ['function', 'struct', 'enum'].includes(s.kind)));
+    }
+
+    analyze(file) {
+        if (!this.full.has(file)) {
+            const imports = this.imports(file);
+            const alone = this.analyzeAlone(file);
+            const analysis = imports.length && alone ? he.analyze(alone.text, imports) : alone;
+            if (analysis) analysis.symbols.forEach((s) => { s.file = file; });
+            this.full.set(file, analysis);
+        }
+        return this.full.get(file);
+    }
+
+    // Every use of a symbol: [{ file, start, end, write }]. `candidates` are the files to look in.
+    references(symbol, candidates) {
+        const files = isLocal(symbol) ? [symbol.file] : new Set([symbol.file, ...candidates]);
+        return [...files].flatMap((file) => {
+            const analysis = this.analyze(file);
+            return (analysis ? analysis.refs : []).filter((r) => isSame(r.symbol, symbol)).map((r) => ({ ...r, file }));
+        });
+    }
+
+    // The places to replace to rename a symbol. Throws if any name would then mean something else.
+    rename(symbol, name, candidates) {
+        const problem = he.invalidName(name);
+        if (problem) throw new Error(problem);
+        if (this.isInLibrary(symbol.file)) throw new Error('The standard library can\'t be renamed from here');
+
+        const places = this.references(symbol, candidates);
+        const files = new Set([symbol.file, ...(isLocal(symbol) ? [] : candidates)]);
+        const texts = new Map();
+        for (const file of new Set(places.map((p) => p.file))) {
+            const { text } = this.analyzeAlone(file);
+            let result = '';
+            let from = 0;
+            for (const { start, end } of places.filter((p) => p.file === file)) {
+                result += text.slice(from, start) + name;
+                from = end;
+            }
+            texts.set(file, result + text.slice(from));
+        }
+        const renamed = new Project((file) => (texts.has(file) ? texts.get(file) : this.read(file)), this.home);
+
+        // Renaming keeps the order of the names, so each one must still have the same declaration.
+        for (const file of files) {
+            const before = this.analyze(file);
+            if (!before) continue;
+            const clash = this.clashes(before, symbol, name);
+            if (clash || this.meanings(file) !== renamed.meanings(file)) throw new Error(`\`${name}\` is already used here`);
+        }
+        return places;
+    }
+
+    isInLibrary(file) {
+        return !!this.home && file.startsWith(path.join(this.home, 'std') + path.sep);
+    }
+
+    // Whether the same scope already has something with this name.
+    clashes(analysis, symbol, name) {
+        const isType = (s) => s.kind === 'struct' || s.kind === 'enum';
+        const others = [...analysis.symbols, ...this.imports(symbol.file)];
+        return others.some((s) => {
+            if (s.name !== name || isSame(s, symbol) || isMember(s) !== isMember(symbol) || isType(s) !== isType(symbol)) return false;
+            if (isMember(s)) return isSame(s.container, symbol.container);
+            return s.scopeEnd === symbol.scopeEnd || (!isLocal(s) && !isLocal(symbol));
+        });
+    }
+
+    // Which declaration each name in a file refers to.
+    meanings(file) {
+        return this.analyze(file).refs.map(({ symbol }) => {
+            if (!symbol.file) return symbol.name;
+            return `${symbol.file}#${this.analyzeAlone(symbol.file).symbols.findIndex((s) => s.start === symbol.start)}`;
+        }).join('\n');
+    }
+}
+
+// The same declaration has a different object in each analysis.
+const isSame = (a, b) => a === b || (!!a.file && a.file === b.file && a.start === b.start);
+
+module.exports = { Project, isSame };

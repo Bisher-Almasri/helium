@@ -1,0 +1,411 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Helium",
+  "scopeName": "source.helium",
+  "patterns": [
+    {
+      "include": "#code"
+    }
+  ],
+  "repository": {
+    "code": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#chars"
+        },
+        {
+          "include": "#use"
+        },
+        {
+          "include": "#function-declaration"
+        },
+        {
+          "include": "#type-declaration"
+        },
+        {
+          "include": "#let"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#calls"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "include": "#names"
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "comment": "Expectations read by tests/run.py",
+          "match": "^(//!) (out|exit|error)(:)(.*)$",
+          "captures": {
+            "0": {
+              "name": "comment.line.documentation.helium"
+            },
+            "1": {
+              "name": "punctuation.definition.comment.helium"
+            },
+            "2": {
+              "name": "storage.type.class.expectation.helium"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.helium",
+          "begin": "//",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.helium"
+            }
+          },
+          "end": "$"
+        },
+        {
+          "name": "comment.block.helium",
+          "begin": "/\\*",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.helium"
+            }
+          },
+          "end": "\\*/",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.helium"
+            }
+          }
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.helium",
+      "begin": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.helium"
+        }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.helium"
+        }
+      },
+      "patterns": [
+        {
+          "name": "constant.character.escape.helium",
+          "match": "\\\\[ntr0\"'\\\\]"
+        },
+        {
+          "name": "invalid.illegal.unknown-escape.helium",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.helium",
+      "match": "(')(?:(\\\\[ntr0'\"\\\\])|(\\\\.)|[^'\\\\])(')",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.string.begin.helium"
+        },
+        "2": {
+          "name": "constant.character.escape.helium"
+        },
+        "3": {
+          "name": "invalid.illegal.unknown-escape.helium"
+        },
+        "4": {
+          "name": "punctuation.definition.string.end.helium"
+        }
+      }
+    },
+    "use": {
+      "match": "^\\s*(use)\\s*(<)([^>\\n]*)(>)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.import.helium"
+        },
+        "2": {
+          "name": "punctuation.definition.string.begin.helium"
+        },
+        "3": {
+          "name": "string.quoted.other.lt-gt.helium"
+        },
+        "4": {
+          "name": "punctuation.definition.string.end.helium"
+        }
+      }
+    },
+    "function-declaration": {
+      "begin": "\\b(?:(extern)\\s+)?(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.modifier.extern.helium"
+        },
+        "2": {
+          "name": "storage.type.function.helium"
+        },
+        "3": {
+          "name": "entity.name.function.helium"
+        },
+        "4": {
+          "name": "punctuation.definition.parameters.begin.helium"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.parameters.end.helium"
+        }
+      },
+      "name": "meta.function.parameters.helium",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#parenthesized-types"
+        },
+        {
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(:)",
+          "captures": {
+            "1": {
+              "name": "variable.parameter.helium"
+            },
+            "2": {
+              "name": "punctuation.separator.type.helium"
+            }
+          }
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        },
+        {
+          "name": "entity.name.type.helium",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "parenthesized-types": {
+      "comment": "The parameters of func(...), whose `)` must not end the enclosing list",
+      "begin": "\\b(func)\\s*(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.helium"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.helium"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.end.helium"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#parenthesized-types"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "type-declaration": {
+      "match": "\\b(struct|enum)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.$1.helium"
+        },
+        "2": {
+          "name": "entity.name.type.$1.helium"
+        }
+      }
+    },
+    "let": {
+      "match": "\\b(let)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.let.helium"
+        },
+        "2": {
+          "name": "variable.other.declaration.helium"
+        }
+      }
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.helium",
+          "match": "\\b(int|string|bool|void|func|c_int|auto|byte)\\b"
+        },
+        {
+          "name": "storage.type.helium",
+          "match": "\\blist(?=\\s*<)"
+        },
+        {
+          "name": "entity.name.type.helium",
+          "match": "\\b[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.conditional.helium",
+          "match": "\\b(if|elif|else|match)\\b"
+        },
+        {
+          "name": "keyword.control.loop.helium",
+          "match": "\\b(while|break|continue)\\b"
+        },
+        {
+          "name": "storage.type.function.helium",
+          "match": "\\bfn\\b"
+        },
+        {
+          "name": "storage.modifier.extern.helium",
+          "match": "\\bextern\\b"
+        },
+        {
+          "name": "storage.type.helium",
+          "match": "\\b(let|struct|enum)\\b"
+        },
+        {
+          "name": "keyword.control.import.helium",
+          "match": "\\buse\\b"
+        },
+        {
+          "name": "keyword.operator.new.helium",
+          "match": "\\bnew\\b"
+        },
+        {
+          "name": "constant.language.boolean.helium",
+          "match": "\\b(true|false)\\b"
+        },
+        {
+          "name": "constant.language.null.helium",
+          "match": "\\bnull\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "invalid.illegal.number.helium",
+          "match": "\\b[0-9]+[A-Za-z_][A-Za-z0-9_]*"
+        },
+        {
+          "name": "constant.numeric.decimal.helium",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.helium",
+          "match": "\\b(print|println|exit)\\b"
+        },
+        {
+          "name": "entity.name.function.call.helium",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\()"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.helium",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.comparison.helium",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.helium",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.assignment.helium",
+          "match": "="
+        },
+        {
+          "name": "keyword.operator.arithmetic.helium",
+          "match": "[-+*/%]"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.comma.helium",
+          "match": ","
+        },
+        {
+          "name": "punctuation.separator.type.helium",
+          "match": ":"
+        },
+        {
+          "name": "punctuation.accessor.helium",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.section.braces.helium",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.section.parens.helium",
+          "match": "[()]"
+        },
+        {
+          "name": "punctuation.section.brackets.helium",
+          "match": "[\\[\\]]"
+        }
+      ]
+    },
+    "names": {
+      "name": "variable.other.helium",
+      "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "name": "helium-lang",
+  "displayName": "Helium",
+  "description": "Language support for Helium: highlighting, errors from hlc, completion, hover, navigation, rename, formatting, and running files.",
+  "version": "0.1.0",
+  "publisher": "bisher-almasri",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bisher-Almasri/helium.git",
+    "directory": "editors/vscode"
+  },
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Programming Languages", "Snippets", "Formatters"],
+  "keywords": ["helium", "hlc", "he"],
+  "icon": "images/icon.png",
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Checking, building and running files is off until you trust the workspace, because it runs the workspace's own compiler.",
+      "restrictedConfigurations": ["helium.compilerPath"]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Checking, building and running files needs files on disk."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "helium",
+        "aliases": ["Helium", "helium"],
+        "extensions": [".he"],
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./images/icon.png", "dark": "./images/icon.png" }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "helium",
+        "scopeName": "source.helium",
+        "path": "./syntaxes/helium.tmLanguage.json"
+      },
+      {
+        "scopeName": "markdown.helium.codeblock",
+        "path": "./syntaxes/markdown.tmLanguage.json",
+        "injectTo": ["text.html.markdown"],
+        "embeddedLanguages": { "meta.embedded.block.helium": "helium" }
+      }
+    ],
+    "snippets": [{ "language": "helium", "path": "./snippets/helium.json" }],
+    "commands": [
+      { "command": "helium.run", "title": "Run File", "category": "Helium", "icon": "$(play)" },
+      { "command": "helium.build", "title": "Build File", "category": "Helium", "icon": "$(tools)" },
+      { "command": "helium.showIR", "title": "Show LLVM IR", "category": "Helium", "icon": "$(file-code)" }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "helium.run", "when": "editorLangId == helium" },
+        { "command": "helium.build", "when": "editorLangId == helium" },
+        { "command": "helium.showIR", "when": "editorLangId == helium" }
+      ],
+      "editor/title/run": [
+        { "command": "helium.run", "when": "editorLangId == helium", "group": "navigation@1" },
+        { "command": "helium.build", "when": "editorLangId == helium", "group": "navigation@2" },
+        { "command": "helium.showIR", "when": "editorLangId == helium", "group": "navigation@3" }
+      ]
+    },
+    "configuration": {
+      "title": "Helium",
+      "properties": {
+        "helium.compilerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to `hlc`. Relative paths start at the workspace folder. If empty, uses `build/hlc` or `cmake-build-*/hlc` in the workspace, then `hlc` on the `PATH`."
+        },
+        "helium.check": {
+          "type": "string",
+          "enum": ["onType", "onSave", "off"],
+          "enumDescriptions": [
+            "Check shortly after you stop typing.",
+            "Check when a file is opened or saved.",
+            "Only report errors when building or running."
+          ],
+          "default": "onType",
+          "description": "When to check files for errors with hlc."
+        },
+        "helium.inlayHints.types": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show the inferred type after the name in `let x = ...`."
+        }
+      }
+    },
+    "problemMatchers": [
+      {
+        "name": "hlc",
+        "owner": "helium",
+        "source": "hlc",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (error): (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[helium]": { "editor.tabSize": 4, "editor.insertSpaces": true, "editor.semanticHighlighting.enabled": true }
+    }
+  },
+  "scripts": {
+    "test": "node spec/run.js",
+    "package": "npx --yes @vscode/vsce package --skip-license --out helium-lang.vsix",
+    "install-local": "npm run package && code --install-extension helium-lang.vsix --force"
+  }
+}
