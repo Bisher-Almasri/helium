@@ -15,10 +15,10 @@ fn start_function(g: *Generator) {
 }
 
 fn finish_function(g: *Generator, signature: string) {
-    append(g.out, signature + " {\nentry:\n")
+    append(g.out, signature + " \{\nentry:\n")
     append(g.out, string(g.allocations))
     append(g.out, string(g.body))
-    append(g.out, "}\n\n")
+    append(g.out, "\}\n\n")
 }
 
 // Adds an instruction that has no result.

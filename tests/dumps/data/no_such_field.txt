@@ -34,3 +34,5 @@ no_such_field.he:4:1 assign
   no_such_field.he:4:7 int 1
 === types
 no_such_field.he:4:3: error: P has no field `z`
+  4 | p.z = 1
+    |   ^

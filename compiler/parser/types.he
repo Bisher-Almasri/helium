@@ -14,7 +14,7 @@ fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     if (accept(p, Tok.Star)) { -> new_type_of(TypeKind.Pointer, parse_type(p, false)) }
 
     if (accept(p, Tok.CIntType)) {
-        if (!in_extern) { fail(token.loc, "`c_int` is only allowed in an `extern fn`") }
+        if (!in_extern) { report(p.errors, token.loc, "`c_int` is only allowed in an `extern fn`") }
         -> new_type(TypeKind.CInt)
     }
 
@@ -45,7 +45,7 @@ fn parse_type(p: *Parser, in_extern: bool) -> *Type {
     }
 
     fail_expected(p, "a type")
-    exit(1)
+    -> new_type(TypeKind.Unknown)
 }
 
 fn parse_return_type(p: *Parser, in_extern: bool) -> *Type {

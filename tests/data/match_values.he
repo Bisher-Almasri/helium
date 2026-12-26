@@ -1,0 +1,55 @@
+//! out: one few minus many
+//! out: hello bye ? 
+//! out: vowel digit other
+//! out: limit
+//! out: 65
+//! out: null
+
+const LIMIT = 10
+
+fn size(n: int) -> string {
+    match (n) {
+        1 { -> "one" }
+        2 { -> "few" }
+        -1 { -> "minus" }
+        else { -> "many" }
+    }
+}
+println("{size(1)} {size(2)} {size(-1)} {size(100)}")
+
+fn greet(language: string) {
+    match (language) {
+        "en" { print("hello ") }
+        "nl" { print("bye ") }
+        else { print("? ") }
+    }
+}
+greet("en")
+greet("n" + "l")
+greet("")
+println("")
+
+fn kind(c: byte) -> string {
+    match (c) {
+        'a' { -> "vowel" }
+        48 { -> "digit" }
+        else { -> "other" }
+    }
+}
+println("{kind('a')} {kind('0')} {kind('?')}")
+
+match (5 * 2) {
+    LIMIT { println("limit") }
+    else { println("no") }
+}
+match (65) {
+    'A' { println(65) }
+    else {}
+}
+while (true) {
+    match (1) {
+        1 { break }
+        else {}
+    }
+}
+println("null")

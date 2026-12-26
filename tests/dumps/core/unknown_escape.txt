@@ -1,6 +1,12 @@
 === tokens
-unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  2 | print("ab\q")
+    |          ^
 === tree
-unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  2 | print("ab\q")
+    |          ^
 === types
-unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \' or \\
+unknown_escape.he:2:10: error: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+  2 | print("ab\q")
+    |          ^

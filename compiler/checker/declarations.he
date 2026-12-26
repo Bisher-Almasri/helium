@@ -7,8 +7,8 @@ use "../tree/tree.he"
 use "checker.he"
 use "names.he"
 
-fn fail_declared_twice(what: string, name: Token, first: Token) {
-    fail(name.loc, what + " `" + name.value + "` is already declared at " + show_loc(first.loc))
+fn fail_declared_twice(c: *Checker, what: string, name: Token, first: Token) {
+    fail(c, name.loc, what + " `" + name.value + "` is already declared at " + show_loc(first.loc))
 }
 
 fn check_type_decls(c: *Checker) {
@@ -19,17 +19,17 @@ fn check_type_decls(c: *Checker) {
     let i = 0
     while (i < program.structs.len) {
         let decl = program.structs[i]
-        add_unique("type", names, name_tokens, decl.name)
+        add_unique(c, "type", names, name_tokens, decl.name)
         key_add(c.structs.names, decl.name.value)
         c.structs.decls.push(decl)
-        check_unique_fields(decl.fields)
+        check_unique_fields(c, decl.fields)
         i = i + 1
     }
 
     i = 0
     while (i < program.enums.len) {
         let decl = program.enums[i]
-        add_unique("type", names, name_tokens, decl.name)
+        add_unique(c, "type", names, name_tokens, decl.name)
         key_add(c.enums.names, decl.name.value)
         c.enums.decls.push(decl)
 
@@ -37,8 +37,8 @@ fn check_type_decls(c: *Checker) {
         let variant_tokens: list<Token> = []
         let k = 0
         while (k < decl.variants.len) {
-            add_unique("variant", variant_names, variant_tokens, decl.variants[k].name)
-            check_unique_fields(decl.variants[k].fields)
+            add_unique(c, "variant", variant_names, variant_tokens, decl.variants[k].name)
+            check_unique_fields(c, decl.variants[k].fields)
             k = k + 1
         }
         i = i + 1
@@ -54,93 +54,100 @@ fn check_type_decls(c: *Checker) {
         } elif (type.enum_decl) {
             type.kind = TypeKind.Enum
         } else {
-            fail(type.loc, "there is no type named `" + type.name + "`")
+            type.kind = TypeKind.Unknown
+            fail(c, type.loc, "there is no type named `" + type.name + "`")
         }
         i = i + 1
     }
 
     i = 0
     while (i < program.structs.len) {
-        check_struct_size(program.structs[i])
+        check_struct_size(c, program.structs[i])
         i = i + 1
     }
     i = 0
     while (i < program.enums.len) {
-        check_enum_size(program.enums[i])
+        check_enum_size(c, program.enums[i])
         i = i + 1
     }
 }
 
-// Adds a name to a set of declarations of some kind, or fails if it is already there.
-fn add_unique(what: string, names: KeyIndex, tokens: list<Token>, name: Token) {
+// Adds a name to a set of declarations of some kind, or reports an error if it is already there.
+fn add_unique(c: *Checker, what: string, names: KeyIndex, tokens: list<Token>, name: Token) {
     let first = key_find(names, name.value)
-    if (first != -1) { fail_declared_twice(what, name, tokens[first]) }
+    if (first != -1) { fail_declared_twice(c, what, name, tokens[first]) }
     key_add(names, name.value)
     tokens.push(name)
 }
 
-fn check_unique_fields(fields: list<FieldDecl>) {
+fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
     let names = key_index()
     let tokens: list<Token> = []
     let i = 0
     while (i < fields.len) {
-        add_unique("field", names, tokens, fields[i].name)
+        add_unique(c, "field", names, tokens, fields[i].name)
         i = i + 1
     }
 }
 
 // These reject types that contain themselves. Going through a pointer or a list is fine.
-fn check_struct_size(decl: *StructDecl) {
-    if (decl.size_check == SizeCheck.Done) { -> }
-    if (decl.size_check == SizeCheck.Busy) { fail_infinite(decl.name) }
-    decl.size_check = SizeCheck.Busy
-    check_field_sizes(decl.fields)
-    decl.size_check = SizeCheck.Done
+fn check_struct_size(c: *Checker, decl: *StructDecl) {
+    if (decl.size_check == Progress.Done) { -> }
+    if (decl.size_check == Progress.Busy) {
+        fail_infinite(c, decl.name)
+        ->
+    }
+    decl.size_check = Progress.Busy
+    check_field_sizes(c, decl.fields)
+    decl.size_check = Progress.Done
 }
 
-fn check_enum_size(decl: *EnumDecl) {
-    if (decl.size_check == SizeCheck.Done) { -> }
-    if (decl.size_check == SizeCheck.Busy) { fail_infinite(decl.name) }
-    decl.size_check = SizeCheck.Busy
+fn check_enum_size(c: *Checker, decl: *EnumDecl) {
+    if (decl.size_check == Progress.Done) { -> }
+    if (decl.size_check == Progress.Busy) {
+        fail_infinite(c, decl.name)
+        ->
+    }
+    decl.size_check = Progress.Busy
     let i = 0
     while (i < decl.variants.len) {
-        check_field_sizes(decl.variants[i].fields)
+        check_field_sizes(c, decl.variants[i].fields)
         i = i + 1
     }
-    decl.size_check = SizeCheck.Done
+    decl.size_check = Progress.Done
 }
 
-fn fail_infinite(name: Token) {
+fn fail_infinite(c: *Checker, name: Token) {
     let quoted = "`" + name.value + "`"
-    fail(name.loc, quoted + " contains itself, so it would be infinitely large; use a pointer (`*" + name.value + "`)")
+    fail(c, name.loc, quoted + " contains itself, so it would be infinitely large; use a pointer (`*" + name.value + "`)")
 }
 
-fn check_field_sizes(fields: list<FieldDecl>) {
+fn check_field_sizes(c: *Checker, fields: list<FieldDecl>) {
     let i = 0
     while (i < fields.len) {
         let type = fields[i].type
         if (type.kind == TypeKind.Struct) {
-            check_struct_size(type.struct_decl)
+            check_struct_size(c, type.struct_decl)
         } elif (type.kind == TypeKind.Enum) {
-            check_enum_size(type.enum_decl)
+            check_enum_size(c, type.enum_decl)
         }
         i = i + 1
     }
 }
 
-fn check_signature(function: *Function) {
+fn check_signature(c: *Checker, function: *Function) {
     if (!function.is_extern) { -> }
     let i = 0
     while (i < function.params.len) {
-        check_c_type(function.params[i].name.loc, function.params[i].type)
+        check_c_type(c, function.params[i].name.loc, function.params[i].type)
         i = i + 1
     }
-    check_c_type(function.name.loc, function.ret)
+    check_c_type(c, function.name.loc, function.ret)
 }
 
-fn check_c_type(loc: Loc, type: *Type) {
+fn check_c_type(c: *Checker, loc: Loc, type: *Type) {
     if (type.kind == TypeKind.Struct || type.kind == TypeKind.Enum || type.kind == TypeKind.List) {
-        fail(loc, "C functions can't take or return a " + show_type(type) + "; use a pointer")
+        fail(c, loc, "C functions can't take or return a " + show_type(type) + "; use a pointer")
     }
 }
 

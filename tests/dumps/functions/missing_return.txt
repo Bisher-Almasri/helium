@@ -48,3 +48,5 @@ missing_return.he:2:4 fn f
         missing_return.he:3:40 int 2
 === types
 missing_return.he:2:4: error: not every path through `f` returns a value
+  2 | fn f(x: int) -> int {
+    |    ^

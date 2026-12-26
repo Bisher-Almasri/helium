@@ -67,6 +67,25 @@ test('resolves names like the checker', () => {
     assert.strictEqual(definitionLine('print(|nope)'), null);
 });
 
+test('understands loops, constants and text', () => {
+    assert.strictEqual(typeOf('for (i in 0..3) { let v = i }', 'v'), 'int');
+    assert.strictEqual(typeOf('for (i, s in ["a"]) { let v = s }', 'v'), 'string');
+    assert.strictEqual(typeOf('for (i, s in ["a"]) { let v = i }', 'v'), 'int');
+    assert.strictEqual(typeOf('for (c in "abc") { let v = c }', 'v'), 'byte');
+    assert.strictEqual(typeOf('fn f() { let v = A }\nconst A = B + 1\nconst B = 2', 'v'), 'int');
+    assert.strictEqual(typeOf('let v = "a {1 + 2} b"', 'v'), 'string');
+    assert.strictEqual(typeOf('let v = 1\nmatch (v) { 1 { let w = v } else {} }', 'w'), 'int');
+    assert.strictEqual(definitionLine('let x = 1\nprint("a {"b {|x}"} c")'), 1);
+    assert.strictEqual(definitionLine('const A = 1\nfn f() -> int = |A'), 1);
+    assert.strictEqual(definitionLine('const A = 1\nmatch (1) { |A {} else {} }'), 1);
+    assert.strictEqual(definitionLine('let x = 1\nfor (x in 0..3) {\n print(|x)\n}'), 2);
+    assert.strictEqual(renamed('let |x = 1\nx += 1\nprint("{x} \\{x}")', 'y'), 'let y = 1\ny += 1\nprint("{y} \\{x}")');
+    const texts = (source) => he.tokenize(source).tokens.map((t) => t.text).slice(0, -1);
+    assert.deepStrictEqual(texts('"a {b}{c} {}"'), ['"a {', 'b', '}{', 'c', '} {}"']);
+    assert.deepStrictEqual(texts('"{" + "}"'), ['"{', '" + "', '}"']);
+    assert.deepStrictEqual(texts('"{\n}"'), ['"{\n}"']);
+});
+
 test('newlines end statements', () => {
     // `(y)` on its own line is not a call.
     const { calls } = he.analyze('fn f() {}\nlet y = f\n(y)\n');
@@ -83,7 +102,7 @@ test('offers the names in scope', () => {
 test('survives half-typed code', () => {
     assert.deepStrictEqual(names('fn f(a: int) {\n if (a > \n |\nfn g(b: int) {}'), ['a', 'f', 'g']);
     assert.strictEqual(definitionLine('fn f() {\n print("abc)\n}\nfn g() {}\n|g()'), 4);
-    const whole = 'use <std.io>\nuse "a.he"\nenum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
+    const whole = 'const N = 1\nfor (i, x in 0..N) { x += "a {i + "{x}"} b" }\nuse <std.io>\nuse "a.he"\nenum E { A(n: int), B }\nstruct S { a: int }\nfn f(x: func(int) -> *S) -> E {\n' +
         " match (x) { A(n) { -> n } else {} }\n let q = (new S { a: 1 }).a[1:2]\n}\nlet y: list<int>= [1, '\\n']\ny.push(1)\n";
     for (let i = 0; i <= whole.length; i++) {
         he.analyze(whole.slice(0, i));
@@ -235,11 +254,11 @@ if (helium) {
             const program = project.files(file).map((f) => [f, read(f)]);
             const input = compiler.mirror(scratch, file, program, project.home);
             try {
-                const result = await compiler.compile(helium, input, { link: false });
+                const result = await compiler.compile(helium, input, { mode: 'ir' });
                 // tests/run.py checks the messages.
-                const expected = /^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /m.exec(text);
-                if (expected) {
-                    assert.deepStrictEqual(result.errors.map((e) => [e.line, e.col]), [[+expected[1], +expected[2]]], file);
+                const expected = [...text.matchAll(/^\/\/! error: (?:[^:]+:)?(\d+):(\d+): /gm)];
+                if (expected.length) {
+                    assert.deepStrictEqual(result.errors.map((e) => [e.line, e.col]), expected.map((e) => [+e[1], +e[2]]), file);
                 }
                 assert.strictEqual(result.ok, result.errors.length === 0, `${file}: ${result.output}`);
                 if (!result.ok) continue;

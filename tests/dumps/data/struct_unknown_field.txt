@@ -31,3 +31,5 @@ struct_unknown_field.he:3:5 let p: auto
       struct_unknown_field.he:3:22 int 2
 === types
 struct_unknown_field.he:3:19: error: P has no field `z`
+  3 | let p = P { x: 1, z: 2 }
+    |                   ^

@@ -1,0 +1,132 @@
+=== tokens
+for_function.he:4:1 `fn` newline
+for_function.he:4:4 identifier "find"
+for_function.he:4:8 `(`
+for_function.he:4:9 identifier "xs"
+for_function.he:4:11 `:`
+for_function.he:4:13 identifier "list"
+for_function.he:4:17 `<`
+for_function.he:4:18 `string`
+for_function.he:4:24 `>`
+for_function.he:4:25 `,`
+for_function.he:4:27 identifier "wanted"
+for_function.he:4:33 `:`
+for_function.he:4:35 `string`
+for_function.he:4:41 `)`
+for_function.he:4:43 `->`
+for_function.he:4:46 `int`
+for_function.he:4:50 `{`
+for_function.he:5:5 `for` newline
+for_function.he:5:9 `(`
+for_function.he:5:10 identifier "i"
+for_function.he:5:11 `,`
+for_function.he:5:13 identifier "x"
+for_function.he:5:15 identifier "in"
+for_function.he:5:18 identifier "xs"
+for_function.he:5:20 `)`
+for_function.he:5:22 `{`
+for_function.he:6:9 `if` newline
+for_function.he:6:12 `(`
+for_function.he:6:13 identifier "x"
+for_function.he:6:15 `==`
+for_function.he:6:18 identifier "wanted"
+for_function.he:6:24 `)`
+for_function.he:6:26 `{`
+for_function.he:6:28 `->`
+for_function.he:6:31 identifier "i"
+for_function.he:6:33 `}`
+for_function.he:7:5 `}` newline
+for_function.he:8:5 `->` newline
+for_function.he:8:8 `-`
+for_function.he:8:9 int literal "1"
+for_function.he:9:1 `}` newline
+for_function.he:11:1 `println` newline
+for_function.he:11:8 `(`
+for_function.he:11:9 identifier "find"
+for_function.he:11:13 `(`
+for_function.he:11:14 `[`
+for_function.he:11:15 string literal "a"
+for_function.he:11:18 `,`
+for_function.he:11:20 string literal "b"
+for_function.he:11:23 `,`
+for_function.he:11:25 string literal "c"
+for_function.he:11:28 `]`
+for_function.he:11:29 `,`
+for_function.he:11:31 string literal "c"
+for_function.he:11:34 `)`
+for_function.he:11:35 `)`
+for_function.he:12:1 `println` newline
+for_function.he:12:8 `(`
+for_function.he:12:9 identifier "find"
+for_function.he:12:13 `(`
+for_function.he:12:14 `[`
+for_function.he:12:15 `]`
+for_function.he:12:16 `,`
+for_function.he:12:18 string literal "c"
+for_function.he:12:21 `)`
+for_function.he:12:22 `)`
+for_function.he:13:1 end of file newline
+=== tree
+for_function.he:4:4 fn find
+  for_function.he:4:9 param xs: list<string>
+  for_function.he:4:27 param wanted: string
+  for_function.he:4:4 returns int
+  for_function.he:5:5 for i x
+    for_function.he:5:18 name xs
+  for_function.he:5:5 do
+    for_function.he:6:9 if
+      for_function.he:6:13 binary `==` at for_function.he:6:15
+        for_function.he:6:13 name x
+        for_function.he:6:18 name wanted
+    for_function.he:6:9 then
+      for_function.he:6:28 return
+        for_function.he:6:31 name i
+  for_function.he:8:5 return
+    for_function.he:8:8 int -1
+for_function.he:11:1 expression
+  for_function.he:11:1 builtin `println`
+    for_function.he:11:9 call
+      for_function.he:11:9 name find
+      for_function.he:11:14 list
+        for_function.he:11:15 string "a"
+        for_function.he:11:20 string "b"
+        for_function.he:11:25 string "c"
+      for_function.he:11:31 string "c"
+for_function.he:12:1 expression
+  for_function.he:12:1 builtin `println`
+    for_function.he:12:9 call
+      for_function.he:12:9 name find
+      for_function.he:12:14 list
+      for_function.he:12:18 string "c"
+=== types
+for_function.he:4:4 fn find
+  for_function.he:4:9 param xs: list<string>
+  for_function.he:4:27 param wanted: string
+  for_function.he:4:4 returns int
+  for_function.he:5:5 for i x
+    for_function.he:5:18 name xs (variable) : list<string>
+  for_function.he:5:5 do
+    for_function.he:6:9 if
+      for_function.he:6:13 binary `==` at for_function.he:6:15 : bool
+        for_function.he:6:13 name x (variable) : string
+        for_function.he:6:18 name wanted (variable) : string
+    for_function.he:6:9 then
+      for_function.he:6:28 return
+        for_function.he:6:31 name i (variable) : int
+  for_function.he:8:5 return
+    for_function.he:8:8 int -1 : int
+for_function.he:11:1 expression
+  for_function.he:11:1 builtin `println` : void
+    for_function.he:11:9 call (function) : int
+      for_function.he:11:9 name find (function) : func(list<string>, string) -> int
+      for_function.he:11:14 list : list<string>
+        for_function.he:11:15 string "a" : string
+        for_function.he:11:20 string "b" : string
+        for_function.he:11:25 string "c" : string
+      for_function.he:11:31 string "c" : string
+for_function.he:12:1 expression
+  for_function.he:12:1 builtin `println` : void
+    for_function.he:12:9 call (function) : int
+      for_function.he:12:9 name find (function) : func(list<string>, string) -> int
+      for_function.he:12:14 list : list<string>
+      for_function.he:12:18 string "c" : string

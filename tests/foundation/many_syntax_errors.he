@@ -1,0 +1,31 @@
+//! error: 10:9: unexpected character `$`
+//! error: 11:7: expected `=`, found int literal
+//! error: 14:13: expected an expression, found `{`
+//! error: 17:16: expected an expression, found `)`
+//! error: 21:20: expected `:`, found `int`
+//! error: 23:4: expected identifier, found `(`
+//! error: 29:1: expected `}` to close the `{` at 27:12, found `fn`
+//! error: 30:17: unknown escape `\q`; expected \n, \t, \r, \0, \", \', \\, \{ or \}
+
+let a = $
+let b 1
+
+fn f() {
+    if (a > {
+        println("x")
+    }
+    println(1 +)
+    println("fine")
+}
+
+struct P { x: a, y int, z }
+
+fn (a: int) {}
+
+// This one has no end.
+fn g() {
+    if (a) {
+        println("y")
+fn h() {
+    let text = "\q"
+}

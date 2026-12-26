@@ -6,7 +6,7 @@ use "../tree/tree.he"
 use "generator.he"
 
 // A string is a pointer to its bytes and its length. It may contain '\0', and doesn't end with one.
-fn string_type() -> string = "{ ptr, i64 }"
+fn string_type() -> string = "\{ ptr, i64 \}"
 
 fn llvm_type(type: *Type) -> string {
     match (type.kind) {
@@ -21,8 +21,8 @@ fn llvm_type(type: *Type) -> string {
         List { -> "ptr" } // to a %helium.list, so that copies share their contents
         Struct { -> "%struct." + type.name }
         Enum { -> "%enum." + type.name }
-        Named {
-            internal_error("unknown type " + type.name)
+        else {
+            internal_error("unknown type " + show_type(type))
             exit(1)
         }
     }
@@ -40,7 +40,7 @@ fn gen_type_decls(g: *Generator) {
     i = 0
     while (i < g.program.enums.len) {
         let decl = g.program.enums[i]
-        append(g.out, "%enum." + decl.name.value + " = type { i64, [" + string(enum_words(decl)) + " x i64] }\n")
+        append(g.out, "%enum." + decl.name.value + " = type \{ i64, [" + string(enum_words(decl)) + " x i64] \}\n")
         i = i + 1
     }
     g.out.push('\n')
@@ -53,7 +53,7 @@ fn fields_type(fields: list<FieldDecl>) -> string {
         types.push(llvm_type(fields[i].type))
         i = i + 1
     }
-    -> "{ " + join(types, ", ") + " }"
+    -> "\{ " + join(types, ", ") + " \}"
 }
 
 // At least the size of the values of any variant, in units of 8 bytes

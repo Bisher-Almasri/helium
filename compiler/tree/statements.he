@@ -14,6 +14,7 @@ struct Stmt {
 enum StmtKind {
     Let(node: *LetStmt)
     Assign(target: *Expr, value: *Expr) // the target is a variable, a field, a list element or a `*pointer`
+    Update(op: Token, target: *Expr, value: *Expr) // target += value; the operator is a `+`
     Expression(expr: *Expr)
     Return(value: *Expr) // null for a bare `->`
     Break
@@ -21,6 +22,7 @@ enum StmtKind {
     Block(scope: *Scope)
     If(cond: *Expr, scope: *Scope, else_stmt: *Stmt) // the else is a Block, an If for `elif`, or null
     While(cond: *Expr, scope: *Scope)
+    For(node: *ForStmt)
     Match(node: *MatchStmt)
 }
 
@@ -35,14 +37,27 @@ struct LetStmt {
     variable: *Variable // filled in by the checker
 }
 
+// for (name in items), for (index, name in items) or for (name in items..end)
+struct ForStmt {
+    index: Token // its value is empty if it is left out
+    name: Token
+    items: *Expr // a list or string, or the first number of a range
+    end: *Expr   // where the range stops, or null
+    scope: *Scope
+    // Filled in by the checker; null for `_`, or if there is none
+    index_variable: *Variable
+    variable: *Variable
+}
+
 struct MatchStmt {
-    value: *Expr // an enum, or a pointer to one
+    value: *Expr // an enum or a pointer to one, a number or a string
     arms: list<*MatchArm>
     else_scope: *Scope // or null
 }
 
 struct MatchArm {
-    name: Token
+    name: Token    // of a variant
+    pattern: *Expr // the value to compare with, or null for a variant
     bindings: list<Token> // empty if the variant's values are ignored
     scope: *Scope
     // Filled in by the checker

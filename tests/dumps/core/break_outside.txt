@@ -5,3 +5,5 @@ break_outside.he:3:1 end of file newline
 break_outside.he:2:1 break
 === types
 break_outside.he:2:1: error: `break` can only be used in a loop
+  2 | break
+    | ^

@@ -1,0 +1,52 @@
+=== tokens
+update_errors.he:6:1 `let` newline
+update_errors.he:6:5 identifier "b"
+update_errors.he:6:7 `=`
+update_errors.he:6:9 character literal "a"
+update_errors.he:7:1 identifier "b" newline
+update_errors.he:7:3 `+=`
+update_errors.he:7:6 int literal "1"
+update_errors.he:8:1 `let` newline
+update_errors.he:8:5 identifier "s"
+update_errors.he:8:7 `=`
+update_errors.he:8:9 string literal "a"
+update_errors.he:9:1 identifier "s" newline
+update_errors.he:9:3 `-=`
+update_errors.he:9:6 string literal "b"
+update_errors.he:10:1 int literal "1" newline
+update_errors.he:10:3 `+=`
+update_errors.he:10:6 int literal "2"
+update_errors.he:11:1 identifier "nope" newline
+update_errors.he:11:6 `+=`
+update_errors.he:11:9 int literal "1"
+update_errors.he:12:1 end of file newline
+=== tree
+update_errors.he:6:5 let b: auto
+  update_errors.he:6:9 byte 97
+update_errors.he:7:1 update `+` at update_errors.he:7:3
+  update_errors.he:7:1 name b
+  update_errors.he:7:6 int 1
+update_errors.he:8:5 let s: auto
+  update_errors.he:8:9 string "a"
+update_errors.he:9:1 update `-` at update_errors.he:9:3
+  update_errors.he:9:1 name s
+  update_errors.he:9:6 string "b"
+update_errors.he:10:1 update `+` at update_errors.he:10:3
+  update_errors.he:10:1 int 1
+  update_errors.he:10:6 int 2
+update_errors.he:11:1 update `+` at update_errors.he:11:6
+  update_errors.he:11:1 name nope
+  update_errors.he:11:9 int 1
+=== types
+update_errors.he:7:3: error: the result of `+=` is int, but this is byte
+  7 | b += 1
+    |   ^
+update_errors.he:9:3: error: `-=` doesn't work on string and string
+  9 | s -= "b"
+    |   ^
+update_errors.he:10:1: error: can't assign to this
+  10 | 1 += 2
+     | ^
+update_errors.he:11:1: error: `nope` is not declared
+  11 | nope += 1
+     | ^

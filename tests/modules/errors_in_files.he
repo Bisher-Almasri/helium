@@ -1,0 +1,6 @@
+//! error: 5:1: can't find `lib/nope.he`
+//! error: 6:9: expected an expression, found end of file
+//! error: lib/statements.he:1:1: a file that is loaded with `use` can only contain declarations, not statements
+use "lib/statements.he"
+use "lib/nope.he"
+let x = 

@@ -1,0 +1,191 @@
+// Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
+// can only be made of literals, operators, conversions and other constants.
+
+use <std.map>
+use "../errors.he"
+use "../tokens/token.he"
+use "../tree/tree.he"
+use "checker.he"
+use "declarations.he"
+use "expressions.he"
+use "names.he"
+
+fn check_consts(c: *Checker) {
+    let decls = c.program.consts
+    let i = 0
+    while (i < decls.len) {
+        let name = decls[i].name
+        let first = find_const(c, name.value)
+        let function = find_function(c, name.value)
+        if (first) {
+            fail_declared_twice(c, "constant", name, first.name)
+        } elif (function) {
+            fail_declared_twice(c, "function", name, function.name)
+        } else {
+            key_add(c.consts.names, name.value)
+            c.consts.decls.push(decls[i])
+        }
+        i = i + 1
+    }
+    i = 0
+    while (i < decls.len) {
+        check_const(c, decls[i])
+        i = i + 1
+    }
+}
+
+// Returns its type. Constants can use ones that are declared later, so this may be called from the check of
+// another one.
+fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
+    if (decl.progress == Progress.Done) { -> decl.type }
+    if (decl.progress == Progress.Busy) {
+        -> fail(c, decl.name.loc, "the value of `" + decl.name.value + "` depends on itself")
+    }
+    decl.progress = Progress.Busy
+
+    let type = check_expr(c, decl.value, decl.type)
+    if (decl.type) { expect_type(c, decl.value, decl.type) } else { decl.type = type }
+    if (is_unknown(type)) { decl.value = null } else { decl.value = evaluate(c, decl.value) }
+    decl.progress = Progress.Done
+    -> decl.type
+}
+
+// Returns a literal with the value of an expression that was already checked. If it isn't constant, this
+// reports an error and returns null.
+fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
+    match (expr.kind) {
+        Int(_) { -> expr }
+        Byte(_) { -> expr }
+        Bool(_) { -> expr }
+        String(_) { -> expr }
+        Null { -> expr }
+        Text(parts) {
+            let text = ""
+            let i = 0
+            while (i < parts.len) {
+                let part = evaluate(c, parts[i])
+                if (!part) { -> null }
+                text = text + string_value(part)
+                i = i + 1
+            }
+            -> literal(expr, ExprKind.String(text))
+        }
+        Name(node) {
+            if (node.constant) { -> node.constant.value }
+            if (node.function) { -> expr }
+        }
+        Field(node) {
+            // A variant without values
+            match (node.kind) {
+                Variant(_) { -> expr }
+                else {}
+            }
+        }
+        Cast(type, args) {
+            if (args.len == 1) {
+                let value = evaluate(c, args[0])
+                if (!value) { -> null }
+                if (type.kind == TypeKind.String) { -> literal(expr, ExprKind.String(string_value(value))) }
+                if (type.kind == TypeKind.Byte) { -> literal(expr, ExprKind.Byte(byte(int_constant(value)))) }
+                -> literal(expr, ExprKind.Int(int_constant(value)))
+            }
+        }
+        Unary(op, operand) {
+            if (op != Tok.Star) {
+                let value = evaluate(c, operand)
+                if (!value) { -> null }
+                if (op == Tok.Not) { -> literal(expr, ExprKind.Bool(!is_true(value))) }
+                -> literal(expr, ExprKind.Int(-int_constant(value)))
+            }
+        }
+        Binary(op, lhs, rhs) {
+            let a = evaluate(c, lhs)
+            if (!a) { -> null }
+            let b = evaluate(c, rhs)
+            if (!b) { -> null }
+            -> evaluate_binary(c, expr, op, a, b)
+        }
+        else {}
+    }
+    fail(c, expr.loc, "this isn't constant; it has to be known when the program is compiled")
+    -> null
+}
+
+fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *Expr {
+    if (op.kind == Tok.And) { -> literal(expr, ExprKind.Bool(is_true(a) && is_true(b))) }
+    if (op.kind == Tok.Or) { -> literal(expr, ExprKind.Bool(is_true(a) || is_true(b))) }
+
+    if (!is_number(a.type)) {
+        if (op.kind == Tok.Plus) { -> literal(expr, ExprKind.String(string_value(a) + string_value(b))) }
+        let same = show_constant(a) == show_constant(b)
+        -> literal(expr, ExprKind.Bool(same == (op.kind == Tok.Equal)))
+    }
+
+    let x = int_constant(a)
+    let y = int_constant(b)
+    if ((op.kind == Tok.Slash || op.kind == Tok.Percent) && y == 0) {
+        fail(c, op.loc, "division by zero")
+        -> null
+    }
+    match (op.kind) {
+        Plus { -> literal(expr, ExprKind.Int(x + y)) }
+        Minus { -> literal(expr, ExprKind.Int(x - y)) }
+        Star { -> literal(expr, ExprKind.Int(x * y)) }
+        Slash { -> literal(expr, ExprKind.Int(x / y)) }
+        Percent { -> literal(expr, ExprKind.Int(x % y)) }
+        Equal { -> literal(expr, ExprKind.Bool(x == y)) }
+        NotEqual { -> literal(expr, ExprKind.Bool(x != y)) }
+        Less { -> literal(expr, ExprKind.Bool(x < y)) }
+        Greater { -> literal(expr, ExprKind.Bool(x > y)) }
+        LessEqual { -> literal(expr, ExprKind.Bool(x <= y)) }
+        GreaterEqual { -> literal(expr, ExprKind.Bool(x >= y)) }
+        else { internal_error("unknown operator in a constant") }
+    }
+    -> null
+}
+
+// Replaces `expr`.
+fn literal(expr: *Expr, kind: ExprKind) -> *Expr {
+    let result = new_expr(expr.loc, kind)
+    result.type = expr.type
+    -> result
+}
+
+fn int_constant(expr: *Expr) -> int {
+    match (expr.kind) {
+        Int(value) { -> value }
+        Byte(value) { -> value + 0 }
+        Bool(value) { -> int(value) }
+        else { -> 0 }
+    }
+}
+
+// What string() makes of it
+fn string_value(expr: *Expr) -> string {
+    match (expr.kind) {
+        Int(value) { -> string(value) }
+        Byte(value) { -> string(value) }
+        Bool(value) { -> string(value) }
+        String(value) { -> value }
+        else { -> "" }
+    }
+}
+
+// Whether it counts as true in a condition
+fn is_true(expr: *Expr) -> bool {
+    match (expr.kind) {
+        String(value) { -> value.len > 0 }
+        Null { -> false }
+        else { -> int_constant(expr) != 0 }
+    }
+}
+
+// Different for each value of the same type. A byte is the same as an int, since those can be compared.
+fn show_constant(expr: *Expr) -> string {
+    match (expr.kind) {
+        String(value) { -> "\"" + value + "\"" }
+        Null { -> "null" }
+        Field(node) { -> node.name.value }
+        else { -> string(int_constant(expr)) }
+    }
+}

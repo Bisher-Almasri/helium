@@ -26,6 +26,15 @@ struct Function {
     is_repeated: bool
 }
 
+// const name = value
+struct ConstDecl {
+    name: Token
+    type: *Type // null if it should be inferred
+    // The checker works this out, and replaces it with a literal. It is null if there was an error in it.
+    value: *Expr
+    progress: Progress
+}
+
 struct FieldDecl {
     name: Token
     type: *Type
@@ -34,17 +43,18 @@ struct FieldDecl {
 struct StructDecl {
     name: Token
     fields: list<FieldDecl>
-    size_check: SizeCheck
+    size_check: Progress
 }
 
 struct EnumDecl {
     name: Token
     variants: list<*Variant>
-    size_check: SizeCheck
+    size_check: Progress
 }
 
-// How far the checker is with making sure that a type doesn't contain itself
-enum SizeCheck { Todo, Busy, Done }
+// How far the checker is with a declaration that could depend on itself: the size of a type, or the value of
+// a constant
+enum Progress { Todo, Busy, Done }
 
 struct Variant {
     name: Token
@@ -56,6 +66,7 @@ struct Variant {
 struct Program {
     structs: list<*StructDecl>
     enums: list<*EnumDecl>
+    consts: list<*ConstDecl>
     named_types: list<*Type> // every Named type, for the checker to resolve
     functions: list<*Function>
     stmts: list<*Stmt>

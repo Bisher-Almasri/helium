@@ -1,6 +1,12 @@
 === tokens
 unterminated_comment.he:3:3: error: unterminated comment
+  3 |   /* abc
+    |   ^
 === tree
 unterminated_comment.he:3:3: error: unterminated comment
+  3 |   /* abc
+    |   ^
 === types
 unterminated_comment.he:3:3: error: unterminated comment
+  3 |   /* abc
+    |   ^

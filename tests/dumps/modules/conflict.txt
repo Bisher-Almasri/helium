@@ -24,3 +24,5 @@ lib/shapes.he:6:4 fn area
       lib/shapes.he:6:43 name rect
 === types
 lib/shapes.he:6:4: error: function `area` is already declared at conflict.he:3:4
+  6 | fn area(rect: Rect) -> int = rect.width * rect.height
+    |    ^

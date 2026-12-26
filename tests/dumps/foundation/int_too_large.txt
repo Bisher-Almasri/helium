@@ -6,5 +6,9 @@ int_too_large.he:2:28 `)`
 int_too_large.he:3:1 end of file newline
 === tree
 int_too_large.he:2:9: error: number doesn't fit in an int (64 bits)
+  2 | println(9223372036854775808)
+    |         ^
 === types
 int_too_large.he:2:9: error: number doesn't fit in an int (64 bits)
+  2 | println(9223372036854775808)
+    |         ^

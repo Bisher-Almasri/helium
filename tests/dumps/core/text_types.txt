@@ -1,0 +1,64 @@
+=== tokens
+text_types.he:5:1 `fn` newline
+text_types.he:5:4 identifier "f"
+text_types.he:5:5 `(`
+text_types.he:5:6 `)`
+text_types.he:5:8 `{`
+text_types.he:5:9 `}`
+text_types.he:6:1 `println` newline
+text_types.he:6:8 `(`
+text_types.he:6:9 string literal "a "
+text_types.he:6:13 identifier "f"
+text_types.he:6:14 `(`
+text_types.he:6:15 `)`
+text_types.he:6:16 `}` in a string
+text_types.he:6:18 `)`
+text_types.he:7:1 `println` newline
+text_types.he:7:8 `(`
+text_types.he:7:9 string literal "a "
+text_types.he:7:13 `[`
+text_types.he:7:14 int literal "1"
+text_types.he:7:15 `]`
+text_types.he:7:16 `}` in a string
+text_types.he:7:18 `)`
+text_types.he:8:1 `println` newline
+text_types.he:8:8 `(`
+text_types.he:8:9 string literal "a "
+text_types.he:8:13 int literal "1"
+text_types.he:8:14 `}` in a string " "
+text_types.he:8:17 identifier "nope"
+text_types.he:8:21 `}` in a string
+text_types.he:8:23 `)`
+text_types.he:9:1 end of file newline
+=== tree
+text_types.he:5:4 fn f
+  text_types.he:5:4 returns void
+text_types.he:6:1 expression
+  text_types.he:6:1 builtin `println`
+    text_types.he:6:9 text
+      text_types.he:6:9 string "a "
+      text_types.he:6:13 call
+        text_types.he:6:13 name f
+text_types.he:7:1 expression
+  text_types.he:7:1 builtin `println`
+    text_types.he:7:9 text
+      text_types.he:7:9 string "a "
+      text_types.he:7:13 list
+        text_types.he:7:14 int 1
+text_types.he:8:1 expression
+  text_types.he:8:1 builtin `println`
+    text_types.he:8:9 text
+      text_types.he:8:9 string "a "
+      text_types.he:8:13 int 1
+      text_types.he:8:14 string " "
+      text_types.he:8:17 name nope
+=== types
+text_types.he:6:13: error: can't put void in a string
+  6 | println("a {f()}")
+    |             ^
+text_types.he:7:13: error: can't put list<int> in a string
+  7 | println("a {[1]}")
+    |             ^
+text_types.he:8:17: error: `nope` is not declared
+  8 | println("a {1} {nope}")
+    |                 ^

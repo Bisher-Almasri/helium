@@ -30,7 +30,7 @@ fn dump_tokens(tokens: list<Token>) -> string {
     while (i < tokens.len) {
         let token = tokens[i]
         append(out, show_loc(token.loc) + " " + show_tok(token.kind))
-        if (token.kind == Tok.Ident || token.kind == Tok.IntLit || token.kind == Tok.StringLit || token.kind == Tok.CharLit) {
+        if (token.value != "" || token.kind == Tok.StringLit) {
             append(out, " " + quote(token.value))
         }
         if (token.newline_before) { append(out, " newline") }
@@ -67,6 +67,16 @@ fn dump_program(program: *Program, types: bool) -> string {
             dump_fields(d, 2, variant.fields)
             k = k + 1
         }
+        i = i + 1
+    }
+
+    i = 0
+    while (i < program.consts.len) {
+        let decl = program.consts[i]
+        let type = "auto"
+        if (decl.type) { type = show_type(decl.type) }
+        dump_line(d, 0, decl.name.loc, "const " + decl.name.value + ": " + type)
+        dump_expr(d, 1, decl.value)
         i = i + 1
     }
 
@@ -139,6 +149,11 @@ fn dump_stmt(d: Dumper, depth: int, stmt: *Stmt) {
             dump_expr(d, depth + 1, target)
             dump_expr(d, depth + 1, value)
         }
+        Update(op, target, value) {
+            dump_line(d, depth, loc, "update " + show_tok(op.kind) + " at " + show_loc(op.loc))
+            dump_expr(d, depth + 1, target)
+            dump_expr(d, depth + 1, value)
+        }
         Expression(expr) {
             dump_line(d, depth, loc, "expression")
             dump_expr(d, depth + 1, expr)
@@ -169,6 +184,15 @@ fn dump_stmt(d: Dumper, depth: int, stmt: *Stmt) {
             dump_line(d, depth, loc, "do")
             dump_stmts(d, depth + 1, scope.stmts)
         }
+        For(node) {
+            let names = node.name.value
+            if (node.index.value != "") { names = node.index.value + " " + names }
+            dump_line(d, depth, loc, "for " + names)
+            dump_expr(d, depth + 1, node.items)
+            if (node.end) { dump_expr(d, depth + 1, node.end) }
+            dump_line(d, depth, loc, "do")
+            dump_stmts(d, depth + 1, node.scope.stmts)
+        }
         Match(node) { dump_match(d, depth, loc, node) }
     }
 }
@@ -180,13 +204,15 @@ fn dump_match(d: Dumper, depth: int, loc: Loc, node: *MatchStmt) {
     while (i < node.arms.len) {
         let arm = node.arms[i]
         let text = "arm " + arm.name.value
+        if (arm.pattern) { text = "arm value" }
         let k = 0
         while (k < arm.bindings.len) {
             text = text + " " + arm.bindings[k].value
             k = k + 1
         }
-        if (d.types) { text = text + note(d, "variant " + string(arm.variant.index)) }
+        if (arm.variant) { text = text + note(d, "variant " + string(arm.variant.index)) }
         dump_line(d, depth, arm.name.loc, text)
+        if (arm.pattern) { dump_expr(d, depth + 1, arm.pattern) }
         dump_stmts(d, depth + 1, arm.scope.stmts)
         i = i + 1
     }
@@ -232,6 +258,7 @@ fn dump_expr(d: Dumper, depth: int, expr: *Expr) {
         Builtin(_, arg) { dump_expr(d, inner, arg) }
         Cast(_, args) { dump_exprs(d, inner, args) }
         List(items) { dump_exprs(d, inner, items) }
+        Text(parts) { dump_exprs(d, inner, parts) }
         Struct(node) {
             let i = 0
             while (i < node.fields.len) {
@@ -255,10 +282,11 @@ fn describe_expr(d: Dumper, expr: *Expr) -> string {
         Byte(value) { -> "byte " + string(int(value)) }
         Bool(value) { -> "bool " + string(value) }
         String(value) { -> "string " + quote(value) }
+        Text(_) { -> "text" }
         Null { -> "null" }
         Name(node) {
             let kind = "type"
-            if (node.variable) { kind = "variable" } elif (node.function) { kind = "function" }
+            if (node.variable) { kind = "variable" } elif (node.constant) { kind = "constant" } elif (node.function) { kind = "function" }
             -> "name " + node.name + note(d, kind)
         }
         Field(node) {

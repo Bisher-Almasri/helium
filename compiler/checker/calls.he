@@ -7,14 +7,14 @@ use "checker.he"
 use "expressions.he"
 use "names.he"
 
+// Or null
 fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
     let i = 0
     while (i < decl.variants.len) {
         if (decl.variants[i].name.value == name.value) { -> decl.variants[i] }
         i = i + 1
     }
-    fail(name.loc, "`" + decl.name.value + "` has no variant `" + name.value + "`")
-    exit(1)
+    -> null
 }
 
 // If an expression is just the name of an enum, returns that enum, and null otherwise.
@@ -35,12 +35,12 @@ fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, is_called: bool) -> *Typ
     let decl = enum_named_by(c, node.base)
     if (decl) {
         let variant = find_variant(decl, node.name)
+        if (!variant) { -> fail_no_variant(c, decl, node.name) }
         node.kind = FieldKind.Variant(variant)
         if (is_called && variant.fields.len == 0) {
-            fail(loc, "`" + name + "` has no values; remove the parentheses")
-        }
-        if (!is_called && variant.fields.len > 0) {
-            fail(loc, "`" + name + "` needs " + show_count(variant.fields.len, "value"))
+            fail(c, loc, "`" + name + "` has no values; remove the parentheses")
+        } elif (!is_called && variant.fields.len > 0) {
+            fail(c, loc, "`" + name + "` needs " + show_count(variant.fields.len, "value"))
         }
         let type = new_type(TypeKind.Enum)
         type.name = decl.name.value
@@ -49,6 +49,7 @@ fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, is_called: bool) -> *Typ
     }
 
     let base = check_expr(c, node.base, null)
+    if (is_unknown(base)) { -> base }
     let is_string = base.kind == TypeKind.String
     if (name == "len" && (is_string || base.kind == TypeKind.List)) {
         node.kind = FieldKind.Length
@@ -72,9 +73,11 @@ fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, is_called: bool) -> *Typ
             i = i + 1
         }
     }
-    fail(node.name.loc, show_type(base) + " has no field `" + name + "`")
-    exit(1)
+    -> fail(c, node.name.loc, show_type(base) + " has no field `" + name + "`")
 }
+
+fn fail_no_variant(c: *Checker, decl: *EnumDecl, name: Token) -> *Type =
+    fail(c, name.loc, "`" + decl.name.value + "` has no variant `" + name.value + "`")
 
 fn check_call(c: *Checker, loc: Loc, node: *CallExpr) -> *Type {
     match (node.callee.kind) {
@@ -82,6 +85,7 @@ fn check_call(c: *Checker, loc: Loc, node: *CallExpr) -> *Type {
             let name = field.name.value
             if (enum_named_by(c, field.base)) {
                 node.callee.type = check_field(c, loc, field, true)
+                if (is_unknown(node.callee.type)) { -> check_unknown_args(c, node.args) }
                 node.kind = CallKind.Variant
                 match (field.kind) {
                     Variant(variant) { check_args(c, loc, node.args, field_types(variant.fields)) }
@@ -107,9 +111,22 @@ fn check_call(c: *Checker, loc: Loc, node: *CallExpr) -> *Type {
     }
 
     let function = check_expr(c, node.callee, null)
-    if (function.kind != TypeKind.Func) { fail(loc, "can't call a value of type " + show_type(function)) }
+    if (function.kind != TypeKind.Func) {
+        if (!is_unknown(function)) { fail(c, loc, "can't call a value of type " + show_type(function)) }
+        -> check_unknown_args(c, node.args)
+    }
     check_args(c, loc, node.args, function.params)
     -> function.ret
+}
+
+// Finds the errors in the arguments of a call that has an error itself.
+fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
+    let i = 0
+    while (i < args.len) {
+        check_expr(c, args[i], new_type(TypeKind.Unknown))
+        i = i + 1
+    }
+    -> new_type(TypeKind.Unknown)
 }
 
 fn field_types(fields: list<FieldDecl>) -> list<*Type> {
@@ -124,7 +141,9 @@ fn field_types(fields: list<FieldDecl>) -> list<*Type> {
 
 fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
     if (args.len != types.len) {
-        fail(loc, "expected " + show_count(types.len, "argument") + ", found " + string(args.len))
+        fail(c, loc, "expected " + show_count(types.len, "argument") + ", found " + string(args.len))
+        check_unknown_args(c, args)
+        ->
     }
     let i = 0
     while (i < args.len) {

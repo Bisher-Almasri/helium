@@ -19,3 +19,5 @@ type_declared_twice.he:3:6 enum A
   type_declared_twice.he:3:10 variant B
 === types
 type_declared_twice.he:3:6: error: type `A` is already declared at type_declared_twice.he:2:8
+  3 | enum A { B }
+    |      ^

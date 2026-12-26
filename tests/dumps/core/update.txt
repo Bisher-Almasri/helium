@@ -1,0 +1,360 @@
+=== tokens
+update.he:8:1 `let` newline
+update.he:8:5 identifier "x"
+update.he:8:7 `=`
+update.he:8:9 int literal "10"
+update.he:9:1 identifier "x" newline
+update.he:9:3 `+=`
+update.he:9:6 int literal "1"
+update.he:10:1 `print` newline
+update.he:10:6 `(`
+update.he:10:7 string literal
+update.he:10:9 identifier "x"
+update.he:10:10 `}` in a string " "
+update.he:10:13 `)`
+update.he:11:1 identifier "x" newline
+update.he:11:3 `-=`
+update.he:11:6 int literal "1"
+update.he:12:1 `print` newline
+update.he:12:6 `(`
+update.he:12:7 string literal
+update.he:12:9 identifier "x"
+update.he:12:10 `}` in a string " "
+update.he:12:13 `)`
+update.he:13:1 identifier "x" newline
+update.he:13:3 `*=`
+update.he:13:6 int literal "3"
+update.he:14:1 `print` newline
+update.he:14:6 `(`
+update.he:14:7 string literal
+update.he:14:9 identifier "x"
+update.he:14:10 `}` in a string " "
+update.he:14:13 `)`
+update.he:15:1 identifier "x" newline
+update.he:15:3 `/=`
+update.he:15:6 int literal "5"
+update.he:16:1 `print` newline
+update.he:16:6 `(`
+update.he:16:7 string literal
+update.he:16:9 identifier "x"
+update.he:16:10 `}` in a string " "
+update.he:16:13 `)`
+update.he:17:1 identifier "x" newline
+update.he:17:3 `%=`
+update.he:17:6 int literal "4"
+update.he:18:1 `println` newline
+update.he:18:8 `(`
+update.he:18:9 identifier "x"
+update.he:18:10 `)`
+update.he:20:1 `let` newline
+update.he:20:5 identifier "s"
+update.he:20:7 `=`
+update.he:20:9 string literal "a"
+update.he:21:1 identifier "s" newline
+update.he:21:3 `+=`
+update.he:21:6 string literal "b"
+update.he:21:10 `+`
+update.he:21:12 string literal "c"
+update.he:22:1 `println` newline
+update.he:22:8 `(`
+update.he:22:9 identifier "s"
+update.he:22:10 `)`
+update.he:24:1 `struct` newline
+update.he:24:8 identifier "P"
+update.he:24:10 `{`
+update.he:24:12 identifier "x"
+update.he:24:13 `:`
+update.he:24:15 `int`
+update.he:24:18 `,`
+update.he:24:20 identifier "y"
+update.he:24:21 `:`
+update.he:24:23 `int`
+update.he:24:27 `}`
+update.he:25:1 `let` newline
+update.he:25:5 identifier "p"
+update.he:25:7 `=`
+update.he:25:9 `new`
+update.he:25:13 identifier "P"
+update.he:25:15 `{`
+update.he:25:17 identifier "x"
+update.he:25:18 `:`
+update.he:25:20 int literal "0"
+update.he:25:21 `,`
+update.he:25:23 identifier "y"
+update.he:25:24 `:`
+update.he:25:26 int literal "5"
+update.he:25:28 `}`
+update.he:26:1 identifier "p" newline
+update.he:26:2 `.`
+update.he:26:3 identifier "x"
+update.he:26:5 `+=`
+update.he:26:8 int literal "1"
+update.he:27:1 `println` newline
+update.he:27:8 `(`
+update.he:27:9 string literal
+update.he:27:11 identifier "p"
+update.he:27:12 `.`
+update.he:27:13 identifier "x"
+update.he:27:14 `}` in a string " "
+update.he:27:17 identifier "p"
+update.he:27:18 `.`
+update.he:27:19 identifier "y"
+update.he:27:20 `}` in a string
+update.he:27:22 `)`
+update.he:30:1 `fn` newline
+update.he:30:4 identifier "index"
+update.he:30:9 `(`
+update.he:30:10 `)`
+update.he:30:12 `->`
+update.he:30:15 `int`
+update.he:30:19 `{`
+update.he:31:5 `println` newline
+update.he:31:12 `(`
+update.he:31:13 string literal "called"
+update.he:31:21 `)`
+update.he:32:5 `->` newline
+update.he:32:8 int literal "0"
+update.he:33:1 `}` newline
+update.he:34:1 `let` newline
+update.he:34:5 identifier "xs"
+update.he:34:8 `=`
+update.he:34:10 `[`
+update.he:34:11 int literal "1"
+update.he:34:12 `]`
+update.he:35:1 identifier "xs" newline
+update.he:35:3 `[`
+update.he:35:4 identifier "index"
+update.he:35:9 `(`
+update.he:35:10 `)`
+update.he:35:11 `]`
+update.he:35:13 `+=`
+update.he:35:16 int literal "2"
+update.he:36:1 `println` newline
+update.he:36:8 `(`
+update.he:36:9 identifier "xs"
+update.he:36:11 `[`
+update.he:36:12 int literal "0"
+update.he:36:13 `]`
+update.he:36:14 `)`
+update.he:38:1 identifier "xs" newline
+update.he:38:3 `[`
+update.he:38:4 int literal "0"
+update.he:38:5 `]`
+update.he:38:7 `+=`
+update.he:38:10 character literal "a"
+update.he:39:1 `println` newline
+update.he:39:8 `(`
+update.he:39:9 identifier "xs"
+update.he:39:11 `[`
+update.he:39:12 int literal "0"
+update.he:39:13 `]`
+update.he:39:14 `)`
+update.he:40:1 end of file newline
+=== tree
+update.he:24:8 struct P
+  update.he:24:12 field x: int
+  update.he:24:20 field y: int
+update.he:30:4 fn index
+  update.he:30:4 returns int
+  update.he:31:5 expression
+    update.he:31:5 builtin `println`
+      update.he:31:13 string "called"
+  update.he:32:5 return
+    update.he:32:8 int 0
+update.he:8:5 let x: auto
+  update.he:8:9 int 10
+update.he:9:1 update `+` at update.he:9:3
+  update.he:9:1 name x
+  update.he:9:6 int 1
+update.he:10:1 expression
+  update.he:10:1 builtin `print`
+    update.he:10:7 text
+      update.he:10:9 name x
+      update.he:10:10 string " "
+update.he:11:1 update `-` at update.he:11:3
+  update.he:11:1 name x
+  update.he:11:6 int 1
+update.he:12:1 expression
+  update.he:12:1 builtin `print`
+    update.he:12:7 text
+      update.he:12:9 name x
+      update.he:12:10 string " "
+update.he:13:1 update `*` at update.he:13:3
+  update.he:13:1 name x
+  update.he:13:6 int 3
+update.he:14:1 expression
+  update.he:14:1 builtin `print`
+    update.he:14:7 text
+      update.he:14:9 name x
+      update.he:14:10 string " "
+update.he:15:1 update `/` at update.he:15:3
+  update.he:15:1 name x
+  update.he:15:6 int 5
+update.he:16:1 expression
+  update.he:16:1 builtin `print`
+    update.he:16:7 text
+      update.he:16:9 name x
+      update.he:16:10 string " "
+update.he:17:1 update `%` at update.he:17:3
+  update.he:17:1 name x
+  update.he:17:6 int 4
+update.he:18:1 expression
+  update.he:18:1 builtin `println`
+    update.he:18:9 name x
+update.he:20:5 let s: auto
+  update.he:20:9 string "a"
+update.he:21:1 update `+` at update.he:21:3
+  update.he:21:1 name s
+  update.he:21:6 binary `+` at update.he:21:10
+    update.he:21:6 string "b"
+    update.he:21:12 string "c"
+update.he:22:1 expression
+  update.he:22:1 builtin `println`
+    update.he:22:9 name s
+update.he:25:5 let p: auto
+  update.he:25:9 new
+    update.he:25:13 struct P
+      update.he:25:17 set x
+        update.he:25:20 int 0
+      update.he:25:23 set y
+        update.he:25:26 int 5
+update.he:26:1 update `+` at update.he:26:5
+  update.he:26:1 field x
+    update.he:26:1 name p
+  update.he:26:8 int 1
+update.he:27:1 expression
+  update.he:27:1 builtin `println`
+    update.he:27:9 text
+      update.he:27:11 field x
+        update.he:27:11 name p
+      update.he:27:14 string " "
+      update.he:27:17 field y
+        update.he:27:17 name p
+update.he:34:5 let xs: auto
+  update.he:34:10 list
+    update.he:34:11 int 1
+update.he:35:1 update `+` at update.he:35:13
+  update.he:35:1 index
+    update.he:35:1 name xs
+    update.he:35:4 call
+      update.he:35:4 name index
+  update.he:35:16 int 2
+update.he:36:1 expression
+  update.he:36:1 builtin `println`
+    update.he:36:9 index
+      update.he:36:9 name xs
+      update.he:36:12 int 0
+update.he:38:1 update `+` at update.he:38:7
+  update.he:38:1 index
+    update.he:38:1 name xs
+    update.he:38:4 int 0
+  update.he:38:10 byte 97
+update.he:39:1 expression
+  update.he:39:1 builtin `println`
+    update.he:39:9 index
+      update.he:39:9 name xs
+      update.he:39:12 int 0
+=== types
+update.he:24:8 struct P
+  update.he:24:12 field x: int
+  update.he:24:20 field y: int
+update.he:30:4 fn index
+  update.he:30:4 returns int
+  update.he:31:5 expression
+    update.he:31:5 builtin `println` : void
+      update.he:31:13 string "called" : string
+  update.he:32:5 return
+    update.he:32:8 int 0 : int
+update.he:8:5 let x: auto
+  update.he:8:9 int 10 : int
+update.he:9:1 update `+` at update.he:9:3
+  update.he:9:1 name x (variable) : int
+  update.he:9:6 int 1 : int
+update.he:10:1 expression
+  update.he:10:1 builtin `print` : void
+    update.he:10:7 text : string
+      update.he:10:9 name x (variable) : int
+      update.he:10:10 string " " : string
+update.he:11:1 update `-` at update.he:11:3
+  update.he:11:1 name x (variable) : int
+  update.he:11:6 int 1 : int
+update.he:12:1 expression
+  update.he:12:1 builtin `print` : void
+    update.he:12:7 text : string
+      update.he:12:9 name x (variable) : int
+      update.he:12:10 string " " : string
+update.he:13:1 update `*` at update.he:13:3
+  update.he:13:1 name x (variable) : int
+  update.he:13:6 int 3 : int
+update.he:14:1 expression
+  update.he:14:1 builtin `print` : void
+    update.he:14:7 text : string
+      update.he:14:9 name x (variable) : int
+      update.he:14:10 string " " : string
+update.he:15:1 update `/` at update.he:15:3
+  update.he:15:1 name x (variable) : int
+  update.he:15:6 int 5 : int
+update.he:16:1 expression
+  update.he:16:1 builtin `print` : void
+    update.he:16:7 text : string
+      update.he:16:9 name x (variable) : int
+      update.he:16:10 string " " : string
+update.he:17:1 update `%` at update.he:17:3
+  update.he:17:1 name x (variable) : int
+  update.he:17:6 int 4 : int
+update.he:18:1 expression
+  update.he:18:1 builtin `println` : void
+    update.he:18:9 name x (variable) : int
+update.he:20:5 let s: auto
+  update.he:20:9 string "a" : string
+update.he:21:1 update `+` at update.he:21:3
+  update.he:21:1 name s (variable) : string
+  update.he:21:6 binary `+` at update.he:21:10 : string
+    update.he:21:6 string "b" : string
+    update.he:21:12 string "c" : string
+update.he:22:1 expression
+  update.he:22:1 builtin `println` : void
+    update.he:22:9 name s (variable) : string
+update.he:25:5 let p: auto
+  update.he:25:9 new : *P
+    update.he:25:13 struct P : P
+      update.he:25:17 set x (0)
+        update.he:25:20 int 0 : int
+      update.he:25:23 set y (1)
+        update.he:25:26 int 5 : int
+update.he:26:1 update `+` at update.he:26:5
+  update.he:26:1 field x (field 0) : int
+    update.he:26:1 name p (variable) : *P
+  update.he:26:8 int 1 : int
+update.he:27:1 expression
+  update.he:27:1 builtin `println` : void
+    update.he:27:9 text : string
+      update.he:27:11 field x (field 0) : int
+        update.he:27:11 name p (variable) : *P
+      update.he:27:14 string " " : string
+      update.he:27:17 field y (field 1) : int
+        update.he:27:17 name p (variable) : *P
+update.he:34:5 let xs: auto
+  update.he:34:10 list : list<int>
+    update.he:34:11 int 1 : int
+update.he:35:1 update `+` at update.he:35:13
+  update.he:35:1 index : int
+    update.he:35:1 name xs (variable) : list<int>
+    update.he:35:4 call (function) : int
+      update.he:35:4 name index (function) : func() -> int
+  update.he:35:16 int 2 : int
+update.he:36:1 expression
+  update.he:36:1 builtin `println` : void
+    update.he:36:9 index : int
+      update.he:36:9 name xs (variable) : list<int>
+      update.he:36:12 int 0 : int
+update.he:38:1 update `+` at update.he:38:7
+  update.he:38:1 index : int
+    update.he:38:1 name xs (variable) : list<int>
+    update.he:38:4 int 0 : int
+  update.he:38:10 byte 97 : byte
+update.he:39:1 expression
+  update.he:39:1 builtin `println` : void
+    update.he:39:9 index : int
+      update.he:39:9 name xs (variable) : list<int>
+      update.he:39:12 int 0 : int

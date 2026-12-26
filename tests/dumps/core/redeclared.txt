@@ -15,3 +15,5 @@ redeclared.he:3:5 let x: auto
   redeclared.he:3:9 int 2
 === types
 redeclared.he:3:5: error: `x` is already declared in this scope
+  3 | let x = 2
+    |     ^

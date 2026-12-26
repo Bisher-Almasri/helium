@@ -14,3 +14,5 @@ bool_plus_int.he:2:1 expression
       bool_plus_int.he:2:16 int 1
 === types
 bool_plus_int.he:2:14: error: `+` doesn't work on bool and int
+  2 | println(true + 1)
+    |              ^

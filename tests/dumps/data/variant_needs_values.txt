@@ -28,3 +28,5 @@ variant_needs_values.he:3:5 let e: auto
     variant_needs_values.he:3:9 name E
 === types
 variant_needs_values.he:3:9: error: `A` needs 1 value
+  3 | let e = E.A
+    |         ^

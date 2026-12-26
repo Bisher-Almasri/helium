@@ -17,3 +17,5 @@ not_a_function.he:3:1 expression
     not_a_function.he:3:3 int 2
 === types
 not_a_function.he:3:1: error: can't call a value of type int
+  3 | x(2)
+    | ^

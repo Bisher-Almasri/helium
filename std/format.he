@@ -18,7 +18,7 @@ fn format(template: string, values: list<string>) -> string {
             append(out, values[used])
             used = used + 1
             i = i + 2
-        } elif (two == "{{" || two == "}}") {
+        } elif (two == "\{\{" || two == "\}\}") {
             out.push(template[i])
             i = i + 2
         } elif (template[i] == '{' || template[i] == '}') {

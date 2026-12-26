@@ -14,3 +14,5 @@ continue_outside.he:2:1 then
   continue_outside.he:2:13 continue
 === types
 continue_outside.he:2:13: error: `continue` can only be used in a loop
+  2 | if (true) { continue }
+    |             ^

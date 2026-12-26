@@ -21,6 +21,9 @@ enum TypeKind {
     // C's 32-bit int. Only allowed in `extern fn` signatures, where it converts to and from Int, so no
     // expression ever has this type.
     CInt
+    // What an expression has if there is an error in it. It fits everywhere, so that one mistake doesn't
+    // cause more errors.
+    Unknown
 }
 
 struct Type {
@@ -55,7 +58,10 @@ fn new_type_of(kind: TypeKind, elem: *Type) -> *Type {
     -> type
 }
 
+fn is_unknown(type: *Type) -> bool = type.kind == TypeKind.Unknown
+
 fn same_type(a: *Type, b: *Type) -> bool {
+    if (is_unknown(a) || is_unknown(b)) { -> true }
     if (a.kind != b.kind) { -> false }
     match (a.kind) {
         Pointer { -> same_type(a.elem, b.elem) }
@@ -85,6 +91,7 @@ fn show_type(type: *Type) -> string {
         Bool { -> "bool" }
         String { -> "string" }
         CInt { -> "c_int" }
+        Unknown { -> "?" }
         Pointer { -> "*" + show_type(type.elem) }
         List { -> "list<" + show_type(type.elem) + ">" }
         Struct { -> type.name }

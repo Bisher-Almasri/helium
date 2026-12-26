@@ -3,18 +3,18 @@
 // Unlike the compiler it never fails: it skips whatever it can't read and carries on, because the file is
 // usually half-typed. It doesn't report errors either; those come from the compiler.
 //
-// It follows src/tokenization.hpp, parser.hpp and checker.hpp; keep it in step with them.
+// It follows compiler/tokens/, parser/ and checker/; keep it in step with them.
 
 'use strict';
 
-const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'break', 'continue', 'fn', 'extern',
-    'struct', 'enum', 'match', 'use', 'new', 'null', 'true', 'false']);
+const KEYWORDS = new Set(['let', 'if', 'else', 'elif', 'while', 'for', 'break', 'continue', 'fn', 'extern',
+    'struct', 'enum', 'match', 'use', 'const', 'new', 'null', 'true', 'false']);
 const TYPES = new Set(['int', 'byte', 'string', 'bool', 'void', 'func', 'c_int', 'auto']);
 const CASTS = new Set(['int', 'byte', 'string']); // types that can be called to convert a value
 const BUILTINS = new Set(['exit', 'print', 'println']);
 const RESERVED = new Set([...KEYWORDS, ...TYPES, ...BUILTINS]);
 
-const SYMBOLS = ['->', '==', '!=', '<=', '>=', '&&', '||'];
+const SYMBOLS = ['->', '==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '..'];
 const PRECEDENCE = {
     '||': 1, '&&': 2, '==': 3, '!=': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6,
 };
@@ -22,16 +22,27 @@ const PRECEDENCE = {
 // --- Tokens ---
 
 // Offsets are UTF-16 code units, as in VS Code. `nl` says whether a newline came before the token.
+//
+// A string with expressions in it is split up: `"a {x} b"` is the string `"a {`, the tokens of `x`, and the
+// string `} b"`. All but the last of its strings have `opens` set.
 function tokenize(text) {
     const tokens = [];
     const comments = [];
     let i = 0;
     let nl = false;
-    const add = (type, end) => {
-        tokens.push({ type, text: text.slice(i, end), start: i, end, nl });
+    const depths = []; // for each string we are inside an expression of, how many `{` are open in that
+    const add = (type, end, opens = false) => {
+        tokens.push({ type, text: text.slice(i, end), start: i, end, nl, opens });
         i = end;
         nl = false;
     };
+
+    // Reads a string, or the rest of one, up to the next expression in it.
+    function addString() {
+        const { end, opens } = stringPart(text, i);
+        if (opens) depths.push(0);
+        add('string', end, opens);
+    }
 
     while (i < text.length) {
         const c = text[i];
@@ -60,11 +71,15 @@ function tokenize(text) {
             while (end < text.length && /\w/.test(text[end])) end++;
             add('int', end);
         } else if (c === '"') {
-            add('string', stringEnd(text, i));
+            addString();
+        } else if (c === '}' && depths[depths.length - 1] === 0) {
+            depths.pop();
+            addString();
         } else if (c === "'") {
             const literal = /^'(?:\\.|[^'\\\n])'/u.exec(text.slice(i, i + 5));
             add('char', i + (literal ? literal[0].length : 1));
         } else {
+            if (depths.length && (c === '{' || c === '}')) depths[depths.length - 1] += c === '{' ? 1 : -1;
             const symbol = SYMBOLS.find((s) => text.startsWith(s, i));
             add('symbol', i + (symbol ? symbol.length : 1));
         }
@@ -75,13 +90,47 @@ function tokenize(text) {
 
 // Strings may span lines. One that is never closed ends with its line, so that typing a `"`
 // doesn't hide the rest of the file.
-function stringEnd(text, start) {
+function stringPart(text, start) {
+    let opened = 0; // after the first `{` of an expression
     for (let i = start + 1; i < text.length; i++) {
         if (text[i] === '\\') i++;
-        else if (text[i] === '"') return i + 1;
+        else if (text[i] === '"') return opened ? { end: opened, opens: true } : { end: i + 1, opens: false };
+        else if (text[i] === '{' && text[i + 1] !== '}') {
+            const close = closingBrace(text, i + 1);
+            if (close < 0) continue;
+            opened = opened || i + 1;
+            i = close;
+        }
     }
     const newline = text.indexOf('\n', start);
-    return newline < 0 ? text.length : newline;
+    return { end: newline < 0 ? text.length : newline, opens: false };
+}
+
+// Where an expression in a string ends, or -1 if that isn't on the same line.
+function closingBrace(text, start) {
+    let depth = 0;
+    for (let i = start; i < text.length && text[i] !== '\n'; i++) {
+        if (text[i] === '}' && depth-- === 0) return i;
+        if (text[i] === '{') depth++;
+        if (text[i] === "'") i += text[i + 1] === '\\' ? 3 : 2;
+        if (text[i] === '"') {
+            i = closingQuote(text, i + 1);
+            if (i < 0) return -1;
+        }
+    }
+    return -1;
+}
+
+function closingQuote(text, start) {
+    for (let i = start; i < text.length && text[i] !== '\n'; i++) {
+        if (text[i] === '"') return i;
+        if (text[i] === '\\') i++;
+        if (text[i] === '{') {
+            i = closingBrace(text, i + 1);
+            if (i < 0) return -1;
+        }
+    }
+    return -1;
 }
 
 // --- Types ---
@@ -126,7 +175,7 @@ const visible = (type) => (type && type.k === 'c_int' ? INT : type);
  *   matches  { start, end, bodyStart, bodyEnd, type, covered, patterns }
  *   uses     { path, start, end, isLibrary }
  *
- * `imports` are the functions, structs and enums from every other file in the program.
+ * `imports` are the functions, constants, structs and enums from every other file in the program.
  */
 function analyze(text, imports = []) {
     const { tokens, comments } = tokenize(text);
@@ -139,9 +188,9 @@ function analyze(text, imports = []) {
     const uses = [];
 
     // These can be used before they are declared. Types and functions may share a name.
-    const functions = new Map();
+    const functions = new Map(); // and constants
     const types = new Map();
-    const tableOf = (symbol) => (symbol.kind === 'function' ? functions : types);
+    const tableOf = (symbol) => (symbol.kind === 'function' || symbol.kind === 'constant' ? functions : types);
     let scopes = [];
     let outer = null; // the top-level scope, while inside a function
     let pos = 0;
@@ -241,6 +290,12 @@ function analyze(text, imports = []) {
                 symbol.doc = docAbove(symbol.declStart);
                 if (!functions.has(symbol.name)) functions.set(symbol.name, symbol);
                 symbol.token = name;
+            } else if (depth === 0 && is('const') && peek(1).type === 'ident') {
+                next();
+                const name = next();
+                const symbol = addSymbol('constant', name, start, null, { topLevel: true, doc: docAbove(start) });
+                if (!functions.has(symbol.name)) functions.set(symbol.name, symbol);
+                symbol.token = name;
             } else if (depth === 0 && isTypeDeclaration()) {
                 const kind = next().text;
                 const name = next();
@@ -263,9 +318,41 @@ function analyze(text, imports = []) {
             const symbol = byToken.get(next());
             if (!symbol) continue;
             if (symbol.kind === 'function') readSignature(symbol);
+            else if (symbol.kind === 'constant') symbol.valueAt = pos;
             else readMembers(symbol);
         }
+        for (const symbol of byToken.values()) {
+            if (symbol.kind === 'constant') typeOfConstant(symbol);
+        }
         return byToken;
+    }
+
+    // Constants can use ones that are declared later, so this may be called while it is working on another one.
+    function typeOfConstant(symbol) {
+        if (symbol.valueAt === undefined) return symbol.type;
+        const saved = [pos, parens, scopes];
+        const lists = [refs, calls, lets, members];
+        const lengths = lists.map((list) => list.length);
+        pos = symbol.valueAt;
+        parens = 0;
+        scopes = [];
+        symbol.valueAt = undefined;
+        const annotated = accept(':') ? parseType() : null;
+        const value = accept('=') ? parseExpression() : null;
+        symbol.type = annotated || value;
+        symbol.detail = `const ${symbol.name}: ${typeToString(symbol.type)}`;
+        // The value is read again later, in its own place.
+        lists.forEach((list, i) => { list.length = lengths[i]; });
+        [pos, parens, scopes] = saved;
+        return symbol.type;
+    }
+
+    function parseConst(byToken) {
+        next();
+        const symbol = byToken.get(next());
+        if (accept(':')) parseType();
+        if (accept('=')) parseExpression();
+        if (symbol) symbol.declEnd = lastEnd();
     }
 
     const isTypeDeclaration = () =>
@@ -430,6 +517,8 @@ function analyze(text, imports = []) {
             next();
             parseCondition();
             parseScope();
+        } else if (is('for')) {
+            parseFor();
         } else if (accept('else')) {
             parseScope();
         } else if (is('{')) {
@@ -443,7 +532,7 @@ function analyze(text, imports = []) {
         } else {
             const lhs = refs.length;
             parseExpression();
-            if (is('=') && !peek().nl) {
+            if (/^[-+*/%]?=$/.test(peek().text) && !peek().nl) {
                 // `x = 1` writes x. In `a.b = 1`, only the last name is written.
                 const target = refs.slice(lhs).reverse().find((r) => r.end === tokens[pos - 1].end);
                 if (target) target.write = true;
@@ -453,6 +542,41 @@ function analyze(text, imports = []) {
         }
         if (pos === start) next();
     }
+
+    // for (x in xs), for (i, x in xs) or for (i in 0..n)
+    function parseFor() {
+        next();
+        const names = [];
+        let type = null;
+        if (accept('(')) {
+            parens++;
+            while (peek().type === 'ident') {
+                names.push(next());
+                if (!accept(',')) break;
+            }
+            if (is('in')) {
+                next().type = 'keyword'; // only here
+                type = itemOf(parseExpression());
+                if (accept('..')) {
+                    parseExpression();
+                    type = INT;
+                }
+            }
+            parens--;
+            accept(')');
+        }
+        // The body shares a scope with the names.
+        pushScope();
+        names.forEach((name, i) => {
+            const own = names.length > 1 && i === 0 ? INT : type;
+            if (name.text !== '_') declare('variable', name, name.start, own, { detail: `${name.text}: ${typeToString(own)}` });
+        });
+        if (accept('{')) parseBlock();
+        popScope(scopeLimit());
+    }
+
+    // What a loop over a value of this type goes through
+    const itemOf = (type) => (!type ? null : type.k === 'list' ? type.of : type.k === 'string' ? BYTE : null);
 
     function parseLet() {
         const start = next().start;
@@ -512,9 +636,17 @@ function analyze(text, imports = []) {
                 parseScope();
                 continue;
             }
-            if (name.type !== 'ident') continue;
+            if (name.type !== 'ident') {
+                // A value to compare with
+                pos--;
+                const before = pos;
+                parseUnary();
+                if (pos === before) next();
+                parseScope();
+                continue;
+            }
             const variant = memberOf(enumeration, name.text);
-            addRef(name, variant);
+            addRef(name, variant || (enumeration ? null : find(name.text)));
             if (variant) match.covered.push(variant.name);
 
             // The body shares a scope with the bindings.
@@ -666,7 +798,15 @@ function analyze(text, imports = []) {
         const result = (type, callee = null) => ({ type, callee });
         switch (token.type) {
             case 'int': next(); return result(INT);
-            case 'string': next(); return result(STRING);
+            case 'string': {
+                parens++;
+                while (next().opens) {
+                    parseExpression();
+                    if (peek().type !== 'string') break;
+                }
+                parens--;
+                return result(STRING);
+            }
             case 'char': next(); return result(BYTE);
             case 'keyword':
                 if (token.text === 'true' || token.text === 'false') {
@@ -686,6 +826,7 @@ function analyze(text, imports = []) {
                 if (atStructBody()) return result(parseStructLiteral(token));
                 const symbol = find(token.text) || (is('.') || is('{') ? types.get(token.text) : null) || null;
                 addRef(token, symbol);
+                if (symbol && symbol.kind === 'constant') return result(typeOfConstant(symbol), symbol);
                 return symbol && symbol.kind !== 'enum' && symbol.kind !== 'struct' ? result(symbol.type, symbol) : result(null, symbol);
             }
             default: break;
@@ -742,6 +883,8 @@ function analyze(text, imports = []) {
     while (!atEnd()) {
         if (atFn() && peek(is('extern') ? 2 : 1).type === 'ident') {
             parseFn(byToken);
+        } else if (is('const') && peek(1).type === 'ident') {
+            parseConst(byToken);
         } else if (isTypeDeclaration()) {
             next();
             const symbol = byToken.get(next());

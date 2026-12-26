@@ -1,0 +1,8 @@
+//! error: 6:7: `==` doesn't work on A and A
+//! error: 7:7: `<` doesn't work on B and B
+struct A { xs: list<int> }
+struct B { x: int }
+fn f(a: A, b: B) {
+if (a == a) {}
+if (b < b) {}
+}

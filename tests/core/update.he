@@ -1,0 +1,39 @@
+//! out: 11 10 30 6 2
+//! out: abc
+//! out: 1 5
+//! out: called
+//! out: 3
+//! out: 100
+
+let x = 10
+x += 1
+print("{x} ")
+x -= 1
+print("{x} ")
+x *= 3
+print("{x} ")
+x /= 5
+print("{x} ")
+x %= 4
+println(x)
+
+let s = "a"
+s += "b" + "c"
+println(s)
+
+struct P { x: int, y: int }
+let p = new P { x: 0, y: 5 }
+p.x += 1
+println("{p.x} {p.y}")
+
+// The left side is only worked out once.
+fn index() -> int {
+    println("called")
+    -> 0
+}
+let xs = [1]
+xs[index()] += 2
+println(xs[0])
+
+xs[0] += 'a'
+println(xs[0])

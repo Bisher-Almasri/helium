@@ -14,3 +14,5 @@ print_void.he:2:1 expression
       print_void.he:2:15 int 1
 === types
 print_void.he:2:9: error: can't print void
+  2 | println(print(1))
+    |         ^

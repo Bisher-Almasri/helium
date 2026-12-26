@@ -1,0 +1,186 @@
+=== tokens
+many_errors.he:11:1 `let` newline
+many_errors.he:11:5 identifier "a"
+many_errors.he:11:7 `=`
+many_errors.he:11:9 int literal "1"
+many_errors.he:12:1 identifier "a" newline
+many_errors.he:12:3 `=`
+many_errors.he:12:5 string literal "text"
+many_errors.he:14:1 `fn` newline
+many_errors.he:14:4 identifier "f"
+many_errors.he:14:5 `(`
+many_errors.he:14:6 identifier "x"
+many_errors.he:14:7 `:`
+many_errors.he:14:9 `int`
+many_errors.he:14:12 `)`
+many_errors.he:14:14 `->`
+many_errors.he:14:17 `int`
+many_errors.he:14:21 `{`
+many_errors.he:15:5 `let` newline
+many_errors.he:15:9 identifier "y"
+many_errors.he:15:11 `=`
+many_errors.he:15:13 identifier "nope"
+many_errors.he:16:5 `if` newline
+many_errors.he:16:8 `(`
+many_errors.he:16:9 `true`
+many_errors.he:16:14 `+`
+many_errors.he:16:16 int literal "1"
+many_errors.he:16:17 `)`
+many_errors.he:16:19 `{`
+many_errors.he:16:21 `->`
+many_errors.he:16:24 identifier "y"
+many_errors.he:16:25 `.`
+many_errors.he:16:26 identifier "z"
+many_errors.he:16:28 `+`
+many_errors.he:16:30 int literal "1"
+many_errors.he:16:32 `}`
+many_errors.he:17:5 `->` newline
+many_errors.he:17:8 identifier "y"
+many_errors.he:18:1 `}` newline
+many_errors.he:19:1 `fn` newline
+many_errors.he:19:4 identifier "g"
+many_errors.he:19:5 `(`
+many_errors.he:19:6 identifier "m"
+many_errors.he:19:7 `:`
+many_errors.he:19:9 identifier "Missing"
+many_errors.he:19:16 `)`
+many_errors.he:19:18 `->`
+many_errors.he:19:21 `int`
+many_errors.he:19:25 `=`
+many_errors.he:19:27 identifier "m"
+many_errors.he:19:28 `.`
+many_errors.he:19:29 identifier "field"
+many_errors.he:19:34 `.`
+many_errors.he:19:35 identifier "other"
+many_errors.he:19:40 `[`
+many_errors.he:19:41 int literal "3"
+many_errors.he:19:42 `]`
+many_errors.he:19:43 `(`
+many_errors.he:19:44 int literal "4"
+many_errors.he:19:45 `)`
+many_errors.he:21:1 `let` newline
+many_errors.he:21:5 identifier "b"
+many_errors.he:21:7 `=`
+many_errors.he:21:9 identifier "f"
+many_errors.he:21:10 `(`
+many_errors.he:21:11 int literal "1"
+many_errors.he:21:12 `)`
+many_errors.he:22:1 `let` newline
+many_errors.he:22:5 identifier "c"
+many_errors.he:22:7 `=`
+many_errors.he:22:9 identifier "f"
+many_errors.he:22:10 `(`
+many_errors.he:22:11 `)`
+many_errors.he:22:13 `+`
+many_errors.he:22:15 identifier "f"
+many_errors.he:22:16 `(`
+many_errors.he:22:17 identifier "nope"
+many_errors.he:22:21 `.`
+many_errors.he:22:22 identifier "x"
+many_errors.he:22:23 `)`
+many_errors.he:23:1 `let` newline
+many_errors.he:23:5 identifier "d"
+many_errors.he:23:7 `=`
+many_errors.he:23:9 identifier "c"
+many_errors.he:23:10 `.`
+many_errors.he:23:11 identifier "x"
+many_errors.he:23:12 `.`
+many_errors.he:23:13 identifier "y"
+many_errors.he:24:1 `println` newline
+many_errors.he:24:8 `(`
+many_errors.he:24:9 identifier "d"
+many_errors.he:24:11 `+`
+many_errors.he:24:13 int literal "1"
+many_errors.he:24:14 `)`
+many_errors.he:25:1 identifier "b" newline
+many_errors.he:25:3 `=`
+many_errors.he:25:5 identifier "c"
+many_errors.he:26:1 identifier "b" newline
+many_errors.he:26:3 `=`
+many_errors.he:26:5 string literal "x"
+many_errors.he:27:1 end of file newline
+=== tree
+many_errors.he:14:4 fn f
+  many_errors.he:14:6 param x: int
+  many_errors.he:14:4 returns int
+  many_errors.he:15:9 let y: auto
+    many_errors.he:15:13 name nope
+  many_errors.he:16:5 if
+    many_errors.he:16:9 binary `+` at many_errors.he:16:14
+      many_errors.he:16:9 bool true
+      many_errors.he:16:16 int 1
+  many_errors.he:16:5 then
+    many_errors.he:16:21 return
+      many_errors.he:16:24 binary `+` at many_errors.he:16:28
+        many_errors.he:16:24 field z
+          many_errors.he:16:24 name y
+        many_errors.he:16:30 int 1
+  many_errors.he:17:5 return
+    many_errors.he:17:8 name y
+many_errors.he:19:4 fn g
+  many_errors.he:19:6 param m: Missing
+  many_errors.he:19:4 returns int
+  many_errors.he:19:27 call
+    many_errors.he:19:27 index
+      many_errors.he:19:27 field other
+        many_errors.he:19:27 field field
+          many_errors.he:19:27 name m
+      many_errors.he:19:41 int 3
+    many_errors.he:19:44 int 4
+many_errors.he:11:5 let a: auto
+  many_errors.he:11:9 int 1
+many_errors.he:12:1 assign
+  many_errors.he:12:1 name a
+  many_errors.he:12:5 string "text"
+many_errors.he:21:5 let b: auto
+  many_errors.he:21:9 call
+    many_errors.he:21:9 name f
+    many_errors.he:21:11 int 1
+many_errors.he:22:5 let c: auto
+  many_errors.he:22:9 binary `+` at many_errors.he:22:13
+    many_errors.he:22:9 call
+      many_errors.he:22:9 name f
+    many_errors.he:22:15 call
+      many_errors.he:22:15 name f
+      many_errors.he:22:17 field x
+        many_errors.he:22:17 name nope
+many_errors.he:23:5 let d: auto
+  many_errors.he:23:9 field y
+    many_errors.he:23:9 field x
+      many_errors.he:23:9 name c
+many_errors.he:24:1 expression
+  many_errors.he:24:1 builtin `println`
+    many_errors.he:24:9 binary `+` at many_errors.he:24:11
+      many_errors.he:24:9 name d
+      many_errors.he:24:13 int 1
+many_errors.he:25:1 assign
+  many_errors.he:25:1 name b
+  many_errors.he:25:5 name c
+many_errors.he:26:1 assign
+  many_errors.he:26:1 name b
+  many_errors.he:26:5 string "x"
+=== types
+many_errors.he:12:5: error: expected int, found string
+  12 | a = "text"
+     |     ^
+many_errors.he:15:13: error: `nope` is not declared
+  15 |     let y = nope
+     |             ^
+many_errors.he:16:14: error: `+` doesn't work on bool and int
+  16 |     if (true + 1) { -> y.z + 1 }
+     |              ^
+many_errors.he:19:9: error: there is no type named `Missing`
+  19 | fn g(m: Missing) -> int = m.field.other[3](4)
+     |         ^
+many_errors.he:22:9: error: expected 1 argument, found 0
+  22 | let c = f() + f(nope.x)
+     |         ^
+many_errors.he:22:17: error: `nope` is not declared
+  22 | let c = f() + f(nope.x)
+     |                 ^
+many_errors.he:23:11: error: int has no field `x`
+  23 | let d = c.x.y
+     |           ^
+many_errors.he:26:5: error: expected int, found string
+  26 | b = "x"
+     |     ^

@@ -36,3 +36,5 @@ match_twice.he:3:20 arm A
 match_twice.he:3:25 arm B
 === types
 match_twice.he:3:20: error: `A` is already handled above
+  3 | match (E.A) { A {} A {} B {} }
+    |                    ^

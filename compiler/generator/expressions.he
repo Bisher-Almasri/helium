@@ -21,8 +21,18 @@ fn gen_expr(g: *Generator, expr: *Expr) -> string {
         Byte(value) { -> string(int(value)) }
         Bool(value) { -> string(value) }
         String(value) { -> gen_string(g, value) }
+        Text(parts) {
+            let values: list<string> = []
+            let i = 0
+            while (i < parts.len) {
+                values.push(gen_to_string(g, gen_expr(g, parts[i]), parts[i].type))
+                i = i + 1
+            }
+            -> gen_concat(g, values)
+        }
         Null { -> "null" }
         Name(node) {
+            if (node.constant) { -> gen_expr(g, node.constant.value) }
             if (node.function) { -> "@he." + node.name }
             -> load(g, llvm_type(node.variable.type), node.variable.slot)
         }
@@ -240,8 +250,13 @@ fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
         -> emit_value(g, "trunc i64 " + value + " to i8")
     }
 
-    // The rest convert to a string.
     if (args.len == 2) { -> make_string(g, value, gen_expr(g, args[1])) }
+    -> gen_to_string(g, value, args[0].type)
+}
+
+fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
+    let from = type.kind
+    if (from == TypeKind.String) { -> value }
     if (from == TypeKind.Bool) {
         let choices = string_type() + " " + gen_string(g, "true") + ", " + string_type() + " " + gen_string(g, "false")
         -> emit_value(g, "select i1 " + value + ", " + choices)

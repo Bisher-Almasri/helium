@@ -1,0 +1,147 @@
+=== tokens
+const_errors.he:11:1 `const` newline
+const_errors.he:11:7 identifier "N"
+const_errors.he:11:9 `=`
+const_errors.he:11:11 int literal "1"
+const_errors.he:12:1 `const` newline
+const_errors.he:12:7 identifier "A"
+const_errors.he:12:9 `=`
+const_errors.he:12:11 identifier "B"
+const_errors.he:12:13 `+`
+const_errors.he:12:15 int literal "1"
+const_errors.he:13:1 `const` newline
+const_errors.he:13:7 identifier "B"
+const_errors.he:13:9 `=`
+const_errors.he:13:11 identifier "A"
+const_errors.he:14:1 `const` newline
+const_errors.he:14:7 identifier "C"
+const_errors.he:14:9 `=`
+const_errors.he:14:11 identifier "f"
+const_errors.he:14:12 `(`
+const_errors.he:14:13 `)`
+const_errors.he:15:1 `const` newline
+const_errors.he:15:7 identifier "D"
+const_errors.he:15:9 `=`
+const_errors.he:15:11 `[`
+const_errors.he:15:12 int literal "1"
+const_errors.he:15:13 `]`
+const_errors.he:16:1 `const` newline
+const_errors.he:16:7 identifier "E"
+const_errors.he:16:8 `:`
+const_errors.he:16:10 `int`
+const_errors.he:16:14 `=`
+const_errors.he:16:16 string literal "a"
+const_errors.he:17:1 `const` newline
+const_errors.he:17:7 identifier "F"
+const_errors.he:17:9 `=`
+const_errors.he:17:11 int literal "1"
+const_errors.he:17:13 `/`
+const_errors.he:17:15 `(`
+const_errors.he:17:16 identifier "N"
+const_errors.he:17:18 `-`
+const_errors.he:17:20 int literal "1"
+const_errors.he:17:21 `)`
+const_errors.he:18:1 `const` newline
+const_errors.he:18:7 identifier "F"
+const_errors.he:18:9 `=`
+const_errors.he:18:11 int literal "2"
+const_errors.he:19:1 `fn` newline
+const_errors.he:19:4 identifier "f"
+const_errors.he:19:5 `(`
+const_errors.he:19:6 `)`
+const_errors.he:19:8 `->`
+const_errors.he:19:11 `int`
+const_errors.he:19:15 `=`
+const_errors.he:19:17 int literal "1"
+const_errors.he:20:1 `const` newline
+const_errors.he:20:7 identifier "f"
+const_errors.he:20:9 `=`
+const_errors.he:20:11 int literal "1"
+const_errors.he:21:1 `const` newline
+const_errors.he:21:7 identifier "G"
+const_errors.he:21:9 `=`
+const_errors.he:21:11 identifier "x"
+const_errors.he:23:1 `let` newline
+const_errors.he:23:5 identifier "x"
+const_errors.he:23:7 `=`
+const_errors.he:23:9 int literal "1"
+const_errors.he:24:1 identifier "N" newline
+const_errors.he:24:3 `=`
+const_errors.he:24:5 int literal "2"
+const_errors.he:25:1 `println` newline
+const_errors.he:25:8 `(`
+const_errors.he:25:9 identifier "C"
+const_errors.he:25:11 `+`
+const_errors.he:25:13 identifier "E"
+const_errors.he:25:14 `)`
+const_errors.he:26:1 end of file newline
+=== tree
+const_errors.he:11:7 const N: auto
+  const_errors.he:11:11 int 1
+const_errors.he:12:7 const A: auto
+  const_errors.he:12:11 binary `+` at const_errors.he:12:13
+    const_errors.he:12:11 name B
+    const_errors.he:12:15 int 1
+const_errors.he:13:7 const B: auto
+  const_errors.he:13:11 name A
+const_errors.he:14:7 const C: auto
+  const_errors.he:14:11 call
+    const_errors.he:14:11 name f
+const_errors.he:15:7 const D: auto
+  const_errors.he:15:11 list
+    const_errors.he:15:12 int 1
+const_errors.he:16:7 const E: int
+  const_errors.he:16:16 string "a"
+const_errors.he:17:7 const F: auto
+  const_errors.he:17:11 binary `/` at const_errors.he:17:13
+    const_errors.he:17:11 int 1
+    const_errors.he:17:16 binary `-` at const_errors.he:17:18
+      const_errors.he:17:16 name N
+      const_errors.he:17:20 int 1
+const_errors.he:18:7 const F: auto
+  const_errors.he:18:11 int 2
+const_errors.he:20:7 const f: auto
+  const_errors.he:20:11 int 1
+const_errors.he:21:7 const G: auto
+  const_errors.he:21:11 name x
+const_errors.he:19:4 fn f
+  const_errors.he:19:4 returns int
+  const_errors.he:19:17 int 1
+const_errors.he:23:5 let x: auto
+  const_errors.he:23:9 int 1
+const_errors.he:24:1 assign
+  const_errors.he:24:1 name N
+  const_errors.he:24:5 int 2
+const_errors.he:25:1 expression
+  const_errors.he:25:1 builtin `println`
+    const_errors.he:25:9 binary `+` at const_errors.he:25:11
+      const_errors.he:25:9 name C
+      const_errors.he:25:13 name E
+=== types
+const_errors.he:12:7: error: the value of `A` depends on itself
+  12 | const A = B + 1
+     |       ^
+const_errors.he:14:11: error: this isn't constant; it has to be known when the program is compiled
+  14 | const C = f()
+     |           ^
+const_errors.he:15:11: error: this isn't constant; it has to be known when the program is compiled
+  15 | const D = [1]
+     |           ^
+const_errors.he:16:16: error: expected int, found string
+  16 | const E: int = "a"
+     |                ^
+const_errors.he:17:13: error: division by zero
+  17 | const F = 1 / (N - 1)
+     |             ^
+const_errors.he:18:7: error: constant `F` is already declared at const_errors.he:17:7
+  18 | const F = 2
+     |       ^
+const_errors.he:20:7: error: function `f` is already declared at const_errors.he:19:4
+  20 | const f = 1
+     |       ^
+const_errors.he:21:11: error: `x` is not declared
+  21 | const G = x
+     |           ^
+const_errors.he:24:1: error: can't assign to the constant `N`
+  24 | N = 2
+     | ^

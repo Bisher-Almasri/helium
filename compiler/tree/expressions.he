@@ -24,6 +24,7 @@ enum ExprKind {
     Byte(value: byte)
     Bool(value: bool)
     String(value: string)
+    Text(parts: list<*Expr>) // "a {b}"; the parts between the braces are Strings
     Null
     Name(node: *NameExpr)
     Field(node: *FieldExpr)
@@ -43,6 +44,7 @@ struct NameExpr {
     name: string
     // Filled in by the checker. Exactly one is set, unless this is the name of an enum.
     variable: *Variable
+    constant: *ConstDecl
     function: *Function
 }
 
@@ -87,6 +89,9 @@ struct StructExprField {
 }
 
 fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }
+
+fn new_name(name: Token) -> *Expr =
+    new_expr(name.loc, ExprKind.Name(new NameExpr { name: name.value, variable: null, constant: null, function: null }))
 
 fn is_null_literal(expr: *Expr) -> bool {
     match (expr.kind) {

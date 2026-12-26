@@ -20,3 +20,5 @@ top_level_variable.he:2:5 let x: auto
   top_level_variable.he:2:9 int 1
 === types
 top_level_variable.he:3:17: error: `x` is a top-level variable, which functions can't use; pass it as a parameter
+  3 | fn f() -> int = x
+    |                 ^

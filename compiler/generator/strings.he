@@ -14,14 +14,30 @@ fn make_string(g: *Generator, data: string, length: string) -> string {
     -> emit_value(g, "insertvalue " + type + " " + half + ", i64 " + length + ", 1")
 }
 
-fn gen_concat(g: *Generator, a: string, b: string) -> string {
-    let a_length = extract(g, string_type(), a, 1)
-    let b_length = extract(g, string_type(), b, 1)
-    let length = emit_value(g, "add i64 " + a_length + ", " + b_length)
-    let data = gen_alloc(g, length)
-    gen_copy(g, data, extract(g, string_type(), a, 0), a_length)
-    gen_copy(g, item_address(g, "i8", data, a_length), extract(g, string_type(), b, 0), b_length)
-    -> make_string(g, data, length)
+// Joins strings into one.
+fn gen_concat(g: *Generator, parts: list<string>) -> string {
+    let lengths: list<string> = []
+    let ends: list<string> = [] // where each part ends in the result
+    let i = 0
+    while (i < parts.len) {
+        lengths.push(extract(g, string_type(), parts[i], 1))
+        if (i == 0) {
+            ends.push(lengths[0])
+        } else {
+            ends.push(emit_value(g, "add i64 " + ends[i - 1] + ", " + lengths[i]))
+        }
+        i = i + 1
+    }
+
+    let data = gen_alloc(g, ends[ends.len - 1])
+    i = 0
+    while (i < parts.len) {
+        let to = data
+        if (i > 0) { to = item_address(g, "i8", data, ends[i - 1]) }
+        gen_copy(g, to, extract(g, string_type(), parts[i], 0), lengths[i])
+        i = i + 1
+    }
+    -> make_string(g, data, ends[ends.len - 1])
 }
 
 fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
@@ -63,7 +79,7 @@ fn gen_string_from_c(g: *Generator, pointer: string) -> string {
 }
 
 fn gen_string(g: *Generator, value: string) -> string =
-    "{ ptr " + gen_constant(g, value) + ", i64 " + string(value.len) + " }"
+    "\{ ptr " + gen_constant(g, value) + ", i64 " + string(value.len) + " \}"
 
 // A pointer to a constant that ends with a '\0'
 fn gen_constant(g: *Generator, value: string) -> string = "@str." + string(key_add(g.constants, value))

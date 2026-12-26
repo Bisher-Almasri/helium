@@ -1,23 +1,112 @@
 // Positions in source files, and errors that point at them.
 
 use <std.io>
+use <std.map>
+use <std.string>
 
 // A position in a source file. Line and column start at 1.
 struct Loc {
     file: string
     line: int
-    col: int
+    col: int // in bytes
 }
 
 fn no_loc() -> Loc = Loc { file: "", line: 1, col: 1 }
 
 fn show_loc(loc: Loc) -> string = loc.file + ":" + string(loc.line) + ":" + string(loc.col)
 
-// Reports an error in the program that is being compiled, and stops. In a function that returns a value,
-// follow it with `exit(1)`, since the checker doesn't know that this never returns.
-fn fail(loc: Loc, message: string) {
-    eprintln(show_loc(loc) + ": error: " + message)
+struct CompileError {
+    loc: Loc
+    message: string
+}
+
+// The errors that were found so far. They are collected, so that one run of the compiler shows all of them.
+// Copies of this share their contents, like lists do.
+struct Errors {
+    items: list<CompileError>
+    files: KeyIndex // the name of every source file, in the order they were loaded
+    texts: list<string>
+}
+
+fn new_errors() -> Errors = Errors { items: [], files: key_index(), texts: [] }
+
+// Remembers a source file, to quote it in errors.
+fn add_source(errors: Errors, file: string, text: string) {
+    if (key_add(errors.files, file) == errors.texts.len) { errors.texts.push(text) }
+}
+
+// Adds an error in the program that is being compiled, unless there already is one at the same place: only
+// the first is likely to be helpful.
+fn report(errors: Errors, loc: Loc, message: string) {
+    let i = 0
+    while (i < errors.items.len) {
+        if (compare_locs(errors, errors.items[i].loc, loc) == 0) { -> }
+        i = i + 1
+    }
+    errors.items.push(CompileError { loc: loc, message: message })
+}
+
+// Negative if `a` comes before `b`, and 0 if they are the same place
+fn compare_locs(errors: Errors, a: Loc, b: Loc) -> int {
+    if (a.file != b.file) { -> key_find(errors.files, a.file) - key_find(errors.files, b.file) }
+    if (a.line != b.line) { -> a.line - b.line }
+    -> a.col - b.col
+}
+
+// Shows all errors in the order of the source code and stops, if there are any.
+fn stop_if_errors(errors: Errors) {
+    let items = errors.items
+    if (items.len == 0) { -> }
+
+    let i = 1
+    while (i < items.len) {
+        let item = items[i]
+        let to = i
+        while (to > 0 && compare_locs(errors, item.loc, items[to - 1].loc) < 0) {
+            items[to] = items[to - 1]
+            to = to - 1
+        }
+        items[to] = item
+        i = i + 1
+    }
+
+    i = 0
+    while (i < items.len) {
+        eprintln(show_loc(items[i].loc) + ": error: " + items[i].message)
+        eprint(show_source(errors, items[i].loc))
+        i = i + 1
+    }
     exit(1)
+}
+
+// The line that an error is in, with a marker under its position
+fn show_source(errors: Errors, loc: Loc) -> string {
+    let file = key_find(errors.files, loc.file)
+    if (file == -1) { -> "" }
+    let text = errors.texts[file]
+    let start = 0
+    let line = 1
+    while (line < loc.line && start < text.len) {
+        if (text[start] == '\n') { line = line + 1 }
+        start = start + 1
+    }
+    let end = start
+    while (end < text.len && text[end] != '\n' && text[end] != '\r') { end = end + 1 }
+
+    // Line the marker up: keep tabs, and use one space for each character, which may take several bytes.
+    let marker = ""
+    let i = start
+    while (i < start + loc.col - 1 && i < end) {
+        if (text[i] == '\t') {
+            marker = marker + "\t"
+        } elif (text[i] < 128 || text[i] >= 192) {
+            marker = marker + " "
+        }
+        i = i + 1
+    }
+    let number = string(loc.line)
+    let margin = repeat(" ", number.len)
+    -> "  " + number + " | " + text[start:end] + "\n  " + margin + " | " + marker + "^\n"
 }
 
 // Reports a mistake in the compiler itself, and stops.

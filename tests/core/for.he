@@ -1,0 +1,77 @@
+//! out: 0 1 2 
+//! out: 3 5 
+//! out: a0 b1 
+//! out: h.i.
+//! out: 1 2 10 20 
+//! out: 1 2 3 
+//! out: 00 01 10 11 
+//! out: 0 1 2 
+//! out: empty
+//! out: 9
+//! out: xxx
+
+fn end() -> int {
+    print("")
+    -> 3
+}
+
+for (i in 0..end()) { print("{i} ") }
+println("")
+
+let from = 3
+for (i in from..from + 4) {
+    if (i % 2 == 0) { continue }
+    if (i > 6) { break }
+    print("{i} ")
+}
+println("")
+
+let names = ["a", "b"]
+for (i, name in names) { print("{name}{i} ") }
+println("")
+
+for (c in "hi") { print("{c}.") }
+println("")
+
+// Items that are added during the loop are part of it.
+let numbers = [1, 2]
+for (x in numbers) {
+    if (x < 10) { numbers.push(x * 10) }
+    print("{x} ")
+}
+println("")
+
+// Changing the variable changes a copy, and not where the loop is.
+let xs = [1, 2, 3]
+for (i, x in xs) {
+    print("{x} ")
+    x = 0
+    i = 100
+}
+println("")
+
+for (a in 0..2) {
+    for (b in 0..2) { print("{a}{b} ") }
+}
+println("")
+
+// `in` isn't reserved.
+for (in in 0..3) { print("{in} ") }
+println("")
+
+let none: list<int> = []
+for (_ in none) { println("never") }
+for (_ in 5..2) { println("never") }
+for (_ in "") { println("never") }
+println("empty")
+
+// A list that gets shorter
+let shrinking = [9, 8, 7, 6]
+for (x in shrinking) {
+    if (x != 9) { println(x) }
+    while (shrinking.len > 1) { shrinking.pop() }
+}
+println(shrinking[0])
+
+for (_ in 0..3) { print("x") }
+println("")

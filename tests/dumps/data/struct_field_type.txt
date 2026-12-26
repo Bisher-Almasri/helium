@@ -25,3 +25,5 @@ struct_field_type.he:3:5 let p: auto
       struct_field_type.he:3:16 string "a"
 === types
 struct_field_type.he:3:16: error: expected int, found string
+  3 | let p = P { x: "a" }
+    |                ^

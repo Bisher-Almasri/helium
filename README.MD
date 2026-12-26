@@ -17,10 +17,8 @@ fn fib(n: int) -> int {
     -> fib(n - 1) + fib(n - 2)
 }
 
-let i = 0
-while (i < 10) {
-    println(fib(i))
-    i = i + 1
+for (i in 0..10) {
+    println("fib({i}) = {fib(i)}")
 }
 ```
 
@@ -38,12 +36,24 @@ one to compile it with. Then the result compiles itself twice more, to check tha
 ## Usage
 
 ```bash
-./build/helium example.he   # writes example.ll (LLVM IR) and the program itself, example
-./example
+./build/helium run example.he           # runs a program
+./build/helium build example.he         # writes the program, example, and example.ll with its LLVM IR
+./build/helium build -o hi example.he   # the same, but calls it hi
+./build/helium check example.he         # only looks for errors
 ```
 
-With `--dump tokens`, `--dump tree` or `--dump types` before the file name, it shows what a stage makes of a
-program instead of compiling it.
+Add `--release` to `run` or `build` for a faster program, which takes longer to build. Anything after the file
+name in `helium run` goes to the program. `helium example.he` is short for `helium build example.he`.
+
+All errors in a program are reported at once, unless there are syntax errors: those come first.
+
+```
+example.he:3:13: error: `nope` is not declared
+  3 | let x = 1 + nope
+    |             ^
+```
+
+`helium --dump tokens`, `--dump tree` and `--dump types` show what a stage of the compiler makes of a program.
 
 There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
 `top_words.he` finds the most common ones.
@@ -57,6 +67,16 @@ from an outer one.
 let x = 42
 let name: string = "helium"
 x = x + 1
+x += 1        // also -=, *=, /= and %=
+```
+
+**Constants** are declared at the top level with `const`, and can be used everywhere, also in functions. Their
+value has to be known when the program is compiled: it can use literals, operators, conversions, enum variants
+without values and other constants.
+
+```he
+const VERSION = 2
+const TITLE = "Helium {VERSION}"
 ```
 
 **Types**
@@ -78,7 +98,7 @@ x = x + 1
 |---|---|
 | `\|\|` | conditions |
 | `&&` | conditions |
-| `==` `!=` | numbers, `bool`s, `string`s, pointers, and enums without values |
+| `==` `!=` | numbers, `bool`s, `string`s, pointers, and structs and enums that are made of those |
 | `<` `>` `<=` `>=` | `int` |
 | `+` `-` | `int`; `+` also joins two `string`s |
 | `*` `/` `%` | `int` |
@@ -87,10 +107,26 @@ x = x + 1
 A **condition** is a `bool`, a number (true unless it is 0), a `string` (true unless it is empty) or a
 pointer (true unless it is `null`).
 
-**Control flow** is `if`/`elif`/`else`, `while`, `break` and `continue`.
+**Control flow** is `if`/`elif`/`else`, `while`, `for`, `break` and `continue`.
+
+```he
+for (x in [1, 2, 3]) { println(x) }                    // also goes through the bytes of a string
+for (i, name in ["a", "b"]) { println("{i}: {name}") }
+for (i in 0..10) { println(i) }                        // 0 to 9
+```
+
+Use `_` for a name that you don't need. A list can grow or shrink while you loop over it.
+
+**Text** in a string that is between `{` and `}` is an expression, whose value becomes part of the string. It can
+be a number, `bool`, `string` or byte. Write `\{` for an actual brace; `{}` is also just that.
+
+```he
+let z = 3
+println("z = {z}, and one more is {z + 1}")
+```
 
 **Functions** return a value with `->`, or are written as a single expression. They can be called
-before they are declared, but can't use top-level variables.
+before they are declared, but can't use top-level variables, only constants.
 
 ```he
 fn max(a: int, b: int) -> int {
@@ -137,7 +173,8 @@ println(last.value)    // 3
 ```
 
 **Enums** are one of several variants, which can have values. `match` takes them apart, and has to
-handle every variant or have an `else`. It works on pointers to enums too.
+handle every variant or have an `else`. It works on pointers to enums too. With numbers and strings, `match`
+compares with constants, and needs an `else`.
 
 ```he
 enum Shape {
@@ -155,6 +192,11 @@ fn area(shape: Shape) -> int {
 }
 
 println(area(Shape.Rect(2, 5)))
+
+match (2 + 2) {
+    4 { println("four") }
+    else { println("something else") }
+}
 ```
 
 **Other files** are loaded with `use`: `use "lexer.he"` is relative to the file it is in, and
@@ -211,6 +253,7 @@ system("date")
 ```bash
 python3 tests/run.py                       # compiles and runs every program in tests/
 python3 tests/run.py build/helium core     # only tests with "core" in their name
+python3 tests/cli.py                       # checks the command line
 python3 tests/dumps.py                     # compares the tokens, tree and types with the expected ones
 node editors/vscode/spec/run.js            # the VS Code extension
 ```

@@ -26,3 +26,5 @@ argument_count.he:3:1 expression
     argument_count.he:3:6 int 2
 === types
 argument_count.he:3:1: error: expected 1 argument, found 2
+  3 | f(1, 2)
+    | ^

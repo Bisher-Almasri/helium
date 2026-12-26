@@ -1,0 +1,74 @@
+=== tokens
+equality_errors.he:3:1 `struct` newline
+equality_errors.he:3:8 identifier "A"
+equality_errors.he:3:10 `{`
+equality_errors.he:3:12 identifier "xs"
+equality_errors.he:3:14 `:`
+equality_errors.he:3:16 identifier "list"
+equality_errors.he:3:20 `<`
+equality_errors.he:3:21 `int`
+equality_errors.he:3:24 `>`
+equality_errors.he:3:26 `}`
+equality_errors.he:4:1 `struct` newline
+equality_errors.he:4:8 identifier "B"
+equality_errors.he:4:10 `{`
+equality_errors.he:4:12 identifier "x"
+equality_errors.he:4:13 `:`
+equality_errors.he:4:15 `int`
+equality_errors.he:4:19 `}`
+equality_errors.he:5:1 `fn` newline
+equality_errors.he:5:4 identifier "f"
+equality_errors.he:5:5 `(`
+equality_errors.he:5:6 identifier "a"
+equality_errors.he:5:7 `:`
+equality_errors.he:5:9 identifier "A"
+equality_errors.he:5:10 `,`
+equality_errors.he:5:12 identifier "b"
+equality_errors.he:5:13 `:`
+equality_errors.he:5:15 identifier "B"
+equality_errors.he:5:16 `)`
+equality_errors.he:5:18 `{`
+equality_errors.he:6:1 `if` newline
+equality_errors.he:6:4 `(`
+equality_errors.he:6:5 identifier "a"
+equality_errors.he:6:7 `==`
+equality_errors.he:6:10 identifier "a"
+equality_errors.he:6:11 `)`
+equality_errors.he:6:13 `{`
+equality_errors.he:6:14 `}`
+equality_errors.he:7:1 `if` newline
+equality_errors.he:7:4 `(`
+equality_errors.he:7:5 identifier "b"
+equality_errors.he:7:7 `<`
+equality_errors.he:7:9 identifier "b"
+equality_errors.he:7:10 `)`
+equality_errors.he:7:12 `{`
+equality_errors.he:7:13 `}`
+equality_errors.he:8:1 `}` newline
+equality_errors.he:9:1 end of file newline
+=== tree
+equality_errors.he:3:8 struct A
+  equality_errors.he:3:12 field xs: list<int>
+equality_errors.he:4:8 struct B
+  equality_errors.he:4:12 field x: int
+equality_errors.he:5:4 fn f
+  equality_errors.he:5:6 param a: A
+  equality_errors.he:5:12 param b: B
+  equality_errors.he:5:4 returns void
+  equality_errors.he:6:1 if
+    equality_errors.he:6:5 binary `==` at equality_errors.he:6:7
+      equality_errors.he:6:5 name a
+      equality_errors.he:6:10 name a
+  equality_errors.he:6:1 then
+  equality_errors.he:7:1 if
+    equality_errors.he:7:5 binary `<` at equality_errors.he:7:7
+      equality_errors.he:7:5 name b
+      equality_errors.he:7:9 name b
+  equality_errors.he:7:1 then
+=== types
+equality_errors.he:6:7: error: `==` doesn't work on A and A
+  6 | if (a == a) {}
+    |       ^
+equality_errors.he:7:7: error: `<` doesn't work on B and B
+  7 | if (b < b) {}
+    |       ^

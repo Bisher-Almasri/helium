@@ -1,0 +1,26 @@
+//! error: 12:5: expected int, found string
+//! error: 15:13: `nope` is not declared
+//! error: 16:14: `+` doesn't work on bool and int
+//! error: 19:9: there is no type named `Missing`
+//! error: 22:9: expected 1 argument, found 0
+//! error: 22:17: `nope` is not declared
+//! error: 23:11: int has no field `x`
+//! error: 26:5: expected int, found string
+
+// Every error is reported, but none that are only there because of another one.
+let a = 1
+a = "text"
+
+fn f(x: int) -> int {
+    let y = nope
+    if (true + 1) { -> y.z + 1 }
+    -> y
+}
+fn g(m: Missing) -> int = m.field.other[3](4)
+
+let b = f(1)
+let c = f() + f(nope.x)
+let d = c.x.y
+println(d + 1)
+b = c
+b = "x"

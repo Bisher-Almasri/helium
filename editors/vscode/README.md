@@ -42,7 +42,7 @@ To see errors from your own tasks, use the problem matcher `$helium`.
 
 ## Limits
 
-- The compiler stops at the first error, so only one shows at a time.
+- Other errors only show once there are no syntax errors left.
 - Checking doesn't link, so a missing C function only shows up when building.
 - Run File builds in a temporary directory. Build File writes the program and its `.ll` file next to
   the source file.

@@ -23,3 +23,5 @@ list_push_type.he:3:1 expression
     list_push_type.he:3:9 string "a"
 === types
 list_push_type.he:3:9: error: expected int, found string
+  3 | xs.push("a")
+    |         ^

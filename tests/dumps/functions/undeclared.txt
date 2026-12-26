@@ -9,3 +9,5 @@ undeclared.he:2:1 expression
     undeclared.he:2:1 name f
 === types
 undeclared.he:2:1: error: `f` is not declared
+  2 | f()
+    | ^

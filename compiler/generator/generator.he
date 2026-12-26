@@ -32,7 +32,7 @@ struct Generator {
 
 // The labels to jump to
 struct Loop {
-    cond: string
+    next: string // for `continue`
     end: string
 }
 

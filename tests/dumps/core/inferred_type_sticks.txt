@@ -15,3 +15,5 @@ inferred_type_sticks.he:3:1 assign
   inferred_type_sticks.he:3:5 string "a"
 === types
 inferred_type_sticks.he:3:5: error: expected int, found string
+  3 | x = "a"
+    |     ^

@@ -15,3 +15,5 @@ list_item_type.he:2:5 let xs: auto
     list_item_type.he:2:14 string "a"
 === types
 list_item_type.he:2:14: error: expected int, found string
+  2 | let xs = [1, "a"]
+    |              ^

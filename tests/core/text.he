@@ -1,0 +1,27 @@
+//! out: z = 3, name = Helium, yes = true, c = x
+//! out: 7
+//! out: a "quoted" b
+//! out: one two
+//! out: {} {x} }
+//! out: nested <1> }
+//! out: [1][2]
+//! out: -9223372036854775808
+//! out: ab
+//! out: 3
+
+struct P { x: int }
+fn wrap(s: string) -> string = "<{s}>"
+
+let z = 3
+let name = "Helium"
+println("z = {z}, name = {name}, yes = {z == 3}, c = {'x'}")
+println("{z + 4}")
+println("a {"\"quoted\""} b")
+println("{"one"} {"t{"w"}o"}")
+println("{} \{x} }")
+println("nested {wrap("{P { x: 1 }.x}")} {'}'}")
+let xs = [1, 2]
+println("[{xs[0]}][{xs[1]}]")
+println("{-9223372036854775808}")
+println("{"a"}{"b"}")
+println("{"{z}"}")

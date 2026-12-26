@@ -42,3 +42,5 @@ assign_to_value.he:4:1 assign
   assign_to_value.he:4:9 int 2
 === types
 assign_to_value.he:4:1: error: can't assign to this
+  4 | f().x = 2
+    | ^

@@ -19,3 +19,5 @@ scope_ends.he:3:1 expression
     scope_ends.he:3:6 name q
 === types
 scope_ends.he:3:6: error: `q` is not declared
+  3 | exit(q)
+    |      ^

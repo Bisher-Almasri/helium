@@ -1,0 +1,8 @@
+//! error: 6:13: can't put void in a string
+//! error: 7:13: can't put list<int> in a string
+//! error: 8:17: `nope` is not declared
+
+fn f() {}
+println("a {f()}")
+println("a {[1]}")
+println("a {1} {nope}")

@@ -102,7 +102,7 @@
         "source": "helium",
         "fileLocation": ["autoDetect", "${workspaceFolder}"],
         "pattern": {
-          "regexp": "^(.+?):(\\d+):(\\d+): (error): (.*)$",
+          "regexp": "^(\\S.*?):(\\d+):(\\d+): (error): (.*)$",
           "file": 1,
           "line": 2,
           "column": 3,

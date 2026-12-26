@@ -1,17 +1,19 @@
 === tokens
 match_not_enum.he:2:1 `match` newline
 match_not_enum.he:2:7 `(`
-match_not_enum.he:2:8 int literal "1"
-match_not_enum.he:2:9 `)`
-match_not_enum.he:2:11 `{`
-match_not_enum.he:2:13 identifier "A"
-match_not_enum.he:2:15 `{`
-match_not_enum.he:2:16 `}`
-match_not_enum.he:2:18 `}`
+match_not_enum.he:2:8 `true`
+match_not_enum.he:2:12 `)`
+match_not_enum.he:2:14 `{`
+match_not_enum.he:2:16 identifier "A"
+match_not_enum.he:2:18 `{`
+match_not_enum.he:2:19 `}`
+match_not_enum.he:2:21 `}`
 match_not_enum.he:3:1 end of file newline
 === tree
 match_not_enum.he:2:1 match
-  match_not_enum.he:2:8 int 1
-match_not_enum.he:2:13 arm A
+  match_not_enum.he:2:8 bool true
+match_not_enum.he:2:16 arm A
 === types
-match_not_enum.he:2:8: error: can't match on int
+match_not_enum.he:2:8: error: can't match on bool
+  2 | match (true) { A {} }
+    |        ^

@@ -4,5 +4,9 @@ statements.he:2:5 string literal "lib/statements.he"
 statements.he:3:1 end of file newline
 === tree
 lib/statements.he:1:1: error: a file that is loaded with `use` can only contain declarations, not statements
+  1 | println("hi")
+    | ^
 === types
 lib/statements.he:1:1: error: a file that is loaded with `use` can only contain declarations, not statements
+  1 | println("hi")
+    | ^

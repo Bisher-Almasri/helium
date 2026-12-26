@@ -40,21 +40,30 @@ fn parse_path_part(p: *Parser) -> string {
 // Parses `name: type` until `close`. The commas are optional, so that each can have its own line.
 fn parse_fields(p: *Parser, close: Tok) -> list<FieldDecl> {
     let fields: list<FieldDecl> = []
-    while (!at(p, close)) {
+    while (!at(p, close) && !p.is_lost) {
         let name = expect(p, Tok.Ident)
         expect(p, Tok.Colon)
         fields.push(FieldDecl { name: name, type: parse_type(p, false) })
         accept(p, Tok.Comma)
     }
-    advance(p)
+    expect(p, close)
     -> fields
+}
+
+fn parse_const(p: *Parser) -> *ConstDecl {
+    expect(p, Tok.Const)
+    let name = expect(p, Tok.Ident)
+    let type: *Type = null
+    if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
+    expect(p, Tok.Assign)
+    -> new ConstDecl { name: name, type: type, value: parse_expr(p), progress: Progress.Todo }
 }
 
 fn parse_struct(p: *Parser) -> *StructDecl {
     expect(p, Tok.Struct)
     let name = expect(p, Tok.Ident)
     expect(p, Tok.OpenBrace)
-    -> new StructDecl { name: name, fields: parse_fields(p, Tok.CloseBrace), size_check: SizeCheck.Todo }
+    -> new StructDecl { name: name, fields: parse_fields(p, Tok.CloseBrace), size_check: Progress.Todo }
 }
 
 fn parse_enum(p: *Parser) -> *EnumDecl {
@@ -68,9 +77,9 @@ fn parse_enum(p: *Parser) -> *EnumDecl {
         if (accept(p, Tok.OpenParen)) { fields = parse_fields(p, Tok.CloseParen) }
         variants.push(new Variant { name: variant, fields: fields, index: variants.len })
         accept(p, Tok.Comma)
-        if (accept(p, Tok.CloseBrace)) { break }
+        if (accept(p, Tok.CloseBrace) || p.is_lost) { break }
     }
-    -> new EnumDecl { name: name, variants: variants, size_check: SizeCheck.Todo }
+    -> new EnumDecl { name: name, variants: variants, size_check: Progress.Todo }
 }
 
 fn parse_function(p: *Parser) -> *Function {
@@ -116,7 +125,7 @@ fn parse_function(p: *Parser) -> *Function {
     } elif (at(p, Tok.OpenBrace)) {
         function.body = parse_scope(p)
     } else {
-        fail_expected(p, "`{` or `=`")
+        fail_expected(p, "`\{` or `=`")
     }
     -> function
 }

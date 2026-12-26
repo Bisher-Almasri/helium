@@ -15,3 +15,5 @@ newline_ends_statement.he:3:1 expression
   newline_ends_statement.he:3:1 int -1
 === types
 newline_ends_statement.he:3:1: error: the value of this expression is not used
+  3 | -1
+    | ^

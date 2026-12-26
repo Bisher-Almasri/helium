@@ -7,22 +7,22 @@ fn runtime() -> string = "@helium.argc = internal global i64 0
 declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
 
 ; The two functions that std/os.he declares to read the command line
-define internal i64 @helium_arg_count() {
+define internal i64 @helium_arg_count() \{
   %count = load i64, ptr @helium.argc
   ret i64 %count
-}
+\}
 
-define internal ptr @helium_arg(i64 %index) {
+define internal ptr @helium_arg(i64 %index) \{
   %argv = load ptr, ptr @helium.argv
   %address = getelementptr ptr, ptr %argv, i64 %index
   %arg = load ptr, ptr %address
   ret ptr %arg
-}
+\}
 
 @helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
 
 ; Nothing is ever freed: compilers don't run for long, and it keeps the language simple.
-define internal ptr @helium.alloc(i64 %size) {
+define internal ptr @helium.alloc(i64 %size) \{
   ; One byte extra, since malloc(0) may return null
   %more = add i64 %size, 1
   %memory = call ptr (i64) @malloc(i64 %more)
@@ -34,13 +34,13 @@ fail:
   unreachable
 ok:
   ret ptr %memory
-}
+\}
 
 @helium.text_format = private constant [5 x i8] c\"%.*s\\00\"
 
 ; Prints a string. This can't use fwrite: C's stdout is a macro, whose real name is different on each system.
 ; printf stops at a NUL, so print those on their own.
-define internal void @helium.print(ptr %data, i64 %length) {
+define internal void @helium.print(ptr %data, i64 %length) \{
 entry:
   br label %next
 next:
@@ -68,13 +68,13 @@ text:
   br label %next
 end:
   ret void
-}
+\}
 
 ; A list is a pointer to its items, its length, and how many items there is space for.
-%helium.list = type { ptr, i64, i64 }
+%helium.list = type \{ ptr, i64, i64 \}
 
 ; Makes sure that a list has space for one more item.
-define internal void @helium.list_reserve(ptr %list, i64 %item_size) {
+define internal void @helium.list_reserve(ptr %list, i64 %item_size) \{
   %length_address = getelementptr %helium.list, ptr %list, i32 0, i32 1
   %length = load i64, ptr %length_address
   %capacity_address = getelementptr %helium.list, ptr %list, i32 0, i32 2
@@ -95,6 +95,6 @@ grow:
   br label %end
 end:
   ret void
-}
+\}
 
 "

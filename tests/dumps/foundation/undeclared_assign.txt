@@ -9,3 +9,5 @@ undeclared_assign.he:2:1 assign
   undeclared_assign.he:2:5 int 5
 === types
 undeclared_assign.he:2:1: error: `x` is not declared
+  2 | x = 5
+    | ^

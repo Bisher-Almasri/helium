@@ -23,3 +23,5 @@ argument_type.he:3:1 expression
     argument_type.he:3:3 string "a"
 === types
 argument_type.he:3:3: error: expected int, found string
+  3 | f("a")
+    |   ^

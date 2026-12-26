@@ -91,7 +91,7 @@ function format(text, unit = '    ') {
             const last = lineTokens[lineTokens.length - 1];
             // A bare `->` returns nothing, so it doesn't continue.
             continues = !open.some((o) => o.close !== '}') && last.type === 'symbol' &&
-                /^(?:[-+*/%=<>]|==|!=|<=|>=|&&|\|\|)$/.test(last.text);
+                /^(?:[-+*/%=<>]|[-+*/%=!<>]=|&&|\|\|)$/.test(last.text);
         }
 
         const isBlank = body === '';

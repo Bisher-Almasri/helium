@@ -12,6 +12,8 @@ struct StructTable { names: KeyIndex, decls: list<*StructDecl> }
 
 struct EnumTable { names: KeyIndex, decls: list<*EnumDecl> }
 
+struct ConstTable { names: KeyIndex, decls: list<*ConstDecl> }
+
 struct FunctionTable { names: KeyIndex, decls: list<*Function> }
 
 struct VariableTable { names: KeyIndex, decls: list<*Variable> }
@@ -26,6 +28,12 @@ fn find_enum(c: *Checker, name: string) -> *EnumDecl {
     let i = key_find(c.enums.names, name)
     if (i == -1) { -> null }
     -> c.enums.decls[i]
+}
+
+fn find_const(c: *Checker, name: string) -> *ConstDecl {
+    let i = key_find(c.consts.names, name)
+    if (i == -1) { -> null }
+    -> c.consts.decls[i]
 }
 
 fn find_function(c: *Checker, name: string) -> *Function {
@@ -54,7 +62,7 @@ fn pop_scope(c: *Checker) {
 fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     let scope = c.scopes[c.scopes.len - 1]
     if (key_find(scope.names, name.value) != -1) {
-        fail(name.loc, "`" + name.value + "` is already declared in this scope")
+        fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
     }
     let variable = new Variable { name: name.value, type: type, slot: "" }
     key_add(scope.names, name.value)
@@ -62,9 +70,9 @@ fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     -> variable
 }
 
-fn fail_undeclared(c: *Checker, loc: Loc, name: string) {
+fn fail_undeclared(c: *Checker, loc: Loc, name: string) -> *Type {
     if (c.function && string_set_has(c.top_level_names, name)) {
-        fail(loc, "`" + name + "` is a top-level variable, which functions can't use; pass it as a parameter")
+        -> fail(c, loc, "`" + name + "` is a top-level variable, which functions can't use; pass it as a parameter")
     }
-    fail(loc, "`" + name + "` is not declared")
+    -> fail(c, loc, "`" + name + "` is not declared")
 }

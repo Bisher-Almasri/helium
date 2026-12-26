@@ -52,7 +52,7 @@ class Project {
 
     imports(file) {
         return this.files(file).slice(1).flatMap((other) =>
-            this.analyzeAlone(other).symbols.filter((s) => ['function', 'struct', 'enum'].includes(s.kind)));
+            this.analyzeAlone(other).symbols.filter((s) => ['function', 'constant', 'struct', 'enum'].includes(s.kind)));
     }
 
     analyze(file) {

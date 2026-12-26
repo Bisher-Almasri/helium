@@ -1,0 +1,11 @@
+//! error: 7:3: the result of `+=` is int, but this is byte
+//! error: 9:3: `-=` doesn't work on string and string
+//! error: 10:1: can't assign to this
+//! error: 11:1: `nope` is not declared
+
+let b = 'a'
+b += 1
+let s = "a"
+s -= "b"
+1 += 2
+nope += 1

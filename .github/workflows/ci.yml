@@ -23,6 +23,8 @@ jobs:
         run: ./bootstrap.sh
       - name: Tests
         run: python3 tests/run.py
+      - name: Command line
+        run: python3 tests/cli.py
       - name: Dumps
         run: python3 tests/dumps.py
       - name: VS Code extension

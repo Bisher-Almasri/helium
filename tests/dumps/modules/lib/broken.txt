@@ -14,3 +14,5 @@ broken.he:2:4 fn broken
   broken.he:2:21 bool true
 === types
 broken.he:2:21: error: expected int, found bool
+  2 | fn broken() -> int =true
+    |                     ^

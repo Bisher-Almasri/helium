@@ -47,3 +47,5 @@ match_not_all_return.he:3:4 fn f
   match_not_all_return.he:3:44 arm B
 === types
 match_not_all_return.he:3:4: error: not every path through `f` returns a value
+  3 | fn f(e: E) -> int { match (e) { A { -> 1 } B {} } }
+    |    ^

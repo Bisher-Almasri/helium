@@ -20,3 +20,5 @@ duplicate_parameter.he:2:4 fn f
   duplicate_parameter.he:2:4 returns void
 === types
 duplicate_parameter.he:2:14: error: `a` is already declared in this scope
+  2 | fn f(a: int, a: int) {}
+    |              ^

@@ -17,3 +17,5 @@ return_wrong_type.he:2:4 fn f
     return_wrong_type.he:2:20 bool true
 === types
 return_wrong_type.he:2:20: error: expected int, found bool
+  2 | fn f() -> int { -> true }
+    |                    ^

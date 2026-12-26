@@ -10,5 +10,9 @@ nested.he:2:13 `}`
 nested.he:3:1 end of file newline
 === tree
 nested.he:2:3: error: functions can only be declared at the top level
+  2 | { fn f() {} }
+    |   ^
 === types
 nested.he:2:3: error: functions can only be declared at the top level
+  2 | { fn f() {} }
+    |   ^

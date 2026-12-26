@@ -15,3 +15,5 @@ location_after_string.he:5:1 assign
   location_after_string.he:5:8 int 1
 === types
 location_after_string.he:5:1: error: `nope` is not declared
+  5 | nope = 1
+    | ^

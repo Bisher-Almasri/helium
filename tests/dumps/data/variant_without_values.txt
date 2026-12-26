@@ -31,3 +31,5 @@ variant_without_values.he:3:5 let e: auto
       variant_without_values.he:3:9 name E
 === types
 variant_without_values.he:3:9: error: `B` has no values; remove the parentheses
+  3 | let e = E.B()
+    |         ^

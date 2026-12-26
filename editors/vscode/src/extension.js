@@ -74,6 +74,7 @@ const rangeOf = (document, start, end) => new vscode.Range(document.positionAt(s
 const SYMBOL_KINDS = {
     function: vscode.SymbolKind.Function,
     variable: vscode.SymbolKind.Variable,
+    constant: vscode.SymbolKind.Constant,
     struct: vscode.SymbolKind.Struct,
     enum: vscode.SymbolKind.Enum,
     field: vscode.SymbolKind.Field,
@@ -88,7 +89,7 @@ function documentSymbols(document) {
     const roots = [];
     for (const symbol of symbols.filter(isOutlined)) {
         const detail = symbol.kind === 'function' ? he.typeToString(symbol.type).slice('func'.length)
-            : symbol.type && ['variable', 'field'].includes(symbol.kind) ? he.typeToString(symbol.type) : '';
+            : symbol.type && ['variable', 'constant', 'field'].includes(symbol.kind) ? he.typeToString(symbol.type) : '';
         const item = new vscode.DocumentSymbol(symbol.name, detail, SYMBOL_KINDS[symbol.kind],
             rangeOf(document, symbol.declStart, Math.max(symbol.declEnd, symbol.end)),
             rangeOf(document, symbol.start, symbol.end));
@@ -169,17 +170,18 @@ function highlights(document, position) {
 }
 
 const TOKEN_TYPES = ['function', 'variable', 'parameter', 'struct', 'enum', 'enumMember', 'property'];
-const LEGEND = new vscode.SemanticTokensLegend(TOKEN_TYPES, ['declaration', 'defaultLibrary']);
+const LEGEND = new vscode.SemanticTokensLegend(TOKEN_TYPES, ['declaration', 'defaultLibrary', 'readonly']);
 
 function semanticTokens(document) {
     const builder = new vscode.SemanticTokensBuilder(LEGEND);
-    const kinds = { field: 'property', variant: 'enumMember', builtin: 'function', builtinField: 'property' };
+    const kinds = { constant: 'variable', field: 'property', variant: 'enumMember', builtin: 'function', builtinField: 'property' };
     for (const ref of analysisOf(document).refs) {
         const { symbol } = ref;
         if (he.CASTS.has(symbol.name) && !symbol.file) continue; // looks better as a type
         const modifiers = [
             ...(symbol.start === ref.start && symbol.file === fileOf(document) ? ['declaration'] : []),
             ...(symbol.file ? [] : ['defaultLibrary']),
+            ...(symbol.kind === 'constant' ? ['readonly'] : []),
         ];
         builder.push(rangeOf(document, ref.start, ref.end), kinds[symbol.kind] || symbol.kind, modifiers);
     }
@@ -201,6 +203,7 @@ const COMPLETION_KINDS = {
     function: vscode.CompletionItemKind.Function,
     builtin: vscode.CompletionItemKind.Function,
     variable: vscode.CompletionItemKind.Variable,
+    constant: vscode.CompletionItemKind.Constant,
     parameter: vscode.CompletionItemKind.Variable,
     struct: vscode.CompletionItemKind.Struct,
     enum: vscode.CompletionItemKind.Enum,
@@ -226,7 +229,7 @@ function completion(document, position) {
     if (he.inCommentOrString(analysis, offset)) return [];
 
     const before = document.lineAt(position).text.slice(0, position.character);
-    if (/\b(let|fn|struct|enum)\s+\w*$/.test(before)) return []; // a new name
+    if (/\b(let|const|fn|struct|enum)\s+\w*$|\bfor\s*\((?:\w+\s*,\s*)?\w*$/.test(before)) return []; // a new name
 
     if (/\.\s*\w*$/.test(before)) {
         const member = analysis.members.find((m) => m.dot < offset && offset <= m.end);
@@ -440,7 +443,7 @@ class Compiler {
         try {
             const { version } = document;
             const input = this.mirror(document, scratch);
-            const result = await toolchain.compile(compiler, input, { link: false, signal, timeout: 10000 });
+            const result = await toolchain.compile(compiler, input, { mode: 'check', signal, timeout: 10000 });
             if (!result || document.isClosed || document.version !== version) return;
             this.report(document, result);
             if (!result.ok && !result.errors.length) this.output.appendLine(`${document.uri.fsPath}:\n${result.output}`);
@@ -523,10 +526,10 @@ class Compiler {
             return null;
         }
 
-        const { input, link } = where(document);
+        const { input, mode } = where(document);
         const result = await vscode.window.withProgress(
             { location: vscode.ProgressLocation.Window, title: `Compiling ${path.basename(document.uri.fsPath)}` },
-            () => toolchain.compile(compiler, input, { link }));
+            () => toolchain.compile(compiler, input, { mode }));
         this.report(document, result);
         if (result.ok) return { document, result };
 
@@ -538,7 +541,7 @@ class Compiler {
     }
 
     async run() {
-        const built = await this.compileActive('run', (document) => ({ input: this.mirror(document, toolchain.makeScratch()), link: true }));
+        const built = await this.compileActive('run', (document) => ({ input: this.mirror(document, toolchain.makeScratch()), mode: 'build' }));
         if (!built) return undefined;
         const file = built.document.uri.fsPath;
         const task = new vscode.Task({ type: 'process' },
@@ -554,14 +557,14 @@ class Compiler {
             vscode.window.showErrorMessage('Helium can only build files whose names use letters, digits, `_`, `-` and `.`.');
             return;
         }
-        const built = await this.compileActive('build', ({ uri }) => ({ input: { file: uri.fsPath, cwd: path.dirname(uri.fsPath) }, link: true }));
+        const built = await this.compileActive('build', ({ uri }) => ({ input: { file: uri.fsPath, cwd: path.dirname(uri.fsPath) }, mode: 'build' }));
         if (built) vscode.window.showInformationMessage(`Built ${path.basename(built.result.program)}.`);
     }
 
     async showIR() {
         const scratch = toolchain.makeScratch();
         try {
-            const built = await this.compileActive('compile', (document) => ({ input: this.mirror(document, scratch), link: false }));
+            const built = await this.compileActive('compile', (document) => ({ input: this.mirror(document, scratch), mode: 'ir' }));
             if (!built) return;
             const uri = built.document.uri.with({ scheme: IR_SCHEME, path: built.document.uri.path + '.ll' });
             this.ir.set(uri.toString(), fs.readFileSync(built.result.irFile, 'utf8'));

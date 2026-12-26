@@ -11,3 +11,5 @@ error_in_string_token.he:3:5 let x: int
   error_in_string_token.he:3:14 string "a"
 === types
 error_in_string_token.he:3:14: error: expected int, found string
+  3 | let x: int = "a"
+    |              ^

@@ -14,10 +14,14 @@ struct Tokenizer {
     keywords: list<Tok>
     symbols: list<Tok>
     tokens: list<Token>
+    errors: Errors
+    // Where a string or comment starts that goes on until the end of the file, or null. The end is then
+    // reported to be there, so that nothing else that is unfinished causes another error.
+    unterminated: *Loc
 }
 
-// The result always ends with an EndOfFile token.
-fn tokenize(text: string, file: string) -> list<Token> {
+// Skips anything it can't read. The result always ends with an EndOfFile token.
+fn tokenize(text: string, file: string, errors: Errors) -> list<Token> {
     let start = Loc { file: file, line: 1, col: 1 }
     let t = new Tokenizer {
         text: text
@@ -29,30 +33,36 @@ fn tokenize(text: string, file: string) -> list<Token> {
         keywords: keywords()
         symbols: symbols()
         tokens: []
+        errors: errors
+        unterminated: null
     }
 
-    while (true) {
-        skip_space_and_comments(t)
-        t.start = t.loc
-        t.newline_before = t.newline
+    while (start_token(t)) { read_token(t) }
+    if (t.unterminated) { t.start = *t.unterminated }
+    add_token(t, Tok.EndOfFile, "")
+    -> t.tokens
+}
 
-        if (at_end(t)) {
-            add_token(t, Tok.EndOfFile, "")
-            -> t.tokens
-        }
+// Goes to the start of the next token. Returns whether there is one.
+fn start_token(t: *Tokenizer) -> bool {
+    skip_space_and_comments(t)
+    t.start = t.loc
+    t.newline_before = t.newline
+    -> !at_end(t)
+}
 
-        let c = look(t, 0)
-        if (is_name_start(c)) {
-            read_word(t)
-        } elif (is_digit(c)) {
-            read_number(t)
-        } elif (c == '"') {
-            read_string(t)
-        } elif (c == '\'') {
-            read_char(t)
-        } else {
-            read_symbol(t)
-        }
+fn read_token(t: *Tokenizer) {
+    let c = look(t, 0)
+    if (is_name_start(c)) {
+        read_word(t)
+    } elif (is_digit(c)) {
+        read_number(t)
+    } elif (c == '"') {
+        read_string(t)
+    } elif (c == '\'') {
+        read_char(t)
+    } else {
+        read_symbol(t)
     }
 }
 
@@ -96,7 +106,11 @@ fn skip_space_and_comments(t: *Tokenizer) {
             take(t)
             take(t)
             while (look(t, 0) != '*' || look(t, 1) != '/') {
-                if (at_end(t)) { fail(start, "unterminated comment") }
+                if (at_end(t)) {
+                    report(t.errors, start, "unterminated comment")
+                    t.unterminated = new start
+                    ->
+                }
                 take(t)
             }
             take(t)
@@ -126,31 +140,108 @@ fn read_word(t: *Tokenizer) {
 fn read_number(t: *Tokenizer) {
     let from = t.index
     while (is_digit(look(t, 0))) { take(t) }
-    if (is_name_start(look(t, 0))) { fail(t.loc, "unexpected `" + string(look(t, 0)) + "` in a number") }
     add_token(t, Tok.IntLit, t.text[from:t.index])
+    if (is_name_start(look(t, 0))) {
+        report(t.errors, t.loc, "unexpected `" + string(look(t, 0)) + "` in a number")
+        while (is_name_start(look(t, 0)) || is_digit(look(t, 0))) { take(t) }
+    }
 }
 
 fn read_string(t: *Tokenizer) {
+    let kind = Tok.StringLit // the one to use if the string ends here
     let value: list<byte> = []
+    let start = t.loc
     take(t)
     while (look(t, 0) != '"') {
-        if (at_end(t)) { fail(t.start, "unterminated string") }
-        value.push(read_character(t))
+        if (at_end(t)) {
+            report(t.errors, start, "unterminated string")
+            t.unterminated = new start
+            break
+        }
+        // `{}` has nothing in it to show, so it means just that.
+        if (look(t, 0) != '{' || look(t, 1) == '}') {
+            value.push(read_character(t))
+        } elif (closing_brace(t, t.index + 1) == -1) {
+            report(t.errors, t.loc, "this `\{` isn't closed on the same line; write `\\\{` if it is part of the text")
+            value.push(take(t))
+        } else {
+            if (kind == Tok.StringLit) {
+                add_token(t, Tok.TextStart, string(value))
+            } else {
+                add_token(t, Tok.TextMiddle, string(value))
+            }
+            kind = Tok.TextEnd
+            value = []
+
+            // The tokens of the expression
+            let end = closing_brace(t, t.index + 1)
+            take(t)
+            while (start_token(t) && t.index < end) { read_token(t) }
+            take(t)
+        }
     }
-    take(t)
-    add_token(t, Tok.StringLit, string(value))
+    if (!at_end(t)) { take(t) }
+    add_token(t, kind, string(value))
+}
+
+// Where the expression that starts at `index` in a string ends, or -1 if that isn't on the same line.
+fn closing_brace(t: *Tokenizer, index: int) -> int {
+    let depth = 0
+    while (index < t.text.len) {
+        let c = t.text[index]
+        if (c == '\n') { -> -1 }
+        if (c == '}' && depth == 0) { -> index }
+        if (c == '{') { depth = depth + 1 }
+        if (c == '}') { depth = depth - 1 }
+        if (c == '"') {
+            index = closing_quote(t, index + 1)
+            if (index == -1) { -> -1 }
+        }
+        // '{', '}', '"' or an escape
+        if (c == '\'' && index + 2 < t.text.len) {
+            if (t.text[index + 1] == '\\') { index = index + 1 }
+            index = index + 2
+        }
+        index = index + 1
+    }
+    -> -1
+}
+
+// The same for a string
+fn closing_quote(t: *Tokenizer, index: int) -> int {
+    while (index < t.text.len) {
+        let c = t.text[index]
+        if (c == '\n') { -> -1 }
+        if (c == '"') { -> index }
+        if (c == '\\') { index = index + 1 }
+        if (c == '{') {
+            index = closing_brace(t, index + 1)
+            if (index == -1) { -> -1 }
+        }
+        index = index + 1
+    }
+    -> -1
 }
 
 fn read_char(t: *Tokenizer) {
     take(t)
     if (at_end(t) || look(t, 0) == '\'' || look(t, 0) == '\n') {
-        fail(t.start, "expected a character after `'`")
+        report(t.errors, t.start, "expected a character after `'`")
+        if (look(t, 0) == '\'') { take(t) }
+        add_token(t, Tok.CharLit, "?")
+        ->
     }
     let c = read_character(t)
     if (look(t, 0) != '\'') {
-        fail(t.start, "a character literal must be one byte, followed by `'`; use a string for anything longer")
+        report(t.errors, t.start, "a character literal must be one byte, followed by `'`; use a string for anything longer")
+        // Skip the rest, if it does end on this line.
+        let end = t.index
+        while (end < t.text.len && t.text[end] != '\'' && t.text[end] != '\n') { end = end + 1 }
+        if (end < t.text.len && t.text[end] == '\'') {
+            while (t.index < end) { take(t) }
+        }
     }
-    take(t)
+    if (look(t, 0) == '\'') { take(t) }
     add_token(t, Tok.CharLit, string(c))
 }
 
@@ -158,17 +249,18 @@ fn read_char(t: *Tokenizer) {
 fn read_character(t: *Tokenizer) -> byte {
     let loc = t.loc
     let c = take(t)
-    if (c != '\\') { -> c }
+    if (c != '\\' || at_end(t)) { -> c }
 
-    if (at_end(t)) { fail(t.start, "unterminated string") }
     let escape = take(t)
     if (escape == 'n') { -> '\n' }
     if (escape == 't') { -> '\t' }
     if (escape == 'r') { -> '\r' }
     if (escape == '0') { -> '\0' }
-    if (escape == '"' || escape == '\'' || escape == '\\' || escape == '{' || escape == '}') { -> escape }
-    fail(loc, "unknown escape `\\" + string(escape) + "`; expected \\n, \\t, \\r, \\0, \\\", \\' or \\\\")
-    exit(1)
+    if (escape != '"' && escape != '\'' && escape != '\\' && escape != '{' && escape != '}') {
+        let expected = "expected \\n, \\t, \\r, \\0, \\\", \\', \\\\, \\\{ or \\\}"
+        report(t.errors, loc, "unknown escape `\\" + string(escape) + "`; " + expected)
+    }
+    -> escape
 }
 
 fn read_symbol(t: *Tokenizer) {
@@ -183,5 +275,10 @@ fn read_symbol(t: *Tokenizer) {
         }
         i = i + 1
     }
-    fail(t.start, "unexpected character `" + string(look(t, 0)) + "`")
+    let start = t.index
+    take(t)
+    // Keep the bytes of a character together.
+    while (look(t, 0) >= 128 && look(t, 0) < 192) { take(t) }
+    report(t.errors, t.start, "unexpected character `" + t.text[start:t.index] + "`")
+    add_token(t, Tok.Unknown, "")
 }

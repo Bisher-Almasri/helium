@@ -1,0 +1,56 @@
+=== tokens
+for_syntax.he:5:1 `for` newline
+for_syntax.he:5:5 `(`
+for_syntax.he:5:6 identifier "i"
+for_syntax.he:5:7 `,`
+for_syntax.he:5:9 identifier "x"
+for_syntax.he:5:11 identifier "in"
+for_syntax.he:5:14 int literal "0"
+for_syntax.he:5:15 `..`
+for_syntax.he:5:17 int literal "3"
+for_syntax.he:5:18 `)`
+for_syntax.he:5:20 `{`
+for_syntax.he:5:21 `}`
+for_syntax.he:6:1 `for` newline
+for_syntax.he:6:5 `(`
+for_syntax.he:6:6 identifier "i"
+for_syntax.he:6:8 identifier "of"
+for_syntax.he:6:11 `[`
+for_syntax.he:6:12 int literal "1"
+for_syntax.he:6:13 `]`
+for_syntax.he:6:14 `)`
+for_syntax.he:6:16 `{`
+for_syntax.he:6:17 `}`
+for_syntax.he:7:1 `for` newline
+for_syntax.he:7:5 `(`
+for_syntax.he:7:6 identifier "i"
+for_syntax.he:7:8 identifier "in"
+for_syntax.he:7:11 `(`
+for_syntax.he:7:12 int literal "0"
+for_syntax.he:7:13 `..`
+for_syntax.he:7:15 int literal "3"
+for_syntax.he:7:16 `)`
+for_syntax.he:7:17 `)`
+for_syntax.he:7:19 `{`
+for_syntax.he:7:20 `}`
+for_syntax.he:8:1 end of file newline
+=== tree
+for_syntax.he:5:6: error: a range has no indexes; use one name
+  5 | for (i, x in 0..3) {}
+    |      ^
+for_syntax.he:6:8: error: expected `in`, found identifier
+  6 | for (i of [1]) {}
+    |        ^
+for_syntax.he:7:13: error: expected `)`, found `..`
+  7 | for (i in (0..3)) {}
+    |             ^
+=== types
+for_syntax.he:5:6: error: a range has no indexes; use one name
+  5 | for (i, x in 0..3) {}
+    |      ^
+for_syntax.he:6:8: error: expected `in`, found identifier
+  6 | for (i of [1]) {}
+    |        ^
+for_syntax.he:7:13: error: expected `)`, found `..`
+  7 | for (i in (0..3)) {}
+    |             ^

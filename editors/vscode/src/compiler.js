@@ -82,26 +82,23 @@ const removeAllScratch = () => [...scratch].forEach(removeScratch);
 // Building writes files next to the source, so stick to plain names.
 const isSafeName = (file) => /^\w[\w.-]*$/.test(path.basename(file));
 
+const COMMANDS = { check: ['check'], ir: ['build', '--emit-ir'], build: ['build'] };
+
 /**
- * Runs the compiler on a file. It writes the program and its .ll file to `cwd`. If the file came from
- * mirror(), errors are reported in the original files.
- *
- * With `link: false`, the compiler can't find clang, so it stops after writing the .ll file. That makes
- * checking a file fast. (On Windows, it may need the PATH to start, so it always links there.)
+ * Runs the compiler on a file. `mode` says what to make: 'check' only finds errors, 'ir' writes the .ll file to
+ * `cwd`, and 'build' writes the program there too. If the file came from mirror(), errors are reported in the
+ * original files.
  *
  * Returns { errors: [{ file, line, col, message }], ok, output, irFile, program }, where `line` and
  * `col` start at 1 and `col` counts bytes. Returns null if `signal` aborted it.
  */
-function compile(compiler, { file, cwd, sources = new Map(), home = null }, { link = true, signal, timeout = 60000 }) {
+function compile(compiler, { file, cwd, sources = new Map(), home = null }, { mode = 'build', signal, timeout = 60000 }) {
     const env = { ...process.env };
-    if (!link && process.platform !== 'win32') env.PATH = path.join(cwd, 'no-clang');
-
     if (home) env.HELIUM_HOME = home;
 
     const stem = path.basename(file, path.extname(file));
-    const irFile = path.join(cwd, stem + '.ll');
     return new Promise((resolve) => {
-        execFile(compiler, [file], { cwd, env, signal, timeout, maxBuffer: 16 << 20 }, (error, stdout, stderr) => {
+        execFile(compiler, [...COMMANDS[mode], file], { cwd, env, signal, timeout, maxBuffer: 16 << 20 }, (error, stdout, stderr) => {
             if (error && error.name === 'AbortError') {
                 resolve(null);
                 return;
@@ -112,9 +109,7 @@ function compile(compiler, { file, cwd, sources = new Map(), home = null }, { li
             let output = stdout + stderr;
             const crashed = error && (error.signal || typeof error.code === 'string');
             if (crashed) output += `The compiler didn't finish: ${error.signal || error.message}\n`;
-            // Without clang, it always fails in the end. What counts is whether it got that far.
-            const ok = link || process.platform === 'win32' ? !error : !crashed && stdout.includes('Executing: ');
-            resolve({ errors, ok, output, irFile, program: path.join(cwd, stem + EXE) });
+            resolve({ errors, ok: !error, output, irFile: path.join(cwd, stem + '.ll'), program: path.join(cwd, stem + EXE) });
         });
     });
 }
@@ -122,7 +117,7 @@ function compile(compiler, { file, cwd, sources = new Map(), home = null }, { li
 function parseErrors(stderr) {
     const errors = [];
     for (const line of stderr.split(/\r?\n/)) {
-        const located = /^(.+?):(\d+):(\d+): error: (.*)$/.exec(line);
+        const located = /^(\S.*?):(\d+):(\d+): error: (.*)$/.exec(line);
         if (located) errors.push({ file: located[1], line: +located[2], col: +located[3], message: located[4] });
         else if (line.startsWith('Internal compiler error: ')) errors.push({ file: null, line: 1, col: 1, message: line });
     }

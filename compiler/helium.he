@@ -1,7 +1,4 @@
 // The Helium compiler, written in Helium. `bootstrap.sh` builds it with an older version of itself.
-//
-//     helium program.he                          writes program.ll and the program itself
-//     helium --dump tokens|tree|types program.he shows what a stage makes of it
 
 use <std.fs>
 use <std.io>
@@ -13,62 +10,176 @@ use "errors.he"
 use "generator/generator.he"
 use "loader.he"
 
-// On macOS, go through xcrun: it picks Apple's clang, which knows where the system libraries are. The first
-// clang on the PATH may be another one that doesn't, such as Homebrew's.
-fn clang() -> string {
-    if (platform() == "macos") { -> "xcrun clang" }
-    -> "clang"
+fn usage() -> string = "Usage:
+  helium run [--release] <file.he> [arguments]          run a program
+  helium build [--release] [-o <name>] <file.he>        make a program, and <name>.ll with its LLVM IR
+  helium build --emit-ir [-o <name>] <file.he>          only make <name>.ll
+  helium check <file.he>                                only look for errors
+  helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
+
+`helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
+longer to build."
+
+struct Options {
+    command: string // run, build, check or dump
+    path: string
+    output: string  // the name of the program to build, or empty to name it after the file
+    release: bool
+    emit_ir: bool
+    stage: string          // to dump
+    arguments: list<string> // for the program to run
 }
 
-fn compile(path: string) {
-    let program = load_program(path)
-    check_program(program)
-    let ir = generate(program)
+// Shows how to use the compiler, and stops.
+fn fail_usage(message: string) {
+    if (message != "") { eprintln("Error: " + message) }
+    eprintln(usage())
+    exit(1)
+}
 
-    let exe_path = stem(path)
-    let ir_path = exe_path + ".ll"
-    if (!write_file(ir_path, ir)) {
-        eprintln("Error: Could not create " + ir_path)
-        exit(1)
+fn parse_options(words: list<string>) -> Options {
+    let options = Options {
+        command: "build", path: "", output: "", release: false, emit_ir: false, stage: "", arguments: []
     }
+    let i = 1
+    if (words.len > 1) {
+        let first = words[1]
+        if (first == "help" || first == "--help" || first == "-h") {
+            println(usage())
+            exit(0)
+        }
+        if (first == "run" || first == "build" || first == "check") {
+            options.command = first
+            i = 2
+        } elif (first == "--dump" && words.len > 2) {
+            options.command = "dump"
+            options.stage = words[2]
+            i = 3
+            if (options.stage != "tokens" && options.stage != "tree" && options.stage != "types") {
+                fail_usage("there is no stage called `" + options.stage + "`")
+            }
+        }
+    }
+
+    let is_build = options.command == "build"
+    while (i < words.len) {
+        let word = words[i]
+        if (word == "--release" && (is_build || options.command == "run")) {
+            options.release = true
+        } elif (word == "--emit-ir" && is_build) {
+            options.emit_ir = true
+        } elif (word == "-o" && is_build && i + 1 < words.len) {
+            i = i + 1
+            options.output = words[i]
+        } elif (word.len > 1 && word[0] == '-') {
+            fail_usage("unknown option `" + word + "`")
+        } elif (options.path != "") {
+            fail_usage("expected only one file, found `" + word + "` too")
+        } else {
+            options.path = word
+            // Everything after it is for the program.
+            if (options.command == "run") {
+                i = i + 1
+                while (i < words.len) {
+                    options.arguments.push(words[i])
+                    i = i + 1
+                }
+            }
+        }
+        i = i + 1
+    }
+    if (options.path == "") { fail_usage("") }
+    -> options
+}
+
+// Reads and checks a program, and returns its IR. Stops if it has errors.
+fn compile(path: string) -> string = generate(read_program(path))
+
+fn read_program(path: string) -> *Program {
+    let errors = new_errors()
+    let program = load_program(path, errors)
+    check_program(program, errors)
+    -> program
+}
+
+// Writes IR to a file, and turns it into the program `output`. Returns whether that worked.
+fn build(options: Options, ir: string, output: string) -> bool {
+    let ir_path = output + ".ll"
+    if (!write_file(ir_path, ir)) {
+        eprintln("Error: can't write " + ir_path)
+        -> false
+    }
+    if (options.emit_ir) { -> true }
+
+    // On macOS, go through xcrun: it picks Apple's clang, which knows where the system libraries are. The first
+    // clang on the PATH may be another one that doesn't, such as Homebrew's.
+    let clang = "clang"
+    if (platform() == "macos") { clang = "xcrun clang" }
+    if (options.release) { clang = clang + " -O2" }
 
     // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
-    let command = clang() + " -Wno-override-module -o " + shell_quote(exe_path) + " " + shell_quote(ir_path)
-    println("Executing: " + command)
-    let code = run(command)
-    if (code != 0) {
-        eprintln("clang failed with error " + string(code))
-        exit(1)
+    let code = run(clang + " -Wno-override-module -o " + shell_quote(output) + " " + shell_quote(ir_path))
+    if (code != 0) { eprintln("clang failed with error " + string(code)) }
+    -> code == 0
+}
+
+// Builds a program in a temporary directory and runs it. Returns its exit code.
+fn build_and_run(options: Options) -> int {
+    let ir = compile(options.path)
+    let made = capture("mktemp -d")
+    let dir = trim_end(made.output)
+    if (made.code != 0 || dir == "") {
+        eprintln("Error: can't make a temporary directory")
+        -> 1
     }
+
+    let program = join_path(dir, stem(options.path))
+    let code = 1
+    if (build(options, ir, program)) {
+        let command = shell_quote(program)
+        let i = 0
+        while (i < options.arguments.len) {
+            command = command + " " + shell_quote(options.arguments[i])
+            i = i + 1
+        }
+        code = run(command)
+    }
+    delete_file(program)
+    delete_file(program + ".ll")
+    delete_dir(dir)
+    -> code
 }
 
 fn dump(path: string, stage: string) {
+    let errors = new_errors()
     if (stage == "tokens") {
-        print(dump_tokens(read_tokens(path, no_loc())))
+        let tokens = read_tokens(path, no_loc(), errors)
+        stop_if_errors(errors)
+        print(dump_tokens(tokens))
         ->
     }
-    let program = load_program(path)
-    if (stage == "types") { check_program(program) }
+    let program = load_program(path, errors)
+    if (stage == "types") { check_program(program, errors) }
     print(dump_program(program, stage == "types"))
 }
 
-let options = args()
-let stage = ""
-if (options.len == 4) {
-    if (options[1] == "--dump") { stage = options[2] }
-}
-if (options.len != 2 && stage != "tokens" && stage != "tree" && stage != "types") {
-    eprintln("Usage: " + options[0] + " [--dump tokens|tree|types] <filename>")
+let options = parse_options(args())
+if (!is_file(options.path)) {
+    eprintln("Error: can't open the file " + options.path)
     exit(1)
 }
-
-let path = options[options.len - 1]
-if (!is_file(path)) {
-    eprintln("Error: Could not open file " + path)
-    exit(1)
-}
-if (stage == "") {
-    compile(path)
+if (options.command == "run") {
+    exit(build_and_run(options))
+} elif (options.command == "check") {
+    read_program(options.path)
+} elif (options.command == "dump") {
+    dump(options.path, options.stage)
 } else {
-    dump(path, stage)
+    let output = options.output
+    if (output == "") { output = stem(options.path) }
+    if (normalize_path(output) == normalize_path(options.path)) {
+        eprintln("Error: the program would replace " + options.path + "; name it with `-o`")
+        exit(1)
+    }
+    if (!build(options, compile(options.path), output)) { exit(1) }
 }

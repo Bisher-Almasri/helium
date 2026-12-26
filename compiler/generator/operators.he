@@ -15,31 +15,93 @@ fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
 
     let a = gen_expr(g, lhs)
     let b = gen_expr(g, rhs)
-    let kind = lhs.type.kind
-    if (kind == TypeKind.String) {
-        if (op.kind == Tok.Plus) { -> gen_concat(g, a, b) }
-        let equal = gen_strings_equal(g, a, b)
-        if (op.kind == Tok.Equal) { -> equal }
-        -> emit_value(g, "xor i1 " + equal + ", true")
-    }
+    -> gen_operator(g, op, a, lhs.type, b, rhs.type)
+}
 
-    let type = llvm_type(lhs.type)
-    if (kind == TypeKind.Enum) {
-        a = extract(g, type, a, 0)
-        b = extract(g, type, b, 0)
-        type = "i64"
-    }
+// Any operator but `&&` and `||`, on values that were already generated
+fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: string, b_type: *Type) -> string {
+    if (a_type.kind == TypeKind.String && op.kind == Tok.Plus) { -> gen_concat(g, [a, b]) }
+
     // In arithmetic and comparisons, a byte counts as an int.
-    if (kind == TypeKind.Byte) {
-        a = emit_value(g, "zext i8 " + a + " to i64")
-        type = "i64"
+    let is_byte = a_type.kind == TypeKind.Byte
+    if (is_byte || a_type.kind == TypeKind.Int) {
+        if (is_byte) { a = emit_value(g, "zext i8 " + a + " to i64") }
+        if (b_type.kind == TypeKind.Byte) { b = emit_value(g, "zext i8 " + b + " to i64") }
+        if (op.kind == Tok.Slash || op.kind == Tok.Percent) {
+            check(g, emit_value(g, "icmp ne i64 " + b + ", 0"), op.loc, "division by zero", [])
+        }
+        -> emit_value(g, instruction_for(op.kind) + " i64 " + a + ", " + b)
     }
-    if (rhs.type.kind == TypeKind.Byte) { b = emit_value(g, "zext i8 " + b + " to i64") }
 
-    if (op.kind == Tok.Slash || op.kind == Tok.Percent) {
-        check(g, emit_value(g, "icmp ne i64 " + b + ", 0"), op.loc, "division by zero", [])
+    let equal = gen_equal(g, a_type, a, b)
+    if (op.kind == Tok.Equal) { -> equal }
+    -> emit_value(g, "xor i1 " + equal + ", true")
+}
+
+// Whether two values of the same type are equal, as an i1. The type has to be one that has_equality accepts.
+fn gen_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
+    match (type.kind) {
+        String { -> gen_strings_equal(g, a, b) }
+        Struct { -> gen_fields_equal(g, type.struct_decl.fields, llvm_type(type), a, b) }
+        Enum { -> gen_enums_equal(g, type, a, b) }
+        else { -> emit_value(g, "icmp eq " + llvm_type(type) + " " + a + ", " + b) }
     }
-    -> emit_value(g, instruction_for(op.kind) + " " + type + " " + a + ", " + b)
+}
+
+fn gen_fields_equal(g: *Generator, fields: list<FieldDecl>, type: string, a: string, b: string) -> string {
+    let result = "true"
+    let i = 0
+    while (i < fields.len) {
+        let equal = gen_equal(g, fields[i].type, extract(g, type, a, i), extract(g, type, b, i))
+        result = emit_value(g, "and i1 " + result + ", " + equal)
+        i = i + 1
+    }
+    -> result
+}
+
+fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
+    let enum_type = llvm_type(type)
+    let tag = extract(g, enum_type, a, 0)
+    let same_tag = emit_value(g, "icmp eq i64 " + tag + ", " + extract(g, enum_type, b, 0))
+    if (enum_words(type.enum_decl) == 0) { -> same_tag }
+
+    // If they are the same variant, compare its values.
+    let a_address = allocate(g, enum_type)
+    let b_address = allocate(g, enum_type)
+    store(g, enum_type, a, a_address)
+    store(g, enum_type, b, b_address)
+    let result = allocate(g, "i1")
+    store(g, "i1", same_tag, result)
+    let same_label = new_label(g, "enum.same")
+    let end_label = new_label(g, "enum.end")
+    branch(g, same_tag, same_label, end_label)
+
+    start_block(g, same_label)
+    let variants = type.enum_decl.variants
+    let labels: list<string> = []
+    let cases = ""
+    let i = 0
+    while (i < variants.len) {
+        labels.push(new_label(g, "enum.variant"))
+        if (variants[i].fields.len > 0) { cases = cases + " i64 " + string(i) + ", label %" + labels[i] }
+        i = i + 1
+    }
+    end_block(g, "switch i64 " + tag + ", label %" + end_label + " [" + cases + " ]")
+    i = 0
+    while (i < variants.len) {
+        if (variants[i].fields.len > 0) {
+            start_block(g, labels[i])
+            let values_type = fields_type(variants[i].fields)
+            let a_values = load(g, values_type, field_address(g, enum_type, a_address, 1))
+            let b_values = load(g, values_type, field_address(g, enum_type, b_address, 1))
+            store(g, "i1", gen_fields_equal(g, variants[i].fields, values_type, a_values, b_values), result)
+            jump(g, end_label)
+        }
+        i = i + 1
+    }
+
+    start_block(g, end_label)
+    -> load(g, "i1", result)
 }
 
 fn instruction_for(op: Tok) -> string {

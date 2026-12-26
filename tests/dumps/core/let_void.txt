@@ -13,3 +13,5 @@ let_void.he:2:5 let x: auto
     let_void.he:2:15 int 1
 === types
 let_void.he:2:9: error: this has no value to store
+  2 | let x = print(1)
+    |         ^

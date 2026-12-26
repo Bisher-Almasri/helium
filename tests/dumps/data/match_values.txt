@@ -1,0 +1,514 @@
+=== tokens
+match_values.he:8:1 `const` newline
+match_values.he:8:7 identifier "LIMIT"
+match_values.he:8:13 `=`
+match_values.he:8:15 int literal "10"
+match_values.he:10:1 `fn` newline
+match_values.he:10:4 identifier "size"
+match_values.he:10:8 `(`
+match_values.he:10:9 identifier "n"
+match_values.he:10:10 `:`
+match_values.he:10:12 `int`
+match_values.he:10:15 `)`
+match_values.he:10:17 `->`
+match_values.he:10:20 `string`
+match_values.he:10:27 `{`
+match_values.he:11:5 `match` newline
+match_values.he:11:11 `(`
+match_values.he:11:12 identifier "n"
+match_values.he:11:13 `)`
+match_values.he:11:15 `{`
+match_values.he:12:9 int literal "1" newline
+match_values.he:12:11 `{`
+match_values.he:12:13 `->`
+match_values.he:12:16 string literal "one"
+match_values.he:12:22 `}`
+match_values.he:13:9 int literal "2" newline
+match_values.he:13:11 `{`
+match_values.he:13:13 `->`
+match_values.he:13:16 string literal "few"
+match_values.he:13:22 `}`
+match_values.he:14:9 `-` newline
+match_values.he:14:10 int literal "1"
+match_values.he:14:12 `{`
+match_values.he:14:14 `->`
+match_values.he:14:17 string literal "minus"
+match_values.he:14:25 `}`
+match_values.he:15:9 `else` newline
+match_values.he:15:14 `{`
+match_values.he:15:16 `->`
+match_values.he:15:19 string literal "many"
+match_values.he:15:26 `}`
+match_values.he:16:5 `}` newline
+match_values.he:17:1 `}` newline
+match_values.he:18:1 `println` newline
+match_values.he:18:8 `(`
+match_values.he:18:9 string literal
+match_values.he:18:11 identifier "size"
+match_values.he:18:15 `(`
+match_values.he:18:16 int literal "1"
+match_values.he:18:17 `)`
+match_values.he:18:18 `}` in a string " "
+match_values.he:18:21 identifier "size"
+match_values.he:18:25 `(`
+match_values.he:18:26 int literal "2"
+match_values.he:18:27 `)`
+match_values.he:18:28 `}` in a string " "
+match_values.he:18:31 identifier "size"
+match_values.he:18:35 `(`
+match_values.he:18:36 `-`
+match_values.he:18:37 int literal "1"
+match_values.he:18:38 `)`
+match_values.he:18:39 `}` in a string " "
+match_values.he:18:42 identifier "size"
+match_values.he:18:46 `(`
+match_values.he:18:47 int literal "100"
+match_values.he:18:50 `)`
+match_values.he:18:51 `}` in a string
+match_values.he:18:53 `)`
+match_values.he:20:1 `fn` newline
+match_values.he:20:4 identifier "greet"
+match_values.he:20:9 `(`
+match_values.he:20:10 identifier "language"
+match_values.he:20:18 `:`
+match_values.he:20:20 `string`
+match_values.he:20:26 `)`
+match_values.he:20:28 `{`
+match_values.he:21:5 `match` newline
+match_values.he:21:11 `(`
+match_values.he:21:12 identifier "language"
+match_values.he:21:20 `)`
+match_values.he:21:22 `{`
+match_values.he:22:9 string literal "en" newline
+match_values.he:22:14 `{`
+match_values.he:22:16 `print`
+match_values.he:22:21 `(`
+match_values.he:22:22 string literal "hello "
+match_values.he:22:30 `)`
+match_values.he:22:32 `}`
+match_values.he:23:9 string literal "nl" newline
+match_values.he:23:14 `{`
+match_values.he:23:16 `print`
+match_values.he:23:21 `(`
+match_values.he:23:22 string literal "bye "
+match_values.he:23:28 `)`
+match_values.he:23:30 `}`
+match_values.he:24:9 `else` newline
+match_values.he:24:14 `{`
+match_values.he:24:16 `print`
+match_values.he:24:21 `(`
+match_values.he:24:22 string literal "? "
+match_values.he:24:26 `)`
+match_values.he:24:28 `}`
+match_values.he:25:5 `}` newline
+match_values.he:26:1 `}` newline
+match_values.he:27:1 identifier "greet" newline
+match_values.he:27:6 `(`
+match_values.he:27:7 string literal "en"
+match_values.he:27:11 `)`
+match_values.he:28:1 identifier "greet" newline
+match_values.he:28:6 `(`
+match_values.he:28:7 string literal "n"
+match_values.he:28:11 `+`
+match_values.he:28:13 string literal "l"
+match_values.he:28:16 `)`
+match_values.he:29:1 identifier "greet" newline
+match_values.he:29:6 `(`
+match_values.he:29:7 string literal ""
+match_values.he:29:9 `)`
+match_values.he:30:1 `println` newline
+match_values.he:30:8 `(`
+match_values.he:30:9 string literal ""
+match_values.he:30:11 `)`
+match_values.he:32:1 `fn` newline
+match_values.he:32:4 identifier "kind"
+match_values.he:32:8 `(`
+match_values.he:32:9 identifier "c"
+match_values.he:32:10 `:`
+match_values.he:32:12 `byte`
+match_values.he:32:16 `)`
+match_values.he:32:18 `->`
+match_values.he:32:21 `string`
+match_values.he:32:28 `{`
+match_values.he:33:5 `match` newline
+match_values.he:33:11 `(`
+match_values.he:33:12 identifier "c"
+match_values.he:33:13 `)`
+match_values.he:33:15 `{`
+match_values.he:34:9 character literal "a" newline
+match_values.he:34:13 `{`
+match_values.he:34:15 `->`
+match_values.he:34:18 string literal "vowel"
+match_values.he:34:26 `}`
+match_values.he:35:9 int literal "48" newline
+match_values.he:35:12 `{`
+match_values.he:35:14 `->`
+match_values.he:35:17 string literal "digit"
+match_values.he:35:25 `}`
+match_values.he:36:9 `else` newline
+match_values.he:36:14 `{`
+match_values.he:36:16 `->`
+match_values.he:36:19 string literal "other"
+match_values.he:36:27 `}`
+match_values.he:37:5 `}` newline
+match_values.he:38:1 `}` newline
+match_values.he:39:1 `println` newline
+match_values.he:39:8 `(`
+match_values.he:39:9 string literal
+match_values.he:39:11 identifier "kind"
+match_values.he:39:15 `(`
+match_values.he:39:16 character literal "a"
+match_values.he:39:19 `)`
+match_values.he:39:20 `}` in a string " "
+match_values.he:39:23 identifier "kind"
+match_values.he:39:27 `(`
+match_values.he:39:28 character literal "0"
+match_values.he:39:31 `)`
+match_values.he:39:32 `}` in a string " "
+match_values.he:39:35 identifier "kind"
+match_values.he:39:39 `(`
+match_values.he:39:40 character literal "?"
+match_values.he:39:43 `)`
+match_values.he:39:44 `}` in a string
+match_values.he:39:46 `)`
+match_values.he:41:1 `match` newline
+match_values.he:41:7 `(`
+match_values.he:41:8 int literal "5"
+match_values.he:41:10 `*`
+match_values.he:41:12 int literal "2"
+match_values.he:41:13 `)`
+match_values.he:41:15 `{`
+match_values.he:42:5 identifier "LIMIT" newline
+match_values.he:42:11 `{`
+match_values.he:42:13 `println`
+match_values.he:42:20 `(`
+match_values.he:42:21 string literal "limit"
+match_values.he:42:28 `)`
+match_values.he:42:30 `}`
+match_values.he:43:5 `else` newline
+match_values.he:43:10 `{`
+match_values.he:43:12 `println`
+match_values.he:43:19 `(`
+match_values.he:43:20 string literal "no"
+match_values.he:43:24 `)`
+match_values.he:43:26 `}`
+match_values.he:44:1 `}` newline
+match_values.he:45:1 `match` newline
+match_values.he:45:7 `(`
+match_values.he:45:8 int literal "65"
+match_values.he:45:10 `)`
+match_values.he:45:12 `{`
+match_values.he:46:5 character literal "A" newline
+match_values.he:46:9 `{`
+match_values.he:46:11 `println`
+match_values.he:46:18 `(`
+match_values.he:46:19 int literal "65"
+match_values.he:46:21 `)`
+match_values.he:46:23 `}`
+match_values.he:47:5 `else` newline
+match_values.he:47:10 `{`
+match_values.he:47:11 `}`
+match_values.he:48:1 `}` newline
+match_values.he:49:1 `while` newline
+match_values.he:49:7 `(`
+match_values.he:49:8 `true`
+match_values.he:49:12 `)`
+match_values.he:49:14 `{`
+match_values.he:50:5 `match` newline
+match_values.he:50:11 `(`
+match_values.he:50:12 int literal "1"
+match_values.he:50:13 `)`
+match_values.he:50:15 `{`
+match_values.he:51:9 int literal "1" newline
+match_values.he:51:11 `{`
+match_values.he:51:13 `break`
+match_values.he:51:19 `}`
+match_values.he:52:9 `else` newline
+match_values.he:52:14 `{`
+match_values.he:52:15 `}`
+match_values.he:53:5 `}` newline
+match_values.he:54:1 `}` newline
+match_values.he:55:1 `println` newline
+match_values.he:55:8 `(`
+match_values.he:55:9 string literal "null"
+match_values.he:55:15 `)`
+match_values.he:56:1 end of file newline
+=== tree
+match_values.he:8:7 const LIMIT: auto
+  match_values.he:8:15 int 10
+match_values.he:10:4 fn size
+  match_values.he:10:9 param n: int
+  match_values.he:10:4 returns string
+  match_values.he:11:5 match
+    match_values.he:11:12 name n
+  match_values.he:12:9 arm value
+    match_values.he:12:9 int 1
+    match_values.he:12:13 return
+      match_values.he:12:16 string "one"
+  match_values.he:13:9 arm value
+    match_values.he:13:9 int 2
+    match_values.he:13:13 return
+      match_values.he:13:16 string "few"
+  match_values.he:14:9 arm value
+    match_values.he:14:9 int -1
+    match_values.he:14:14 return
+      match_values.he:14:17 string "minus"
+  match_values.he:11:5 else
+    match_values.he:15:16 return
+      match_values.he:15:19 string "many"
+match_values.he:20:4 fn greet
+  match_values.he:20:10 param language: string
+  match_values.he:20:4 returns void
+  match_values.he:21:5 match
+    match_values.he:21:12 name language
+  match_values.he:22:9 arm value
+    match_values.he:22:9 string "en"
+    match_values.he:22:16 expression
+      match_values.he:22:16 builtin `print`
+        match_values.he:22:22 string "hello "
+  match_values.he:23:9 arm value
+    match_values.he:23:9 string "nl"
+    match_values.he:23:16 expression
+      match_values.he:23:16 builtin `print`
+        match_values.he:23:22 string "bye "
+  match_values.he:21:5 else
+    match_values.he:24:16 expression
+      match_values.he:24:16 builtin `print`
+        match_values.he:24:22 string "? "
+match_values.he:32:4 fn kind
+  match_values.he:32:9 param c: byte
+  match_values.he:32:4 returns string
+  match_values.he:33:5 match
+    match_values.he:33:12 name c
+  match_values.he:34:9 arm value
+    match_values.he:34:9 byte 97
+    match_values.he:34:15 return
+      match_values.he:34:18 string "vowel"
+  match_values.he:35:9 arm value
+    match_values.he:35:9 int 48
+    match_values.he:35:14 return
+      match_values.he:35:17 string "digit"
+  match_values.he:33:5 else
+    match_values.he:36:16 return
+      match_values.he:36:19 string "other"
+match_values.he:18:1 expression
+  match_values.he:18:1 builtin `println`
+    match_values.he:18:9 text
+      match_values.he:18:11 call
+        match_values.he:18:11 name size
+        match_values.he:18:16 int 1
+      match_values.he:18:18 string " "
+      match_values.he:18:21 call
+        match_values.he:18:21 name size
+        match_values.he:18:26 int 2
+      match_values.he:18:28 string " "
+      match_values.he:18:31 call
+        match_values.he:18:31 name size
+        match_values.he:18:36 int -1
+      match_values.he:18:39 string " "
+      match_values.he:18:42 call
+        match_values.he:18:42 name size
+        match_values.he:18:47 int 100
+match_values.he:27:1 expression
+  match_values.he:27:1 call
+    match_values.he:27:1 name greet
+    match_values.he:27:7 string "en"
+match_values.he:28:1 expression
+  match_values.he:28:1 call
+    match_values.he:28:1 name greet
+    match_values.he:28:7 binary `+` at match_values.he:28:11
+      match_values.he:28:7 string "n"
+      match_values.he:28:13 string "l"
+match_values.he:29:1 expression
+  match_values.he:29:1 call
+    match_values.he:29:1 name greet
+    match_values.he:29:7 string ""
+match_values.he:30:1 expression
+  match_values.he:30:1 builtin `println`
+    match_values.he:30:9 string ""
+match_values.he:39:1 expression
+  match_values.he:39:1 builtin `println`
+    match_values.he:39:9 text
+      match_values.he:39:11 call
+        match_values.he:39:11 name kind
+        match_values.he:39:16 byte 97
+      match_values.he:39:20 string " "
+      match_values.he:39:23 call
+        match_values.he:39:23 name kind
+        match_values.he:39:28 byte 48
+      match_values.he:39:32 string " "
+      match_values.he:39:35 call
+        match_values.he:39:35 name kind
+        match_values.he:39:40 byte 63
+match_values.he:41:1 match
+  match_values.he:41:8 binary `*` at match_values.he:41:10
+    match_values.he:41:8 int 5
+    match_values.he:41:12 int 2
+match_values.he:42:5 arm LIMIT
+  match_values.he:42:13 expression
+    match_values.he:42:13 builtin `println`
+      match_values.he:42:21 string "limit"
+match_values.he:41:1 else
+  match_values.he:43:12 expression
+    match_values.he:43:12 builtin `println`
+      match_values.he:43:20 string "no"
+match_values.he:45:1 match
+  match_values.he:45:8 int 65
+match_values.he:46:5 arm value
+  match_values.he:46:5 byte 65
+  match_values.he:46:11 expression
+    match_values.he:46:11 builtin `println`
+      match_values.he:46:19 int 65
+match_values.he:45:1 else
+match_values.he:49:1 while
+  match_values.he:49:8 bool true
+match_values.he:49:1 do
+  match_values.he:50:5 match
+    match_values.he:50:12 int 1
+  match_values.he:51:9 arm value
+    match_values.he:51:9 int 1
+    match_values.he:51:13 break
+  match_values.he:50:5 else
+match_values.he:55:1 expression
+  match_values.he:55:1 builtin `println`
+    match_values.he:55:9 string "null"
+=== types
+match_values.he:8:7 const LIMIT: int
+  match_values.he:8:15 int 10 : int
+match_values.he:10:4 fn size
+  match_values.he:10:9 param n: int
+  match_values.he:10:4 returns string
+  match_values.he:11:5 match
+    match_values.he:11:12 name n (variable) : int
+  match_values.he:12:9 arm value
+    match_values.he:12:9 int 1 : int
+    match_values.he:12:13 return
+      match_values.he:12:16 string "one" : string
+  match_values.he:13:9 arm value
+    match_values.he:13:9 int 2 : int
+    match_values.he:13:13 return
+      match_values.he:13:16 string "few" : string
+  match_values.he:14:9 arm value
+    match_values.he:14:9 int -1 : int
+    match_values.he:14:14 return
+      match_values.he:14:17 string "minus" : string
+  match_values.he:11:5 else
+    match_values.he:15:16 return
+      match_values.he:15:19 string "many" : string
+match_values.he:20:4 fn greet
+  match_values.he:20:10 param language: string
+  match_values.he:20:4 returns void
+  match_values.he:21:5 match
+    match_values.he:21:12 name language (variable) : string
+  match_values.he:22:9 arm value
+    match_values.he:22:9 string "en" : string
+    match_values.he:22:16 expression
+      match_values.he:22:16 builtin `print` : void
+        match_values.he:22:22 string "hello " : string
+  match_values.he:23:9 arm value
+    match_values.he:23:9 string "nl" : string
+    match_values.he:23:16 expression
+      match_values.he:23:16 builtin `print` : void
+        match_values.he:23:22 string "bye " : string
+  match_values.he:21:5 else
+    match_values.he:24:16 expression
+      match_values.he:24:16 builtin `print` : void
+        match_values.he:24:22 string "? " : string
+match_values.he:32:4 fn kind
+  match_values.he:32:9 param c: byte
+  match_values.he:32:4 returns string
+  match_values.he:33:5 match
+    match_values.he:33:12 name c (variable) : byte
+  match_values.he:34:9 arm value
+    match_values.he:34:9 byte 97 : byte
+    match_values.he:34:15 return
+      match_values.he:34:18 string "vowel" : string
+  match_values.he:35:9 arm value
+    match_values.he:35:9 int 48 : int
+    match_values.he:35:14 return
+      match_values.he:35:17 string "digit" : string
+  match_values.he:33:5 else
+    match_values.he:36:16 return
+      match_values.he:36:19 string "other" : string
+match_values.he:18:1 expression
+  match_values.he:18:1 builtin `println` : void
+    match_values.he:18:9 text : string
+      match_values.he:18:11 call (function) : string
+        match_values.he:18:11 name size (function) : func(int) -> string
+        match_values.he:18:16 int 1 : int
+      match_values.he:18:18 string " " : string
+      match_values.he:18:21 call (function) : string
+        match_values.he:18:21 name size (function) : func(int) -> string
+        match_values.he:18:26 int 2 : int
+      match_values.he:18:28 string " " : string
+      match_values.he:18:31 call (function) : string
+        match_values.he:18:31 name size (function) : func(int) -> string
+        match_values.he:18:36 int -1 : int
+      match_values.he:18:39 string " " : string
+      match_values.he:18:42 call (function) : string
+        match_values.he:18:42 name size (function) : func(int) -> string
+        match_values.he:18:47 int 100 : int
+match_values.he:27:1 expression
+  match_values.he:27:1 call (function) : void
+    match_values.he:27:1 name greet (function) : func(string) -> void
+    match_values.he:27:7 string "en" : string
+match_values.he:28:1 expression
+  match_values.he:28:1 call (function) : void
+    match_values.he:28:1 name greet (function) : func(string) -> void
+    match_values.he:28:7 binary `+` at match_values.he:28:11 : string
+      match_values.he:28:7 string "n" : string
+      match_values.he:28:13 string "l" : string
+match_values.he:29:1 expression
+  match_values.he:29:1 call (function) : void
+    match_values.he:29:1 name greet (function) : func(string) -> void
+    match_values.he:29:7 string "" : string
+match_values.he:30:1 expression
+  match_values.he:30:1 builtin `println` : void
+    match_values.he:30:9 string "" : string
+match_values.he:39:1 expression
+  match_values.he:39:1 builtin `println` : void
+    match_values.he:39:9 text : string
+      match_values.he:39:11 call (function) : string
+        match_values.he:39:11 name kind (function) : func(byte) -> string
+        match_values.he:39:16 byte 97 : byte
+      match_values.he:39:20 string " " : string
+      match_values.he:39:23 call (function) : string
+        match_values.he:39:23 name kind (function) : func(byte) -> string
+        match_values.he:39:28 byte 48 : byte
+      match_values.he:39:32 string " " : string
+      match_values.he:39:35 call (function) : string
+        match_values.he:39:35 name kind (function) : func(byte) -> string
+        match_values.he:39:40 byte 63 : byte
+match_values.he:41:1 match
+  match_values.he:41:8 binary `*` at match_values.he:41:10 : int
+    match_values.he:41:8 int 5 : int
+    match_values.he:41:12 int 2 : int
+match_values.he:42:5 arm value
+  match_values.he:8:15 int 10 : int
+  match_values.he:42:13 expression
+    match_values.he:42:13 builtin `println` : void
+      match_values.he:42:21 string "limit" : string
+match_values.he:41:1 else
+  match_values.he:43:12 expression
+    match_values.he:43:12 builtin `println` : void
+      match_values.he:43:20 string "no" : string
+match_values.he:45:1 match
+  match_values.he:45:8 int 65 : int
+match_values.he:46:5 arm value
+  match_values.he:46:5 byte 65 : byte
+  match_values.he:46:11 expression
+    match_values.he:46:11 builtin `println` : void
+      match_values.he:46:19 int 65 : int
+match_values.he:45:1 else
+match_values.he:49:1 while
+  match_values.he:49:8 bool true : bool
+match_values.he:49:1 do
+  match_values.he:50:5 match
+    match_values.he:50:12 int 1 : int
+  match_values.he:51:9 arm value
+    match_values.he:51:9 int 1 : int
+    match_values.he:51:13 break
+  match_values.he:50:5 else
+match_values.he:55:1 expression
+  match_values.he:55:1 builtin `println` : void
+    match_values.he:55:9 string "null" : string

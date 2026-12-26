@@ -11,7 +11,9 @@ Each test says what it expects in comments:
     //! args: a b           arguments to run the program with
     //! in: hello           one line of input (repeat for more lines)
     //! error: 4:7: message the compiler must reject the file with this error at line 4, column 7
-                            (or `file.he:4:7: message`, if the error is in another file)
+                            (or `file.he:4:7: message`, if the error is in another file).
+                            Repeat it for more errors, in the order they are shown
+    //! shown:   2 | x      a line below an error, which shows the source. Either list all of them, or none
 
 A test passes only if its output matches exactly and compiling it prints no warnings.
 
@@ -40,7 +42,7 @@ class Test:
     def __init__(self, source, directory=None):
         self.source = source
         self.directory = directory
-        self.out, self.err, self.code, self.args, self.input, self.error = "", "", 0, [], "", None
+        self.out, self.err, self.code, self.args, self.input, self.errors, self.shown = "", "", 0, [], "", [], []
         for line in source.splitlines():
             if not line.startswith("//! "):
                 continue
@@ -57,7 +59,9 @@ class Test:
             elif key == "in":
                 self.input += value + "\n"
             elif key == "error":
-                self.error = value if re.match(r"\S+\.he:", value) else f"program.he:{value}"
+                self.errors.append(value if re.match(r"\S+\.he:", value) else f"program.he:{value}")
+            elif key == "shown":
+                self.shown.append(value)
             else:
                 raise ValueError(f"unknown expectation: {line}")
 
@@ -74,12 +78,16 @@ def check(compiler, test):
             shutil.copytree(Path(test.directory, "lib"), Path(directory, "lib"))
         try:
             compiled = run([compiler, "program.he"], directory)
-            if test.error is not None:
-                # The location is checked too. A crash has no message, so it can't pass.
-                file, line, col, message = test.error.split(":", 3)
-                want = f"{file}:{line}:{col}: error:{message}\n"
-                if compiled.returncode != 1 or compiled.stderr != want:
-                    return f"expected error: {want}got ({compiled.returncode}): {compiled.stderr}"
+            if test.errors:
+                # The locations are checked too. A crash has no message, so it can't pass.
+                want = [re.sub(r"^(.+?:\d+:\d+): ", r"\1: error: ", error) for error in test.errors]
+                # Leave out the source lines that are shown below each error, which start with spaces.
+                got = [line for line in compiled.stderr.splitlines() if not line.startswith("  ")]
+                if compiled.returncode != 1 or got != want:
+                    return "expected errors:\n" + "\n".join(want) + f"\ngot ({compiled.returncode}):\n{compiled.stderr}"
+                shown = [line for line in compiled.stderr.splitlines() if line.startswith("  ")]
+                if test.shown and shown != test.shown:
+                    return "expected to show:\n" + "\n".join(test.shown) + "\ngot:\n" + "\n".join(shown)
                 return None
             if compiled.returncode != 0 or compiled.stderr:
                 return f"compiler returned {compiled.returncode}:\n{compiled.stderr}"

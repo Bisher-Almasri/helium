@@ -1,5 +1,6 @@
 // Generates statements.
 
+use "../tokens/token.he"
 use "../tree/tree.he"
 use "checks.he"
 use "expressions.he"
@@ -25,14 +26,30 @@ fn gen_stmt(g: *Generator, stmt: *Stmt) {
             let result = gen_expr(g, value)
             store(g, llvm_type(target.type), result, gen_address(g, target))
         }
+        Update(op, target, value) {
+            // As above. Working out the address only once matters if that calls functions.
+            let operand = gen_expr(g, value)
+            let type = llvm_type(target.type)
+            let address = gen_address(g, target)
+            let result = gen_operator(g, op, load(g, type, address), target.type, operand, value.type)
+            store(g, type, result, address)
+        }
         Expression(expr) { gen_expr(g, expr) }
         Return(value) { gen_return(g, value) }
         Break { jump(g, g.loops[g.loops.len - 1].end) }
-        Continue { jump(g, g.loops[g.loops.len - 1].cond) }
+        Continue { jump(g, g.loops[g.loops.len - 1].next) }
         Block(scope) { gen_stmts(g, scope.stmts) }
         If(cond, scope, else_stmt) { gen_if(g, cond, scope, else_stmt) }
         While(cond, scope) { gen_while(g, cond, scope) }
-        Match(node) { gen_match(g, node) }
+        For(node) { gen_for(g, node) }
+        Match(node) {
+            let kind = node.value.type.kind
+            if (kind == TypeKind.Enum || kind == TypeKind.Pointer) {
+                gen_match(g, node)
+            } else {
+                gen_value_match(g, node)
+            }
+        }
     }
 }
 
@@ -89,12 +106,91 @@ fn gen_while(g: *Generator, cond: *Expr, scope: *Scope) {
     branch(g, value, body_label, end_label)
 
     start_block(g, body_label)
-    g.loops.push(Loop { cond: cond_label, end: end_label })
+    g.loops.push(Loop { next: cond_label, end: end_label })
     gen_stmts(g, scope.stmts)
     g.loops.pop()
     jump(g, cond_label)
 
     start_block(g, end_label)
+}
+
+fn gen_for(g: *Generator, node: *ForStmt) {
+    // Count in a variable of our own, so that the body can change its variables without changing the loop.
+    let counter = allocate(g, "i64")
+    let items = gen_expr(g, node.items)
+    let item_type = "i8"
+    let is_list = node.items.type.kind == TypeKind.List
+    let end = ""
+    if (node.end) {
+        end = gen_expr(g, node.end)
+        store(g, "i64", items, counter)
+    } else {
+        store(g, "i64", "0", counter)
+        if (is_list) { item_type = llvm_type(node.items.type.elem) } else { end = extract(g, string_type(), items, 1) }
+    }
+
+    let cond_label = new_label(g, "for.cond")
+    let body_label = new_label(g, "for.body")
+    let next_label = new_label(g, "for.next")
+    let end_label = new_label(g, "for.end")
+    jump(g, cond_label)
+
+    start_block(g, cond_label)
+    let i = load(g, "i64", counter)
+    // A list may grow or shrink during the loop, so look at its length each time.
+    if (is_list) { end = load(g, "i64", field_address(g, "%helium.list", items, 1)) }
+    branch(g, emit_value(g, "icmp slt i64 " + i + ", " + end), body_label, end_label)
+
+    start_block(g, body_label)
+    if (node.index_variable) { create_variable(g, node.index_variable, i) }
+    if (node.variable) {
+        let value = i
+        if (!node.end) {
+            let data = ""
+            if (is_list) { data = load(g, "ptr", items) } else { data = extract(g, string_type(), items, 0) }
+            value = load(g, item_type, item_address(g, item_type, data, i))
+        }
+        create_variable(g, node.variable, value)
+    }
+    g.loops.push(Loop { next: next_label, end: end_label })
+    gen_stmts(g, node.scope.stmts)
+    g.loops.pop()
+    jump(g, next_label)
+
+    start_block(g, next_label)
+    store(g, "i64", emit_value(g, "add i64 " + i + ", 1"), counter)
+    jump(g, cond_label)
+
+    start_block(g, end_label)
+}
+
+// A match on a number or string, which works like a chain of `if` and `elif`
+fn gen_value_match(g: *Generator, node: *MatchStmt) {
+    let type = node.value.type
+    let value = gen_expr(g, node.value)
+    let equal = Token { kind: Tok.Equal, loc: node.value.loc, value: "", newline_before: false }
+    let end_label = new_label(g, "match.end")
+    let reaches_end = false
+    let i = 0
+    while (i < node.arms.len) {
+        let arm = node.arms[i]
+        let is_equal = gen_operator(g, equal, value, type, gen_expr(g, arm.pattern), arm.pattern.type)
+        let arm_label = new_label(g, "match.arm")
+        let next_label = new_label(g, "match.next")
+        branch(g, is_equal, arm_label, next_label)
+
+        start_block(g, arm_label)
+        gen_stmts(g, arm.scope.stmts)
+        if (jump(g, end_label)) { reaches_end = true }
+        start_block(g, next_label)
+        i = i + 1
+    }
+
+    gen_stmts(g, node.else_scope.stmts)
+    if (jump(g, end_label)) { reaches_end = true }
+
+    // As in gen_if
+    if (reaches_end) { start_block(g, end_label) }
 }
 
 fn gen_match(g: *Generator, node: *MatchStmt) {

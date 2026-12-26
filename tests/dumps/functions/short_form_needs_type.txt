@@ -12,3 +12,5 @@ short_form_needs_type.he:2:4 fn f
   short_form_needs_type.he:2:13 int 3
 === types
 short_form_needs_type.he:2:13: error: `f` has no return type, but this is int; add `-> int` to its signature
+  2 | fn f()    = 3
+    |             ^

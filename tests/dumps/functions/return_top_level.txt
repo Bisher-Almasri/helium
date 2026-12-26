@@ -7,3 +7,5 @@ return_top_level.he:2:1 return
   return_top_level.he:2:4 int 1
 === types
 return_top_level.he:2:1: error: `->` can only be used in a function
+  2 | -> 1
+    | ^

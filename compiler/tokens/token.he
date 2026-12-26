@@ -4,31 +4,37 @@ use "../errors.he"
 
 enum Tok {
     // Keywords
-    Let, If, Else, Elif, While, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, New, Null, True, False
+    Let, If, Else, Elif, While, For, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, Const, New, Null, True, False
     // Built-in functions
     Exit, Print, Println
     // Types
     IntType, ByteType, StringType, BoolType, VoidType, FuncType, CIntType, AutoType
     // Names and literals
     Ident, IntLit, StringLit, CharLit
+    // `"a {x} b"` is a TextStart for `a `, the tokens of `x`, and a TextEnd for ` b`. With more than one
+    // expression in it, there is a TextMiddle between them.
+    TextStart, TextMiddle, TextEnd
     // Symbols
-    OpenParen, CloseParen, OpenBrace, CloseBrace, OpenSquare, CloseSquare, Colon, Comma, Dot, Arrow
+    OpenParen, CloseParen, OpenBrace, CloseBrace, OpenSquare, CloseSquare, Colon, Comma, Dot, DotDot, Arrow
     Assign, Plus, Minus, Star, Slash, Percent
+    PlusAssign, MinusAssign, StarAssign, SlashAssign, PercentAssign
     Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not
 
+    Unknown // something that the tokenizer already reported an error for
     EndOfFile
 }
 
 fn keywords() -> list<Tok> = [
-    Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern, Tok.Struct,
-    Tok.Enum, Tok.Match, Tok.Use, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
+    Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.For, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern,
+    Tok.Struct, Tok.Enum, Tok.Match, Tok.Use, Tok.Const, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
     Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
     Tok.AutoType
 ]
 
 // Longer symbols come first, so that `==` isn't read as two `=`.
 fn symbols() -> list<Tok> = [
-    Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.OpenParen,
+    Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.PlusAssign,
+    Tok.MinusAssign, Tok.StarAssign, Tok.SlashAssign, Tok.PercentAssign, Tok.DotDot, Tok.OpenParen,
     Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
     Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot
 ]
@@ -41,6 +47,7 @@ fn tok_text(tok: Tok) -> string {
         Else { -> "else" }
         Elif { -> "elif" }
         While { -> "while" }
+        For { -> "for" }
         Break { -> "break" }
         Continue { -> "continue" }
         Fn { -> "fn" }
@@ -49,6 +56,7 @@ fn tok_text(tok: Tok) -> string {
         Enum { -> "enum" }
         Match { -> "match" }
         Use { -> "use" }
+        Const { -> "const" }
         New { -> "new" }
         Null { -> "null" }
         True { -> "true" }
@@ -66,13 +74,14 @@ fn tok_text(tok: Tok) -> string {
         AutoType { -> "auto" }
         OpenParen { -> "(" }
         CloseParen { -> ")" }
-        OpenBrace { -> "{" }
-        CloseBrace { -> "}" }
+        OpenBrace { -> "\{" }
+        CloseBrace { -> "\}" }
         OpenSquare { -> "[" }
         CloseSquare { -> "]" }
         Colon { -> ":" }
         Comma { -> "," }
         Dot { -> "." }
+        DotDot { -> ".." }
         Arrow { -> "->" }
         Assign { -> "=" }
         Plus { -> "+" }
@@ -80,6 +89,11 @@ fn tok_text(tok: Tok) -> string {
         Star { -> "*" }
         Slash { -> "/" }
         Percent { -> "%" }
+        PlusAssign { -> "+=" }
+        MinusAssign { -> "-=" }
+        StarAssign { -> "*=" }
+        SlashAssign { -> "/=" }
+        PercentAssign { -> "%=" }
         Equal { -> "==" }
         NotEqual { -> "!=" }
         Less { -> "<" }
@@ -93,6 +107,10 @@ fn tok_text(tok: Tok) -> string {
         IntLit { -> "" }
         StringLit { -> "" }
         CharLit { -> "" }
+        TextStart { -> "" }
+        TextMiddle { -> "" }
+        TextEnd { -> "" }
+        Unknown { -> "" }
         EndOfFile { -> "" }
     }
 }
@@ -104,6 +122,10 @@ fn show_tok(tok: Tok) -> string {
         IntLit { -> "int literal" }
         StringLit { -> "string literal" }
         CharLit { -> "character literal" }
+        TextStart { -> "string literal" }
+        TextMiddle { -> "`\}` in a string" }
+        TextEnd { -> "`\}` in a string" }
+        Unknown { -> "unknown" }
         EndOfFile { -> "end of file" }
         else { -> "`" + tok_text(tok) + "`" }
     }
@@ -112,6 +134,6 @@ fn show_tok(tok: Tok) -> string {
 struct Token {
     kind: Tok
     loc: Loc
-    value: string // only set for names and literals
+    value: string // only set for names, literals and the parts of a string
     newline_before: bool
 }

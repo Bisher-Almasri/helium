@@ -37,3 +37,5 @@ match_missing.he:3:1 match
 match_missing.he:3:15 arm A
 === types
 match_missing.he:3:1: error: this match doesn't handle `B`, `C`
+  3 | match (E.A) { A {} }
+    | ^

@@ -1,0 +1,11 @@
+//! error: 10:10: this `{` isn't closed on the same line; write `\{` if it is part of the text
+//! error: 11:15: expected `}` in a string, found int literal
+
+fn f() {}
+struct P { x: int }
+
+// Escaped, or with nothing in it, a brace is just a brace.
+println("\{ {}")
+
+println("{")
+println("a {1 2} b")

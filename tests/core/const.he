@@ -1,0 +1,38 @@
+//! out: 100 201
+//! out: Helium 0.2
+//! out: true false
+//! out: 98
+//! out: 60
+//! out: red
+//! out: 7
+//! out: 3 -3
+//! out: null
+
+const SIZE = 100
+const DOUBLE = SIZE * 2 + 1
+const TITLE: string = "Helium {VERSION}"
+const VERSION = "0." + string(MINOR)
+const MINOR = 2
+const DEBUG = SIZE > 50 && !(VERSION == "x")
+const LETTER = byte('a' + 1)
+enum Color { Red, Green }
+const DEFAULT = Color.Red
+const NOTHING: *int = null
+const MINUTE = 60
+
+fn double() -> int = DOUBLE
+fn seconds(minutes: int) -> int = minutes * MINUTE
+
+println("{SIZE} {double()}")
+println(TITLE)
+println("{DEBUG} {DEBUG && SIZE == 1}")
+println(int(LETTER))
+println(seconds(1))
+if (DEFAULT == Color.Red) { println("red") }
+
+// A variable can use the name of a constant, as with functions.
+fn shadow(SIZE: int) -> int = SIZE
+println(shadow(7))
+
+println("{10 / 3} {-MINOR - 1}")
+if (NOTHING == null) { println("null") }

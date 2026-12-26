@@ -30,3 +30,5 @@ struct_missing_field.he:3:5 let p: auto
       struct_missing_field.he:3:16 int 1
 === types
 struct_missing_field.he:3:9: error: missing the field `y`
+  3 | let p = P { x: 1 }
+    |         ^

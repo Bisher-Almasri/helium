@@ -19,3 +19,5 @@ declared_twice.he:3:4 fn f
   declared_twice.he:3:4 returns void
 === types
 declared_twice.he:3:4: error: function `f` is already declared at declared_twice.he:2:4
+  3 | fn f() {}
+    |    ^

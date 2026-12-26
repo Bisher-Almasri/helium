@@ -28,3 +28,5 @@ infinite_struct.he:3:6 enum B
     infinite_struct.he:3:21 field a: A
 === types
 infinite_struct.he:2:8: error: `A` contains itself, so it would be infinitely large; use a pointer (`*A`)
+  2 | struct A { b: B }
+    |        ^
