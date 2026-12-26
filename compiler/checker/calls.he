@@ -9,10 +9,8 @@ use "names.he"
 
 // Or null
 fn find_variant(decl: *EnumDecl, name: Token) -> *Variant {
-    let i = 0
-    while (i < decl.variants.len) {
-        if (decl.variants[i].name.value == name.value) { -> decl.variants[i] }
-        i = i + 1
+    for (variant in decl.variants) {
+        if (variant.name.value == name.value) { -> variant }
     }
     -> null
 }
@@ -64,13 +62,11 @@ fn check_field(c: *Checker, loc: Loc, node: *FieldExpr, is_called: bool) -> *Typ
     if (base.kind == TypeKind.Pointer) { target = base.elem }
     if (target.kind == TypeKind.Struct) {
         let fields = target.struct_decl.fields
-        let i = 0
-        while (i < fields.len) {
-            if (fields[i].name.value == name) {
+        for (i, field in fields) {
+            if (field.name.value == name) {
                 node.kind = FieldKind.StructField(i)
-                -> fields[i].type
+                -> field.type
             }
-            i = i + 1
         }
     }
     -> fail(c, node.name.loc, show_type(base) + " has no field `" + name + "`")
@@ -121,20 +117,16 @@ fn check_call(c: *Checker, loc: Loc, node: *CallExpr) -> *Type {
 
 // Finds the errors in the arguments of a call that has an error itself.
 fn check_unknown_args(c: *Checker, args: list<*Expr>) -> *Type {
-    let i = 0
-    while (i < args.len) {
-        check_expr(c, args[i], new_type(TypeKind.Unknown))
-        i = i + 1
+    for (arg in args) {
+        check_expr(c, arg, new_type(TypeKind.Unknown))
     }
     -> new_type(TypeKind.Unknown)
 }
 
 fn field_types(fields: list<FieldDecl>) -> list<*Type> {
     let types: list<*Type> = []
-    let i = 0
-    while (i < fields.len) {
-        types.push(fields[i].type)
-        i = i + 1
+    for (field in fields) {
+        types.push(field.type)
     }
     -> types
 }
@@ -145,9 +137,7 @@ fn check_args(c: *Checker, loc: Loc, args: list<*Expr>, types: list<*Type>) {
         check_unknown_args(c, args)
         ->
     }
-    let i = 0
-    while (i < args.len) {
-        check_expecting(c, args[i], types[i])
-        i = i + 1
+    for (i, arg in args) {
+        check_expecting(c, arg, types[i])
     }
 }

@@ -16,16 +16,16 @@ fn format(template: string, values: list<string>) -> string {
         if (two == "{}") {
             if (used == values.len) { panic("format: more `{}` than values in \"" + template + "\"") }
             append(out, values[used])
-            used = used + 1
-            i = i + 2
+            used += 1
+            i += 2
         } elif (two == "\{\{" || two == "\}\}") {
             out.push(template[i])
-            i = i + 2
+            i += 2
         } elif (template[i] == '{' || template[i] == '}') {
             panic("format: a single brace in \"" + template + "\"; write it twice")
         } else {
             out.push(template[i])
-            i = i + 1
+            i += 1
         }
     }
     if (used < values.len) { panic("format: more values than `{}` in \"" + template + "\"") }
@@ -37,11 +37,9 @@ fn group_digits(value: int) -> string {
     let digits = remove_prefix(string(value), "-")
     let out: list<byte> = []
     if (value < 0) { out.push('-') }
-    let i = 0
-    while (i < digits.len) {
+    for (i, digit in digits) {
         if (i > 0 && (digits.len - i) % 3 == 0) { out.push(',') }
-        out.push(digits[i])
-        i = i + 1
+        out.push(digit)
     }
     -> string(out)
 }
@@ -72,8 +70,8 @@ fn format_size(bytes: int) -> string {
     // Count in tenths of the unit.
     let tenths = bytes / 100
     while (tenths >= 10000) {
-        tenths = tenths / 1000
-        unit = unit + 1
+        tenths /= 1000
+        unit += 1
     }
     -> format_fixed(tenths, 1) + " " + units[unit]
 }
@@ -81,31 +79,22 @@ fn format_size(bytes: int) -> string {
 // Lines up the columns of a table, with two spaces between them. The lines end in newlines.
 fn format_table(rows: list<list<string>>) -> string {
     let widths: list<int> = []
-    let i = 0
-    while (i < rows.len) {
-        let column = 0
-        while (column < rows[i].len) {
-            let width = split_characters(rows[i][column]).len
+    for (row in rows) {
+        for (column, cell in row) {
+            let width = split_characters(cell).len
             if (column == widths.len) { widths.push(0) }
             widths[column] = max(widths[column], width)
-            column = column + 1
         }
-        i = i + 1
     }
 
     let out: list<byte> = []
-    i = 0
-    while (i < rows.len) {
+    for (row in rows) {
         let line = ""
-        let column = 0
-        while (column < rows[i].len) {
-            let cell = rows[i][column]
-            line = line + cell + repeat(" ", widths[column] + 2 - split_characters(cell).len)
-            column = column + 1
+        for (column, cell in row) {
+            line += cell + repeat(" ", widths[column] + 2 - split_characters(cell).len)
         }
         append(out, trim_end(line))
         out.push('\n')
-        i = i + 1
     }
     -> string(out)
 }
@@ -121,7 +110,7 @@ fn to_base(value: int, base: int) -> string {
     while (rest != 0) {
         // The remainder of a negative number is negative.
         digits.push("0123456789abcdefghijklmnopqrstuvwxyz"[abs(rest % base)])
-        rest = rest / base
+        rest /= base
     }
     if (value < 0) { digits.push('-') }
     -> reverse_string(string(digits))
@@ -153,7 +142,7 @@ fn parse_base(text: string, base: int) -> ParsedInt {
         if (digit == -1 || digit >= base) { -> ParsedInt.Invalid }
         if (value < (min_int() + digit) / base) { -> ParsedInt.Invalid }
         value = value * base - digit
-        i = i + 1
+        i += 1
     }
     if (negative) { -> ParsedInt.Ok(value) }
     if (value == min_int()) { -> ParsedInt.Invalid }

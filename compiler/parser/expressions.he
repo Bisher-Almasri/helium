@@ -76,7 +76,7 @@ fn parse_unary(p: *Parser) -> *Expr {
 
 // base[index] or base[from:to]. The `[` was already read.
 fn parse_index(p: *Parser, base: *Expr) -> *Expr {
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     let from: *Expr = null
     if (!at(p, Tok.Colon)) { from = parse_expr(p) }
     let kind = ExprKind.Index(base, from)
@@ -85,7 +85,7 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
         if (!at(p, Tok.CloseSquare)) { to = parse_expr(p) }
         kind = ExprKind.Slice(base, from, to)
     }
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, Tok.CloseSquare)
     -> new_expr(base.loc, kind)
 }
@@ -93,21 +93,21 @@ fn parse_index(p: *Parser, base: *Expr) -> *Expr {
 // Parses expressions separated by commas, up to and including `close`.
 fn parse_list(p: *Parser, close: Tok) -> list<*Expr> {
     let items: list<*Expr> = []
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     while (!at(p, close)) {
         items.push(parse_expr(p))
         if (!accept(p, Tok.Comma)) { break }
     }
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, close)
     -> items
 }
 
 fn parse_parenthesized(p: *Parser) -> *Expr {
     expect(p, Tok.OpenParen)
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     let expr = parse_expr(p)
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, Tok.CloseParen)
     -> expr
 }
@@ -210,15 +210,13 @@ fn int_value(p: *Parser, token: Token, negative: bool) -> int {
     // Count down from zero, since the smallest int has no positive counterpart.
     let smallest = -9223372036854775808
     let value = 0
-    let i = 0
-    while (i < token.value.len) {
-        let digit = token.value[i] - '0'
+    for (c in token.value) {
+        let digit = c - '0'
         if (value < (smallest + digit) / 10) {
             report(p.errors, token.loc, "number doesn't fit in an int (64 bits)")
             -> 0
         }
         value = value * 10 - digit
-        i = i + 1
     }
     if (negative) { -> value }
     if (value == smallest) { report(p.errors, token.loc, "number doesn't fit in an int (64 bits)") }

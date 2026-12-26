@@ -94,7 +94,7 @@ fn priority_queue_pop(queue: PriorityQueue) -> int {
         let child = 2 * i + 1
         while (child <= 2 * i + 2 && child < queue.items.len) {
             if (queue.priorities[child] < queue.priorities[next]) { next = child }
-            child = child + 1
+            child += 1
         }
         if (next == i) { break }
         priority_queue_swap(queue, i, next)

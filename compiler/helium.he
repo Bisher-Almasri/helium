@@ -69,7 +69,7 @@ fn parse_options(words: list<string>) -> Options {
         } elif (word == "--emit-ir" && is_build) {
             options.emit_ir = true
         } elif (word == "-o" && is_build && i + 1 < words.len) {
-            i = i + 1
+            i += 1
             options.output = words[i]
         } elif (word.len > 1 && word[0] == '-') {
             fail_usage("unknown option `" + word + "`")
@@ -79,14 +79,11 @@ fn parse_options(words: list<string>) -> Options {
             options.path = word
             // Everything after it is for the program.
             if (options.command == "run") {
-                i = i + 1
-                while (i < words.len) {
-                    options.arguments.push(words[i])
-                    i = i + 1
-                }
+                for (k in i + 1..words.len) { options.arguments.push(words[k]) }
+                break
             }
         }
-        i = i + 1
+        i += 1
     }
     if (options.path == "") { fail_usage("") }
     -> options
@@ -115,7 +112,7 @@ fn build(options: Options, ir: string, output: string) -> bool {
     // clang on the PATH may be another one that doesn't, such as Homebrew's.
     let clang = "clang"
     if (platform() == "macos") { clang = "xcrun clang" }
-    if (options.release) { clang = clang + " -O2" }
+    if (options.release) { clang += " -O2" }
 
     // We don't say which target the IR is for, so clang fills in this machine. Don't warn about that.
     let code = run(clang + " -Wno-override-module -o " + shell_quote(output) + " " + shell_quote(ir_path))
@@ -137,10 +134,8 @@ fn build_and_run(options: Options) -> int {
     let code = 1
     if (build(options, ir, program)) {
         let command = shell_quote(program)
-        let i = 0
-        while (i < options.arguments.len) {
-            command = command + " " + shell_quote(options.arguments[i])
-            i = i + 1
+        for (argument in options.arguments) {
+            command += " " + shell_quote(argument)
         }
         code = run(command)
     }

@@ -29,7 +29,7 @@ fn emit(g: *Generator, instruction: string) {
 }
 
 fn new_value(g: *Generator) -> string {
-    g.next_value = g.next_value + 1
+    g.next_value += 1
     -> "%v" + string(g.next_value)
 }
 
@@ -41,7 +41,7 @@ fn emit_value(g: *Generator, instruction: string) -> string {
 }
 
 fn new_label(g: *Generator, name: string) -> string {
-    g.next_label = g.next_label + 1
+    g.next_label += 1
     -> name + "." + string(g.next_label)
 }
 

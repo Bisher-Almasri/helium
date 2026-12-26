@@ -26,10 +26,8 @@ extern fn uname(info: *byte) -> c_int
 // The command line. The first item is the program itself.
 fn args() -> list<string> {
     let result: list<string> = []
-    let i = 0
-    while (i < helium_arg_count()) {
+    for (i in 0..helium_arg_count()) {
         result.push(helium_arg(i))
-        i = i + 1
     }
     -> result
 }
@@ -67,8 +65,8 @@ fn capture(command: string) -> CommandResult {
         if (chunk == null) { break }
         let count = fread(chunk, 1, size, file)
         if (count == 0) { break }
-        output = output + string(chunk, count)
-        size = size * 2
+        output += string(chunk, count)
+        size *= 2
     }
     -> CommandResult { code: exit_code(pclose(file)), output: output }
 }

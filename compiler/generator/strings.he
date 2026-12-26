@@ -18,24 +18,20 @@ fn make_string(g: *Generator, data: string, length: string) -> string {
 fn gen_concat(g: *Generator, parts: list<string>) -> string {
     let lengths: list<string> = []
     let ends: list<string> = [] // where each part ends in the result
-    let i = 0
-    while (i < parts.len) {
-        lengths.push(extract(g, string_type(), parts[i], 1))
+    for (i, part in parts) {
+        lengths.push(extract(g, string_type(), part, 1))
         if (i == 0) {
             ends.push(lengths[0])
         } else {
             ends.push(emit_value(g, "add i64 " + ends[i - 1] + ", " + lengths[i]))
         }
-        i = i + 1
     }
 
     let data = gen_alloc(g, ends[ends.len - 1])
-    i = 0
-    while (i < parts.len) {
+    for (i, part in parts) {
         let to = data
         if (i > 0) { to = item_address(g, "i8", data, ends[i - 1]) }
-        gen_copy(g, to, extract(g, string_type(), parts[i], 0), lengths[i])
-        i = i + 1
+        gen_copy(g, to, extract(g, string_type(), part, 0), lengths[i])
     }
     -> make_string(g, data, ends[ends.len - 1])
 }
@@ -93,22 +89,17 @@ fn gen_constants(g: *Generator) {
     declare_c(g, "putchar", "i32", "i32")
     declare_c(g, "strnlen", "i64", "ptr, i64")
 
-    let i = 0
-    while (i < g.constants.keys.len) {
-        let value = g.constants.keys[i]
+    for (i, value in g.constants.keys) {
         append(g.out, "@str." + string(i) + " = private unnamed_addr constant [" + string(value.len + 1) + " x i8] c\"")
         append(g.out, escape_constant(value))
         append(g.out, "\\00\"\n")
-        i = i + 1
     }
 }
 
 fn escape_constant(text: string) -> string {
     let hex = "0123456789ABCDEF"
     let out: list<byte> = []
-    let i = 0
-    while (i < text.len) {
-        let c = text[i]
+    for (c in text) {
         if (c < 32 || c > 126 || c == '"' || c == '\\') {
             out.push('\\')
             out.push(hex[c / 16])
@@ -116,7 +107,6 @@ fn escape_constant(text: string) -> string {
         } else {
             out.push(c)
         }
-        i = i + 1
     }
     -> string(out)
 }

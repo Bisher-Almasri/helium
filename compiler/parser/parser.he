@@ -61,9 +61,9 @@ fn recover(p: *Parser, start: int, bracket_depth: int) {
             if (starts_top_level(token)) { break }
             if (depth == 0 && (token.newline_before || token.kind == Tok.CloseBrace)) { break }
         }
-        if (token.kind == Tok.OpenBrace) { depth = depth + 1 }
-        if (token.kind == Tok.CloseBrace && depth > 0) { depth = depth - 1 }
-        i = i + 1
+        if (token.kind == Tok.OpenBrace) { depth += 1 }
+        if (token.kind == Tok.CloseBrace && depth > 0) { depth -= 1 }
+        i += 1
     }
     p.index = i
 }
@@ -85,7 +85,7 @@ fn at(p: *Parser, kind: Tok) -> bool = peek(p, 0).kind == kind
 
 fn advance(p: *Parser) -> Token {
     let token = peek(p, 0)
-    if (token.kind != Tok.EndOfFile) { p.index = p.index + 1 }
+    if (token.kind != Tok.EndOfFile) { p.index += 1 }
     -> token
 }
 

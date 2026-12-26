@@ -56,15 +56,12 @@ fn generate(program: *Program) -> string {
     string_set_add(g.declared, "helium_arg_count")
     string_set_add(g.declared, "helium_arg")
 
-    let i = 0
-    while (i < program.functions.len) {
-        let function = program.functions[i]
+    for (function in program.functions) {
         if (function.is_extern) {
             if (!function.is_repeated) { gen_extern_function(g, function) }
         } else {
             gen_function(g, function)
         }
-        i = i + 1
     }
 
     start_function(g)

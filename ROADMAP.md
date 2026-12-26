@@ -66,18 +66,18 @@ feature in the compiler: add it, release, then use it.
 
 Small features that don't change the type system. Each is a good first change to the new, single compiler.
 
-- [ ] `for (x in xs)`, `for (i in 0..n)`, and `for (i, x in xs)`
-- [ ] `+=`, `-=`, `*=`, `/=` and `%=`
-- [ ] String interpolation: `"z = {z}"`. A plain `{` in a string changes meaning, so do it before 1.0,
+- [x] `for (x in xs)`, `for (i in 0..n)`, and `for (i, x in xs)`
+- [x] `+=`, `-=`, `*=`, `/=` and `%=`
+- [x] String interpolation: `"z = {z}"`. A plain `{` in a string changes meaning, so do it before 1.0,
       and choose its escape
-- [ ] `const` at the top level, which functions can use. This removes most of the need for global variables
-- [ ] `==` on structs, and on enums with values
-- [ ] `match` on ints, strings and bytes
-- [ ] Report every error in a file, not only the first: carry on at the next statement after a syntax
+- [x] `const` at the top level, which functions can use. This removes most of the need for global variables
+- [x] `==` on structs, and on enums with values
+- [x] `match` on ints, strings and bytes
+- [x] Report every error in a file, not only the first: carry on at the next statement after a syntax
       error, and give a wrong expression an "unknown" type that never causes another error
-- [ ] Show the source line under each error, with a marker
-- [ ] `helium run file.he`, `helium build -o name file.he`, `--release` (`-O2`), and no `Executing:` line
-- [ ] Rewrite the loops in `std/` and `compiler/`, one release later
+- [x] Show the source line under each error, with a marker
+- [x] `helium run file.he`, `helium build -o name file.he`, `--release` (`-O2`), and no `Executing:` line
+- [x] Rewrite the loops in `std/` and `compiler/`, one release later
 
 ## Milestone 9: Generics and methods
 

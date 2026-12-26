@@ -50,11 +50,9 @@ fn gen_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
 
 fn gen_fields_equal(g: *Generator, fields: list<FieldDecl>, type: string, a: string, b: string) -> string {
     let result = "true"
-    let i = 0
-    while (i < fields.len) {
-        let equal = gen_equal(g, fields[i].type, extract(g, type, a, i), extract(g, type, b, i))
+    for (i, field in fields) {
+        let equal = gen_equal(g, field.type, extract(g, type, a, i), extract(g, type, b, i))
         result = emit_value(g, "and i1 " + result + ", " + equal)
-        i = i + 1
     }
     -> result
 }
@@ -80,24 +78,20 @@ fn gen_enums_equal(g: *Generator, type: *Type, a: string, b: string) -> string {
     let variants = type.enum_decl.variants
     let labels: list<string> = []
     let cases = ""
-    let i = 0
-    while (i < variants.len) {
+    for (i, variant in variants) {
         labels.push(new_label(g, "enum.variant"))
-        if (variants[i].fields.len > 0) { cases = cases + " i64 " + string(i) + ", label %" + labels[i] }
-        i = i + 1
+        if (variant.fields.len > 0) { cases += " i64 " + string(i) + ", label %" + labels[i] }
     }
     end_block(g, "switch i64 " + tag + ", label %" + end_label + " [" + cases + " ]")
-    i = 0
-    while (i < variants.len) {
-        if (variants[i].fields.len > 0) {
+    for (i, variant in variants) {
+        if (variant.fields.len > 0) {
             start_block(g, labels[i])
-            let values_type = fields_type(variants[i].fields)
+            let values_type = fields_type(variant.fields)
             let a_values = load(g, values_type, field_address(g, enum_type, a_address, 1))
             let b_values = load(g, values_type, field_address(g, enum_type, b_address, 1))
-            store(g, "i1", gen_fields_equal(g, variants[i].fields, values_type, a_values, b_values), result)
+            store(g, "i1", gen_fields_equal(g, variant.fields, values_type, a_values, b_values), result)
             jump(g, end_label)
         }
-        i = i + 1
     }
 
     start_block(g, end_label)

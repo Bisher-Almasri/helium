@@ -45,9 +45,7 @@ fn check_program(program: *Program, errors: Errors) {
     check_type_decls(c)
 
     // Collect every function first, so that they can be called before they are declared.
-    let i = 0
-    while (i < program.functions.len) {
-        let function = program.functions[i]
+    for (function in program.functions) {
         let name = function.name
         check_signature(c, function)
         let first = find_function(c, name.value)
@@ -58,7 +56,6 @@ fn check_program(program: *Program, errors: Errors) {
             key_add(c.functions.names, name.value)
             c.functions.decls.push(function)
         }
-        i = i + 1
     }
 
     check_consts(c)
@@ -68,10 +65,8 @@ fn check_program(program: *Program, errors: Errors) {
     c.top_level_names = string_set_of(c.scopes[0].names.keys)
     pop_scope(c)
 
-    i = 0
-    while (i < program.functions.len) {
-        check_function(c, program.functions[i])
-        i = i + 1
+    for (function in program.functions) {
+        check_function(c, function)
     }
     stop_if_errors(errors)
 }
@@ -79,11 +74,8 @@ fn check_program(program: *Program, errors: Errors) {
 fn check_function(c: *Checker, function: *Function) {
     c.function = function
     push_scope(c)
-    let i = 0
-    while (i < function.params.len) {
-        let param = function.params[i]
+    for (i, param in function.params) {
         param.variable = declare(c, param.name, function.type.params[i])
-        i = i + 1
     }
 
     if (function.body_expr) {

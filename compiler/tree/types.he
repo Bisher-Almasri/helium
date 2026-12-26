@@ -75,10 +75,8 @@ fn same_type(a: *Type, b: *Type) -> bool {
 
 fn same_types(a: list<*Type>, b: list<*Type>) -> bool {
     if (a.len != b.len) { -> false }
-    let i = 0
-    while (i < a.len) {
-        if (!same_type(a[i], b[i])) { -> false }
-        i = i + 1
+    for (i, x in a) {
+        if (!same_type(x, b[i])) { -> false }
     }
     -> true
 }
@@ -99,10 +97,8 @@ fn show_type(type: *Type) -> string {
         Named { -> type.name }
         Func {
             let params: list<string> = []
-            let i = 0
-            while (i < type.params.len) {
-                params.push(show_type(type.params[i]))
-                i = i + 1
+            for (param in type.params) {
+                params.push(show_type(param))
             }
             -> "func(" + join(params, ", ") + ") -> " + show_type(type.ret)
         }

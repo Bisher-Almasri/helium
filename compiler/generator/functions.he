@@ -11,10 +11,8 @@ use "types.he"
 
 fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
-    let i = 0
-    while (i < function.params.len) {
-        create_variable(g, function.params[i].variable, "%arg." + string(i))
-        i = i + 1
+    for (i, param in function.params) {
+        create_variable(g, param.variable, "%arg." + string(i))
     }
 
     if (function.body_expr) {
@@ -37,10 +35,8 @@ fn gen_function(g: *Generator, function: *Function) {
 fn helium_signature(function: *Function) -> string {
     let params: list<string> = []
     let types = function.type.params
-    let i = 0
-    while (i < types.len) {
-        params.push(llvm_type(types[i]) + " %arg." + string(i))
-        i = i + 1
+    for (i, type in types) {
+        params.push(llvm_type(type) + " %arg." + string(i))
     }
     -> "define internal " + llvm_type(function.type.ret) + " @he." + function.name.value + "(" + join(params, ", ") + ")"
 }
@@ -51,15 +47,13 @@ fn gen_extern_function(g: *Generator, function: *Function) {
     start_function(g)
     let args: list<string> = []
     let types: list<string> = []
-    let i = 0
-    while (i < function.params.len) {
-        let type = function.params[i].type
+    for (i, param in function.params) {
+        let type = param.type
         let arg = "%arg." + string(i)
         if (type.kind == TypeKind.CInt) { arg = emit_value(g, "trunc i64 " + arg + " to i32") }
         if (type.kind == TypeKind.String) { arg = gen_c_string(g, arg) }
         args.push(c_type(type) + c_extension(type) + " " + arg)
         types.push(c_type(type))
-        i = i + 1
     }
 
     let ret = function.ret

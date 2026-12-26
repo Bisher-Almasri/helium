@@ -12,9 +12,8 @@ use "names.he"
 
 fn check_consts(c: *Checker) {
     let decls = c.program.consts
-    let i = 0
-    while (i < decls.len) {
-        let name = decls[i].name
+    for (decl in decls) {
+        let name = decl.name
         let first = find_const(c, name.value)
         let function = find_function(c, name.value)
         if (first) {
@@ -23,15 +22,10 @@ fn check_consts(c: *Checker) {
             fail_declared_twice(c, "function", name, function.name)
         } else {
             key_add(c.consts.names, name.value)
-            c.consts.decls.push(decls[i])
+            c.consts.decls.push(decl)
         }
-        i = i + 1
     }
-    i = 0
-    while (i < decls.len) {
-        check_const(c, decls[i])
-        i = i + 1
-    }
+    for (decl in decls) { check_const(c, decl) }
 }
 
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
@@ -61,12 +55,10 @@ fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
         Null { -> expr }
         Text(parts) {
             let text = ""
-            let i = 0
-            while (i < parts.len) {
-                let part = evaluate(c, parts[i])
+            for (piece in parts) {
+                let part = evaluate(c, piece)
                 if (!part) { -> null }
-                text = text + string_value(part)
-                i = i + 1
+                text += string_value(part)
             }
             -> literal(expr, ExprKind.String(text))
         }

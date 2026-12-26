@@ -51,11 +51,9 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
         Bool(_) { -> new_type(TypeKind.Bool) }
         String(_) { -> new_type(TypeKind.String) }
         Text(parts) {
-            let i = 0
-            while (i < parts.len) {
-                let type = check_expr(c, parts[i], null)
-                if (!is_printable(type)) { fail(c, parts[i].loc, "can't put " + show_type(type) + " in a string") }
-                i = i + 1
+            for (part in parts) {
+                let type = check_expr(c, part, null)
+                if (!is_printable(type)) { fail(c, part.loc, "can't put " + show_type(type) + " in a string") }
             }
             -> new_type(TypeKind.String)
         }
@@ -155,18 +153,16 @@ fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Ty
         if (is_unknown(expected)) { elem = expected }
     }
 
-    let i = 0
+    let is_first_done = !elem
     if (!elem) {
         if (items.len == 0) {
             -> fail(c, loc, "can't tell what type this list has; write it out, as in `let xs: list<int> = []`")
         }
         elem = check_expr(c, items[0], null)
         if (elem.kind == TypeKind.Void) { elem = fail(c, items[0].loc, "this has no value to store") }
-        i = 1
     }
-    while (i < items.len) {
-        check_expecting(c, items[i], elem)
-        i = i + 1
+    for (i, item in items) {
+        if (i > 0 || !is_first_done) { check_expecting(c, item, elem) }
     }
     -> new_type_of(TypeKind.List, elem)
 }
@@ -175,10 +171,8 @@ fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr) {
     let type = node.type
     if (type.kind != TypeKind.Struct) {
         if (!is_unknown(type)) { fail(c, loc, "`" + type.name + "` is not a struct") }
-        let i = 0
-        while (i < node.fields.len) {
-            check_expr(c, node.fields[i].value, new_type(TypeKind.Unknown))
-            i = i + 1
+        for (field in node.fields) {
+            check_expr(c, field.value, new_type(TypeKind.Unknown))
         }
         ->
     }
@@ -187,11 +181,10 @@ fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr) {
     let is_set: list<bool> = []
     while (is_set.len < fields.len) { is_set.push(false) }
 
-    let i = 0
-    while (i < node.fields.len) {
+    for (i in 0..node.fields.len) {
         let name = node.fields[i].name
         let index = 0
-        while (index < fields.len && fields[index].name.value != name.value) { index = index + 1 }
+        while (index < fields.len && fields[index].name.value != name.value) { index += 1 }
         if (index == fields.len) {
             fail(c, name.loc, type.name + " has no field `" + name.value + "`")
             check_expr(c, node.fields[i].value, new_type(TypeKind.Unknown))
@@ -201,13 +194,10 @@ fn check_struct_expr(c: *Checker, loc: Loc, node: *StructExpr) {
             node.fields[i].index = index
             check_expecting(c, node.fields[i].value, fields[index].type)
         }
-        i = i + 1
     }
 
-    i = 0
-    while (i < fields.len) {
-        if (!is_set[i]) { fail(c, loc, "missing the field `" + fields[i].name.value + "`") }
-        i = i + 1
+    for (i, field in fields) {
+        if (!is_set[i]) { fail(c, loc, "missing the field `" + field.name.value + "`") }
     }
 }
 

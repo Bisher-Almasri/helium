@@ -59,7 +59,7 @@ fn shuffle_ints(random: *Random, xs: list<int>) {
         let x = xs[i]
         xs[i] = xs[other]
         xs[other] = x
-        i = i - 1
+        i -= 1
     }
 }
 
@@ -70,6 +70,6 @@ fn shuffle_strings(random: *Random, xs: list<string>) {
         let x = xs[i]
         xs[i] = xs[other]
         xs[other] = x
-        i = i - 1
+        i -= 1
     }
 }

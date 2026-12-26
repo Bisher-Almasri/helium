@@ -21,7 +21,7 @@ fn parse_use(p: *Parser) -> FileUse {
 
     if (!accept(p, Tok.Less)) { fail_expected(p, "`<` or a file name in quotes") }
     let path = parse_path_part(p)
-    while (accept(p, Tok.Dot)) { path = path + "/" + parse_path_part(p) }
+    while (accept(p, Tok.Dot)) { path += "/" + parse_path_part(p) }
     expect(p, Tok.Greater)
     -> FileUse { loc: loc, path: path + ".he", is_library: true }
 }
@@ -29,10 +29,8 @@ fn parse_use(p: *Parser) -> FileUse {
 // A name in `use <...>`, which may be a keyword, as in <std.string>
 fn parse_path_part(p: *Parser) -> string {
     let words = keywords()
-    let i = 0
-    while (i < words.len) {
-        if (accept(p, words[i])) { -> tok_text(words[i]) }
-        i = i + 1
+    for (word in words) {
+        if (accept(p, word)) { -> tok_text(word) }
     }
     -> expect(p, Tok.Ident).value
 }
@@ -101,11 +99,7 @@ fn parse_function(p: *Parser) -> *Function {
     if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, is_extern) }
 
     let type = new_type(TypeKind.Func)
-    let i = 0
-    while (i < params.len) {
-        type.params.push(visible_type(params[i].type))
-        i = i + 1
-    }
+    for (param in params) { type.params.push(visible_type(param.type)) }
     type.ret = visible_type(ret)
 
     let function = new Function {

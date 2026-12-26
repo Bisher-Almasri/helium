@@ -17,7 +17,7 @@ fn parse_csv(text: string) -> list<list<string>> {
         if (quoted) {
             if (c == '"' && next == '"') {
                 cell.push('"') // two quotes stand for one
-                i = i + 1
+                i += 1
             } elif (c == '"') {
                 quoted = false
             } else {
@@ -36,7 +36,7 @@ fn parse_csv(text: string) -> list<list<string>> {
         } elif (c != '\r' || next != '\n') {
             cell.push(c)
         }
-        i = i + 1
+        i += 1
     }
 
     // The last line may not end in a newline.
@@ -49,20 +49,15 @@ fn parse_csv(text: string) -> list<list<string>> {
 
 fn to_csv(rows: list<list<string>>) -> string {
     let out: list<byte> = []
-    let i = 0
-    while (i < rows.len) {
-        let column = 0
-        while (column < rows[i].len) {
-            let cell = rows[i][column]
+    for (row in rows) {
+        for (column, cell in row) {
             if (column > 0) { out.push(',') }
             if (contains(cell, ",") || contains(cell, "\"") || contains(cell, "\n") || contains(cell, "\r")) {
                 cell = "\"" + replace(cell, "\"", "\"\"") + "\""
             }
             append(out, cell)
-            column = column + 1
         }
         out.push('\n')
-        i = i + 1
     }
     -> string(out)
 }

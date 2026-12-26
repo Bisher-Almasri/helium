@@ -33,9 +33,9 @@ fn read_file(path: string) -> FileText {
         }
         let count = fread(chunk, 1, size, file)
         if (count == 0) { break }
-        text = text + string(chunk, count)
+        text += string(chunk, count)
         // Doubling keeps the total amount of copying proportional to the size of the file.
-        size = size * 2
+        size *= 2
     }
 
     let failed = ferror(file) != 0

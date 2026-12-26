@@ -29,29 +29,21 @@ fn llvm_type(type: *Type) -> string {
 }
 
 fn gen_type_decls(g: *Generator) {
-    let i = 0
-    while (i < g.program.structs.len) {
-        let decl = g.program.structs[i]
+    for (decl in g.program.structs) {
         append(g.out, "%struct." + decl.name.value + " = type " + fields_type(decl.fields) + "\n")
-        i = i + 1
     }
 
     // An enum is the index of its variant, then enough space for the values of the largest one.
-    i = 0
-    while (i < g.program.enums.len) {
-        let decl = g.program.enums[i]
+    for (decl in g.program.enums) {
         append(g.out, "%enum." + decl.name.value + " = type \{ i64, [" + string(enum_words(decl)) + " x i64] \}\n")
-        i = i + 1
     }
     g.out.push('\n')
 }
 
 fn fields_type(fields: list<FieldDecl>) -> string {
     let types: list<string> = []
-    let i = 0
-    while (i < fields.len) {
-        types.push(llvm_type(fields[i].type))
-        i = i + 1
+    for (field in fields) {
+        types.push(llvm_type(field.type))
     }
     -> "\{ " + join(types, ", ") + " \}"
 }
@@ -59,11 +51,9 @@ fn fields_type(fields: list<FieldDecl>) -> string {
 // At least the size of the values of any variant, in units of 8 bytes
 fn enum_words(decl: *EnumDecl) -> int {
     let most = 0
-    let i = 0
-    while (i < decl.variants.len) {
-        let words = field_words(decl.variants[i].fields)
+    for (variant in decl.variants) {
+        let words = field_words(variant.fields)
         if (words > most) { most = words }
-        i = i + 1
     }
     -> most
 }
@@ -71,16 +61,14 @@ fn enum_words(decl: *EnumDecl) -> int {
 // Counting each field as whole words means we don't have to know how the target lays them out.
 fn field_words(fields: list<FieldDecl>) -> int {
     let words = 0
-    let i = 0
-    while (i < fields.len) {
-        let type = fields[i].type
+    for (field in fields) {
+        let type = field.type
         match (type.kind) {
-            String { words = words + 2 }
-            Struct { words = words + field_words(type.struct_decl.fields) }
-            Enum { words = words + 1 + enum_words(type.enum_decl) }
-            else { words = words + 1 }
+            String { words += 2 }
+            Struct { words += field_words(type.struct_decl.fields) }
+            Enum { words += 1 + enum_words(type.enum_decl) }
+            else { words += 1 }
         }
-        i = i + 1
     }
     -> words
 }

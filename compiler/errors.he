@@ -13,7 +13,7 @@ struct Loc {
 
 fn no_loc() -> Loc = Loc { file: "", line: 1, col: 1 }
 
-fn show_loc(loc: Loc) -> string = loc.file + ":" + string(loc.line) + ":" + string(loc.col)
+fn show_loc(loc: Loc) -> string = "{loc.file}:{loc.line}:{loc.col}"
 
 struct CompileError {
     loc: Loc
@@ -38,10 +38,8 @@ fn add_source(errors: Errors, file: string, text: string) {
 // Adds an error in the program that is being compiled, unless there already is one at the same place: only
 // the first is likely to be helpful.
 fn report(errors: Errors, loc: Loc, message: string) {
-    let i = 0
-    while (i < errors.items.len) {
-        if (compare_locs(errors, errors.items[i].loc, loc) == 0) { -> }
-        i = i + 1
+    for (error in errors.items) {
+        if (compare_locs(errors, error.loc, loc) == 0) { -> }
     }
     errors.items.push(CompileError { loc: loc, message: message })
 }
@@ -58,23 +56,19 @@ fn stop_if_errors(errors: Errors) {
     let items = errors.items
     if (items.len == 0) { -> }
 
-    let i = 1
-    while (i < items.len) {
+    for (i in 1..items.len) {
         let item = items[i]
         let to = i
         while (to > 0 && compare_locs(errors, item.loc, items[to - 1].loc) < 0) {
             items[to] = items[to - 1]
-            to = to - 1
+            to -= 1
         }
         items[to] = item
-        i = i + 1
     }
 
-    i = 0
-    while (i < items.len) {
-        eprintln(show_loc(items[i].loc) + ": error: " + items[i].message)
-        eprint(show_source(errors, items[i].loc))
-        i = i + 1
+    for (error in items) {
+        eprintln("{show_loc(error.loc)}: error: {error.message}")
+        eprint(show_source(errors, error.loc))
     }
     exit(1)
 }
@@ -87,26 +81,24 @@ fn show_source(errors: Errors, loc: Loc) -> string {
     let start = 0
     let line = 1
     while (line < loc.line && start < text.len) {
-        if (text[start] == '\n') { line = line + 1 }
-        start = start + 1
+        if (text[start] == '\n') { line += 1 }
+        start += 1
     }
     let end = start
-    while (end < text.len && text[end] != '\n' && text[end] != '\r') { end = end + 1 }
+    while (end < text.len && text[end] != '\n' && text[end] != '\r') { end += 1 }
 
     // Line the marker up: keep tabs, and use one space for each character, which may take several bytes.
     let marker = ""
-    let i = start
-    while (i < start + loc.col - 1 && i < end) {
-        if (text[i] == '\t') {
-            marker = marker + "\t"
-        } elif (text[i] < 128 || text[i] >= 192) {
-            marker = marker + " "
+    for (i, c in text[start:end]) {
+        if (i == loc.col - 1) { break }
+        if (c == '\t') {
+            marker += "\t"
+        } elif (c < 128 || c >= 192) {
+            marker += " "
         }
-        i = i + 1
     }
-    let number = string(loc.line)
-    let margin = repeat(" ", number.len)
-    -> "  " + number + " | " + text[start:end] + "\n  " + margin + " | " + marker + "^\n"
+    let margin = repeat(" ", string(loc.line).len)
+    -> "  {loc.line} | {text[start:end]}\n  {margin} | {marker}^\n"
 }
 
 // Reports a mistake in the compiler itself, and stops.

@@ -108,10 +108,8 @@ fn starts_expr(kind: Tok) -> bool {
         Tok.New, Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.IntType, Tok.ByteType,
         Tok.StringType, Tok.Exit, Tok.Print, Tok.Println
     ]
-    let i = 0
-    while (i < starts.len) {
-        if (starts[i] == kind) { -> true }
-        i = i + 1
+    for (start in starts) {
+        if (start == kind) { -> true }
     }
     -> false
 }
@@ -129,7 +127,7 @@ fn parse_let(p: *Parser) -> *Stmt {
 fn parse_for(p: *Parser) -> *Stmt {
     let loc = expect(p, Tok.For).loc
     expect(p, Tok.OpenParen)
-    p.bracket_depth = p.bracket_depth + 1
+    p.bracket_depth += 1
     let index = expect(p, Tok.Ident)
     let name = index
     if (accept(p, Tok.Comma)) { name = expect(p, Tok.Ident) } else { index.value = "" }
@@ -144,7 +142,7 @@ fn parse_for(p: *Parser) -> *Stmt {
         advance(p)
         end = parse_expr(p)
     }
-    p.bracket_depth = p.bracket_depth - 1
+    p.bracket_depth -= 1
     expect(p, Tok.CloseParen)
 
     let scope = parse_scope(p)

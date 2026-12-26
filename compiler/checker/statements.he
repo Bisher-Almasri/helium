@@ -14,10 +14,8 @@ use "operators.he"
 
 fn check_stmts(c: *Checker, stmts: list<*Stmt>) -> bool {
     let falls_through = true
-    let i = 0
-    while (i < stmts.len) {
-        if (!check_stmt(c, stmts[i])) { falls_through = false }
-        i = i + 1
+    for (stmt in stmts) {
+        if (!check_stmt(c, stmt)) { falls_through = false }
     }
     -> falls_through
 }
@@ -165,10 +163,8 @@ fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
 
     // Find the errors in the arms anyway.
     let falls_through = true
-    let i = 0
-    while (i < node.arms.len) {
-        check_arm(c, node.arms[i], [])
-        i = i + 1
+    for (arm in node.arms) {
+        check_arm(c, arm, [])
     }
     if (node.else_scope) { check_scope(c, node.else_scope) }
     -> falls_through
@@ -178,12 +174,10 @@ fn check_match(c: *Checker, loc: Loc, node: *MatchStmt) -> bool {
 fn check_arm(c: *Checker, arm: *MatchArm, types: list<*Type>) -> bool {
     // The body shares a scope with the bindings.
     push_scope(c)
-    let i = 0
-    while (i < arm.bindings.len) {
+    for (i, binding in arm.bindings) {
         let type = new_type(TypeKind.Unknown)
         if (i < types.len) { type = types[i] }
-        arm.variables.push(declare_unless_ignored(c, arm.bindings[i], type))
-        i = i + 1
+        arm.variables.push(declare_unless_ignored(c, binding, type))
     }
     let falls_through = check_stmts(c, arm.scope.stmts)
     pop_scope(c)
@@ -196,9 +190,7 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, decl: *EnumDecl)
     let covered: list<bool> = []
     while (covered.len < decl.variants.len) { covered.push(false) }
 
-    let i = 0
-    while (i < node.arms.len) {
-        let arm = node.arms[i]
+    for (arm in node.arms) {
         let name = arm.name.value
         let types: list<*Type> = []
         if (arm.pattern) {
@@ -220,16 +212,13 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, decl: *EnumDecl)
             }
         }
         if (check_arm(c, arm, types)) { falls_through = true }
-        i = i + 1
     }
 
     if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }
 
     let missing: list<string> = []
-    i = 0
-    while (i < covered.len) {
-        if (!covered[i]) { missing.push("`" + decl.variants[i].name.value + "`") }
-        i = i + 1
+    for (i, is_covered in covered) {
+        if (!is_covered) { missing.push("`" + decl.variants[i].name.value + "`") }
     }
     if (missing.len > 0 && is_known) { fail(c, loc, "this match doesn't handle " + join(missing, ", ")) }
     -> falls_through
@@ -239,9 +228,7 @@ fn check_variant_match(c: *Checker, loc: Loc, node: *MatchStmt, decl: *EnumDecl)
 fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bool {
     let falls_through = false
     let seen = string_set()
-    let i = 0
-    while (i < node.arms.len) {
-        let arm = node.arms[i]
+    for (arm in node.arms) {
         // The parser reads any name as a variant, but here it can only be a constant.
         if (!arm.pattern) { arm.pattern = new_name(arm.name) }
         if (arm.bindings.len > 0) { fail(c, arm.name.loc, "expected a value, since this is a match on " + show_type(type)) }
@@ -256,7 +243,6 @@ fn check_value_match(c: *Checker, loc: Loc, node: *MatchStmt, type: *Type) -> bo
             }
         }
         if (check_arm(c, arm, [])) { falls_through = true }
-        i = i + 1
     }
 
     if (node.else_scope) { -> check_scope(c, node.else_scope) || falls_through }

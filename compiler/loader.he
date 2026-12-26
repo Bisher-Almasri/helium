@@ -39,12 +39,10 @@ fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) {
     if (!string_set_add(loader.loaded, realpath(path, null))) { -> }
 
     let uses = parse_file(read_tokens(path, used_at, loader.errors), loader.program, loader.errors, is_main)
-    let i = 0
-    while (i < uses.len) {
+    for (file in uses) {
         let base = dir_name(path)
-        if (uses[i].is_library) { base = library_dir() }
-        load_file(loader, normalize_path(join_path(base, uses[i].path)), uses[i].loc, false)
-        i = i + 1
+        if (file.is_library) { base = library_dir() }
+        load_file(loader, normalize_path(join_path(base, file.path)), file.loc, false)
     }
 }
 

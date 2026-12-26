@@ -10,11 +10,10 @@ use "operators.he"
 use "types.he"
 
 fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
-    let i = 0
-    // Skip code after a return, break, continue or exit.
-    while (i < stmts.len && !g.is_ended) {
-        gen_stmt(g, stmts[i])
-        i = i + 1
+    for (stmt in stmts) {
+        // Skip code after a return, break, continue or exit.
+        if (g.is_ended) { break }
+        gen_stmt(g, stmt)
     }
 }
 
@@ -171,9 +170,7 @@ fn gen_value_match(g: *Generator, node: *MatchStmt) {
     let equal = Token { kind: Tok.Equal, loc: node.value.loc, value: "", newline_before: false }
     let end_label = new_label(g, "match.end")
     let reaches_end = false
-    let i = 0
-    while (i < node.arms.len) {
-        let arm = node.arms[i]
+    for (arm in node.arms) {
         let is_equal = gen_operator(g, equal, value, type, gen_expr(g, arm.pattern), arm.pattern.type)
         let arm_label = new_label(g, "match.arm")
         let next_label = new_label(g, "match.next")
@@ -183,7 +180,6 @@ fn gen_value_match(g: *Generator, node: *MatchStmt) {
         gen_stmts(g, arm.scope.stmts)
         if (jump(g, end_label)) { reaches_end = true }
         start_block(g, next_label)
-        i = i + 1
     }
 
     gen_stmts(g, node.else_scope.stmts)
@@ -211,24 +207,19 @@ fn gen_match(g: *Generator, node: *MatchStmt) {
     let tag = extract(g, enum_type, value, 0)
     let labels: list<string> = []
     let cases = ""
-    let i = 0
-    while (i < node.arms.len) {
-        let label = new_label(g, "match." + node.arms[i].name.value)
+    for (arm in node.arms) {
+        let label = new_label(g, "match." + arm.name.value)
         labels.push(label)
-        cases = cases + " i64 " + string(node.arms[i].variant.index) + ", label %" + label
-        i = i + 1
+        cases += " i64 " + string(arm.variant.index) + ", label %" + label
     }
     end_block(g, "switch i64 " + tag + ", label %" + else_label + " [" + cases + " ]")
 
     let reaches_end = false
-    i = 0
-    while (i < node.arms.len) {
-        let arm = node.arms[i]
+    for (i, arm in node.arms) {
         start_block(g, labels[i])
         gen_bindings(g, arm, enum_type, copy)
         gen_stmts(g, arm.scope.stmts)
         if (jump(g, end_label)) { reaches_end = true }
-        i = i + 1
     }
 
     start_block(g, else_label)
@@ -247,12 +238,9 @@ fn gen_bindings(g: *Generator, arm: *MatchArm, enum_type: string, address: strin
     if (arm.variables.len == 0) { -> }
     let values = field_address(g, enum_type, address, 1)
     let values_type = fields_type(arm.variant.fields)
-    let i = 0
-    while (i < arm.variables.len) {
-        let variable = arm.variables[i]
+    for (i, variable in arm.variables) {
         if (variable) {
             create_variable(g, variable, load(g, llvm_type(variable.type), field_address(g, values_type, values, i)))
         }
-        i = i + 1
     }
 }

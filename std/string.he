@@ -10,10 +10,8 @@
 //     let text = string(out)
 
 fn append(out: list<byte>, text: string) {
-    let i = 0
-    while (i < text.len) {
-        out.push(text[i])
-        i = i + 1
+    for (c in text) {
+        out.push(c)
     }
 }
 
@@ -43,7 +41,7 @@ fn parse_int(text: string) -> ParsedInt {
         let digit = text[i] - '0'
         if (value < (smallest + digit) / 10) { -> ParsedInt.Invalid }
         value = value * 10 - digit
-        i = i + 1
+        i += 1
     }
 
     if (negative) { -> ParsedInt.Ok(value) }
@@ -90,7 +88,7 @@ fn index_of_from(text: string, part: string, from: int) -> int {
     if (i < 0) { i = 0 }
     while (i <= text.len - part.len) {
         if (text[i:i + part.len] == part) { -> i }
-        i = i + 1
+        i += 1
     }
     -> -1
 }
@@ -100,7 +98,7 @@ fn last_index_of(text: string, part: string) -> int {
     let i = text.len - part.len
     while (i >= 0) {
         if (text[i:i + part.len] == part) { -> i }
-        i = i - 1
+        i -= 1
     }
     -> -1
 }
@@ -117,7 +115,7 @@ fn count_of(text: string, part: string) -> int {
     let count = 0
     let at = index_of(text, part)
     while (at != -1) {
-        count = count + 1
+        count += 1
         at = index_of_from(text, part, at + part.len)
     }
     -> count
@@ -129,7 +127,7 @@ fn compare_strings(a: string, b: string) -> int {
     let i = 0
     while (i < a.len && i < b.len) {
         if (a[i] != b[i]) { -> a[i] - b[i] }
-        i = i + 1
+        i += 1
     }
     -> a.len - b.len
 }
@@ -139,20 +137,16 @@ fn compare_strings(a: string, b: string) -> int {
 
 fn to_upper(text: string) -> string {
     let out: list<byte> = []
-    let i = 0
-    while (i < text.len) {
-        out.push(upper_byte(text[i]))
-        i = i + 1
+    for (c in text) {
+        out.push(upper_byte(c))
     }
     -> string(out)
 }
 
 fn to_lower(text: string) -> string {
     let out: list<byte> = []
-    let i = 0
-    while (i < text.len) {
-        out.push(lower_byte(text[i]))
-        i = i + 1
+    for (c in text) {
+        out.push(lower_byte(c))
     }
     -> string(out)
 }
@@ -167,13 +161,13 @@ fn equals_ignore_case(a: string, b: string) -> bool = a.len == b.len && to_lower
 
 fn trim_start(text: string) -> string {
     let i = 0
-    while (i < text.len && is_space(text[i])) { i = i + 1 }
+    while (i < text.len && is_space(text[i])) { i += 1 }
     -> text[i:]
 }
 
 fn trim_end(text: string) -> string {
     let i = text.len
-    while (i > 0 && is_space(text[i - 1])) { i = i - 1 }
+    while (i > 0 && is_space(text[i - 1])) { i -= 1 }
     -> text[:i]
 }
 
@@ -201,7 +195,7 @@ fn repeat(text: string, count: int) -> string {
     let out: list<byte> = []
     while (count > 0) {
         append(out, text)
-        count = count - 1
+        count -= 1
     }
     -> string(out)
 }
@@ -211,7 +205,7 @@ fn reverse_string(text: string) -> string {
     let out: list<byte> = []
     let i = text.len
     while (i > 0) {
-        i = i - 1
+        i -= 1
         out.push(text[i])
     }
     -> string(out)
@@ -267,10 +261,10 @@ fn split_words(text: string) -> list<string> {
     let words: list<string> = []
     let i = 0
     while (true) {
-        while (i < text.len && is_space(text[i])) { i = i + 1 }
+        while (i < text.len && is_space(text[i])) { i += 1 }
         if (i == text.len) { break }
         let start = i
-        while (i < text.len && !is_space(text[i])) { i = i + 1 }
+        while (i < text.len && !is_space(text[i])) { i += 1 }
         words.push(text[start:i])
     }
     -> words
@@ -278,11 +272,9 @@ fn split_words(text: string) -> list<string> {
 
 fn join(parts: list<string>, separator: string) -> string {
     let out: list<byte> = []
-    let i = 0
-    while (i < parts.len) {
+    for (i, part in parts) {
         if (i > 0) { append(out, separator) }
-        append(out, parts[i])
-        i = i + 1
+        append(out, part)
     }
     -> string(out)
 }
@@ -297,7 +289,7 @@ fn split_characters(text: string) -> list<string> {
     while (start < text.len) {
         let end = start + 1
         // Bytes from 128 to 191 continue a character.
-        while (end < text.len && end < start + 4 && text[end] / 64 == 2) { end = end + 1 }
+        while (end < text.len && end < start + 4 && text[end] / 64 == 2) { end += 1 }
         characters.push(text[start:end])
         start = end
     }

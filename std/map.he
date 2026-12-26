@@ -72,10 +72,8 @@ fn key_clear(index: KeyIndex) {
         index.keys.pop()
         index.hashes.pop()
     }
-    let i = 0
-    while (i < index.slots.len) {
+    for (i in 0..index.slots.len) {
         index.slots[i] = -1
-        i = i + 1
     }
 }
 
@@ -96,12 +94,10 @@ fn key_grow(index: KeyIndex) {
     while (slots.len > 0) { slots.pop() }
     while (slots.len < size) { slots.push(-1) }
 
-    let i = 0
-    while (i < index.keys.len) {
+    for (i in 0..index.keys.len) {
         let slot = index.hashes[i] % size
         while (slots[slot] != -1) { slot = (slot + 1) % size }
         slots[slot] = i
-        i = i + 1
     }
 }
 
@@ -228,10 +224,8 @@ fn string_set() -> StringSet = StringSet { index: key_index() }
 
 fn string_set_of(items: list<string>) -> StringSet {
     let set = string_set()
-    let i = 0
-    while (i < items.len) {
-        string_set_add(set, items[i])
-        i = i + 1
+    for (item in items) {
+        string_set_add(set, item)
     }
     -> set
 }
@@ -257,10 +251,8 @@ fn string_set_clear(set: StringSet) = key_clear(set.index)
 // The items that are in `a`, in `b`, or in both.
 fn string_set_union(a: StringSet, b: StringSet) -> StringSet {
     let result = string_set_of(a.index.keys)
-    let i = 0
-    while (i < b.index.keys.len) {
-        string_set_add(result, b.index.keys[i])
-        i = i + 1
+    for (key in b.index.keys) {
+        string_set_add(result, key)
     }
     -> result
 }
@@ -273,11 +265,8 @@ fn string_set_difference(a: StringSet, b: StringSet) -> StringSet = string_set_s
 
 fn string_set_select(a: StringSet, b: StringSet, in_b: bool) -> StringSet {
     let result = string_set()
-    let i = 0
-    while (i < a.index.keys.len) {
-        let item = a.index.keys[i]
+    for (item in a.index.keys) {
         if (string_set_has(b, item) == in_b) { string_set_add(result, item) }
-        i = i + 1
     }
     -> result
 }

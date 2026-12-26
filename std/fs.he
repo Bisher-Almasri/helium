@@ -119,15 +119,13 @@ fn list_files(path: string) -> list<string> {
 fn add_files(path: string, files: list<string>) {
     match (list_dir(path)) {
         Ok(names) {
-            let i = 0
-            while (i < names.len) {
-                let child = join_path(path, names[i])
+            for (name in names) {
+                let child = join_path(path, name)
                 if (is_dir(child) && !is_link(child)) {
                     add_files(child, files)
                 } else {
                     files.push(child)
                 }
-                i = i + 1
             }
         }
         Failed {}

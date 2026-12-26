@@ -52,10 +52,8 @@ fn has_equality(type: *Type) -> bool {
         Struct { -> fields_have_equality(type.struct_decl.fields) }
         Enum {
             let variants = type.enum_decl.variants
-            let i = 0
-            while (i < variants.len) {
-                if (!fields_have_equality(variants[i].fields)) { -> false }
-                i = i + 1
+            for (variant in variants) {
+                if (!fields_have_equality(variant.fields)) { -> false }
             }
             -> true
         }
@@ -70,10 +68,8 @@ fn has_equality(type: *Type) -> bool {
 }
 
 fn fields_have_equality(fields: list<FieldDecl>) -> bool {
-    let i = 0
-    while (i < fields.len) {
-        if (!has_equality(fields[i].type)) { -> false }
-        i = i + 1
+    for (field in fields) {
+        if (!has_equality(field.type)) { -> false }
     }
     -> true
 }

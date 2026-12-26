@@ -48,7 +48,7 @@ fn find_variable(c: *Checker, name: string) -> *Variable {
         let scope = c.scopes[depth]
         let i = key_find(scope.names, name)
         if (i != -1) { -> scope.decls[i] }
-        depth = depth - 1
+        depth -= 1
     }
     -> null
 }

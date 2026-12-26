@@ -16,37 +16,27 @@ fn check_type_decls(c: *Checker) {
     let names = key_index()
     let name_tokens: list<Token> = []
 
-    let i = 0
-    while (i < program.structs.len) {
-        let decl = program.structs[i]
+    for (decl in program.structs) {
         add_unique(c, "type", names, name_tokens, decl.name)
         key_add(c.structs.names, decl.name.value)
         c.structs.decls.push(decl)
         check_unique_fields(c, decl.fields)
-        i = i + 1
     }
 
-    i = 0
-    while (i < program.enums.len) {
-        let decl = program.enums[i]
+    for (decl in program.enums) {
         add_unique(c, "type", names, name_tokens, decl.name)
         key_add(c.enums.names, decl.name.value)
         c.enums.decls.push(decl)
 
         let variant_names = key_index()
         let variant_tokens: list<Token> = []
-        let k = 0
-        while (k < decl.variants.len) {
-            add_unique(c, "variant", variant_names, variant_tokens, decl.variants[k].name)
-            check_unique_fields(c, decl.variants[k].fields)
-            k = k + 1
+        for (variant in decl.variants) {
+            add_unique(c, "variant", variant_names, variant_tokens, variant.name)
+            check_unique_fields(c, variant.fields)
         }
-        i = i + 1
     }
 
-    i = 0
-    while (i < program.named_types.len) {
-        let type = program.named_types[i]
+    for (type in program.named_types) {
         type.struct_decl = find_struct(c, type.name)
         type.enum_decl = find_enum(c, type.name)
         if (type.struct_decl) {
@@ -57,18 +47,13 @@ fn check_type_decls(c: *Checker) {
             type.kind = TypeKind.Unknown
             fail(c, type.loc, "there is no type named `" + type.name + "`")
         }
-        i = i + 1
     }
 
-    i = 0
-    while (i < program.structs.len) {
-        check_struct_size(c, program.structs[i])
-        i = i + 1
+    for (decl in program.structs) {
+        check_struct_size(c, decl)
     }
-    i = 0
-    while (i < program.enums.len) {
-        check_enum_size(c, program.enums[i])
-        i = i + 1
+    for (decl in program.enums) {
+        check_enum_size(c, decl)
     }
 }
 
@@ -83,10 +68,8 @@ fn add_unique(c: *Checker, what: string, names: KeyIndex, tokens: list<Token>, n
 fn check_unique_fields(c: *Checker, fields: list<FieldDecl>) {
     let names = key_index()
     let tokens: list<Token> = []
-    let i = 0
-    while (i < fields.len) {
-        add_unique(c, "field", names, tokens, fields[i].name)
-        i = i + 1
+    for (field in fields) {
+        add_unique(c, "field", names, tokens, field.name)
     }
 }
 
@@ -109,10 +92,8 @@ fn check_enum_size(c: *Checker, decl: *EnumDecl) {
         ->
     }
     decl.size_check = Progress.Busy
-    let i = 0
-    while (i < decl.variants.len) {
-        check_field_sizes(c, decl.variants[i].fields)
-        i = i + 1
+    for (variant in decl.variants) {
+        check_field_sizes(c, variant.fields)
     }
     decl.size_check = Progress.Done
 }
@@ -123,24 +104,20 @@ fn fail_infinite(c: *Checker, name: Token) {
 }
 
 fn check_field_sizes(c: *Checker, fields: list<FieldDecl>) {
-    let i = 0
-    while (i < fields.len) {
-        let type = fields[i].type
+    for (field in fields) {
+        let type = field.type
         if (type.kind == TypeKind.Struct) {
             check_struct_size(c, type.struct_decl)
         } elif (type.kind == TypeKind.Enum) {
             check_enum_size(c, type.enum_decl)
         }
-        i = i + 1
     }
 }
 
 fn check_signature(c: *Checker, function: *Function) {
     if (!function.is_extern) { -> }
-    let i = 0
-    while (i < function.params.len) {
-        check_c_type(c, function.params[i].name.loc, function.params[i].type)
-        i = i + 1
+    for (param in function.params) {
+        check_c_type(c, param.name.loc, param.type)
     }
     check_c_type(c, function.name.loc, function.ret)
 }
@@ -154,10 +131,8 @@ fn check_c_type(c: *Checker, loc: Loc, type: *Type) {
 // Several files may declare the same C function, as long as they agree on it.
 fn is_same_extern(a: *Function, b: *Function) -> bool {
     if (!a.is_extern || !b.is_extern || !same_type(a.ret, b.ret) || a.params.len != b.params.len) { -> false }
-    let i = 0
-    while (i < a.params.len) {
-        if (!same_type(a.params[i].type, b.params[i].type)) { -> false }
-        i = i + 1
+    for (i, param in a.params) {
+        if (!same_type(param.type, b.params[i].type)) { -> false }
     }
     -> true
 }

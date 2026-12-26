@@ -54,18 +54,16 @@ fn with_extension(path: string, new_extension: string) -> string =
 fn normalize_path(path: string) -> string {
     let parts = split(path, "/")
     let result: list<string> = []
-    let i = 0
-    while (i < parts.len) {
-        if (parts[i] == "..") {
+    for (part in parts) {
+        if (part == "..") {
             if (result.len > 0 && result[result.len - 1] != "..") {
                 result.pop()
             } elif (!is_absolute(path)) {
                 result.push("..")
             }
-        } elif (parts[i] != "" && parts[i] != ".") {
-            result.push(parts[i])
+        } elif (part != "" && part != ".") {
+            result.push(part)
         }
-        i = i + 1
     }
     let joined = join(result, "/")
     if (is_absolute(path)) { -> "/" + joined }
