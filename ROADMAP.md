@@ -1,162 +1,194 @@
-# Helium roadmap: from here to self-hosting
+# Helium roadmap: from self-hosting to 1.0
 
-**Goal:** the Helium compiler is written in Helium, and compiling it with itself
-reproduces the same compiler.
+**Goal:** someone who has never seen Helium can install it, write a real program in it, and rely on that
+program still compiling a year later.
 
-Each milestone ends with a program that must work. Don't start the next one until it does.
+Each milestone ends with something that must work. Don't start the next one until it does.
 
 | # | Milestone | Done when |
 |---|---|---|
-| 0 | Fix the foundation | every bug below has a passing regression test |
-| 1 | A real core language | `src/helium/main.he` prints its expected output |
-| 2 | Functions | recursive `fib` and the functions in `syntax.he` work |
-| 3 | Data and memory | a tagged-union expression tree can be built and evaluated in Helium |
-| 4 | Modules and a small standard library | a Helium program reads a file and counts its words |
-| 5 | Rewrite the compiler in Helium | it matches the C++ compiler on every test |
-| 6 | Bootstrap | stage 2 and stage 3 output are byte-identical |
+| 0–6 | From nothing to self-hosting | **done**: the compiler reproduces itself |
+| 7 | One compiler | a clean machine with only `clang` builds Helium, and CI proves it on macOS and Linux |
+| 8 | Everyday comfort | the compiler's own source has no hand-counted loops left |
+| 9 | Generics and methods | `std/list.he` has one `sort`, not one for each type |
+| 10 | Modules | two libraries can both have a `max` |
+| 11 | Errors as values | `read_file` says why it failed |
+| 12 | Memory | a program can run for a day without growing |
+| 13 | Floats and closures | the n-body benchmark and a sort by captured key both work |
+| 14 | Tools | the editor, formatter and compiler share one parser |
+| 15 | 1.0 | the language is written down, and stays compatible |
+
+Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 12 to 14 can trade places.
 
 ## Where it is today
 
-Tested against LLVM 22.1.
+Helium is self-hosting. The [README](README.MD) describes the language and its 21 libraries. All 152 tests
+pass with the Helium compiler, and it agrees with the C++ one on all 639 dumps (26 December 2026, on macOS).
 
-**Done:** every milestone. Helium is self-hosting. Run the tests with `python3 tests/run.py build/hlc`. The
-[README](README.MD) describes the language.
+What gets in the way most, with where it shows:
 
-**Missing:** everything in "Save for after bootstrap" below.
-
-**Known limits:**
-
-- Functions can't use top-level variables.
-- All files share one namespace, so two files can't use the same name for different things.
-- `read_file` says that it failed, but not why.
-
-## Milestone 0: Fix the foundation (done)
-
-These bugs are fixed, and each has a test in `tests/foundation`:
-
-| Bug | Example | Cause |
+| Problem | Evidence | Fixed in |
 |---|---|---|
-| `-` and `/` operands are swapped | `exit(10-3)` gives -7, `exit(8/2)` gives 0 | the `NodeBinExpr*` structs declare `rhs` before `lhs`, but `parseExpression` fills them left then right (`parser.hpp`) |
-| Variables leak out of scopes | `{ let q: int = 8 { } } let q: int = 5` is rejected | `end_scope` returns early without popping `m_scopes` (`generation.hpp`) |
-| Compiler segfaults on strings in expressions | `if ("a") {...}`, `exit("a"+1)` | string literals generate a null value |
-| Compiler crashes on a missing `}` | `if (1) { exit(1)` | `parseStatement` calls `peek().value()` at end of file |
-| Compiler crashes on large integers | `exit(3000000000)` | `std::stoi` is 32-bit; values are 64-bit |
-| Compiler crashes on long files | 20,000 assignments; 5,000 is fine | the arena is a fixed 4 MB (`parser.hpp`) |
-| Unterminated `/*` is accepted | `/* abc` | the tokenizer never checks |
-| `_` is not allowed in names | `my_var` | the tokenizer uses only `isalnum` |
+| Every language change is made twice | `src/` and `compiler/` are kept equal | 7 |
+| Nothing runs the tests automatically | there is no CI | 7 |
+| Loops are counted by hand | `i = i + 1` is on 69 lines of `std/` and 65 of `compiler/` | 8 |
+| Only the first error is reported | two wrong functions give one error | 8 |
+| Programs aren't optimized | `clang` runs without `-O` | 8 |
+| Libraries repeat themselves for each type | `sort_ints` and `sort_strings`, `IntMap` and `StringMap`, `MaybeInt` and `MaybeString` | 9 |
+| All files share one namespace | using `<std.math>` takes the name `max` | 10 |
+| Failures don't say why | `read_file` | 11 |
+| Memory is never freed | joining one character to a string 20,000 times takes 231 MB | 12 |
 
-Also:
+## Milestone 7: One compiler
 
-- [x] Add a test runner: a folder of `.he` files, each with an expected output and exit code,
-      or an expected error. **Everything later depends on this**, including milestone 5.
-- [x] Run `llvm::verifyModule` before writing IR, so generator bugs fail loudly.
-- [x] Stop emitting `ret` after `exit`'s `unreachable`. It only works because the text is re-parsed.
-- [x] Put a line and column on every token (string tokens have line 0) and in every error.
-- [x] Set the module's target triple, to silence clang's warning on every compile.
-- [x] Update the README. It still describes NASM and x86-64 output, and never mentions LLVM.
-- [x] Delete `generation-old.hpp` once strings and printing are ported.
+Do this first. Until it is done, each feature below costs twice as much.
 
-## Milestone 1: A real core language (done)
+**The seed.** To build a compiler written in Helium, you need one that already works. Attach the `.ll` file
+of each released compiler to its GitHub release. `clang` alone can turn that into a program, so
+nobody needs CMake or LLVM's libraries. The `bootstrap` tag stays as the way to start from nothing.
 
-- [x] **Add a type-checking pass between the parser and generator.** The generator currently
-      guesses types as it goes. A separate pass that labels each expression with its type makes
-      every later feature easier. Do this first.
-- [x] String literals with escapes (`\n`, `\"`, `\\`, `\0`), plus `print` and `println`
-- [x] `bool`, `true`, `false`, `== != < > <= >=`, short-circuiting `&& ||`, and `!`
-- [x] Unary minus and `%`
-- [x] `while`, `break`, `continue`
-- [x] Type inference: `let x = 3`
-- [x] Shadowing in inner scopes
+**The rule.** `compiler/` and `std/` may only use features that the *previous release* supports. To use a new
+feature in the compiler: add it, release, then use it.
 
-Put every `alloca` in the function's entry block. Inside a loop body, they grow the stack on
-every iteration.
+- [ ] CI on macOS and Linux that runs `bootstrap.sh`, `tests/run.py` and the VS Code extension's tests.
+      Do this before removing anything
+- [ ] Check that one seed works on both systems. The IR names no target, so it should; if not,
+      release one for each
+- [ ] Make `bootstrap.sh` start from the seed, and still require stages 2 and 3 to be identical
+- [ ] Turn what `compare.py` checks into expected dumps in `tests/`, so that they outlive the C++ compiler
+- [ ] Delete `src/` and `CMakeLists.txt`, and make `helium` the only name (the extension looks for `hlc`)
+- [ ] Find `std/` relative to the compiler, not from the directory it was built in
+- [ ] Add a license. Without one, nobody else may use the code
+- [ ] Delete `test.asm`, which is left over from the assembly version
+- [ ] Release 0.1
 
-## Milestone 2: Functions (done)
+## Milestone 8: Everyday comfort
 
-- [x] `fn name(a: int) -> int { ... }`, with `->` to return
-- [x] The short form: `fn square(x: int) -> int = x * x`
-- [x] Recursion, and calling functions defined later in the file (collect signatures first)
-- [x] An error when a path doesn't return a value
-- [x] `extern fn` for calling C. This gives you `malloc`, `fopen` and `system` without
-      writing a runtime. C's 32-bit `int` is written `c_int` there, and converts to and from `int`.
-      Use `*byte` for C pointers to anything else.
+Small features that don't change the type system. Each is a good first change to the new, single compiler.
 
-## Milestone 3: Data and memory (done)
+- [ ] `for (x in xs)`, `for (i in 0..n)`, and `for (i, x in xs)`
+- [ ] `+=`, `-=`, `*=`, `/=` and `%=`
+- [ ] String interpolation: `"z = {z}"`. A plain `{` in a string changes meaning, so do it before 1.0,
+      and choose its escape
+- [ ] `const` at the top level, which functions can use. This removes most of the need for global variables
+- [ ] `==` on structs, and on enums with values
+- [ ] `match` on ints, strings and bytes
+- [ ] Report every error in a file, not only the first: carry on at the next statement after a syntax
+      error, and give a wrong expression an "unknown" type that never causes another error
+- [ ] Show the source line under each error, with a marker
+- [ ] `helium run file.he`, `helium build -o name file.he`, `--release` (`-O2`), and no `Executing:` line
+- [ ] Rewrite the loops in `std/` and `compiler/`, one release later
 
-This is the largest language milestone, because a compiler is mostly trees and lists.
+## Milestone 9: Generics and methods
 
-- [x] `byte`, with character literals like `'a'`
-- [x] Structs with field access
-- [x] Pointers, `null`, and heap allocation
-- [x] Strings as pointer + length, with indexing, slicing, `==` and concatenation
-- [x] A growable `list<T>`, built into the compiler
-- [x] Enums with data, plus `match` that reports missing cases. This replaces `std::variant`
-      and `std::visit`.
+The largest milestone, and the one that changes how Helium programs look.
 
-**Memory:** never free. Programs call `malloc` directly; an arena can replace it if that is slow. The C++ compiler already does this for its tree, and a
-compiler is a short-lived process. Leave garbage collection and ownership until after bootstrap.
+- [ ] Generic functions: `fn first<T>(xs: list<T>) -> T`, with `T` worked out from the arguments
+- [ ] Generic structs and enums: `struct Pair<A, B>`, `enum Maybe<T>`
+- [ ] Methods: `fn Point.length(self: *Point) -> int`, called as `p.length()`
+- [ ] A way to say what a `T` has to support, for `sort` and for map keys. Start by passing functions, as
+      `sort_ints_by` does now, and add interfaces only if that gets painful
+- [ ] `Map<K, V>`, `Set<T>`, `Queue<T>` and `Maybe<T>` replace the versions for each type in `std/`
 
-## Milestone 4: Modules and a small standard library (done)
+Compile a separate copy for each set of types. It fits the generator, which already needs to know the size of
+everything, and `clang` can optimize each copy. Check generic code once, where it is written, so that errors
+point there and not at the caller.
 
-- [x] `use <std.io>` and `use` for your own files, each loaded once
-- [x] Read a file, write a file, print to stderr
-- [x] Command-line arguments, `exit`, and running a command
-- [x] A string builder and int/string conversion
-- [x] Everything else in `std/`, such as maps, JSON and dates, written in Helium without compiler changes
+## Milestone 10: Modules
 
-The compiler only needs the first four. A map is optional, since variable lookup is a linear search today.
+This breaks every program that uses a library, so do it before there are many of them.
 
-## Milestone 5: Rewrite the compiler in Helium (done)
+- [ ] Each file has its own names. `use <std.math>` gives `math.max`, and `use <std.math> { max }` gives `max`
+- [ ] `pub` marks what other files can see; everything else is private
+- [ ] An error when two files use each other's names in a way that can't work, with the path between them
+- [ ] Rename the library to fit: `string_map_get(map, key)` becomes `map.get(key)`
 
-**Write LLVM IR as plain text; don't bind to LLVM's C++ API.** `hlc` already writes a `.ll` file and
-passes it to `clang`, so a Helium version only needs strings and file output.
+## Milestone 11: Errors as values
 
-Port one stage at a time. Add a `--dump` flag to both compilers and compare them on the whole
-test suite:
+- [ ] `Result<T, E>` in the library
+- [ ] `?` after an expression returns the error to the caller
+- [ ] `std.io`, `std.fs`, `std.json` and `std.os` return a `Result` that says what went wrong
+- [ ] A warning for a `Result` that is ignored
+- [ ] A stack trace when a program panics
 
-The result is in `compiler/`. `tests/compare.py` compares the dumps, and `tests/run.py` the programs.
+Out-of-range indexes, null pointers and division by zero still stop the program. Those are bugs, not errors
+to handle.
 
-- [x] Tokenizer: identical token dumps
-- [x] Parser: identical tree dumps
-- [x] Type checker: identical types and errors
-- [x] Generator: compiled programs behave identically (the IR text may differ)
+## Milestone 12: Memory
 
-Freeze the C++ compiler's features when this starts, and write the Helium version using only what
-the frozen compiler supports.
+**Use a garbage collector.** Lists are shared when they are copied, string slices point into the original
+string, and pointers can form cycles. Ownership rules would change what all of that means, and reference
+counting misses the cycles.
 
-## Milestone 6: Bootstrap (done)
+- [ ] Try the [Boehm collector](https://github.com/ivmai/bdwgc) first. It only has to replace `malloc` in
+      `helium.alloc`, and it allows for pointers into the middle of an object, which slices need
+- [ ] Measure the compiler and a long-running program with it before writing one just for Helium
+- [ ] Free what C functions get: a `string` argument is a new copy on every call
+- [ ] A string builder in the library with a clear name, and a note on when `+` is too slow
 
-1. The C++ compiler builds the Helium source, giving **stage 1**.
-2. Stage 1 builds the same source, giving **stage 2**.
-3. Stage 2 builds it again, giving **stage 3**.
+## Milestone 13: Floats and closures
 
-- [x] The `.ll` files for stage 2 and stage 3 are byte-identical
-- [x] Stage 2 passes the full test suite
-- [x] A script runs all of this from a clean checkout: `./bootstrap.sh`
-- [x] Keep the C++ compiler, tagged in git as `bootstrap`, as the way to bootstrap from nothing
+- [ ] `float` (64 bits), with literals, arithmetic, printing that reads back as the same number, and `c_double`
+- [ ] Conversions between `int` and `float` are always written out
+- [ ] Bit operators, to replace the functions in `<std.bits>`
+- [ ] Closures: `fn (x) = x * factor`, which can use variables from around them. A function value becomes
+      two pointers, so passing one to C needs a separate type
+- [ ] Add floats to `<std.math>`, and to `<std.json>`, which keeps decimals as text for now
+
+Closures keep variables alive after their function returns, so they are easier once milestone 12 is done.
+
+## Milestone 14: Tools
+
+The VS Code extension has its own copy of the tokenizer, parser and checker in `analyzer.js`. That is the same
+problem as the two compilers, so solve it the same way.
+
+- [ ] `helium fmt`, with no options
+- [ ] `helium test`, which runs `test "name" { ... }` blocks
+- [ ] `helium lsp`, a language server. It needs the error recovery from milestone 8. Then delete `analyzer.js`
+- [ ] Debug information, so that `lldb` shows Helium lines and variables
+- [ ] `helium doc`, which makes pages from the comments in `std/`
+
+## Milestone 15: 1.0
+
+- [ ] A language reference: the grammar, the types, and what happens in each corner case
+- [ ] A tutorial for people who can already program
+- [ ] Three programs of over 1,000 lines that aren't the compiler. They will find what is missing
+- [ ] Fuzz the compiler: no input may crash it
+- [ ] `brew install` and a download for Linux
+- [ ] A promise: programs that compile with 1.0 compile with every 1.x
 
 ## Decisions to make early
 
-These get expensive to change once code depends on them.
+These get expensive to change once code depends on them. The first four were made on the way to self-hosting.
 
-1. **Do newlines end statements?** *Decided:* yes, unless the newline is inside parentheses or
-   follows an operator. Two statements may still share a line.
-2. **What is top-level code?** *Decided:* the file being run may mix functions and statements.
-   Files loaded with `use` contain declarations only.
-3. **How are function types written?** *Decided:* `func(int) -> int`. `func<int>` in `syntax.he`
-   doesn't give the parameter types.
+1. **Do newlines end statements?** *Decided:* yes, unless the newline is inside parentheses or square
+   brackets, or follows an operator.
+2. **What is top-level code?** *Decided:* the file being run may mix functions and statements. Files loaded
+   with `use` contain declarations only.
+3. **How are function types written?** *Decided:* `func(int) -> int`.
 4. **Can variables be reassigned by default?** *Decided:* yes.
+5. **What happens when an `int` overflows?** It wraps around silently today. *Suggested:* stop the program, as
+   for a bad index, and add functions that wrap for hashing. Decide before 0.1.
+6. **Can any pointer be `null`?** Yes today. *Suggested:* once `Maybe<T>` exists, make `*T` never null and
+   write `?*T` for one that can be. Decide during milestone 9.
+7. **Do method calls change the original?** *Suggested:* `self` is a pointer when the method asks for one, and
+   the caller doesn't have to write anything. Decide during milestone 9.
 
-## Save for after bootstrap
+## Not before 1.0
 
-None of these are needed to self-host: string interpolation (`"z = {z}"`), user-defined generics,
-closures, floats, garbage collection, a native backend, a package manager, editor support.
+Each of these is a project of its own, and nothing above needs them: a package manager, threads and `async`,
+a native backend in place of LLVM, macros, Windows, and WebAssembly.
 
-## Next steps
+## How it got here
 
-Choose what to do with the C++ compiler. For now, `src/` and `compiler/` are kept equal, so every change to
-the language is made twice. To make them only in Helium, stop comparing the two. From then on, `compiler/`
-may only use features that the C++ compiler at the `bootstrap` tag supports, or else that tag has to build
-an older version of `compiler/` first.
+| # | Milestone | Done when |
+|---|---|---|
+| 0 | Fix the foundation | every known bug has a passing regression test |
+| 1 | A real core language | `src/helium/main.he` prints its expected output |
+| 2 | Functions | recursive `fib` and the functions in `syntax.he` work |
+| 3 | Data and memory | an expression tree can be built and evaluated in Helium |
+| 4 | Modules and a small standard library | a Helium program reads a file and counts its words |
+| 5 | Rewrite the compiler in Helium | it matches the C++ compiler on every test |
+| 6 | Bootstrap | stage 2 and stage 3 are byte-identical |
 
-Then pick from "Save for after bootstrap".
+The details are in [the previous roadmap](https://github.com/Bisher-Almasri/helium/blob/809bcf9/ROADMAP.md).
