@@ -219,6 +219,16 @@ Each file in `tests/` lists its input and expected output, exit code or error in
 
 `ctest --test-dir build -j3` runs all of these.
 
+### Bootstrapping
+
+```bash
+./bootstrap.sh
+```
+
+This builds the Helium compiler with the C++ one, and then twice more with itself. It checks that the last
+two come out identical, and runs the tests on the result: `build/bootstrap/stage2/helium`. The git tag
+`bootstrap` marks the first version where this works, to start from if all you have is a C++ compiler.
+
 ## Project structure
 
 The compiler in `src/` is written in C++:

@@ -19,10 +19,10 @@ Each milestone ends with a program that must work. Don't start the next one unti
 
 Tested against LLVM 22.1.
 
-**Done:** milestones 0 to 5. Run the tests with `python3 tests/run.py build/hlc`. The
+**Done:** every milestone. Helium is self-hosting. Run the tests with `python3 tests/run.py build/hlc`. The
 [README](README.MD) describes the language.
 
-**Missing:** everything in "Save for after bootstrap" below, and a script for milestone 6.
+**Missing:** everything in "Save for after bootstrap" below.
 
 **Known limits:**
 
@@ -124,16 +124,16 @@ The result is in `compiler/`. `tests/compare.py` compares the dumps, and `tests/
 Freeze the C++ compiler's features when this starts, and write the Helium version using only what
 the frozen compiler supports.
 
-## Milestone 6: Bootstrap
+## Milestone 6: Bootstrap (done)
 
 1. The C++ compiler builds the Helium source, giving **stage 1**.
 2. Stage 1 builds the same source, giving **stage 2**.
 3. Stage 2 builds it again, giving **stage 3**.
 
-- [ ] The `.ll` files for stage 2 and stage 3 are byte-identical
-- [ ] Stage 2 passes the full test suite
-- [ ] A script runs all of this from a clean checkout
-- [ ] Keep the C++ compiler, tagged in git, as the way to bootstrap from nothing
+- [x] The `.ll` files for stage 2 and stage 3 are byte-identical
+- [x] Stage 2 passes the full test suite
+- [x] A script runs all of this from a clean checkout: `./bootstrap.sh`
+- [x] Keep the C++ compiler, tagged in git as `bootstrap`, as the way to bootstrap from nothing
 
 ## Decisions to make early
 
@@ -154,5 +154,9 @@ closures, floats, garbage collection, a native backend, a package manager, edito
 
 ## Next steps
 
-Milestone 6. Building by hand, the `.ll` files of stage 2 and stage 3 already come out identical. What is
-left is a script that does it from a clean checkout and runs the tests on stage 2, and a git tag.
+Choose what to do with the C++ compiler. For now, `src/` and `compiler/` are kept equal, so every change to
+the language is made twice. To make them only in Helium, stop comparing the two. From then on, `compiler/`
+may only use features that the C++ compiler at the `bootstrap` tag supports, or else that tag has to build
+an older version of `compiler/` first.
+
+Then pick from "Save for after bootstrap".
