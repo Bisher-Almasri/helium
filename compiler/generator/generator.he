@@ -24,6 +24,8 @@ pub struct Generator {
     types: Set<string>    // the structs and enums that are already defined, by their name in LLVM
     copied: Set<string>   // the names of all functions in `copies`
     copies: list<Copy>    // the copies of generic functions to generate
+    function_values: Set<string> // the functions that are used as values, by their name in LLVM
+    closures: int                // how many there are so far
     constants: Map<string, int> // the number of every string constant: 0 for @str.0
 
     // The function that is being generated. If it is a copy, `bindings` are the types that it is for. Its
@@ -63,6 +65,8 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
         types: string_set()
         copied: string_set()
         copies: []
+        function_values: string_set()
+        closures: 0
         constants: string_map()
         bindings: no_bindings()
         function: null
@@ -81,6 +85,7 @@ pub fn generate(program: *Program, errors: Errors, has_traces: bool) -> string {
     string.append(g.out, collector())
     g.declared.add_all(["helium_arg_count", "helium_arg", "helium_trace", "helium_error_text", "helium_collect"])
     g.declared.add_all(["helium_live_bytes", "dlopen", "dlsym", "strerror", "mmap"])
+    g.declared.add_all(["helium_wrapping_add", "helium_wrapping_subtract", "helium_wrapping_multiply", "helium_float_fixed"])
 
     for (module in program.modules) {
         for (function in module.functions) {

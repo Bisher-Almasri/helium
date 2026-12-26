@@ -1,0 +1,4 @@
+//! err: program.he:4:9: runtime error: this float doesn't fit in an int
+//! exit: 1
+let zero = 0.0
+println(int(zero / zero))

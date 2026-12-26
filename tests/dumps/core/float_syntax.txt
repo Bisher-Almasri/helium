@@ -1,0 +1,27 @@
+=== tokens
+float_syntax.he:4:12: error: unexpected `x` in a number
+  4 | println(1.5x)
+    |            ^
+float_syntax.he:5:12: error: unexpected `f` in a number
+  5 | println(1e5f)
+    |            ^
+=== tree
+float_syntax.he:4:12: error: unexpected `x` in a number
+  4 | println(1.5x)
+    |            ^
+float_syntax.he:5:12: error: unexpected `f` in a number
+  5 | println(1e5f)
+    |            ^
+float_syntax.he:6:13: error: expected identifier, found int literal
+  6 | println(1.5.5)
+    |             ^
+=== types
+float_syntax.he:4:12: error: unexpected `x` in a number
+  4 | println(1.5x)
+    |            ^
+float_syntax.he:5:12: error: unexpected `f` in a number
+  5 | println(1e5f)
+    |            ^
+float_syntax.he:6:13: error: expected identifier, found int literal
+  6 | println(1.5.5)
+    |             ^

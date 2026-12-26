@@ -10,6 +10,9 @@ use "types.he" { Type, TypeKind }
 pub struct Variable {
     name: string
     type: *Type
+    // Whether a function that is a value uses it, and so may need it after its own function returned; filled in by
+    // the checker
+    is_captured: bool
     slot: string // the address it is stored at; filled in by the generator
 }
 
@@ -21,6 +24,7 @@ pub struct Expr {
 
 pub enum ExprKind {
     Int(value: int)
+    Float(value: string) // as it is written
     Byte(value: byte)
     Bool(value: bool)
     String(value: string)
@@ -36,8 +40,9 @@ pub enum ExprKind {
     List(items: list<*Expr>)
     Struct(node: *StructExpr)
     New(value: *Expr)
+    Closure(node: *Closure) // fn (x) = x + 1
     Try(value: *Expr, loc: Loc) // value?, where `loc` is that of the `?`
-    Unary(op: Tok, operand: *Expr) // `-`, `!` or `*`
+    Unary(op: Tok, operand: *Expr) // `-`, `!`, `*` or `~`
     Binary(op: Token, lhs: *Expr, rhs: *Expr)
 }
 
@@ -93,6 +98,12 @@ pub struct StructExprField {
     name: Token
     value: *Expr
     index: int // filled in by the checker
+}
+
+// A function that is a value. Unlike the ones that are declared, it can use the variables around it.
+pub struct Closure {
+    function: *Function
+    captures: list<*Variable> // those variables; filled in by the checker
 }
 
 pub fn new_expr(loc: Loc, kind: ExprKind) -> *Expr = new Expr { loc: loc, kind: kind, type: null }

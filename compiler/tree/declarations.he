@@ -5,7 +5,7 @@ use "../errors.he" { Loc }
 use "../tokens/token.he" { Token }
 use "expressions.he" { Expr, Variable }
 use "statements.he" { Scope, Stmt }
-use "types.he" { Bindings, Type, TypeParam, substitute }
+use "types.he" { Bindings, Type, TypeKind, TypeParam, new_func_type, new_type, substitute }
 
 pub struct Param {
     name: Token
@@ -31,6 +31,35 @@ pub struct Function {
     // Whether this repeats an earlier `extern fn`; filled in by the checker
     is_repeated: bool
     copies: int // how many the generator has made, if it is generic
+}
+
+// One that is not generic, a method, `pub` or from C. It has no body yet.
+pub fn new_function(module: *Module, name: Token, params: list<*Param>, ret: *Type) -> *Function {
+    let receiver = name
+    receiver.value = ""
+    let types: list<*Type> = []
+    for (param in params) { types.push(visible_type(param.type)) }
+    -> new Function {
+        module: module
+        is_pub: false
+        receiver: receiver
+        name: name
+        type_params: []
+        params: params
+        ret: ret
+        type: new_func_type(types, visible_type(ret))
+        is_extern: false
+        body: null
+        body_expr: null
+        is_repeated: false
+        copies: 0
+    }
+}
+
+// The type that Helium code sees for a type in an extern signature
+pub fn visible_type(type: *Type) -> *Type {
+    if (type.kind == TypeKind.CInt) { -> new_type(TypeKind.Int) }
+    -> type
 }
 
 // How an error refers to it. Unlike `name`, this is different for every function.

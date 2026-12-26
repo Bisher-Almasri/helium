@@ -161,14 +161,26 @@ pub fn check_signature(c: *Checker, function: *Function) {
     if (function.receiver.value != "") { check_method(c, function) }
     if (!function.is_extern) { -> }
     for (param in function.params) {
-        check_c_type(c, param.name.loc, param.type)
+        check_c_type(c, param.name.loc, param.type, false)
     }
-    check_c_type(c, function.name.loc, function.ret)
+    check_c_type(c, function.name.loc, function.ret, true)
 }
 
-fn check_c_type(c: *Checker, loc: Loc, type: *Type) {
+fn check_c_type(c: *Checker, loc: Loc, type: *Type, is_result: bool) {
     if (type.kind == TypeKind.Struct || type.kind == TypeKind.Enum || type.kind == TypeKind.List) {
         fail(c, loc, "C functions can't take or return a " + show_type(type) + "; use a pointer")
+    }
+    if (type.kind == TypeKind.Func) {
+        fail(c, loc, "C functions can't take or return a func; use `c_func`, which takes the name of a function")
+    }
+    if (type.kind == TypeKind.CFunc) {
+        if (is_result) { fail(c, loc, "a c_func can only be a parameter") }
+        check_c_type(c, loc, type.ret, true)
+        for (param in type.params) { check_c_type(c, loc, param, true) }
+        if (type.ret.kind == TypeKind.String) { fail(c, loc, "C can't take a string from a function; use `*byte`") }
+        for (param in type.params) {
+            if (param.kind == TypeKind.String) { fail(c, loc, "C can't pass a string to a function; use `*byte`") }
+        }
     }
 }
 

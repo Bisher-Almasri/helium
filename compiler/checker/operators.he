@@ -39,14 +39,25 @@ pub fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) 
         if (is_comparison) { -> new_type(TypeKind.Bool) }
         -> new_type(TypeKind.Int)
     }
+    if (a.kind == TypeKind.Float && b.kind == TypeKind.Float) {
+        if (is_comparison) { -> new_type(TypeKind.Bool) }
+        if (is_arithmetic(op.kind)) { -> a }
+    }
     if (is_unknown(a) || is_unknown(b)) {
         if (is_comparison) { -> new_type(TypeKind.Bool) }
         -> new_type(TypeKind.Unknown)
     }
     if (is_comparison && !is_ordering(op.kind) && same_type(a, b) && has_equality(a)) { -> new_type(TypeKind.Bool) }
     if (op.kind == Tok.Plus && a.kind == TypeKind.String && b.kind == TypeKind.String) { -> a }
-    -> fail(c, op.loc, shown + " doesn't work on " + show_type(a) + " and " + show_type(b))
+    let hint = ""
+    if ((a.kind == TypeKind.Float && is_number(b)) || (is_number(a) && b.kind == TypeKind.Float)) {
+        hint = "; convert one of them with `float(...)` or `int(...)`"
+    }
+    -> fail(c, op.loc, shown + " doesn't work on " + show_type(a) + " and " + show_type(b) + hint)
 }
+
+fn is_arithmetic(op: Tok) -> bool =
+    op == Tok.Plus || op == Tok.Minus || op == Tok.Star || op == Tok.Slash || op == Tok.Percent
 
 fn is_ordering(op: Tok) -> bool =
     op == Tok.Less || op == Tok.Greater || op == Tok.LessEqual || op == Tok.GreaterEqual
@@ -64,6 +75,7 @@ fn has_equality(type: *Type) -> bool {
             -> true
         }
         Int { -> true }
+        Float { -> true }
         Byte { -> true }
         Bool { -> true }
         String { -> true }

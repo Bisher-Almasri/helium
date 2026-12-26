@@ -1,0 +1,112 @@
+//! out: 9
+//! out: 40
+//! out: 400
+//! out: 3 1
+//! out: 0,1,4,
+//! out: 103
+//! out: 2
+//! out: 6
+//! out: 11
+//! out: a!!
+//! out: 16
+//! out: true
+//! out: 11
+//! out: 1
+//! out: 7
+//! out: 9,0,16,
+//! out: 10
+//! out: 8
+
+use <std.list>
+use <std.compare> { int_is_less }
+let factor = 3
+println(list.map([1, 2, 3], fn (x) = x * factor)[2])
+factor = 10
+let scale = fn (x: int) = x * factor
+println(scale(4))
+factor = 100
+println(scale(4))
+fn counter() -> func() -> int {
+    let n = 0
+    -> fn () { n += 1  -> n }
+}
+let a = counter()
+let b = counter()
+a()
+a()
+println("{a()} {b()}")
+let fs: list<func() -> int> = []
+for (i in 0..3) { fs.push(fn () = i * i) }
+for (f in fs) { print("{f()},") }
+println("")
+let add = fn (x: int) = fn (y: int) = x + y + factor
+println(add(1)(2))
+let names = ["bob", "al", "christine"]
+let by = [2, 1, 0]
+let order = [0, 1, 2]
+list.sort(order, fn (x, y) { -> by[x] < by[y] })
+println(order[0])
+println(list.reduce([1, 2, 3], 0, fn (sum, x) = sum + x))
+struct Point { x: int }
+fn Point.move(self: *Point, by: int) { self.x += by }
+let p = Point { x: 1 }
+let move = fn (n: int) { p.move(n) }
+move(5)
+move(5)
+println(p.x)
+fn twice<T>(x: T, f: func(T) -> T) -> T {
+    let g = fn (y: T) = f(f(y))
+    -> g(x)
+}
+println(twice("a", fn (s) = s + "!"))
+println(twice(2, fn (s) = s * s))
+let plain: func(int, int) -> bool = int_is_less
+println(plain(1, 2))
+
+// The variables stay around, and are shared by every function that uses them.
+struct Account { deposit: func(int) balance: func() -> int }
+fn open() -> Account {
+    let total = 0
+    -> Account { deposit: fn (x) { total += x }, balance: fn () = total }
+}
+let one = open()
+let two = open()
+one.deposit(5)
+one.deposit(6)
+two.deposit(1)
+let balance = one.balance
+println("{balance()}")
+let get = two.balance
+println(get())
+
+// Parameters, loops and matches have variables too.
+fn adder(n: int) -> func(int) -> int = fn (x) = x + n
+println(adder(3)(4))
+enum Shape { Square(side: int)  None }
+let areas: list<func() -> int> = []
+for (shape in [Shape.Square(3), Shape.None, Shape.Square(4)]) {
+    match (shape) {
+        Square(side) { areas.push(fn () = side * side) }
+        None { areas.push(fn () { -> 0 }) }
+    }
+}
+for (area in areas) { print("{area()},") }
+println("")
+
+// `->` and `break` belong to the inner function.
+fn first(xs: list<int>, wanted: func(int) -> bool) -> int {
+    for (x in xs) { if (wanted(x)) { -> x } }
+    -> -1
+}
+fn find() -> int {
+    let found = first([1, 5, 9], fn (x) {
+        for (_ in 0..3) { if (x > 4) { break } }
+        if (x > 4) { -> true }
+        -> false
+    })
+    -> found * 2
+}
+println(find())
+const APPLY = twice_int
+fn twice_int(x: int) -> int = x * 2
+println(APPLY(4))

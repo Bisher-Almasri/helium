@@ -90,6 +90,8 @@ pub fn gen_constants(g: *Generator) {
     declare_c(g, "perror", "void", "ptr")
     declare_c(g, "printf", "i32", "ptr, ...")
     declare_c(g, "putchar", "i32", "i32")
+    declare_c(g, "snprintf", "i32", "ptr, i64, ptr, ...")
+    declare_c(g, "strtod", "double", "ptr, ptr")
     declare_c(g, "strnlen", "i64", "ptr, i64")
 
     for (i, value in g.constants.keys) {

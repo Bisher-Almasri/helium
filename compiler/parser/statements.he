@@ -2,7 +2,7 @@
 
 use "../errors.he" { report }
 use "declarations.he" { parse_const, parse_enum, parse_function, parse_struct, parse_use }
-use "expressions.he" { parse_expr, parse_parenthesized, parse_unary }
+use "expressions.he" { advance_operator, parse_expr, parse_parenthesized, parse_unary, peek_operator }
 use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek, recover, starts_top_level }
 use "types.he" { parse_type }
 use "../tokens/token.he" { Tok, Token }
@@ -70,9 +70,9 @@ pub fn parse_stmt(p: *Parser) -> *Stmt {
     if (!starts_expr(token.kind)) { fail_expected(p, "a statement") }
     let expr = parse_expr(p)
     if (accept(p, Tok.Assign)) { -> new_stmt(loc, StmtKind.Assign(expr, parse_expr(p))) }
-    let op = peek(p, 0)
+    let op = peek_operator(p)
     if (update_operator(op.kind) != op.kind) {
-        advance(p)
+        advance_operator(p)
         op.kind = update_operator(op.kind)
         -> new_stmt(loc, StmtKind.Update(op, expr, parse_expr(p)))
     }
@@ -104,14 +104,19 @@ fn update_operator(kind: Tok) -> Tok {
         StarAssign { -> Tok.Star }
         SlashAssign { -> Tok.Slash }
         PercentAssign { -> Tok.Percent }
+        BitAndAssign { -> Tok.BitAnd }
+        BitOrAssign { -> Tok.BitOr }
+        BitXorAssign { -> Tok.BitXor }
+        ShiftLeftAssign { -> Tok.ShiftLeft }
+        ShiftRightAssign { -> Tok.ShiftRight }
         else { -> kind }
     }
 }
 
 fn starts_expr(kind: Tok) -> bool {
     let starts = [
-        Tok.Ident, Tok.IntLit, Tok.StringLit, Tok.TextStart, Tok.CharLit, Tok.True, Tok.False, Tok.Null,
-        Tok.New, Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.IntType, Tok.ByteType,
+        Tok.Ident, Tok.IntLit, Tok.FloatLit, Tok.StringLit, Tok.TextStart, Tok.CharLit, Tok.True, Tok.False, Tok.Null,
+        Tok.New, Tok.OpenParen, Tok.OpenSquare, Tok.Minus, Tok.Star, Tok.Not, Tok.BitNot, Tok.IntType, Tok.FloatType, Tok.ByteType,
         Tok.StringType, Tok.Exit, Tok.Print, Tok.Println
     ]
     for (start in starts) {

@@ -1,0 +1,33 @@
+=== tokens
+float_nan_to_int.he:3:1 `let` newline
+float_nan_to_int.he:3:5 identifier "zero"
+float_nan_to_int.he:3:10 `=`
+float_nan_to_int.he:3:12 float literal "0.0"
+float_nan_to_int.he:4:1 `println` newline
+float_nan_to_int.he:4:8 `(`
+float_nan_to_int.he:4:9 `int`
+float_nan_to_int.he:4:12 `(`
+float_nan_to_int.he:4:13 identifier "zero"
+float_nan_to_int.he:4:18 `/`
+float_nan_to_int.he:4:20 identifier "zero"
+float_nan_to_int.he:4:24 `)`
+float_nan_to_int.he:4:25 `)`
+float_nan_to_int.he:5:1 end of file newline
+=== tree
+float_nan_to_int.he:3:5 let zero: auto
+  float_nan_to_int.he:3:12 float 0.0
+float_nan_to_int.he:4:1 expression
+  float_nan_to_int.he:4:1 builtin `println`
+    float_nan_to_int.he:4:9 cast int
+      float_nan_to_int.he:4:13 binary `/` at float_nan_to_int.he:4:18
+        float_nan_to_int.he:4:13 name zero
+        float_nan_to_int.he:4:20 name zero
+=== types
+float_nan_to_int.he:3:5 let zero: auto
+  float_nan_to_int.he:3:12 float 0.0 : float
+float_nan_to_int.he:4:1 expression
+  float_nan_to_int.he:4:1 builtin `println` : void
+    float_nan_to_int.he:4:9 cast int : int
+      float_nan_to_int.he:4:13 binary `/` at float_nan_to_int.he:4:18 : float
+        float_nan_to_int.he:4:13 name zero (variable) : float
+        float_nan_to_int.he:4:20 name zero (variable) : float

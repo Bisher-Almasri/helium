@@ -1,7 +1,7 @@
 // Finds the type of every expression.
 
 use "calls.he" { check_args, check_call, check_field, check_unknown_args, type_of_struct }
-use "checker.he" { Checker, fail }
+use "checker.he" { Checker, OpenClosure, check_body, fail }
 use "constants.he" { check_const }
 use "declarations.he" { fail_no_type }
 use "generics.he" { check_generic_value, infer, new_bindings }
@@ -11,10 +11,10 @@ use "names.he" {
 use "operators.he" { check_binary, is_number }
 use "../errors.he" { Loc }
 use "../tokens/token.he" { Tok }
-use "../tree/declarations.he" { Module, StructDecl }
-use "../tree/expressions.he" { Expr, StructExpr }
+use "../tree/declarations.he" { Function, Module, StructDecl, visible_type }
+use "../tree/expressions.he" { Closure, Expr, StructExpr }
 use "../tree/types.he" {
-    Type, TypeKind, bindings_of, is_unknown, new_type, new_type_of, same_type, show_type, substitute,
+    Type, TypeKind, bindings_of, is_unknown, new_func_type, new_type, new_type_of, same_type, show_type, substitute,
     type_key
 }
 
@@ -66,6 +66,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
     resolve_module(c, expr)
     match (expr.kind) {
         Int(_) { -> new_type(TypeKind.Int) }
+        Float(_) { -> new_type(TypeKind.Float) }
         Byte(_) { -> new_type(TypeKind.Byte) }
         Bool(_) { -> new_type(TypeKind.Bool) }
         String(_) { -> new_type(TypeKind.String) }
@@ -93,6 +94,9 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             if (node.constant) { -> check_const(c, node.constant) }
             node.function = find_function(c, node.module, node.name)
             if (!node.function) { -> fail_undeclared(c, loc, node) }
+            if (expected) {
+                if (expected.kind == TypeKind.CFunc) { -> check_c_callback(c, loc, node.function, expected) }
+            }
             if (node.function.type_params.len > 0) { -> check_generic_value(c, loc, node, expected) }
             -> node.function.type
         }
@@ -142,6 +146,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
             if (type.kind == TypeKind.Void) { -> fail(c, value.loc, "this has no value to store") }
             -> new_type_of(TypeKind.Pointer, type)
         }
+        Closure(node) { -> check_closure(c, node, expected) }
         Try(value, mark) { -> check_try(c, mark, value) }
         Unary(op, operand) {
             if (op == Tok.Not) {
@@ -156,6 +161,7 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
                 }
                 -> type.elem
             }
+            if (type.kind == TypeKind.Float && op == Tok.Minus) { -> type }
             expect_type(c, operand, new_type(TypeKind.Int))
             -> new_type(TypeKind.Int)
         }
@@ -165,7 +171,72 @@ fn type_of_expr(c: *Checker, expr: *Expr, expected: *Type) -> *Type {
 
 // Whether print and strings can show values of this type
 fn is_printable(type: *Type) -> bool =
-    is_number(type) || type.kind == TypeKind.Bool || type.kind == TypeKind.String || is_unknown(type)
+    is_number(type) || type.kind == TypeKind.Float || type.kind == TypeKind.Bool || type.kind == TypeKind.String || is_unknown(type)
+
+// The name of a function that C will call, where `expected` is the CFunc
+fn check_c_callback(c: *Checker, loc: Loc, function: *Function, expected: *Type) -> *Type {
+    let params: list<*Type> = []
+    for (param in expected.params) { params.push(visible_type(param)) }
+    let wanted = new_func_type(params, visible_type(expected.ret))
+    if (function.type_params.len > 0 || !same_type(function.type, wanted)) { fail_type(c, loc, wanted, function.type) }
+    -> expected
+}
+
+// A function that is a value. What is left out of its signature comes from `expected`.
+fn check_closure(c: *Checker, node: *Closure, expected: *Type) -> *Type {
+    let function = node.function
+    let hint = function.type
+    let count = function.params.len
+    if (expected) {
+        if (expected.kind == TypeKind.Func) {
+            hint = expected
+            if (hint.params.len != count) {
+                fail(c, function.name.loc, "expected a function with {show_count(hint.params.len, "parameter")}, found {count}")
+                hint = unknown_function(count)
+            }
+        }
+        if (expected.kind == TypeKind.CFunc) {
+            fail(c, function.name.loc, "C can only call a function that is declared at the top level; write its name here")
+            hint = unknown_function(count)
+        }
+    }
+    let is_wrong = hint != function.type && hint != expected
+    let types: list<*Type> = []
+    for (i, param in function.params) {
+        let type = param.type
+        if (type.kind == TypeKind.Auto) {
+            type = hint.params[i]
+            if (type.kind == TypeKind.Auto) {
+                let name = param.name.value
+                type = fail(c, param.name.loc, "can't tell what type `{name}` has; write it out, as in `fn ({name}: int)`")
+            }
+        }
+        types.push(type)
+    }
+    // If the context doesn't say what it returns, its first `->` does.
+    if (function.ret.kind == TypeKind.Auto && !is_unknown(hint.ret)) { function.ret = hint.ret }
+    function.type = new_func_type(types, function.ret)
+
+    let outer_function = c.function
+    let outer_loops = c.loop_has_break
+    c.function = function
+    c.loop_has_break = []
+    c.closures.push(OpenClosure { node: node, depth: c.scopes.len })
+    check_body(c, function)
+    c.closures.pop()
+    c.loop_has_break = outer_loops
+    c.function = outer_function
+
+    function.type.ret = function.ret
+    if (is_wrong) { -> new_type(TypeKind.Unknown) }
+    -> function.type
+}
+
+fn unknown_function(count: int) -> *Type {
+    let params: list<*Type> = []
+    for (_ in 0..count) { params.push(new_type(TypeKind.Unknown)) }
+    -> new_func_type(params, new_type(TypeKind.Auto))
+}
 
 fn check_list(c: *Checker, loc: Loc, items: list<*Expr>, expected: *Type) -> *Type {
     let elem: *Type = null
@@ -275,6 +346,10 @@ fn check_try(c: *Checker, loc: Loc, value: *Expr) -> *Type {
     }
 
     let name = c.function.name.value
+    if (c.function.ret.kind == TypeKind.Auto) {
+        fail(c, loc, "`?` returns the error, so write out what this function returns, as in `fn () -> Result<int, string>`")
+        -> types[0]
+    }
     let returned = result_types(c.function.ret)
     if (returned.len == 0) {
         if (!is_unknown(c.function.ret)) {
@@ -308,5 +383,6 @@ fn check_cast(c: *Checker, loc: Loc, type: *Type, args: list<*Expr>) {
     } elif (type.kind == TypeKind.Int && from.kind == TypeKind.Bool) {
         ok = true
     }
+    if (from.kind == TypeKind.Float) { ok = type.kind != TypeKind.Byte }
     if (!ok) { fail(c, loc, "can't convert " + show_type(from) + " to " + show_type(type)) }
 }

@@ -8,6 +8,7 @@ use "declarations.he" { EnumDecl, StructDecl }
 pub enum TypeKind {
     Void
     Int
+    Float // 64 bits
     Byte
     Bool
     String
@@ -25,6 +26,11 @@ pub enum TypeKind {
     // C's 32-bit int. Only allowed in `extern fn` signatures, where it converts to and from Int, so no
     // expression ever has this type.
     CInt
+    // A pointer to a C function. Only allowed for the parameters of an `extern fn`, which take the name of a
+    // function.
+    CFunc
+    // Something that is left out, for the checker to work out: only in a function that is a value
+    Auto
     // What an expression has if there is an error in it. It fits everywhere, so that one mistake doesn't
     // cause more errors.
     Unknown
@@ -37,7 +43,7 @@ pub struct TypeParam {
 
 pub struct Type {
     kind: TypeKind
-    // Only used by Func
+    // Only used by Func and CFunc
     params: list<*Type>
     ret: *Type
     // What a Pointer points to, or what a List contains
@@ -81,6 +87,13 @@ pub fn new_type_of(kind: TypeKind, elem: *Type) -> *Type {
     -> type
 }
 
+pub fn new_func_type(params: list<*Type>, ret: *Type) -> *Type {
+    let type = new_type(TypeKind.Func)
+    type.params = params
+    type.ret = ret
+    -> type
+}
+
 pub fn is_unknown(type: *Type) -> bool = type.kind == TypeKind.Unknown
 
 pub fn same_type(a: *Type, b: *Type) -> bool {
@@ -93,6 +106,7 @@ pub fn same_type(a: *Type, b: *Type) -> bool {
         Enum { -> a.enum_decl == b.enum_decl && same_types(a.args, b.args) }
         Param { -> a.param == b.param }
         Func { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
+        CFunc { -> same_type(a.ret, b.ret) && same_types(a.params, b.params) }
         else { -> true }
     }
 }
@@ -196,14 +210,17 @@ fn describe_type(type: *Type, with_modules: bool) -> string {
     match (type.kind) {
         Void { -> "void" }
         Int { -> "int" }
+        Float { -> "float" }
         Byte { -> "byte" }
         Bool { -> "bool" }
         String { -> "string" }
         CInt { -> "c_int" }
         Unknown { -> "?" }
+        Auto { -> "auto" }
         Pointer { -> "*" + describe_type(type.elem, with_modules) }
         List { -> "list<" + describe_type(type.elem, with_modules) + ">" }
         Func { -> "func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(type.ret, with_modules) }
+        CFunc { -> "c_func(" + describe_types(type.params, with_modules) + ") -> " + describe_type(type.ret, with_modules) }
         else {
             let name = type.name
             if (with_modules && type.struct_decl) { name = type.struct_decl.module.name + "." + name }

@@ -1,0 +1,16 @@
+//! out: abcd
+//! out: done
+//! out: bye
+
+extern fn qsort(data: *byte, count: int, size: int, compare: c_func(*byte, *byte) -> c_int)
+extern fn atexit(f: c_func()) -> c_int
+
+fn compare(a: *byte, b: *byte) -> int = *a - *b
+fn bye() { println("bye") }
+
+let bytes: list<byte> = ['d', 'a', 'c', 'b']
+let text = string(bytes)
+qsort(text.ptr, text.len, 1, compare)
+println(text)
+atexit(bye)
+println("done")

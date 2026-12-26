@@ -5,7 +5,7 @@ use <std.string>
 use "../errors.he" { Loc, internal_error, show_loc }
 use "builtins.he" { gen_exit, gen_print }
 use "checks.he" { check, check_index, check_not_null }
-use "functions.he" { declare_c, gen_leave, use_function }
+use "functions.he" { declare_c, gen_closure, gen_leave, use_c_callback, use_function, use_function_value }
 use "generator.he" { Generator }
 use "instructions.he" {
     allocate, branch, emit, emit_value, extract, field_address, item_address, load, new_label,
@@ -23,6 +23,7 @@ use "../tree/types.he" { Type, TypeKind, bindings_of }
 pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
     match (expr.kind) {
         Int(value) { -> string(value) }
+        Float(value) { -> float_constant(value) }
         Byte(value) { -> string(int(value)) }
         Bool(value) { -> string(value) }
         String(value) { -> gen_string(g, value) }
@@ -36,7 +37,11 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
         Null { -> "null" }
         Name(node) {
             if (node.constant) { -> gen_expr(g, node.constant.value) }
-            if (node.function) { -> use_function(g, node.function, node.type_args) }
+            if (node.function) {
+                let function = use_function(g, node.function, node.type_args)
+                if (expr.type.kind == TypeKind.CFunc) { -> use_c_callback(g, function, expr.type) }
+                -> use_function_value(g, function, expr.type)
+            }
             -> load(g, llvm_type(g, node.variable.type), node.variable.slot)
         }
         Field(node) { -> gen_field(g, expr, node) }
@@ -57,7 +62,7 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
             }
             -> ""
         }
-        Cast(type, args) { -> gen_cast(g, type, args) }
+        Cast(type, args) { -> gen_cast(g, expr.loc, type, args) }
         List(items) {
             let list_value = gen_alloc(g, size_of("%helium.list"), false)
             store(g, "%helium.list", "zeroinitializer", list_value)
@@ -82,11 +87,15 @@ pub fn gen_expr(g: *Generator, expr: *Expr) -> string {
             store(g, type, result, pointer)
             -> pointer
         }
+        Closure(node) { -> gen_closure(g, node) }
         Try(value, _) { -> gen_try(g, value) }
         Unary(op, operand) {
             if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
             if (op == Tok.Star) { -> load(g, llvm_type(g, expr.type), gen_address(g, expr)) }
-            -> gen_checked(g, "ssub", "-", expr.loc, "0", gen_expr(g, operand))
+            let value = gen_expr(g, operand)
+            if (op == Tok.BitNot) { -> emit_value(g, "xor i64 " + value + ", -1") }
+            if (operand.type.kind == TypeKind.Float) { -> emit_value(g, "fneg double " + value) }
+            -> gen_checked(g, "ssub", "-", expr.loc, "0", value)
         }
         Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
     }
@@ -179,8 +188,19 @@ fn gen_args(g: *Generator, args: list<*Expr>) -> list<string> {
 fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
     match (node.kind) {
         Function {
-            let callee = gen_expr(g, node.callee)
-            -> gen_function_call(g, expr.loc, callee, node.callee.type, gen_args(g, node.args))
+            match (node.callee.kind) {
+                Name(name) {
+                    if (name.function) {
+                        let function = use_function(g, name.function, name.type_args)
+                        -> gen_function_call(g, expr.loc, function, node.callee.type, "", gen_args(g, node.args))
+                    }
+                }
+                else {}
+            }
+            // A closure, which gets itself as its first argument, to find the variables that it uses
+            let closure = gen_expr(g, node.callee)
+            let args = gen_args(g, node.args)
+            -> gen_function_call(g, expr.loc, load(g, "ptr", closure), node.callee.type, closure, args)
         }
         else {}
     }
@@ -197,7 +217,7 @@ fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
                     let values = [gen_self(g, field, function)]
                     for (arg in node.args) { values.push(gen_expr(g, arg)) }
                     let callee = use_function(g, function, node.type_args)
-                    -> gen_function_call(g, field.name.loc, callee, node.callee.type, values)
+                    -> gen_function_call(g, field.name.loc, callee, node.callee.type, "", values)
                 }
                 else {}
             }
@@ -282,9 +302,12 @@ fn load_variant_value(g: *Generator, type: *Type, variant: *Variant, address: st
     -> load(g, llvm_type(g, types[0]), field_address(g, fields_type(g, types), values, 0))
 }
 
-// `type` is that of the function.
-fn gen_function_call(g: *Generator, loc: Loc, callee: string, type: *Type, values: list<string>) -> string {
+// `type` is that of the function. `closure` is empty if it isn't one.
+fn gen_function_call(
+    g: *Generator, loc: Loc, callee: string, type: *Type, closure: string, values: list<string>
+) -> string {
     let args: list<string> = []
+    if (closure != "") { args.push("ptr " + closure) }
     for (i, value in values) {
         args.push(llvm_type(g, type.params[i]) + " " + value)
     }
@@ -316,14 +339,37 @@ fn gen_variant(g: *Generator, enum_type: *Type, variant: *Variant, values: list<
     -> load(g, type, memory)
 }
 
-fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
+// Rounds towards zero.
+fn gen_float_to_int(g: *Generator, loc: Loc, value: string) -> string {
+    // Not a number (NaN) isn't in any range.
+    let is_enough = emit_value(g, "fcmp oge double " + value + ", -9223372036854775808.0")
+    let is_not_too_much = emit_value(g, "fcmp olt double " + value + ", 9223372036854775808.0")
+    let ok = emit_value(g, "and i1 " + is_enough + ", " + is_not_too_much)
+    check(g, ok, loc, "this float doesn't fit in an int", [])
+    -> emit_value(g, "fptosi double " + value + " to i64")
+}
+
+// LLVM needs a dot in every float.
+fn float_constant(text: string) -> string {
+    if (string.contains(text, ".")) { -> text }
+    let end = string.index_of(string.to_lower(text), "e")
+    -> text[:end] + ".0" + text[end:]
+}
+
+fn gen_cast(g: *Generator, loc: Loc, type: *Type, args: list<*Expr>) -> string {
     let value = gen_expr(g, args[0])
     let from = args[0].type.kind
     let from_type = llvm_type(g, args[0].type)
 
     if (type.kind == TypeKind.Int) {
         if (from == TypeKind.Int) { -> value }
+        if (from == TypeKind.Float) { -> gen_float_to_int(g, loc, value) }
         -> emit_value(g, "zext " + from_type + " " + value + " to i64")
+    }
+    if (type.kind == TypeKind.Float) {
+        if (from == TypeKind.Float) { -> value }
+        if (from == TypeKind.Byte) { -> emit_value(g, "uitofp i8 " + value + " to double") }
+        -> emit_value(g, "sitofp i64 " + value + " to double")
     }
     if (type.kind == TypeKind.Byte) {
         if (from == TypeKind.Byte) { -> value }
@@ -334,9 +380,10 @@ fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
     -> gen_to_string(g, value, args[0].type)
 }
 
-fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
+pub fn gen_to_string(g: *Generator, value: string, type: *Type) -> string {
     let from = type.kind
     if (from == TypeKind.String) { -> value }
+    if (from == TypeKind.Float) { -> emit_value(g, "call " + string_type() + " @helium.float_text(double " + value + ")") }
     if (from == TypeKind.Bool) {
         let choices = string_type() + " " + gen_string(g, "true") + ", " + string_type() + " " + gen_string(g, "false")
         -> emit_value(g, "select i1 " + value + ", " + choices)

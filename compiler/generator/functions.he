@@ -4,18 +4,25 @@ use <std.string>
 use "../errors.he" { report, stop_if_errors }
 use "generator.he" { Copy, Generator }
 use "instructions.he" {
-    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, load,
+    allocate, create_variable, emit, emit_value, end_block, field_address, finish_function, item_address, load,
     start_function, store
 }
+use "memory.he" { gen_alloc }
 use "statements.he" { gen_return, gen_stmts }
 use "strings.he" { gen_c_string, gen_constant, gen_string_from_c }
 use "types.he" { global_name, llvm_type }
-use "../tree/declarations.he" { Function, full_name }
+use "../tree/declarations.he" { Function, full_name, visible_type }
+use "../tree/expressions.he" { Closure }
 use "../tree/types.he" { Type, TypeKind, is_huge, substitute_all }
 
 pub fn gen_function(g: *Generator, function: *Function) {
     start_function(g)
     g.function = function
+    gen_body(g, function)
+    finish_function(g, helium_signature(g, function))
+}
+
+fn gen_body(g: *Generator, function: *Function) {
     gen_frame(g)
     for (i, param in function.params) {
         create_variable(g, param.variable, "%arg." + string(i))
@@ -34,7 +41,111 @@ pub fn gen_function(g: *Generator, function: *Function) {
             end_block(g, "unreachable") // the checker made sure we can't get here
         }
     }
-    finish_function(g, helium_signature(g, function))
+}
+
+// A function that is a value: a pointer to its code, which the addresses of the variables that it uses follow.
+pub fn gen_closure(g: *Generator, node: *Closure) -> string {
+    let name = "@closure.{g.closures}"
+    g.closures += 1
+
+    // Generate its code now, in the middle of the function that it is in.
+    let outer = *g
+    let slots: list<string> = []
+    for (variable in node.captures) { slots.push(variable.slot) }
+    start_function(g)
+    g.function = node.function
+    g.loops = []
+    for (i, variable in node.captures) {
+        variable.slot = load(g, "ptr", item_address(g, "ptr", "%closure", string(i + 1)))
+    }
+    gen_body(g, node.function)
+    let params = ["ptr %closure"]
+    for (i, type in node.function.type.params) { params.push(llvm_type(g, type) + " %arg." + string(i)) }
+    let ret = llvm_type(g, node.function.type.ret)
+    finish_function(g, "define internal " + ret + " " + name + "(" + string.join(params, ", ") + ")")
+
+    g.function = outer.function
+    g.frame = outer.frame
+    g.caller = outer.caller
+    g.allocations = outer.allocations
+    g.body = outer.body
+    g.next_value = outer.next_value
+    g.next_label = outer.next_label
+    g.block = outer.block
+    g.is_ended = outer.is_ended
+    g.loops = outer.loops
+    for (i, variable in node.captures) { variable.slot = slots[i] }
+
+    if (slots.len == 0) {
+        string.append(g.out, name + ".value = private constant \{ ptr } \{ ptr " + name + " }\n\n")
+        -> name + ".value"
+    }
+    let closure = gen_alloc(g, string(8 * (slots.len + 1)), false)
+    store(g, "ptr", name, closure)
+    for (i, slot in slots) { store(g, "ptr", slot, item_address(g, "ptr", closure, string(i + 1))) }
+    -> closure
+}
+
+// Turns a declared function into a value, which is called like a closure. `type` is its Func.
+pub fn use_function_value(g: *Generator, function: string, type: *Type) -> string {
+    let name = suffixed(function, ".value")
+    if (!g.function_values.add(name)) { -> name }
+    let params = ["ptr %closure"]
+    let args: list<string> = []
+    for (i, param in type.params) {
+        let arg = llvm_type(g, param) + " %arg." + string(i)
+        params.push(arg)
+        args.push(arg)
+    }
+    let ret = llvm_type(g, type.ret)
+    let code = suffixed(function, ".code")
+    let result = "%result = "
+    let end = "ret " + ret + " %result"
+    if (type.ret.kind == TypeKind.Void) {
+        result = ""
+        end = "ret void"
+    }
+    string.append(g.out, "define internal " + ret + " " + code + "(" + string.join(params, ", ") + ") \{\n")
+    string.append(g.out, "  " + result + "call " + ret + " " + function + "(" + string.join(args, ", ") + ")\n  " + end + "\n}\n")
+    string.append(g.out, name + " = private constant \{ ptr } \{ ptr " + code + " }\n\n")
+    -> name
+}
+
+// Makes a function that C can call from a declared one. `type` is a CFunc.
+pub fn use_c_callback(g: *Generator, function: string, type: *Type) -> string {
+    let kinds = ""
+    for (param in type.params) { kinds += "." + c_type(g, param) }
+    let name = suffixed(function, ".c." + c_type(g, type.ret) + kinds)
+    if (!g.function_values.add(name)) { -> name }
+    let params: list<string> = []
+    let args: list<string> = []
+    let body = ""
+    for (i, param in type.params) {
+        params.push(c_type(g, param) + c_extension(param) + " %arg.{i}")
+        if (param.kind == TypeKind.CInt) {
+            body += "  %int.{i} = sext i32 %arg.{i} to i64\n"
+            args.push("i64 %int.{i}")
+        } else {
+            args.push(llvm_type(g, param) + " %arg.{i}")
+        }
+    }
+    let ret = c_type(g, type.ret)
+    let call = "call " + llvm_type(g, visible_type(type.ret)) + " " + function + "(" + string.join(args, ", ") + ")\n"
+    if (type.ret.kind == TypeKind.Void) {
+        body += "  " + call + "  ret void\n"
+    } elif (type.ret.kind == TypeKind.CInt) {
+        body += "  %result = " + call + "  %int = trunc i64 %result to i32\n  ret i32 %int\n"
+    } else {
+        body += "  %result = " + call + "  ret " + ret + " %result\n"
+    }
+    string.append(g.out, "define internal" + c_extension(type.ret) + " " + ret + " " + name + "(" + string.join(params, ", ") + ") \{\n" + body + "}\n\n")
+    -> name
+}
+
+// A name with something added, which goes inside of the quotes if it has them
+fn suffixed(name: string, end: string) -> string {
+    if (name[name.len - 1] == '"') { -> name[:name.len - 1] + end + "\"" }
+    -> name + end
 }
 
 // Adds the current function to the list of the ones that are running, which is what a trace shows. Each has a

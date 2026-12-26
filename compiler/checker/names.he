@@ -83,10 +83,24 @@ pub fn find_variable(c: *Checker, name: string) -> *Variable {
     let depth = c.scopes.len - 1
     while (depth >= 0) {
         let found = c.scopes[depth].get_or(name, null)
-        if (found) { -> found }
+        if (found) {
+            capture(c, found, depth)
+            -> found
+        }
         depth -= 1
     }
     -> null
+}
+
+// Makes a variable available to the functions around the current code that it is outside of.
+fn capture(c: *Checker, variable: *Variable, depth: int) {
+    for (closure in c.closures) {
+        if (depth >= closure.depth) { continue }
+        variable.is_captured = true
+        let is_new = true
+        for (other in closure.node.captures) { is_new = is_new && other != variable }
+        if (is_new) { closure.node.captures.push(variable) }
+    }
 }
 
 pub fn push_scope(c: *Checker) = c.scopes.push(string_map())
@@ -100,7 +114,7 @@ pub fn declare(c: *Checker, name: Token, type: *Type) -> *Variable {
     if (scope.has(name.value)) {
         fail(c, name.loc, "`" + name.value + "` is already declared in this scope")
     }
-    let variable = new Variable { name: name.value, type: type, slot: "" }
+    let variable = new Variable { name: name.value, type: type, is_captured: false, slot: "" }
     scope.set(name.value, variable)
     -> variable
 }

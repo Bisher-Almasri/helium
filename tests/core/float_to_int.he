@@ -1,0 +1,7 @@
+//! out: 9223372036854774784
+//! err: program.he:7:9: runtime error: this float doesn't fit in an int
+//! exit: 1
+
+println(int(9223372036854774784.0))
+let big = 1e19
+println(int(big))

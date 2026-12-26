@@ -18,11 +18,13 @@ pub fn llvm_type(g: *Generator, type: *Type) -> string {
     match (type.kind) {
         Void { -> "void" }
         Int { -> "i64" }
+        Float { -> "double" }
         Byte { -> "i8" }
         Bool { -> "i1" }
         CInt { -> "i32" }
         String { -> string_type() }
-        Func { -> "ptr" }
+        Func { -> "ptr" } // to a closure: its code, and then the addresses of the variables that it uses
+        CFunc { -> "ptr" }
         Pointer { -> "ptr" }
         List { -> "ptr" } // to a %helium.list, so that copies share their contents
         Struct { -> declared_type(g, concrete(g, type), "struct.") }
@@ -113,6 +115,7 @@ pub fn is_plain(g: *Generator, type: *Type) -> bool {
         String { -> false }
         Pointer { -> false }
         List { -> false }
+        Func { -> false }
         else { -> true }
     }
 }

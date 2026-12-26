@@ -1,0 +1,42 @@
+=== tokens
+float_to_int.he:5:1 `println` newline
+float_to_int.he:5:8 `(`
+float_to_int.he:5:9 `int`
+float_to_int.he:5:12 `(`
+float_to_int.he:5:13 float literal "9223372036854774784.0"
+float_to_int.he:5:34 `)`
+float_to_int.he:5:35 `)`
+float_to_int.he:6:1 `let` newline
+float_to_int.he:6:5 identifier "big"
+float_to_int.he:6:9 `=`
+float_to_int.he:6:11 float literal "1e19"
+float_to_int.he:7:1 `println` newline
+float_to_int.he:7:8 `(`
+float_to_int.he:7:9 `int`
+float_to_int.he:7:12 `(`
+float_to_int.he:7:13 identifier "big"
+float_to_int.he:7:16 `)`
+float_to_int.he:7:17 `)`
+float_to_int.he:8:1 end of file newline
+=== tree
+float_to_int.he:5:1 expression
+  float_to_int.he:5:1 builtin `println`
+    float_to_int.he:5:9 cast int
+      float_to_int.he:5:13 float 9223372036854774784.0
+float_to_int.he:6:5 let big: auto
+  float_to_int.he:6:11 float 1e19
+float_to_int.he:7:1 expression
+  float_to_int.he:7:1 builtin `println`
+    float_to_int.he:7:9 cast int
+      float_to_int.he:7:13 name big
+=== types
+float_to_int.he:5:1 expression
+  float_to_int.he:5:1 builtin `println` : void
+    float_to_int.he:5:9 cast int : int
+      float_to_int.he:5:13 float 9223372036854774784.0 : float
+float_to_int.he:6:5 let big: auto
+  float_to_int.he:6:11 float 1e19 : float
+float_to_int.he:7:1 expression
+  float_to_int.he:7:1 builtin `println` : void
+    float_to_int.he:7:9 cast int : int
+      float_to_int.he:7:13 name big (variable) : float

@@ -51,7 +51,7 @@ else
 fi
 mkdir -p "$stages/seed"
 rm -f "$stages/seed/helium"
-$clang -Wno-override-module -O1 -o "$stages/seed/helium" "$seed"
+$clang -Wno-override-module -O1 -o "$stages/seed/helium" "$seed" -lm
 
 # compile <name of the stage> <compiler to use>
 compile() {

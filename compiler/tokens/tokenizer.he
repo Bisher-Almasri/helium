@@ -137,12 +137,31 @@ fn read_word(t: *Tokenizer) {
 
 fn read_number(t: *Tokenizer) {
     let from = t.index
-    while (string.is_digit(look(t, 0))) { take(t) }
-    add_token(t, Tok.IntLit, t.text[from:t.index])
+    let kind = Tok.IntLit
+    skip_digits(t)
+    // A range like `0..10` has a dot after its number too.
+    if (look(t, 0) == '.' && string.is_digit(look(t, 1))) {
+        kind = Tok.FloatLit
+        take(t)
+        skip_digits(t)
+    }
+    if (look(t, 0) == 'e' || look(t, 0) == 'E') {
+        let sign = int(look(t, 1) == '+' || look(t, 1) == '-')
+        if (string.is_digit(look(t, 1 + sign))) {
+            kind = Tok.FloatLit
+            for (_ in 0..1 + sign) { take(t) }
+            skip_digits(t)
+        }
+    }
+    add_token(t, kind, t.text[from:t.index])
     if (is_name_start(look(t, 0))) {
         report(t.errors, t.loc, "unexpected `" + string(look(t, 0)) + "` in a number")
         while (is_name_start(look(t, 0)) || string.is_digit(look(t, 0))) { take(t) }
     }
+}
+
+fn skip_digits(t: *Tokenizer) {
+    while (string.is_digit(look(t, 0))) { take(t) }
 }
 
 fn read_string(t: *Tokenizer) {
@@ -264,9 +283,10 @@ fn read_character(t: *Tokenizer) -> byte {
 fn read_symbol(t: *Tokenizer) {
     for (symbol in t.symbols) {
         let text = tok_text(symbol)
-        if (look(t, 0) == text[0] && (text.len == 1 || look(t, 1) == text[1])) {
-            take(t)
-            if (text.len == 2) { take(t) }
+        let is_here = true
+        for (i, c in text) { is_here = is_here && look(t, i) == c }
+        if (is_here) {
+            for (_ in text) { take(t) }
             add_token(t, symbol, "")
             ->
         }

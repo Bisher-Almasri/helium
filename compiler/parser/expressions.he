@@ -2,10 +2,13 @@
 
 use "../errors.he" { report }
 use "parser.he" { Parser, accept, advance, at, expect, fail_expected, peek }
-use "types.he" { new_named_type, parse_type }
+use "statements.he" { parse_scope }
+use "types.he" { new_named_type, parse_return_type, parse_type }
 use "../tokens/token.he" { Tok, Token, named, show_tok }
+use "../tree/declarations.he" { Param, new_function }
+use "../tree/types.he" { TypeKind, new_type }
 use "../tree/expressions.he" {
-    CallExpr, CallKind, Expr, ExprKind, FieldExpr, FieldKind, StructExpr, StructExprField, new_expr,
+    CallExpr, CallKind, Closure, Expr, ExprKind, FieldExpr, FieldKind, StructExpr, StructExprField, new_expr,
     new_name
 }
 
@@ -20,13 +23,37 @@ fn precedence(kind: Tok) -> int {
         Greater { -> 4 }
         LessEqual { -> 4 }
         GreaterEqual { -> 4 }
-        Plus { -> 5 }
-        Minus { -> 5 }
-        Star { -> 6 }
-        Slash { -> 6 }
-        Percent { -> 6 }
+        BitOr { -> 5 }
+        BitXor { -> 6 }
+        BitAnd { -> 7 }
+        ShiftLeft { -> 8 }
+        ShiftRight { -> 8 }
+        Plus { -> 9 }
+        Minus { -> 9 }
+        Star { -> 10 }
+        Slash { -> 10 }
+        Percent { -> 10 }
         else { -> 0 }
     }
+}
+
+// The next token, with `>>` and `>>=` put together
+pub fn peek_operator(p: *Parser) -> Token {
+    let token = peek(p, 0)
+    let next = peek(p, 1)
+    let is_next_to = next.loc.line == token.loc.line && next.loc.col == token.loc.col + 1
+    if (token.kind == Tok.Greater && is_next_to) {
+        if (next.kind == Tok.Greater) { token.kind = Tok.ShiftRight }
+        if (next.kind == Tok.GreaterEqual) { token.kind = Tok.ShiftRightAssign }
+    }
+    -> token
+}
+
+pub fn advance_operator(p: *Parser) -> Token {
+    let token = peek_operator(p)
+    advance(p)
+    if (token.kind == Tok.ShiftRight || token.kind == Tok.ShiftRightAssign) { advance(p) }
+    -> token
 }
 
 // A newline ends the statement, so an operator or `(` on the next line doesn't continue the expression,
@@ -38,9 +65,9 @@ pub fn parse_expr(p: *Parser) -> *Expr = parse_binary(p, 1)
 fn parse_binary(p: *Parser, min_precedence: int) -> *Expr {
     let lhs = parse_unary(p)
     while (!at_expr_end(p)) {
-        let level = precedence(peek(p, 0).kind)
+        let level = precedence(peek_operator(p).kind)
         if (level < min_precedence) { break }
-        let op = advance(p)
+        let op = advance_operator(p)
         let rhs = parse_binary(p, level + 1)
         lhs = new_expr(lhs.loc, ExprKind.Binary(op, lhs, rhs))
     }
@@ -50,12 +77,13 @@ fn parse_binary(p: *Parser, min_precedence: int) -> *Expr {
 pub fn parse_unary(p: *Parser) -> *Expr {
     let token = peek(p, 0)
     if (accept(p, Tok.New)) { -> new_expr(token.loc, ExprKind.New(parse_unary(p))) }
-    if (accept(p, Tok.Not) || accept(p, Tok.Star)) {
+    if (accept(p, Tok.Not) || accept(p, Tok.Star) || accept(p, Tok.BitNot)) {
         -> new_expr(token.loc, ExprKind.Unary(token.kind, parse_unary(p)))
     }
     if (accept(p, Tok.Minus)) {
         // Read `-` and its literal together: the smallest int has no positive counterpart.
         if (at(p, Tok.IntLit)) { -> new_expr(token.loc, ExprKind.Int(int_value(p, advance(p), true))) }
+        if (at(p, Tok.FloatLit)) { -> new_expr(token.loc, ExprKind.Float("-" + advance(p).value)) }
         -> new_expr(token.loc, ExprKind.Unary(token.kind, parse_unary(p)))
     }
 
@@ -122,6 +150,8 @@ fn parse_term(p: *Parser) -> *Expr {
     let loc = token.loc
     match (token.kind) {
         IntLit { -> new_expr(loc, ExprKind.Int(int_value(p, advance(p), false))) }
+        FloatLit { -> new_expr(loc, ExprKind.Float(advance(p).value)) }
+        Fn { -> parse_closure(p) }
         True {
             advance(p)
             -> new_expr(loc, ExprKind.Bool(true))
@@ -152,6 +182,7 @@ fn parse_term(p: *Parser) -> *Expr {
             -> new_expr(loc, ExprKind.List(parse_list(p, Tok.CloseSquare)))
         }
         IntType { -> parse_cast(p) }
+        FloatType { -> parse_cast(p) }
         ByteType { -> parse_cast(p) }
         StringType {
             if (peek(p, 1).kind != Tok.Dot) { -> parse_cast(p) }
@@ -167,6 +198,38 @@ fn parse_term(p: *Parser) -> *Expr {
             -> new_expr(loc, ExprKind.Null)
         }
     }
+}
+
+// fn (x, y: int) -> int { ... }, or fn (x) = ... . The types may be left out.
+fn parse_closure(p: *Parser) -> *Expr {
+    let start = expect(p, Tok.Fn)
+    if (at(p, Tok.Ident)) { fail_expected(p, "`(`; only a function at the top level has a name") }
+    expect(p, Tok.OpenParen)
+    let params: list<*Param> = []
+    while (!at(p, Tok.CloseParen)) {
+        let name = expect(p, Tok.Ident)
+        let type = new_type(TypeKind.Auto)
+        if (accept(p, Tok.Colon)) { type = parse_type(p, false) }
+        params.push(new Param { name: name, type: type, variable: null })
+        if (!accept(p, Tok.Comma)) { break }
+    }
+    expect(p, Tok.CloseParen)
+    let ret = new_type(TypeKind.Auto)
+    if (accept(p, Tok.Arrow)) { ret = parse_return_type(p, false) }
+
+    let function = new_function(p.module, named(start), params, ret)
+    if (accept(p, Tok.Assign)) {
+        function.body_expr = parse_expr(p)
+    } elif (at(p, Tok.OpenBrace)) {
+        // As in a struct expression
+        let outer_depth = p.bracket_depth
+        p.bracket_depth = 0
+        function.body = parse_scope(p)
+        p.bracket_depth = outer_depth
+    } else {
+        fail_expected(p, "`\{` or `=`")
+    }
+    -> new_expr(start.loc, ExprKind.Closure(new Closure { function: function, captures: [] }))
 }
 
 // A string with expressions in it

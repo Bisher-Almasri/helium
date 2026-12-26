@@ -1,0 +1,143 @@
+=== tokens
+float_errors.he:11:1 `println` newline
+float_errors.he:11:8 `(`
+float_errors.he:11:9 float literal "1.5"
+float_errors.he:11:13 `+`
+float_errors.he:11:15 int literal "1"
+float_errors.he:11:16 `)`
+float_errors.he:12:1 `println` newline
+float_errors.he:12:8 `(`
+float_errors.he:12:9 int literal "2"
+float_errors.he:12:11 `*`
+float_errors.he:12:13 float literal "1.5"
+float_errors.he:12:16 `)`
+float_errors.he:13:1 `let` newline
+float_errors.he:13:5 identifier "x"
+float_errors.he:13:6 `:`
+float_errors.he:13:8 `float`
+float_errors.he:13:14 `=`
+float_errors.he:13:16 int literal "1"
+float_errors.he:14:1 `let` newline
+float_errors.he:14:5 identifier "y"
+float_errors.he:14:6 `:`
+float_errors.he:14:8 `int`
+float_errors.he:14:12 `=`
+float_errors.he:14:14 float literal "1.5"
+float_errors.he:15:1 `if` newline
+float_errors.he:15:4 `(`
+float_errors.he:15:5 float literal "1.5"
+float_errors.he:15:8 `)`
+float_errors.he:15:10 `{`
+float_errors.he:15:12 `println`
+float_errors.he:15:19 `(`
+float_errors.he:15:20 string literal "yes"
+float_errors.he:15:25 `)`
+float_errors.he:15:27 `}`
+float_errors.he:16:1 `println` newline
+float_errors.he:16:8 `(`
+float_errors.he:16:9 float literal "1.5"
+float_errors.he:16:13 `&`
+float_errors.he:16:15 int literal "2"
+float_errors.he:16:16 `)`
+float_errors.he:17:1 `println` newline
+float_errors.he:17:8 `(`
+float_errors.he:17:9 `byte`
+float_errors.he:17:13 `(`
+float_errors.he:17:14 float literal "1.5"
+float_errors.he:17:17 `)`
+float_errors.he:17:18 `)`
+float_errors.he:18:1 `match` newline
+float_errors.he:18:7 `(`
+float_errors.he:18:8 float literal "1.5"
+float_errors.he:18:11 `)`
+float_errors.he:18:13 `{`
+float_errors.he:18:15 `else`
+float_errors.he:18:20 `{`
+float_errors.he:18:21 `}`
+float_errors.he:18:23 `}`
+float_errors.he:19:1 `println` newline
+float_errors.he:19:8 `(`
+float_errors.he:19:9 `~`
+float_errors.he:19:10 float literal "1.5"
+float_errors.he:19:13 `)`
+float_errors.he:20:1 `let` newline
+float_errors.he:20:5 identifier "z"
+float_errors.he:20:7 `=`
+float_errors.he:20:9 float literal "1.5"
+float_errors.he:21:1 identifier "z" newline
+float_errors.he:21:3 `+=`
+float_errors.he:21:6 int literal "1"
+float_errors.he:22:1 end of file newline
+=== tree
+float_errors.he:11:1 expression
+  float_errors.he:11:1 builtin `println`
+    float_errors.he:11:9 binary `+` at float_errors.he:11:13
+      float_errors.he:11:9 float 1.5
+      float_errors.he:11:15 int 1
+float_errors.he:12:1 expression
+  float_errors.he:12:1 builtin `println`
+    float_errors.he:12:9 binary `*` at float_errors.he:12:11
+      float_errors.he:12:9 int 2
+      float_errors.he:12:13 float 1.5
+float_errors.he:13:5 let x: float
+  float_errors.he:13:16 int 1
+float_errors.he:14:5 let y: int
+  float_errors.he:14:14 float 1.5
+float_errors.he:15:1 if
+  float_errors.he:15:5 float 1.5
+float_errors.he:15:1 then
+  float_errors.he:15:12 expression
+    float_errors.he:15:12 builtin `println`
+      float_errors.he:15:20 string "yes"
+float_errors.he:16:1 expression
+  float_errors.he:16:1 builtin `println`
+    float_errors.he:16:9 binary `&` at float_errors.he:16:13
+      float_errors.he:16:9 float 1.5
+      float_errors.he:16:15 int 2
+float_errors.he:17:1 expression
+  float_errors.he:17:1 builtin `println`
+    float_errors.he:17:9 cast byte
+      float_errors.he:17:14 float 1.5
+float_errors.he:18:1 match
+  float_errors.he:18:8 float 1.5
+float_errors.he:18:1 else
+float_errors.he:19:1 expression
+  float_errors.he:19:1 builtin `println`
+    float_errors.he:19:9 unary `~`
+      float_errors.he:19:10 float 1.5
+float_errors.he:20:5 let z: auto
+  float_errors.he:20:9 float 1.5
+float_errors.he:21:1 update `+` at float_errors.he:21:3
+  float_errors.he:21:1 name z
+  float_errors.he:21:6 int 1
+=== types
+float_errors.he:11:13: error: `+` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+  11 | println(1.5 + 1)
+     |             ^
+float_errors.he:12:11: error: `*` doesn't work on int and float; convert one of them with `float(...)` or `int(...)`
+  12 | println(2 * 1.5)
+     |           ^
+float_errors.he:13:16: error: expected float, found int
+  13 | let x: float = 1
+     |                ^
+float_errors.he:14:14: error: expected int, found float
+  14 | let y: int = 1.5
+     |              ^
+float_errors.he:15:5: error: float can't be used as a condition
+  15 | if (1.5) { println("yes") }
+     |     ^
+float_errors.he:16:13: error: `&` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+  16 | println(1.5 & 2)
+     |             ^
+float_errors.he:17:9: error: can't convert float to byte
+  17 | println(byte(1.5))
+     |         ^
+float_errors.he:18:8: error: can't match on float
+  18 | match (1.5) { else {} }
+     |        ^
+float_errors.he:19:10: error: expected int, found float
+  19 | println(~1.5)
+     |          ^
+float_errors.he:21:3: error: `+=` doesn't work on float and int; convert one of them with `float(...)` or `int(...)`
+  21 | z += 1
+     |   ^

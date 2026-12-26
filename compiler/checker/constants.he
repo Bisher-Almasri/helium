@@ -1,6 +1,7 @@
 // Checks constants, and works out their values. Every use of a constant is replaced by its value, so that value
 // can only be made of literals, operators, conversions and other constants.
 
+use <std.bits>
 use <std.math>
 use "checker.he" { Checker, fail }
 use "declarations.he" { show_path }
@@ -44,6 +45,7 @@ pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
 pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
     match (expr.kind) {
         Int(_) { -> expr }
+        Float(_) { -> expr }
         Byte(_) { -> expr }
         Bool(_) { -> expr }
         String(_) { -> expr }
@@ -78,11 +80,12 @@ pub fn evaluate(c: *Checker, expr: *Expr) -> *Expr {
             }
         }
         Unary(op, operand) {
-            if (op != Tok.Star) {
+            if (op != Tok.Star && operand.type.kind != TypeKind.Float) {
                 let value = evaluate(c, operand)
                 if (!value) { -> null }
                 if (op == Tok.Not) { -> literal(expr, ExprKind.Bool(!is_true(value))) }
                 let x = int_constant(value)
+                if (op == Tok.BitNot) { -> literal(expr, ExprKind.Int(bits.not(x))) }
                 if (!math.subtract_fits(0, x)) { -> too_large(c, expr.loc, "-") }
                 -> literal(expr, ExprKind.Int(-x))
             }
@@ -104,6 +107,10 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
     if (op.kind == Tok.And) { -> literal(expr, ExprKind.Bool(is_true(a) && is_true(b))) }
     if (op.kind == Tok.Or) { -> literal(expr, ExprKind.Bool(is_true(a) || is_true(b))) }
 
+    if (a.type.kind == TypeKind.Float) {
+        fail(c, op.loc, "this isn't constant; it has to be known when the program is compiled")
+        -> null
+    }
     if (!is_number(a.type)) {
         if (op.kind == Tok.Plus) { -> literal(expr, ExprKind.String(string_value(a) + string_value(b))) }
         let same = show_constant(a) == show_constant(b)
@@ -120,6 +127,8 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         Plus { if (!math.add_fits(x, y)) { -> too_large(c, op.loc, "+") } }
         Minus { if (!math.subtract_fits(x, y)) { -> too_large(c, op.loc, "-") } }
         Star { if (!math.multiply_fits(x, y)) { -> too_large(c, op.loc, "*") } }
+        ShiftLeft { if (y < 0 || y > 63) { -> bad_shift(c, op.loc, y) } }
+        ShiftRight { if (y < 0 || y > 63) { -> bad_shift(c, op.loc, y) } }
         Slash { if (y == -1 && !math.subtract_fits(0, x)) { -> too_large(c, op.loc, "/") } }
         else {}
     }
@@ -129,6 +138,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
         Star { -> literal(expr, ExprKind.Int(x * y)) }
         Slash { -> literal(expr, ExprKind.Int(x / y)) }
         Percent { -> literal(expr, ExprKind.Int(x % y)) }
+        BitAnd { -> literal(expr, ExprKind.Int(bits.and(x, y))) }
+        BitOr { -> literal(expr, ExprKind.Int(bits.or(x, y))) }
+        BitXor { -> literal(expr, ExprKind.Int(bits.xor(x, y))) }
+        ShiftLeft { -> literal(expr, ExprKind.Int(bits.shift_left(x, y))) }
+        ShiftRight { -> literal(expr, ExprKind.Int(bits.shift_right(x, y))) }
         Equal { -> literal(expr, ExprKind.Bool(x == y)) }
         NotEqual { -> literal(expr, ExprKind.Bool(x != y)) }
         Less { -> literal(expr, ExprKind.Bool(x < y)) }
@@ -142,6 +156,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> *
 
 fn too_large(c: *Checker, loc: Loc, op: string) -> *Expr {
     fail(c, loc, "the result of `{op}` doesn't fit in an int")
+    -> null
+}
+
+fn bad_shift(c: *Checker, loc: Loc, count: int) -> *Expr {
+    fail(c, loc, "can't shift by {count}; it has to be from 0 to 63")
     -> null
 }
 

@@ -81,6 +81,8 @@ fn check_stmt(c: *Checker, stmt: *Stmt) -> bool {
             }
             if (value) {
                 check_return_value(c, value)
+            } elif (c.function.ret.kind == TypeKind.Auto) {
+                c.function.ret = new_type(TypeKind.Void)
             } elif (c.function.ret.kind != TypeKind.Void) {
                 fail(c, stmt.loc, "expected a value of type " + show_type(c.function.ret) + " after `->`")
             }
@@ -290,6 +292,11 @@ fn check_target(c: *Checker, target: *Expr) {
 
 pub fn check_return_value(c: *Checker, expr: *Expr) {
     let function = c.function
+    if (function.ret.kind == TypeKind.Auto) {
+        let type = check_expr(c, expr, null)
+        function.ret = type
+        ->
+    }
     let type = check_expr(c, expr, function.ret)
     if (function.ret.kind == TypeKind.Void && type.kind != TypeKind.Void && !is_unknown(type)) {
         let name = show_type(type)

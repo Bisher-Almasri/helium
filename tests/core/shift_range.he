@@ -1,0 +1,7 @@
+//! out: -9223372036854775808
+//! err: program.he:7:11: runtime error: can't shift by 64; it has to be from 0 to 63
+//! exit: 1
+
+let n = 64
+println(1 << 63)
+println(1 << n)

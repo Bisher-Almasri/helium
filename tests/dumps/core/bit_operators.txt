@@ -1,0 +1,517 @@
+=== tokens
+bit_operators.he:18:1 `println` newline
+bit_operators.he:18:8 `(`
+bit_operators.he:18:9 int literal "6"
+bit_operators.he:18:11 `&`
+bit_operators.he:18:13 int literal "3"
+bit_operators.he:18:15 `|`
+bit_operators.he:18:17 int literal "8"
+bit_operators.he:18:19 `^`
+bit_operators.he:18:21 int literal "1"
+bit_operators.he:18:22 `)`
+bit_operators.he:19:1 `println` newline
+bit_operators.he:19:8 `(`
+bit_operators.he:19:9 `~`
+bit_operators.he:19:10 int literal "5"
+bit_operators.he:19:11 `)`
+bit_operators.he:20:1 `println` newline
+bit_operators.he:20:8 `(`
+bit_operators.he:20:9 int literal "1"
+bit_operators.he:20:11 `<<`
+bit_operators.he:20:14 int literal "62"
+bit_operators.he:20:16 `)`
+bit_operators.he:21:1 `println` newline
+bit_operators.he:21:8 `(`
+bit_operators.he:21:9 `-`
+bit_operators.he:21:10 int literal "16"
+bit_operators.he:21:13 `>`
+bit_operators.he:21:14 `>`
+bit_operators.he:21:16 int literal "2"
+bit_operators.he:21:17 `)`
+bit_operators.he:22:1 `println` newline
+bit_operators.he:22:8 `(`
+bit_operators.he:22:9 int literal "1"
+bit_operators.he:22:11 `+`
+bit_operators.he:22:13 int literal "1"
+bit_operators.he:22:15 `<<`
+bit_operators.he:22:18 int literal "3"
+bit_operators.he:22:19 `)`
+bit_operators.he:23:1 `println` newline
+bit_operators.he:23:8 `(`
+bit_operators.he:23:9 int literal "5"
+bit_operators.he:23:11 `&`
+bit_operators.he:23:13 int literal "1"
+bit_operators.he:23:15 `==`
+bit_operators.he:23:18 int literal "1"
+bit_operators.he:23:19 `)`
+bit_operators.he:24:1 `let` newline
+bit_operators.he:24:5 identifier "b"
+bit_operators.he:24:7 `=`
+bit_operators.he:24:9 character literal "a"
+bit_operators.he:24:13 `^`
+bit_operators.he:24:15 character literal " "
+bit_operators.he:25:1 `println` newline
+bit_operators.he:25:8 `(`
+bit_operators.he:25:9 `byte`
+bit_operators.he:25:13 `(`
+bit_operators.he:25:14 identifier "b"
+bit_operators.he:25:15 `)`
+bit_operators.he:25:16 `)`
+bit_operators.he:26:1 identifier "b" newline
+bit_operators.he:26:3 `<<=`
+bit_operators.he:26:7 int literal "2"
+bit_operators.he:27:1 identifier "b" newline
+bit_operators.he:27:3 `>`
+bit_operators.he:27:4 `>=`
+bit_operators.he:27:7 int literal "1"
+bit_operators.he:28:1 identifier "b" newline
+bit_operators.he:28:3 `|=`
+bit_operators.he:28:6 int literal "1"
+bit_operators.he:29:1 identifier "b" newline
+bit_operators.he:29:3 `&=`
+bit_operators.he:29:6 int literal "255"
+bit_operators.he:30:1 `println` newline
+bit_operators.he:30:8 `(`
+bit_operators.he:30:9 identifier "b"
+bit_operators.he:30:10 `)`
+bit_operators.he:31:1 `let` newline
+bit_operators.he:31:5 identifier "flags"
+bit_operators.he:31:11 `=`
+bit_operators.he:31:13 int literal "5"
+bit_operators.he:32:1 identifier "flags" newline
+bit_operators.he:32:7 `|=`
+bit_operators.he:32:10 int literal "8"
+bit_operators.he:33:1 identifier "flags" newline
+bit_operators.he:33:7 `&=`
+bit_operators.he:33:10 `~`
+bit_operators.he:33:11 int literal "1"
+bit_operators.he:34:1 identifier "flags" newline
+bit_operators.he:34:7 `^=`
+bit_operators.he:34:10 int literal "2"
+bit_operators.he:35:1 identifier "flags" newline
+bit_operators.he:35:7 `<<=`
+bit_operators.he:35:11 int literal "3"
+bit_operators.he:36:1 identifier "flags" newline
+bit_operators.he:36:7 `>`
+bit_operators.he:36:8 `>=`
+bit_operators.he:36:11 int literal "1"
+bit_operators.he:37:1 `println` newline
+bit_operators.he:37:8 `(`
+bit_operators.he:37:9 identifier "flags"
+bit_operators.he:37:14 `)`
+bit_operators.he:38:1 `const` newline
+bit_operators.he:38:7 identifier "MASK"
+bit_operators.he:38:12 `=`
+bit_operators.he:38:14 `(`
+bit_operators.he:38:15 int literal "1"
+bit_operators.he:38:17 `<<`
+bit_operators.he:38:20 int literal "8"
+bit_operators.he:38:21 `)`
+bit_operators.he:38:23 `-`
+bit_operators.he:38:25 int literal "1"
+bit_operators.he:39:1 `const` newline
+bit_operators.he:39:7 identifier "HIGH"
+bit_operators.he:39:12 `=`
+bit_operators.he:39:14 `~`
+bit_operators.he:39:15 identifier "MASK"
+bit_operators.he:39:20 `&`
+bit_operators.he:39:22 int literal "65535"
+bit_operators.he:39:28 `|`
+bit_operators.he:39:30 int literal "1"
+bit_operators.he:39:32 `^`
+bit_operators.he:39:34 int literal "3"
+bit_operators.he:40:1 `println` newline
+bit_operators.he:40:8 `(`
+bit_operators.he:40:9 identifier "MASK"
+bit_operators.he:40:13 `)`
+bit_operators.he:41:1 `println` newline
+bit_operators.he:41:8 `(`
+bit_operators.he:41:9 identifier "HIGH"
+bit_operators.he:41:13 `)`
+bit_operators.he:42:1 `println` newline
+bit_operators.he:42:8 `(`
+bit_operators.he:42:9 `-`
+bit_operators.he:42:10 int literal "1"
+bit_operators.he:42:12 `<<`
+bit_operators.he:42:15 int literal "63"
+bit_operators.he:42:17 `)`
+bit_operators.he:43:1 `let` newline
+bit_operators.he:43:5 identifier "lists"
+bit_operators.he:43:10 `:`
+bit_operators.he:43:12 identifier "list"
+bit_operators.he:43:16 `<`
+bit_operators.he:43:17 identifier "list"
+bit_operators.he:43:21 `<`
+bit_operators.he:43:22 `int`
+bit_operators.he:43:25 `>`
+bit_operators.he:43:26 `>`
+bit_operators.he:43:28 `=`
+bit_operators.he:43:30 `[`
+bit_operators.he:43:31 `[`
+bit_operators.he:43:32 int literal "1"
+bit_operators.he:43:33 `,`
+bit_operators.he:43:35 int literal "2"
+bit_operators.he:43:36 `]`
+bit_operators.he:43:37 `,`
+bit_operators.he:43:39 `[`
+bit_operators.he:43:40 int literal "3"
+bit_operators.he:43:41 `]`
+bit_operators.he:43:42 `]`
+bit_operators.he:44:1 `println` newline
+bit_operators.he:44:8 `(`
+bit_operators.he:44:9 identifier "lists"
+bit_operators.he:44:14 `[`
+bit_operators.he:44:15 int literal "0"
+bit_operators.he:44:16 `]`
+bit_operators.he:44:17 `[`
+bit_operators.he:44:18 int literal "1"
+bit_operators.he:44:19 `]`
+bit_operators.he:44:21 `>`
+bit_operators.he:44:22 `>`
+bit_operators.he:44:24 int literal "1"
+bit_operators.he:44:25 `)`
+bit_operators.he:45:1 `let` newline
+bit_operators.he:45:5 identifier "more"
+bit_operators.he:45:9 `:`
+bit_operators.he:45:11 identifier "list"
+bit_operators.he:45:15 `<`
+bit_operators.he:45:16 identifier "list"
+bit_operators.he:45:20 `<`
+bit_operators.he:45:21 `int`
+bit_operators.he:45:24 `>`
+bit_operators.he:45:25 `>=`
+bit_operators.he:45:28 `[`
+bit_operators.he:45:29 `[`
+bit_operators.he:45:30 int literal "4"
+bit_operators.he:45:31 `]`
+bit_operators.he:45:32 `]`
+bit_operators.he:46:1 `println` newline
+bit_operators.he:46:8 `(`
+bit_operators.he:46:9 identifier "more"
+bit_operators.he:46:13 `[`
+bit_operators.he:46:14 int literal "0"
+bit_operators.he:46:15 `]`
+bit_operators.he:46:16 `[`
+bit_operators.he:46:17 int literal "0"
+bit_operators.he:46:18 `]`
+bit_operators.he:46:19 `)`
+bit_operators.he:47:1 `println` newline
+bit_operators.he:47:8 `(`
+bit_operators.he:47:9 int literal "1"
+bit_operators.he:47:11 `<`
+bit_operators.he:47:13 int literal "2"
+bit_operators.he:47:15 `==`
+bit_operators.he:47:18 int literal "3"
+bit_operators.he:47:20 `>`
+bit_operators.he:47:22 int literal "2"
+bit_operators.he:47:23 `)`
+bit_operators.he:48:1 `println` newline
+bit_operators.he:48:8 `(`
+bit_operators.he:48:9 `(`
+bit_operators.he:48:10 int literal "255"
+bit_operators.he:48:14 `&`
+bit_operators.he:48:16 character literal "a"
+bit_operators.he:48:19 `)`
+bit_operators.he:48:21 `+`
+bit_operators.he:48:23 `(`
+bit_operators.he:48:24 character literal "a"
+bit_operators.he:48:28 `|`
+bit_operators.he:48:30 character literal "b"
+bit_operators.he:48:33 `)`
+bit_operators.he:48:34 `)`
+bit_operators.he:49:1 end of file newline
+=== tree
+bit_operators.he:38:7 const MASK: auto
+  bit_operators.he:38:15 binary `-` at bit_operators.he:38:23
+    bit_operators.he:38:15 binary `<<` at bit_operators.he:38:17
+      bit_operators.he:38:15 int 1
+      bit_operators.he:38:20 int 8
+    bit_operators.he:38:25 int 1
+bit_operators.he:39:7 const HIGH: auto
+  bit_operators.he:39:14 binary `|` at bit_operators.he:39:28
+    bit_operators.he:39:14 binary `&` at bit_operators.he:39:20
+      bit_operators.he:39:14 unary `~`
+        bit_operators.he:39:15 name MASK
+      bit_operators.he:39:22 int 65535
+    bit_operators.he:39:30 binary `^` at bit_operators.he:39:32
+      bit_operators.he:39:30 int 1
+      bit_operators.he:39:34 int 3
+bit_operators.he:18:1 expression
+  bit_operators.he:18:1 builtin `println`
+    bit_operators.he:18:9 binary `|` at bit_operators.he:18:15
+      bit_operators.he:18:9 binary `&` at bit_operators.he:18:11
+        bit_operators.he:18:9 int 6
+        bit_operators.he:18:13 int 3
+      bit_operators.he:18:17 binary `^` at bit_operators.he:18:19
+        bit_operators.he:18:17 int 8
+        bit_operators.he:18:21 int 1
+bit_operators.he:19:1 expression
+  bit_operators.he:19:1 builtin `println`
+    bit_operators.he:19:9 unary `~`
+      bit_operators.he:19:10 int 5
+bit_operators.he:20:1 expression
+  bit_operators.he:20:1 builtin `println`
+    bit_operators.he:20:9 binary `<<` at bit_operators.he:20:11
+      bit_operators.he:20:9 int 1
+      bit_operators.he:20:14 int 62
+bit_operators.he:21:1 expression
+  bit_operators.he:21:1 builtin `println`
+    bit_operators.he:21:9 binary `>>` at bit_operators.he:21:13
+      bit_operators.he:21:9 int -16
+      bit_operators.he:21:16 int 2
+bit_operators.he:22:1 expression
+  bit_operators.he:22:1 builtin `println`
+    bit_operators.he:22:9 binary `<<` at bit_operators.he:22:15
+      bit_operators.he:22:9 binary `+` at bit_operators.he:22:11
+        bit_operators.he:22:9 int 1
+        bit_operators.he:22:13 int 1
+      bit_operators.he:22:18 int 3
+bit_operators.he:23:1 expression
+  bit_operators.he:23:1 builtin `println`
+    bit_operators.he:23:9 binary `==` at bit_operators.he:23:15
+      bit_operators.he:23:9 binary `&` at bit_operators.he:23:11
+        bit_operators.he:23:9 int 5
+        bit_operators.he:23:13 int 1
+      bit_operators.he:23:18 int 1
+bit_operators.he:24:5 let b: auto
+  bit_operators.he:24:9 binary `^` at bit_operators.he:24:13
+    bit_operators.he:24:9 byte 97
+    bit_operators.he:24:15 byte 32
+bit_operators.he:25:1 expression
+  bit_operators.he:25:1 builtin `println`
+    bit_operators.he:25:9 cast byte
+      bit_operators.he:25:14 name b
+bit_operators.he:26:1 update `<<` at bit_operators.he:26:3
+  bit_operators.he:26:1 name b
+  bit_operators.he:26:7 int 2
+bit_operators.he:27:1 update `>>` at bit_operators.he:27:3
+  bit_operators.he:27:1 name b
+  bit_operators.he:27:7 int 1
+bit_operators.he:28:1 update `|` at bit_operators.he:28:3
+  bit_operators.he:28:1 name b
+  bit_operators.he:28:6 int 1
+bit_operators.he:29:1 update `&` at bit_operators.he:29:3
+  bit_operators.he:29:1 name b
+  bit_operators.he:29:6 int 255
+bit_operators.he:30:1 expression
+  bit_operators.he:30:1 builtin `println`
+    bit_operators.he:30:9 name b
+bit_operators.he:31:5 let flags: auto
+  bit_operators.he:31:13 int 5
+bit_operators.he:32:1 update `|` at bit_operators.he:32:7
+  bit_operators.he:32:1 name flags
+  bit_operators.he:32:10 int 8
+bit_operators.he:33:1 update `&` at bit_operators.he:33:7
+  bit_operators.he:33:1 name flags
+  bit_operators.he:33:10 unary `~`
+    bit_operators.he:33:11 int 1
+bit_operators.he:34:1 update `^` at bit_operators.he:34:7
+  bit_operators.he:34:1 name flags
+  bit_operators.he:34:10 int 2
+bit_operators.he:35:1 update `<<` at bit_operators.he:35:7
+  bit_operators.he:35:1 name flags
+  bit_operators.he:35:11 int 3
+bit_operators.he:36:1 update `>>` at bit_operators.he:36:7
+  bit_operators.he:36:1 name flags
+  bit_operators.he:36:11 int 1
+bit_operators.he:37:1 expression
+  bit_operators.he:37:1 builtin `println`
+    bit_operators.he:37:9 name flags
+bit_operators.he:40:1 expression
+  bit_operators.he:40:1 builtin `println`
+    bit_operators.he:40:9 name MASK
+bit_operators.he:41:1 expression
+  bit_operators.he:41:1 builtin `println`
+    bit_operators.he:41:9 name HIGH
+bit_operators.he:42:1 expression
+  bit_operators.he:42:1 builtin `println`
+    bit_operators.he:42:9 binary `<<` at bit_operators.he:42:12
+      bit_operators.he:42:9 int -1
+      bit_operators.he:42:15 int 63
+bit_operators.he:43:5 let lists: list<list<int>>
+  bit_operators.he:43:30 list
+    bit_operators.he:43:31 list
+      bit_operators.he:43:32 int 1
+      bit_operators.he:43:35 int 2
+    bit_operators.he:43:39 list
+      bit_operators.he:43:40 int 3
+bit_operators.he:44:1 expression
+  bit_operators.he:44:1 builtin `println`
+    bit_operators.he:44:9 binary `>>` at bit_operators.he:44:21
+      bit_operators.he:44:9 index
+        bit_operators.he:44:9 index
+          bit_operators.he:44:9 name lists
+          bit_operators.he:44:15 int 0
+        bit_operators.he:44:18 int 1
+      bit_operators.he:44:24 int 1
+bit_operators.he:45:5 let more: list<list<int>>
+  bit_operators.he:45:28 list
+    bit_operators.he:45:29 list
+      bit_operators.he:45:30 int 4
+bit_operators.he:46:1 expression
+  bit_operators.he:46:1 builtin `println`
+    bit_operators.he:46:9 index
+      bit_operators.he:46:9 index
+        bit_operators.he:46:9 name more
+        bit_operators.he:46:14 int 0
+      bit_operators.he:46:17 int 0
+bit_operators.he:47:1 expression
+  bit_operators.he:47:1 builtin `println`
+    bit_operators.he:47:9 binary `==` at bit_operators.he:47:15
+      bit_operators.he:47:9 binary `<` at bit_operators.he:47:11
+        bit_operators.he:47:9 int 1
+        bit_operators.he:47:13 int 2
+      bit_operators.he:47:18 binary `>` at bit_operators.he:47:20
+        bit_operators.he:47:18 int 3
+        bit_operators.he:47:22 int 2
+bit_operators.he:48:1 expression
+  bit_operators.he:48:1 builtin `println`
+    bit_operators.he:48:10 binary `+` at bit_operators.he:48:21
+      bit_operators.he:48:10 binary `&` at bit_operators.he:48:14
+        bit_operators.he:48:10 int 255
+        bit_operators.he:48:16 byte 97
+      bit_operators.he:48:24 binary `|` at bit_operators.he:48:28
+        bit_operators.he:48:24 byte 97
+        bit_operators.he:48:30 byte 98
+=== types
+bit_operators.he:38:7 const MASK: int
+  bit_operators.he:38:15 int 255 : int
+bit_operators.he:39:7 const HIGH: int
+  bit_operators.he:39:14 int 65282 : int
+bit_operators.he:18:1 expression
+  bit_operators.he:18:1 builtin `println` : void
+    bit_operators.he:18:9 binary `|` at bit_operators.he:18:15 : int
+      bit_operators.he:18:9 binary `&` at bit_operators.he:18:11 : int
+        bit_operators.he:18:9 int 6 : int
+        bit_operators.he:18:13 int 3 : int
+      bit_operators.he:18:17 binary `^` at bit_operators.he:18:19 : int
+        bit_operators.he:18:17 int 8 : int
+        bit_operators.he:18:21 int 1 : int
+bit_operators.he:19:1 expression
+  bit_operators.he:19:1 builtin `println` : void
+    bit_operators.he:19:9 unary `~` : int
+      bit_operators.he:19:10 int 5 : int
+bit_operators.he:20:1 expression
+  bit_operators.he:20:1 builtin `println` : void
+    bit_operators.he:20:9 binary `<<` at bit_operators.he:20:11 : int
+      bit_operators.he:20:9 int 1 : int
+      bit_operators.he:20:14 int 62 : int
+bit_operators.he:21:1 expression
+  bit_operators.he:21:1 builtin `println` : void
+    bit_operators.he:21:9 binary `>>` at bit_operators.he:21:13 : int
+      bit_operators.he:21:9 int -16 : int
+      bit_operators.he:21:16 int 2 : int
+bit_operators.he:22:1 expression
+  bit_operators.he:22:1 builtin `println` : void
+    bit_operators.he:22:9 binary `<<` at bit_operators.he:22:15 : int
+      bit_operators.he:22:9 binary `+` at bit_operators.he:22:11 : int
+        bit_operators.he:22:9 int 1 : int
+        bit_operators.he:22:13 int 1 : int
+      bit_operators.he:22:18 int 3 : int
+bit_operators.he:23:1 expression
+  bit_operators.he:23:1 builtin `println` : void
+    bit_operators.he:23:9 binary `==` at bit_operators.he:23:15 : bool
+      bit_operators.he:23:9 binary `&` at bit_operators.he:23:11 : int
+        bit_operators.he:23:9 int 5 : int
+        bit_operators.he:23:13 int 1 : int
+      bit_operators.he:23:18 int 1 : int
+bit_operators.he:24:5 let b: auto
+  bit_operators.he:24:9 binary `^` at bit_operators.he:24:13 : int
+    bit_operators.he:24:9 byte 97 : byte
+    bit_operators.he:24:15 byte 32 : byte
+bit_operators.he:25:1 expression
+  bit_operators.he:25:1 builtin `println` : void
+    bit_operators.he:25:9 cast byte : byte
+      bit_operators.he:25:14 name b (variable) : int
+bit_operators.he:26:1 update `<<` at bit_operators.he:26:3
+  bit_operators.he:26:1 name b (variable) : int
+  bit_operators.he:26:7 int 2 : int
+bit_operators.he:27:1 update `>>` at bit_operators.he:27:3
+  bit_operators.he:27:1 name b (variable) : int
+  bit_operators.he:27:7 int 1 : int
+bit_operators.he:28:1 update `|` at bit_operators.he:28:3
+  bit_operators.he:28:1 name b (variable) : int
+  bit_operators.he:28:6 int 1 : int
+bit_operators.he:29:1 update `&` at bit_operators.he:29:3
+  bit_operators.he:29:1 name b (variable) : int
+  bit_operators.he:29:6 int 255 : int
+bit_operators.he:30:1 expression
+  bit_operators.he:30:1 builtin `println` : void
+    bit_operators.he:30:9 name b (variable) : int
+bit_operators.he:31:5 let flags: auto
+  bit_operators.he:31:13 int 5 : int
+bit_operators.he:32:1 update `|` at bit_operators.he:32:7
+  bit_operators.he:32:1 name flags (variable) : int
+  bit_operators.he:32:10 int 8 : int
+bit_operators.he:33:1 update `&` at bit_operators.he:33:7
+  bit_operators.he:33:1 name flags (variable) : int
+  bit_operators.he:33:10 unary `~` : int
+    bit_operators.he:33:11 int 1 : int
+bit_operators.he:34:1 update `^` at bit_operators.he:34:7
+  bit_operators.he:34:1 name flags (variable) : int
+  bit_operators.he:34:10 int 2 : int
+bit_operators.he:35:1 update `<<` at bit_operators.he:35:7
+  bit_operators.he:35:1 name flags (variable) : int
+  bit_operators.he:35:11 int 3 : int
+bit_operators.he:36:1 update `>>` at bit_operators.he:36:7
+  bit_operators.he:36:1 name flags (variable) : int
+  bit_operators.he:36:11 int 1 : int
+bit_operators.he:37:1 expression
+  bit_operators.he:37:1 builtin `println` : void
+    bit_operators.he:37:9 name flags (variable) : int
+bit_operators.he:40:1 expression
+  bit_operators.he:40:1 builtin `println` : void
+    bit_operators.he:40:9 name MASK (constant) : int
+bit_operators.he:41:1 expression
+  bit_operators.he:41:1 builtin `println` : void
+    bit_operators.he:41:9 name HIGH (constant) : int
+bit_operators.he:42:1 expression
+  bit_operators.he:42:1 builtin `println` : void
+    bit_operators.he:42:9 binary `<<` at bit_operators.he:42:12 : int
+      bit_operators.he:42:9 int -1 : int
+      bit_operators.he:42:15 int 63 : int
+bit_operators.he:43:5 let lists: list<list<int>>
+  bit_operators.he:43:30 list : list<list<int>>
+    bit_operators.he:43:31 list : list<int>
+      bit_operators.he:43:32 int 1 : int
+      bit_operators.he:43:35 int 2 : int
+    bit_operators.he:43:39 list : list<int>
+      bit_operators.he:43:40 int 3 : int
+bit_operators.he:44:1 expression
+  bit_operators.he:44:1 builtin `println` : void
+    bit_operators.he:44:9 binary `>>` at bit_operators.he:44:21 : int
+      bit_operators.he:44:9 index : int
+        bit_operators.he:44:9 index : list<int>
+          bit_operators.he:44:9 name lists (variable) : list<list<int>>
+          bit_operators.he:44:15 int 0 : int
+        bit_operators.he:44:18 int 1 : int
+      bit_operators.he:44:24 int 1 : int
+bit_operators.he:45:5 let more: list<list<int>>
+  bit_operators.he:45:28 list : list<list<int>>
+    bit_operators.he:45:29 list : list<int>
+      bit_operators.he:45:30 int 4 : int
+bit_operators.he:46:1 expression
+  bit_operators.he:46:1 builtin `println` : void
+    bit_operators.he:46:9 index : int
+      bit_operators.he:46:9 index : list<int>
+        bit_operators.he:46:9 name more (variable) : list<list<int>>
+        bit_operators.he:46:14 int 0 : int
+      bit_operators.he:46:17 int 0 : int
+bit_operators.he:47:1 expression
+  bit_operators.he:47:1 builtin `println` : void
+    bit_operators.he:47:9 binary `==` at bit_operators.he:47:15 : bool
+      bit_operators.he:47:9 binary `<` at bit_operators.he:47:11 : bool
+        bit_operators.he:47:9 int 1 : int
+        bit_operators.he:47:13 int 2 : int
+      bit_operators.he:47:18 binary `>` at bit_operators.he:47:20 : bool
+        bit_operators.he:47:18 int 3 : int
+        bit_operators.he:47:22 int 2 : int
+bit_operators.he:48:1 expression
+  bit_operators.he:48:1 builtin `println` : void
+    bit_operators.he:48:10 binary `+` at bit_operators.he:48:21 : int
+      bit_operators.he:48:10 binary `&` at bit_operators.he:48:14 : int
+        bit_operators.he:48:10 int 255 : int
+        bit_operators.he:48:16 byte 97 : byte
+      bit_operators.he:48:24 binary `|` at bit_operators.he:48:28 : int
+        bit_operators.he:48:24 byte 97 : byte
+        bit_operators.he:48:30 byte 98 : byte
