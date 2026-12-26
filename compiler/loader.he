@@ -1,0 +1,70 @@
+// Finds and parses the files that a program is made of. A port of src/loader.hpp.
+
+use <std.fs>
+use <std.map>
+use <std.os>
+use <std.path>
+use "parser.he"
+
+extern fn realpath(path: string, buffer: *byte) -> string
+
+struct Loader {
+    program: *Program
+    loaded: StringSet
+}
+
+// Parses the main file and every file it uses, directly or not. All of them share one namespace.
+fn load_program(path: string) -> *Program {
+    let program = new Program { structs: [], enums: [], named_types: [], functions: [], stmts: [] }
+    load_file(Loader { program: program, loaded: string_set() }, path, no_loc(), true)
+    -> program
+}
+
+fn load_file(loader: Loader, path: string, used_at: Loc, is_main: bool) {
+    if (!is_file(path)) { fail(used_at, "can't find `" + path + "`") }
+
+    // Load each file once, even if two files use each other.
+    if (!string_set_add(loader.loaded, realpath(path, null))) { -> }
+
+    let uses = parse_file(read_tokens(path, used_at), loader.program, is_main)
+    let i = 0
+    while (i < uses.len) {
+        let base = dir_name(path)
+        if (uses[i].is_library) { base = library_dir() }
+        load_file(loader, normalize_path(join_path(base, uses[i].path)), uses[i].loc, false)
+        i = i + 1
+    }
+}
+
+fn read_tokens(path: string, used_at: Loc) -> list<Token> {
+    match (read_file(path)) {
+        Ok(text) { -> tokenize(text, path) }
+        Failed {
+            fail(used_at, "can't open `" + path + "`")
+            exit(1)
+        }
+    }
+}
+
+// Where `use <...>` looks for files: HELIUM_HOME, or else the closest directory above this program that has
+// a standard library in it.
+fn library_dir() -> string {
+    let home = env_or("HELIUM_HOME", "")
+    if (home != "") { -> home }
+
+    let dir = dir_name(program_path())
+    while (true) {
+        if (is_file(join_path(dir, "std/io.he"))) { -> dir }
+        if (dir == "/" || dir == ".") { break }
+        dir = dir_name(dir)
+    }
+    eprintln("Error: can't find the standard library; set HELIUM_HOME to the directory that `std` is in")
+    exit(1)
+}
+
+fn program_path() -> string {
+    let name = args()[0]
+    // Without a slash, the shell found it through the PATH.
+    if (!contains(name, "/")) { name = trim_end(capture("command -v " + shell_quote(name)).output) }
+    -> realpath(name, null)
+}

@@ -4,6 +4,7 @@
 
 #include "arena.hpp"
 #include "checker.hpp"
+#include "dump.hpp"
 #include "error.hpp"
 #include "generation.hpp"
 #include "loader.hpp"
@@ -34,20 +35,36 @@ static std::string compileToIR(const std::string& path, const std::string& tripl
     return generator.genProgram();
 }
 
+// What a stage makes of the program, as text
+static std::string dumpStage(const std::string& path, const std::string& stage,
+                             ArenaAllocator& allocator)
+{
+    Loader loader(allocator);
+    if (stage == "tokens")
+        return dumpTokens(loader.readTokens(path, {}));
+
+    NodeProg prog = loader.load(path);
+    if (stage == "types")
+        Checker(prog, allocator).check();
+    return TreeDumper(stage == "types").dump(prog);
+}
+
 int main(int argc, char* argv[])
 {
-    if (argc != 2)
+    const std::string dump = argc == 4 && std::string(argv[1]) == "--dump" ? argv[2] : "";
+    if (argc != 2 && dump != "tokens" && dump != "tree" && dump != "types")
     {
-        std::cerr << "Usage: " << argv[0] << " <filename>" << std::endl;
+        std::cerr << "Usage: " << argv[0] << " [--dump tokens|tree|types] <filename>" << std::endl;
         return EXIT_FAILURE;
     }
 
-    const std::string exe_filename = std::filesystem::path(argv[1]).stem().string();
+    const std::string path = argv[argc - 1];
+    const std::string exe_filename = std::filesystem::path(path).stem().string();
     const std::string ir_filename = exe_filename + ".ll";
 
-    if (std::error_code error; !std::filesystem::is_regular_file(argv[1], error))
+    if (std::error_code error; !std::filesystem::is_regular_file(path, error))
     {
-        std::cerr << "Error: Could not open file " << argv[1] << std::endl;
+        std::cerr << "Error: Could not open file " << path << std::endl;
         return EXIT_FAILURE;
     }
 
@@ -57,7 +74,12 @@ int main(int argc, char* argv[])
     std::string ir;
     try
     {
-        ir = compileToIR(argv[1], triple, allocator);
+        if (!dump.empty())
+        {
+            std::cout << dumpStage(path, dump, allocator);
+            return EXIT_SUCCESS;
+        }
+        ir = compileToIR(path, triple, allocator);
     }
     catch (const CompileError& error)
     {

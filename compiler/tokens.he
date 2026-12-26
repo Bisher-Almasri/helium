@@ -1,0 +1,322 @@
+// Turns source text into tokens. A port of src/tokenization.hpp and src/error.hpp.
+
+use <std.io>
+use <std.string>
+
+// A position in a source file. Line and column start at 1.
+struct Loc {
+    file: string
+    line: int
+    col: int
+}
+
+fn show_loc(loc: Loc) -> string = loc.file + ":" + string(loc.line) + ":" + string(loc.col)
+
+// Reports an error in the program that is being compiled, and stops. In a function that returns a value,
+// follow it with `exit(1)`, since the checker doesn't know that this never returns.
+fn fail(loc: Loc, message: string) {
+    eprintln(show_loc(loc) + ": error: " + message)
+    exit(1)
+}
+
+// Reports a mistake in the compiler itself, and stops.
+fn internal_error(message: string) {
+    eprintln("Internal compiler error: " + message)
+    exit(1)
+}
+
+enum Tok {
+    // Keywords
+    Let, If, Else, Elif, While, Break, Continue, Fn, Extern, Struct, Enum, Match, Use, New, Null, True, False
+    // Built-in functions
+    Exit, Print, Println
+    // Types
+    IntType, ByteType, StringType, BoolType, VoidType, FuncType, CIntType, AutoType
+    // Names and literals
+    Ident, IntLit, StringLit, CharLit
+    // Symbols
+    OpenParen, CloseParen, OpenBrace, CloseBrace, OpenSquare, CloseSquare, Colon, Comma, Dot, Arrow
+    Assign, Plus, Minus, Star, Slash, Percent
+    Equal, NotEqual, Less, Greater, LessEqual, GreaterEqual, And, Or, Not
+
+    EndOfFile
+}
+
+fn keywords() -> list<Tok> = [
+    Tok.Let, Tok.If, Tok.Else, Tok.Elif, Tok.While, Tok.Break, Tok.Continue, Tok.Fn, Tok.Extern, Tok.Struct,
+    Tok.Enum, Tok.Match, Tok.Use, Tok.New, Tok.Null, Tok.True, Tok.False, Tok.Exit, Tok.Print, Tok.Println,
+    Tok.IntType, Tok.ByteType, Tok.StringType, Tok.BoolType, Tok.VoidType, Tok.FuncType, Tok.CIntType,
+    Tok.AutoType
+]
+
+// Longer symbols come first, so that `==` isn't read as two `=`.
+fn symbols() -> list<Tok> = [
+    Tok.Arrow, Tok.Equal, Tok.NotEqual, Tok.LessEqual, Tok.GreaterEqual, Tok.And, Tok.Or, Tok.OpenParen,
+    Tok.CloseParen, Tok.OpenBrace, Tok.CloseBrace, Tok.Colon, Tok.Comma, Tok.Assign, Tok.Plus, Tok.Minus,
+    Tok.Star, Tok.Slash, Tok.Percent, Tok.Less, Tok.Greater, Tok.Not, Tok.OpenSquare, Tok.CloseSquare, Tok.Dot
+]
+
+// How a keyword or symbol is written. Empty for the others.
+fn tok_text(tok: Tok) -> string {
+    match (tok) {
+        Let { -> "let" }
+        If { -> "if" }
+        Else { -> "else" }
+        Elif { -> "elif" }
+        While { -> "while" }
+        Break { -> "break" }
+        Continue { -> "continue" }
+        Fn { -> "fn" }
+        Extern { -> "extern" }
+        Struct { -> "struct" }
+        Enum { -> "enum" }
+        Match { -> "match" }
+        Use { -> "use" }
+        New { -> "new" }
+        Null { -> "null" }
+        True { -> "true" }
+        False { -> "false" }
+        Exit { -> "exit" }
+        Print { -> "print" }
+        Println { -> "println" }
+        IntType { -> "int" }
+        ByteType { -> "byte" }
+        StringType { -> "string" }
+        BoolType { -> "bool" }
+        VoidType { -> "void" }
+        FuncType { -> "func" }
+        CIntType { -> "c_int" }
+        AutoType { -> "auto" }
+        OpenParen { -> "(" }
+        CloseParen { -> ")" }
+        OpenBrace { -> "{" }
+        CloseBrace { -> "}" }
+        OpenSquare { -> "[" }
+        CloseSquare { -> "]" }
+        Colon { -> ":" }
+        Comma { -> "," }
+        Dot { -> "." }
+        Arrow { -> "->" }
+        Assign { -> "=" }
+        Plus { -> "+" }
+        Minus { -> "-" }
+        Star { -> "*" }
+        Slash { -> "/" }
+        Percent { -> "%" }
+        Equal { -> "==" }
+        NotEqual { -> "!=" }
+        Less { -> "<" }
+        Greater { -> ">" }
+        LessEqual { -> "<=" }
+        GreaterEqual { -> ">=" }
+        And { -> "&&" }
+        Or { -> "||" }
+        Not { -> "!" }
+        Ident { -> "" }
+        IntLit { -> "" }
+        StringLit { -> "" }
+        CharLit { -> "" }
+        EndOfFile { -> "" }
+    }
+}
+
+// What to call a token in an error
+fn show_tok(tok: Tok) -> string {
+    match (tok) {
+        Ident { -> "identifier" }
+        IntLit { -> "int literal" }
+        StringLit { -> "string literal" }
+        CharLit { -> "character literal" }
+        EndOfFile { -> "end of file" }
+        else { -> "`" + tok_text(tok) + "`" }
+    }
+}
+
+struct Token {
+    kind: Tok
+    loc: Loc
+    value: string // only set for names and literals
+    newline_before: bool
+}
+
+struct Tokenizer {
+    text: string
+    index: int
+    loc: Loc
+    start: Loc           // where the current token starts
+    newline_before: bool // whether a newline came before the current token
+    newline: bool        // whether a newline was read since the last token
+    keywords: list<Tok>
+    symbols: list<Tok>
+    tokens: list<Token>
+}
+
+// The result always ends with an EndOfFile token.
+fn tokenize(text: string, file: string) -> list<Token> {
+    let start = Loc { file: file, line: 1, col: 1 }
+    let t = new Tokenizer {
+        text: text
+        index: 0
+        loc: start
+        start: start
+        newline_before: false
+        newline: false
+        keywords: keywords()
+        symbols: symbols()
+        tokens: []
+    }
+
+    while (true) {
+        skip_space_and_comments(t)
+        t.start = t.loc
+        t.newline_before = t.newline
+
+        if (at_end(t)) {
+            add_token(t, Tok.EndOfFile, "")
+            -> t.tokens
+        }
+
+        let c = look(t, 0)
+        if (is_name_start(c)) {
+            read_word(t)
+        } elif (is_digit(c)) {
+            read_number(t)
+        } elif (c == '"') {
+            read_string(t)
+        } elif (c == '\'') {
+            read_char(t)
+        } else {
+            read_symbol(t)
+        }
+    }
+}
+
+fn at_end(t: *Tokenizer) -> bool = t.index >= t.text.len
+
+// The byte `offset` places ahead, or '\0' past the end of the file
+fn look(t: *Tokenizer, offset: int) -> byte {
+    if (t.index + offset < t.text.len) { -> t.text[t.index + offset] }
+    -> '\0'
+}
+
+// Reads one byte.
+fn take(t: *Tokenizer) -> byte {
+    let c = t.text[t.index]
+    t.index = t.index + 1
+    if (c == '\n') {
+        t.loc.line = t.loc.line + 1
+        t.loc.col = 1
+        t.newline = true
+    } else {
+        t.loc.col = t.loc.col + 1
+    }
+    -> c
+}
+
+fn add_token(t: *Tokenizer, kind: Tok, value: string) {
+    t.tokens.push(Token { kind: kind, loc: t.start, value: value, newline_before: t.newline_before })
+    t.newline = false
+}
+
+fn is_name_start(c: byte) -> bool = is_letter(c) || c == '_'
+
+fn skip_space_and_comments(t: *Tokenizer) {
+    while (!at_end(t)) {
+        if (is_space(look(t, 0))) {
+            take(t)
+        } elif (look(t, 0) == '/' && look(t, 1) == '/') {
+            while (!at_end(t) && look(t, 0) != '\n') { take(t) }
+        } elif (look(t, 0) == '/' && look(t, 1) == '*') {
+            let start = t.loc
+            take(t)
+            take(t)
+            while (look(t, 0) != '*' || look(t, 1) != '/') {
+                if (at_end(t)) { fail(start, "unterminated comment") }
+                take(t)
+            }
+            take(t)
+            take(t)
+        } else {
+            ->
+        }
+    }
+}
+
+fn read_word(t: *Tokenizer) {
+    let from = t.index
+    while (is_name_start(look(t, 0)) || is_digit(look(t, 0))) { take(t) }
+    let word = t.text[from:t.index]
+
+    let i = 0
+    while (i < t.keywords.len) {
+        if (tok_text(t.keywords[i]) == word) {
+            add_token(t, t.keywords[i], "")
+            ->
+        }
+        i = i + 1
+    }
+    add_token(t, Tok.Ident, word)
+}
+
+fn read_number(t: *Tokenizer) {
+    let from = t.index
+    while (is_digit(look(t, 0))) { take(t) }
+    if (is_name_start(look(t, 0))) { fail(t.loc, "unexpected `" + string(look(t, 0)) + "` in a number") }
+    add_token(t, Tok.IntLit, t.text[from:t.index])
+}
+
+fn read_string(t: *Tokenizer) {
+    let value: list<byte> = []
+    take(t)
+    while (look(t, 0) != '"') {
+        if (at_end(t)) { fail(t.start, "unterminated string") }
+        value.push(read_character(t))
+    }
+    take(t)
+    add_token(t, Tok.StringLit, string(value))
+}
+
+fn read_char(t: *Tokenizer) {
+    take(t)
+    if (at_end(t) || look(t, 0) == '\'' || look(t, 0) == '\n') {
+        fail(t.start, "expected a character after `'`")
+    }
+    let c = read_character(t)
+    if (look(t, 0) != '\'') {
+        fail(t.start, "a character literal must be one byte, followed by `'`; use a string for anything longer")
+    }
+    take(t)
+    add_token(t, Tok.CharLit, string(c))
+}
+
+// Reads one character of a string or character literal, which may be an escape.
+fn read_character(t: *Tokenizer) -> byte {
+    let loc = t.loc
+    let c = take(t)
+    if (c != '\\') { -> c }
+
+    if (at_end(t)) { fail(t.start, "unterminated string") }
+    let escape = take(t)
+    if (escape == 'n') { -> '\n' }
+    if (escape == 't') { -> '\t' }
+    if (escape == 'r') { -> '\r' }
+    if (escape == '0') { -> '\0' }
+    if (escape == '"' || escape == '\'' || escape == '\\') { -> escape }
+    fail(loc, "unknown escape `\\" + string(escape) + "`; expected \\n, \\t, \\r, \\0, \\\", \\' or \\\\")
+    exit(1)
+}
+
+fn read_symbol(t: *Tokenizer) {
+    let i = 0
+    while (i < t.symbols.len) {
+        let text = tok_text(t.symbols[i])
+        if (look(t, 0) == text[0] && (text.len == 1 || look(t, 1) == text[1])) {
+            take(t)
+            if (text.len == 2) { take(t) }
+            add_token(t, t.symbols[i], "")
+            ->
+        }
+        i = i + 1
+    }
+    fail(t.start, "unexpected character `" + string(look(t, 0)) + "`")
+}

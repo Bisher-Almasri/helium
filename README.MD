@@ -42,6 +42,10 @@ cmake --build build
 ./example
 ```
 
+This also builds `build/helium`, the same compiler [written in Helium](compiler). You can use it in place
+of `hlc`. With `--dump tokens`, `--dump tree` or `--dump types` before the file name, both show what a
+stage makes of a program instead of compiling it.
+
 There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
 `top_words.he` finds the most common ones.
 
@@ -207,11 +211,17 @@ system("date")
 ```bash
 python3 tests/run.py build/hlc         # everything
 python3 tests/run.py build/hlc core    # only tests with "core" in their name
+python3 tests/run.py build/helium      # the compiler written in Helium
+python3 tests/compare.py build/hlc build/helium   # whether the two agree on every stage
 ```
 
 Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments.
 
+`ctest --test-dir build -j3` runs all of these.
+
 ## Project structure
+
+The compiler in `src/` is written in C++:
 
 - `src/main.cpp` runs the stages below, then `clang`
 - `src/tokenization.hpp` turns source text into tokens
@@ -219,4 +229,10 @@ Each file in `tests/` lists its input and expected output, exit code or error in
 - `src/parser.hpp` turns tokens into a tree
 - `src/checker.hpp` resolves names and checks types
 - `src/generation.hpp` turns the tree into LLVM IR
+- `src/dump.hpp` shows the tokens or the tree as text, for `--dump`
+
+The one in `compiler/` is written in Helium, with a file for each of these stages. A change to the
+language has to be made in both.
+
 - `std/` is the standard library, written in Helium
+- `editors/vscode/` is the extension for VS Code

@@ -26,6 +26,7 @@ add_executable(hlc
         src/parser.hpp
         src/loader.hpp
         src/checker.hpp
+        src/dump.hpp
         src/generation.hpp
         src/arena.hpp
 )
@@ -42,10 +43,25 @@ else ()
     target_link_libraries(hlc PRIVATE ${LLVM_LIBS})
 endif ()
 
+# The same compiler, written in Helium and built by hlc
+file(GLOB HELIUM_SOURCES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/compiler/*.he ${CMAKE_SOURCE_DIR}/std/*.he)
+add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/helium
+        COMMAND hlc ${CMAKE_SOURCE_DIR}/compiler/helium.he
+        DEPENDS hlc ${HELIUM_SOURCES}
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Building the Helium compiler with hlc"
+        VERBATIM)
+add_custom_target(helium_compiler ALL DEPENDS ${CMAKE_BINARY_DIR}/helium)
+
 # Run with `ctest`, or directly: python3 tests/run.py build/hlc
 enable_testing()
 find_package(Python3 COMPONENTS Interpreter)
 if (Python3_FOUND)
-    add_test(NAME helium
+    set(HELIUM ${CMAKE_BINARY_DIR}/helium)
+    add_test(NAME hlc
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/run.py $<TARGET_FILE:hlc>)
+    add_test(NAME helium
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/run.py ${HELIUM})
+    add_test(NAME compare
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/compare.py $<TARGET_FILE:hlc> ${HELIUM})
 endif ()

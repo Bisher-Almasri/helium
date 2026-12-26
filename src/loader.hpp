@@ -32,6 +32,19 @@ class Loader
         return std::move(m_prog);
     }
 
+    // The result points at the arena for its file name.
+    std::vector<Token> readTokens(const std::filesystem::path& path, const Loc used_at)
+    {
+        std::ifstream input(path, std::ios::binary);
+        if (!input.is_open())
+            throw CompileError(used_at, "can't open `" + path.string() + "`");
+        std::stringstream source;
+        source << input.rdbuf();
+
+        const std::string* name = m_allocator.emplace<std::string>(path.string());
+        return Tokenizer(source.str(), name).tokenize();
+    }
+
   private:
     void loadFile(const std::filesystem::path& path, const Loc used_at, const bool is_main)
     {
@@ -44,15 +57,7 @@ class Loader
         if (!m_loaded.insert(canonical).second)
             return;
 
-        std::ifstream input(path, std::ios::binary);
-        if (!input.is_open())
-            throw CompileError(used_at, "can't open `" + path.string() + "`");
-        std::stringstream source;
-        source << input.rdbuf();
-
-        const std::string* name = m_allocator.emplace<std::string>(path.string());
-        Tokenizer tokenizer(source.str(), name);
-        Parser parser(tokenizer.tokenize(), m_allocator, m_prog);
+        Parser parser(readTokens(path, used_at), m_allocator, m_prog);
         for (const NodeUse& use : parser.parseFile(is_main))
         {
             const std::filesystem::path base = use.is_library ? libraryDir() : path.parent_path();

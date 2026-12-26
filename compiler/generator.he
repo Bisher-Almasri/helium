@@ -1,0 +1,1099 @@
+// Turns a checked tree into LLVM IR, as text. A port of src/generation.hpp. The IR isn't the same, since that
+// one uses LLVM's own library to write it, but the programs behave the same.
+//
+// See https://llvm.org/docs/LangRef.html for what the instructions mean.
+
+use <std.map>
+use <std.os>
+use "tree.he"
+
+struct Generator {
+    program: *Program
+    out: list<byte>       // the finished part of the output
+    declared: StringSet   // the C functions that are already declared
+    constants: KeyIndex   // the text of every string constant; @str.0 is the first
+    is_mac: bool
+
+    // The function that is being generated. Its variables have to be allocated at its start: in a loop, they
+    // would take up more of the stack each time.
+    allocations: list<byte>
+    body: list<byte>
+    next_value: int
+    next_label: int
+    block: string      // the label of the current block
+    is_ended: bool     // whether the current block already ended, e.g. with a return
+    loops: list<Loop>  // innermost last
+}
+
+// The labels to jump to
+struct Loop {
+    cond: string
+    end: string
+}
+
+fn generate(program: *Program) -> string {
+    let g = new Generator {
+        program: program
+        out: []
+        declared: string_set()
+        constants: key_index()
+        is_mac: platform() == "macos"
+        allocations: []
+        body: []
+        next_value: 0
+        next_label: 0
+        block: ""
+        is_ended: false
+        loops: []
+    }
+
+    gen_type_decls(g)
+    append(g.out, runtime())
+    string_set_add(g.declared, "helium_arg_count")
+    string_set_add(g.declared, "helium_arg")
+
+    let i = 0
+    while (i < program.functions.len) {
+        let function = program.functions[i]
+        if (function.is_extern) {
+            if (!function.is_repeated) { gen_extern_function(g, function) }
+        } else {
+            gen_function(g, function)
+        }
+        i = i + 1
+    }
+
+    start_function(g)
+    emit(g, "%argc.int = sext i32 %argc to i64")
+    emit(g, "store i64 %argc.int, ptr @helium.argc")
+    emit(g, "store ptr %argv, ptr @helium.argv")
+    gen_stmts(g, program.stmts)
+    if (!g.is_ended) { end_block(g, "ret i32 0") }
+    finish_function(g, "define i32 @main(i32 %argc, ptr %argv)")
+
+    gen_constants(g)
+    -> string(g.out)
+}
+
+// Functions and variables that every program needs
+fn runtime() -> string = "@helium.argc = internal global i64 0
+@helium.argv = internal global ptr null
+
+declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
+
+; The two functions that std/os.he declares to read the command line
+define internal i64 @helium_arg_count() {
+  %count = load i64, ptr @helium.argc
+  ret i64 %count
+}
+
+define internal ptr @helium_arg(i64 %index) {
+  %argv = load ptr, ptr @helium.argv
+  %address = getelementptr ptr, ptr %argv, i64 %index
+  %arg = load ptr, ptr %address
+  ret ptr %arg
+}
+
+@helium.out_of_memory = private constant [14 x i8] c\"runtime error\\00\"
+
+; Nothing is ever freed: compilers don't run for long, and it keeps the language simple.
+define internal ptr @helium.alloc(i64 %size) {
+  ; One byte extra, since malloc(0) may return null
+  %more = add i64 %size, 1
+  %memory = call ptr (i64) @malloc(i64 %more)
+  %failed = icmp eq ptr %memory, null
+  br i1 %failed, label %fail, label %ok
+fail:
+  call void (ptr) @perror(ptr @helium.out_of_memory)
+  call void (i32) @exit(i32 1)
+  unreachable
+ok:
+  ret ptr %memory
+}
+
+; A list is a pointer to its items, its length, and how many items there is space for.
+%helium.list = type { ptr, i64, i64 }
+
+; Makes sure that a list has space for one more item.
+define internal void @helium.list_reserve(ptr %list, i64 %item_size) {
+  %length_address = getelementptr %helium.list, ptr %list, i32 0, i32 1
+  %length = load i64, ptr %length_address
+  %capacity_address = getelementptr %helium.list, ptr %list, i32 0, i32 2
+  %capacity = load i64, ptr %capacity_address
+  %is_full = icmp eq i64 %length, %capacity
+  br i1 %is_full, label %grow, label %end
+grow:
+  %is_empty = icmp eq i64 %capacity, 0
+  %doubled = mul i64 %capacity, 2
+  %new_capacity = select i1 %is_empty, i64 4, i64 %doubled
+  %new_size = mul i64 %new_capacity, %item_size
+  %new_items = call ptr @helium.alloc(i64 %new_size)
+  %items = load ptr, ptr %list
+  %size = mul i64 %length, %item_size
+  call void @llvm.memcpy.p0.p0.i64(ptr %new_items, ptr %items, i64 %size, i1 false)
+  store ptr %new_items, ptr %list
+  store i64 %new_capacity, ptr %capacity_address
+  br label %end
+end:
+  ret void
+}
+
+"
+
+// --- Types ---
+
+// A string is a pointer to its bytes and its length. It may contain '\0', and doesn't end with one.
+fn string_type() -> string = "{ ptr, i64 }"
+
+fn llvm_type(type: *Type) -> string {
+    match (type.kind) {
+        Void { -> "void" }
+        Int { -> "i64" }
+        Byte { -> "i8" }
+        Bool { -> "i1" }
+        CInt { -> "i32" }
+        String { -> string_type() }
+        Func { -> "ptr" }
+        Pointer { -> "ptr" }
+        List { -> "ptr" } // to a %helium.list, so that copies share their contents
+        Struct { -> "%struct." + type.name }
+        Enum { -> "%enum." + type.name }
+        Named {
+            internal_error("unknown type " + type.name)
+            exit(1)
+        }
+    }
+}
+
+fn gen_type_decls(g: *Generator) {
+    let i = 0
+    while (i < g.program.structs.len) {
+        let decl = g.program.structs[i]
+        append(g.out, "%struct." + decl.name.value + " = type " + fields_type(decl.fields) + "\n")
+        i = i + 1
+    }
+
+    // An enum is the index of its variant, then enough space for the values of the largest one.
+    i = 0
+    while (i < g.program.enums.len) {
+        let decl = g.program.enums[i]
+        append(g.out, "%enum." + decl.name.value + " = type { i64, [" + string(enum_words(decl)) + " x i64] }\n")
+        i = i + 1
+    }
+    g.out.push('\n')
+}
+
+fn fields_type(fields: list<FieldDecl>) -> string {
+    let types: list<string> = []
+    let i = 0
+    while (i < fields.len) {
+        types.push(llvm_type(fields[i].type))
+        i = i + 1
+    }
+    -> "{ " + join(types, ", ") + " }"
+}
+
+// At least the size of the values of any variant, in units of 8 bytes
+fn enum_words(decl: *EnumDecl) -> int {
+    let most = 0
+    let i = 0
+    while (i < decl.variants.len) {
+        let words = field_words(decl.variants[i].fields)
+        if (words > most) { most = words }
+        i = i + 1
+    }
+    -> most
+}
+
+// Counting each field as whole words means we don't have to know how the target lays them out.
+fn field_words(fields: list<FieldDecl>) -> int {
+    let words = 0
+    let i = 0
+    while (i < fields.len) {
+        let type = fields[i].type
+        match (type.kind) {
+            String { words = words + 2 }
+            Struct { words = words + field_words(type.struct_decl.fields) }
+            Enum { words = words + 1 + enum_words(type.enum_decl) }
+            else { words = words + 1 }
+        }
+        i = i + 1
+    }
+    -> words
+}
+
+// The size of a type in bytes, as a constant that LLVM works out
+fn size_of(type: string) -> string = "ptrtoint (ptr getelementptr (" + type + ", ptr null, i64 1) to i64)"
+
+// --- Instructions and blocks ---
+
+fn start_function(g: *Generator) {
+    g.allocations = []
+    g.body = []
+    g.next_value = 0
+    g.next_label = 0
+    g.block = "entry"
+    g.is_ended = false
+}
+
+fn finish_function(g: *Generator, signature: string) {
+    append(g.out, signature + " {\nentry:\n")
+    append(g.out, string(g.allocations))
+    append(g.out, string(g.body))
+    append(g.out, "}\n\n")
+}
+
+// Adds an instruction that has no result.
+fn emit(g: *Generator, instruction: string) {
+    append(g.body, "  ")
+    append(g.body, instruction)
+    g.body.push('\n')
+}
+
+fn new_value(g: *Generator) -> string {
+    g.next_value = g.next_value + 1
+    -> "%v" + string(g.next_value)
+}
+
+// Adds an instruction, and returns the name of its result.
+fn emit_value(g: *Generator, instruction: string) -> string {
+    let value = new_value(g)
+    emit(g, value + " = " + instruction)
+    -> value
+}
+
+fn new_label(g: *Generator, name: string) -> string {
+    g.next_label = g.next_label + 1
+    -> name + "." + string(g.next_label)
+}
+
+fn start_block(g: *Generator, label: string) {
+    append(g.body, label + ":\n")
+    g.block = label
+    g.is_ended = false
+}
+
+// Adds the last instruction of a block.
+fn end_block(g: *Generator, instruction: string) {
+    emit(g, instruction)
+    g.is_ended = true
+}
+
+fn branch(g: *Generator, cond: string, if_true: string, if_false: string) {
+    end_block(g, "br i1 " + cond + ", label %" + if_true + ", label %" + if_false)
+}
+
+// Jumps to a block, unless the current one already ended. Returns whether it did.
+fn jump(g: *Generator, label: string) -> bool {
+    if (g.is_ended) { -> false }
+    end_block(g, "br label %" + label)
+    -> true
+}
+
+fn allocate(g: *Generator, type: string) -> string {
+    let address = new_value(g)
+    append(g.allocations, "  " + address + " = alloca " + type + "\n")
+    -> address
+}
+
+fn load(g: *Generator, type: string, address: string) -> string = emit_value(g, "load " + type + ", ptr " + address)
+
+fn store(g: *Generator, type: string, value: string, address: string) {
+    emit(g, "store " + type + " " + value + ", ptr " + address)
+}
+
+// The address of a field in a struct
+fn field_address(g: *Generator, type: string, address: string, index: int) -> string =
+    emit_value(g, "getelementptr " + type + ", ptr " + address + ", i32 0, i32 " + string(index))
+
+// The address of an item in an array
+fn item_address(g: *Generator, type: string, address: string, index: string) -> string =
+    emit_value(g, "getelementptr " + type + ", ptr " + address + ", i64 " + index)
+
+// A field of a struct that isn't in memory
+fn extract(g: *Generator, type: string, value: string, index: int) -> string =
+    emit_value(g, "extractvalue " + type + " " + value + ", " + string(index))
+
+fn create_variable(g: *Generator, variable: *Variable, value: string) {
+    let type = llvm_type(variable.type)
+    variable.slot = allocate(g, type)
+    store(g, type, value, variable.slot)
+}
+
+// --- Functions ---
+
+fn gen_function(g: *Generator, function: *Function) {
+    start_function(g)
+    let i = 0
+    while (i < function.params.len) {
+        create_variable(g, function.params[i].variable, "%arg." + string(i))
+        i = i + 1
+    }
+
+    if (function.body_expr) {
+        gen_return(g, function.body_expr)
+    } else {
+        gen_stmts(g, function.body.stmts)
+    }
+
+    if (!g.is_ended) {
+        if (function.ret.kind == TypeKind.Void) {
+            end_block(g, "ret void")
+        } else {
+            end_block(g, "unreachable") // the checker made sure we can't get here
+        }
+    }
+    finish_function(g, helium_signature(function))
+}
+
+// The prefix keeps Helium functions from clashing with C ones, such as `main`.
+fn helium_signature(function: *Function) -> string {
+    let params: list<string> = []
+    let types = function.type.params
+    let i = 0
+    while (i < types.len) {
+        params.push(llvm_type(types[i]) + " %arg." + string(i))
+        i = i + 1
+    }
+    -> "define internal " + llvm_type(function.type.ret) + " @he." + function.name.value + "(" + join(params, ", ") + ")"
+}
+
+// Generates a Helium function that calls the C one, so that the rest of the generator can treat both kinds
+// the same.
+fn gen_extern_function(g: *Generator, function: *Function) {
+    start_function(g)
+    let args: list<string> = []
+    let types: list<string> = []
+    let i = 0
+    while (i < function.params.len) {
+        let type = function.params[i].type
+        let arg = "%arg." + string(i)
+        if (type.kind == TypeKind.CInt) { arg = emit_value(g, "trunc i64 " + arg + " to i32") }
+        if (type.kind == TypeKind.String) { arg = gen_c_string(g, arg) }
+        args.push(c_type(type) + c_extension(type) + " " + arg)
+        types.push(c_type(type))
+        i = i + 1
+    }
+
+    let ret = function.ret
+    let name = function.name.value
+    let signature = c_type(ret) + " (" + join(types, ", ") + ")"
+    declare_c(g, name, c_type(ret), join(types, ", "))
+    // The attribute comes before the type here, but after it in the arguments.
+    let call = "call" + c_extension(ret) + " " + signature + " @" + name + "(" + join(args, ", ") + ")"
+
+    if (ret.kind == TypeKind.Void) {
+        emit(g, call)
+        end_block(g, "ret void")
+    } else {
+        let result = emit_value(g, call)
+        if (ret.kind == TypeKind.CInt) { result = emit_value(g, "sext i32 " + result + " to i64") }
+        if (ret.kind == TypeKind.String) { result = gen_string_from_c(g, result) }
+        end_block(g, "ret " + llvm_type(function.type.ret) + " " + result)
+    }
+    finish_function(g, helium_signature(function))
+}
+
+fn c_type(type: *Type) -> string {
+    if (type.kind == TypeKind.String) { -> "ptr" }
+    -> llvm_type(type)
+}
+
+// C expects whoever passes a small integer to extend it to a full register.
+fn c_extension(type: *Type) -> string {
+    if (type.kind == TypeKind.CInt) { -> " signext" }
+    if (type.kind == TypeKind.Bool || type.kind == TypeKind.Byte) { -> " zeroext" }
+    -> ""
+}
+
+// Declares a C function, unless that was already done. Another type is fine then, since every call says which
+// one it uses.
+fn declare_c(g: *Generator, name: string, ret: string, params: string) {
+    if (string_set_add(g.declared, name)) { append(g.out, "declare " + ret + " @" + name + "(" + params + ")\n") }
+}
+
+// --- Statements ---
+
+fn gen_stmts(g: *Generator, stmts: list<*Stmt>) {
+    let i = 0
+    // Skip code after a return, break, continue or exit.
+    while (i < stmts.len && !g.is_ended) {
+        gen_stmt(g, stmts[i])
+        i = i + 1
+    }
+}
+
+fn gen_stmt(g: *Generator, stmt: *Stmt) {
+    match (stmt.kind) {
+        Let(node) { create_variable(g, node.variable, gen_expr(g, node.value)) }
+        Assign(target, value) {
+            // The value comes first: it may push to the list that the target is in, which can move its items.
+            let result = gen_expr(g, value)
+            store(g, llvm_type(target.type), result, gen_address(g, target))
+        }
+        Expression(expr) { gen_expr(g, expr) }
+        Return(value) { gen_return(g, value) }
+        Break { jump(g, g.loops[g.loops.len - 1].end) }
+        Continue { jump(g, g.loops[g.loops.len - 1].cond) }
+        Block(scope) { gen_stmts(g, scope.stmts) }
+        If(cond, scope, else_stmt) { gen_if(g, cond, scope, else_stmt) }
+        While(cond, scope) { gen_while(g, cond, scope) }
+        Match(node) { gen_match(g, node) }
+    }
+}
+
+// `expr` may be null.
+fn gen_return(g: *Generator, expr: *Expr) {
+    let value = ""
+    let is_void = true
+    if (expr) {
+        value = gen_expr(g, expr)
+        is_void = expr.type.kind == TypeKind.Void
+    }
+
+    if (g.is_ended) { -> } // the expression was a call to exit
+    if (is_void) {
+        end_block(g, "ret void")
+    } else {
+        end_block(g, "ret " + llvm_type(expr.type) + " " + value)
+    }
+}
+
+fn gen_if(g: *Generator, cond: *Expr, scope: *Scope, else_stmt: *Stmt) {
+    let value = gen_condition(g, cond)
+    let then_label = new_label(g, "if.then")
+    let end_label = new_label(g, "if.end")
+    let else_label = end_label
+    if (else_stmt) { else_label = new_label(g, "if.else") }
+    branch(g, value, then_label, else_label)
+
+    start_block(g, then_label)
+    gen_stmts(g, scope.stmts)
+    let reaches_end = jump(g, end_label)
+
+    if (else_stmt) {
+        start_block(g, else_label)
+        gen_stmt(g, else_stmt)
+        if (jump(g, end_label)) { reaches_end = true }
+    } else {
+        reaches_end = true
+    }
+
+    // If neither branch gets here, leave the current block ended. That tells our caller to skip whatever
+    // follows.
+    if (reaches_end) { start_block(g, end_label) }
+}
+
+fn gen_while(g: *Generator, cond: *Expr, scope: *Scope) {
+    let cond_label = new_label(g, "while.cond")
+    let body_label = new_label(g, "while.body")
+    let end_label = new_label(g, "while.end")
+    jump(g, cond_label)
+
+    start_block(g, cond_label)
+    let value = gen_condition(g, cond)
+    branch(g, value, body_label, end_label)
+
+    start_block(g, body_label)
+    g.loops.push(Loop { cond: cond_label, end: end_label })
+    gen_stmts(g, scope.stmts)
+    g.loops.pop()
+    jump(g, cond_label)
+
+    start_block(g, end_label)
+}
+
+fn gen_match(g: *Generator, node: *MatchStmt) {
+    // Work on a copy, so that the arms can change the original.
+    let type = node.value.type
+    let value = gen_expr(g, node.value)
+    if (type.kind == TypeKind.Pointer) {
+        type = type.elem
+        check_not_null(g, value, node.value.loc)
+        value = load(g, llvm_type(type), value)
+    }
+    let enum_type = llvm_type(type)
+    let copy = allocate(g, enum_type)
+    store(g, enum_type, value, copy)
+
+    let else_label = new_label(g, "match.else")
+    let end_label = new_label(g, "match.end")
+    let tag = extract(g, enum_type, value, 0)
+    let labels: list<string> = []
+    let cases = ""
+    let i = 0
+    while (i < node.arms.len) {
+        let label = new_label(g, "match." + node.arms[i].name.value)
+        labels.push(label)
+        cases = cases + " i64 " + string(node.arms[i].variant.index) + ", label %" + label
+        i = i + 1
+    }
+    end_block(g, "switch i64 " + tag + ", label %" + else_label + " [" + cases + " ]")
+
+    let reaches_end = false
+    i = 0
+    while (i < node.arms.len) {
+        let arm = node.arms[i]
+        start_block(g, labels[i])
+        gen_bindings(g, arm, enum_type, copy)
+        gen_stmts(g, arm.scope.stmts)
+        if (jump(g, end_label)) { reaches_end = true }
+        i = i + 1
+    }
+
+    start_block(g, else_label)
+    if (node.else_scope) {
+        gen_stmts(g, node.else_scope.stmts)
+        if (jump(g, end_label)) { reaches_end = true }
+    } else {
+        end_block(g, "unreachable") // the checker made sure that every variant has an arm
+    }
+
+    // As in gen_if
+    if (reaches_end) { start_block(g, end_label) }
+}
+
+fn gen_bindings(g: *Generator, arm: *MatchArm, enum_type: string, address: string) {
+    if (arm.variables.len == 0) { -> }
+    let values = field_address(g, enum_type, address, 1)
+    let values_type = fields_type(arm.variant.fields)
+    let i = 0
+    while (i < arm.variables.len) {
+        let variable = arm.variables[i]
+        if (variable) {
+            create_variable(g, variable, load(g, llvm_type(variable.type), field_address(g, values_type, values, i)))
+        }
+        i = i + 1
+    }
+}
+
+// --- Expressions ---
+// These return the result as an operand: the name of a value, or a constant. It is empty for expressions of
+// type void.
+
+fn gen_expr(g: *Generator, expr: *Expr) -> string {
+    match (expr.kind) {
+        Int(value) { -> string(value) }
+        Byte(value) { -> string(int(value)) }
+        Bool(value) { -> string(value) }
+        String(value) { -> gen_string(g, value) }
+        Null { -> "null" }
+        Name(node) {
+            if (node.function) { -> "@he." + node.name }
+            -> load(g, llvm_type(node.variable.type), node.variable.slot)
+        }
+        Field(node) { -> gen_field(g, expr, node) }
+        Index(base, index) {
+            if (base.type.kind == TypeKind.List) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            let text = gen_expr(g, base)
+            let i = gen_expr(g, index)
+            check_index(g, i, extract(g, string_type(), text, 1), index.loc)
+            -> load(g, "i8", item_address(g, "i8", extract(g, string_type(), text, 0), i))
+        }
+        Slice(base, from, to) { -> gen_slice(g, expr.loc, base, from, to) }
+        Call(node) { -> gen_call(g, expr, node) }
+        Builtin(function, arg) {
+            if (function == Tok.Exit) {
+                gen_exit(g, gen_expr(g, arg))
+            } else {
+                gen_print(g, arg, function == Tok.Println)
+            }
+            -> ""
+        }
+        Cast(type, args) { -> gen_cast(g, type, args) }
+        List(items) {
+            let list_value = gen_alloc(g, size_of("%helium.list"))
+            store(g, "%helium.list", "zeroinitializer", list_value)
+            let i = 0
+            while (i < items.len) {
+                gen_push(g, list_value, llvm_type(items[i].type), gen_expr(g, items[i]))
+                i = i + 1
+            }
+            -> list_value
+        }
+        Struct(node) {
+            let type = llvm_type(expr.type)
+            let value = "zeroinitializer"
+            let i = 0
+            while (i < node.fields.len) {
+                let field = node.fields[i]
+                let field_value = llvm_type(field.value.type) + " " + gen_expr(g, field.value)
+                value = emit_value(g, "insertvalue " + type + " " + value + ", " + field_value + ", " + string(field.index))
+                i = i + 1
+            }
+            -> value
+        }
+        New(value) {
+            let type = llvm_type(value.type)
+            let result = gen_expr(g, value)
+            let pointer = gen_alloc(g, size_of(type))
+            store(g, type, result, pointer)
+            -> pointer
+        }
+        Unary(op, operand) {
+            if (op == Tok.Not) { -> emit_value(g, "xor i1 " + gen_condition(g, operand) + ", true") }
+            if (op == Tok.Star) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            -> emit_value(g, "sub i64 0, " + gen_expr(g, operand))
+        }
+        Binary(op, lhs, rhs) { -> gen_binary(g, op, lhs, rhs) }
+    }
+}
+
+// Where the value of an expression is stored. It has to be one that is_addressable accepts.
+fn gen_address(g: *Generator, expr: *Expr) -> string {
+    match (expr.kind) {
+        Name(node) { -> node.variable.slot }
+        Unary(_, operand) {
+            let pointer = gen_expr(g, operand)
+            check_not_null(g, pointer, expr.loc)
+            -> pointer
+        }
+        Index(base, index) {
+            let list_value = gen_expr(g, base)
+            let i = gen_expr(g, index)
+            let header = load(g, "%helium.list", list_value)
+            check_index(g, i, extract(g, "%helium.list", header, 1), index.loc)
+            -> item_address(g, llvm_type(expr.type), extract(g, "%helium.list", header, 0), i)
+        }
+        Field(node) {
+            let type = node.base.type
+            let base = ""
+            if (type.kind == TypeKind.Pointer) {
+                type = type.elem
+                base = gen_expr(g, node.base)
+                check_not_null(g, base, node.name.loc)
+            } else {
+                base = gen_address(g, node.base)
+            }
+            match (node.kind) {
+                StructField(index) { -> field_address(g, llvm_type(type), base, index) }
+                else {}
+            }
+        }
+        else {}
+    }
+    internal_error("this expression has no address")
+    exit(1)
+}
+
+fn gen_field(g: *Generator, expr: *Expr, node: *FieldExpr) -> string {
+    match (node.kind) {
+        Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, []) }
+        Data { -> extract(g, string_type(), gen_expr(g, node.base), 0) }
+        Length {
+            let base = gen_expr(g, node.base)
+            if (node.base.type.kind == TypeKind.String) { -> extract(g, string_type(), base, 1) }
+            -> load(g, "i64", field_address(g, "%helium.list", base, 1))
+        }
+        StructField(index) {
+            if (is_addressable(expr)) { -> load(g, llvm_type(expr.type), gen_address(g, expr)) }
+            -> extract(g, llvm_type(node.base.type), gen_expr(g, node.base), index)
+        }
+    }
+}
+
+// The result shares its bytes with the original, which is safe since strings can't change.
+fn gen_slice(g: *Generator, loc: Loc, base: *Expr, from: *Expr, to: *Expr) -> string {
+    let text = gen_expr(g, base)
+    let length = extract(g, string_type(), text, 1)
+    let start = "0"
+    if (from) { start = gen_expr(g, from) }
+    let end = length
+    if (to) { end = gen_expr(g, to) }
+
+    // As unsigned numbers, negative ones are larger than any length.
+    let in_order = emit_value(g, "icmp ule i64 " + start + ", " + end)
+    let in_range = emit_value(g, "icmp ule i64 " + end + ", " + length)
+    let ok = emit_value(g, "and i1 " + in_order + ", " + in_range)
+    check(g, ok, loc, "slice %lld:%lld is out of range (the length is %lld)", [start, end, length])
+
+    let data = item_address(g, "i8", extract(g, string_type(), text, 0), start)
+    -> make_string(g, data, emit_value(g, "sub i64 " + end + ", " + start))
+}
+
+fn gen_args(g: *Generator, args: list<*Expr>) -> list<string> {
+    let values: list<string> = []
+    let i = 0
+    while (i < args.len) {
+        values.push(gen_expr(g, args[i]))
+        i = i + 1
+    }
+    -> values
+}
+
+fn gen_call(g: *Generator, expr: *Expr, node: *CallExpr) -> string {
+    match (node.kind) {
+        Function { -> gen_function_call(g, node) }
+        else {}
+    }
+
+    // The others are calls to a field.
+    match (node.callee.kind) {
+        Field(field) {
+            match (field.kind) {
+                Variant(variant) { -> gen_variant(g, llvm_type(expr.type), variant, gen_args(g, node.args)) }
+                else {}
+            }
+            let list_value = gen_expr(g, field.base)
+            if (node.args.len == 1) {
+                gen_push(g, list_value, llvm_type(node.args[0].type), gen_expr(g, node.args[0]))
+                -> ""
+            }
+            -> gen_pop(g, list_value, llvm_type(expr.type), field.name.loc)
+        }
+        else {}
+    }
+    internal_error("expected a call to a field")
+    exit(1)
+}
+
+fn gen_function_call(g: *Generator, node: *CallExpr) -> string {
+    let type = node.callee.type
+    let callee = gen_expr(g, node.callee)
+    let values = gen_args(g, node.args)
+    let args: list<string> = []
+    let i = 0
+    while (i < values.len) {
+        args.push(llvm_type(type.params[i]) + " " + values[i])
+        i = i + 1
+    }
+    let call = "call " + llvm_type(type.ret) + " " + callee + "(" + join(args, ", ") + ")"
+    if (type.ret.kind != TypeKind.Void) { -> emit_value(g, call) }
+    emit(g, call)
+    -> ""
+}
+
+fn gen_variant(g: *Generator, type: string, variant: *Variant, values: list<string>) -> string {
+    let tag = string(variant.index)
+    if (values.len == 0) { -> emit_value(g, "insertvalue " + type + " zeroinitializer, i64 " + tag + ", 0") }
+
+    // Build it in memory, where the values can be written over the untyped space. Clear that first, so that no
+    // part of it is uninitialized.
+    let memory = allocate(g, type)
+    store(g, type, "zeroinitializer", memory)
+    store(g, "i64", tag, memory)
+    let values_type = fields_type(variant.fields)
+    let space = field_address(g, type, memory, 1)
+    let i = 0
+    while (i < values.len) {
+        store(g, llvm_type(variant.fields[i].type), values[i], field_address(g, values_type, space, i))
+        i = i + 1
+    }
+    -> load(g, type, memory)
+}
+
+fn gen_cast(g: *Generator, type: *Type, args: list<*Expr>) -> string {
+    let value = gen_expr(g, args[0])
+    let from = args[0].type.kind
+    let from_type = llvm_type(args[0].type)
+
+    if (type.kind == TypeKind.Int) {
+        if (from == TypeKind.Int) { -> value }
+        -> emit_value(g, "zext " + from_type + " " + value + " to i64")
+    }
+    if (type.kind == TypeKind.Byte) {
+        if (from == TypeKind.Byte) { -> value }
+        -> emit_value(g, "trunc i64 " + value + " to i8")
+    }
+
+    // The rest convert to a string.
+    if (args.len == 2) { -> make_string(g, value, gen_expr(g, args[1])) }
+    if (from == TypeKind.Bool) {
+        let choices = string_type() + " " + gen_string(g, "true") + ", " + string_type() + " " + gen_string(g, "false")
+        -> emit_value(g, "select i1 " + value + ", " + choices)
+    }
+    if (from == TypeKind.Byte) {
+        let data = gen_alloc(g, "1")
+        store(g, "i8", value, data)
+        -> make_string(g, data, "1")
+    }
+    if (from == TypeKind.List) {
+        // Copy the bytes, since the list can still change.
+        let header = load(g, "%helium.list", value)
+        let length = extract(g, "%helium.list", header, 1)
+        let data = gen_alloc(g, length)
+        gen_copy(g, data, extract(g, "%helium.list", header, 0), length)
+        -> make_string(g, data, length)
+    }
+
+    let max_size = "21" // "-9223372036854775808" and a '\0'
+    let data = gen_alloc(g, max_size)
+    declare_c(g, "snprintf", "i32", "ptr, i64, ptr, ...")
+    let snprintf_args = "ptr " + data + ", i64 " + max_size + ", ptr " + gen_constant(g, "%lld") + ", i64 " + value
+    let length = emit_value(g, "call i32 (ptr, i64, ptr, ...) @snprintf(" + snprintf_args + ")")
+    -> make_string(g, data, emit_value(g, "sext i32 " + length + " to i64"))
+}
+
+fn gen_binary(g: *Generator, op: Token, lhs: *Expr, rhs: *Expr) -> string {
+    if (op.kind == Tok.And || op.kind == Tok.Or) { -> gen_logical(g, op.kind == Tok.And, lhs, rhs) }
+
+    let a = gen_expr(g, lhs)
+    let b = gen_expr(g, rhs)
+    let kind = lhs.type.kind
+    if (kind == TypeKind.String) {
+        if (op.kind == Tok.Plus) { -> gen_concat(g, a, b) }
+        let equal = gen_strings_equal(g, a, b)
+        if (op.kind == Tok.Equal) { -> equal }
+        -> emit_value(g, "xor i1 " + equal + ", true")
+    }
+
+    let type = llvm_type(lhs.type)
+    if (kind == TypeKind.Enum) {
+        a = extract(g, type, a, 0)
+        b = extract(g, type, b, 0)
+        type = "i64"
+    }
+    // In arithmetic and comparisons, a byte counts as an int.
+    if (kind == TypeKind.Byte) {
+        a = emit_value(g, "zext i8 " + a + " to i64")
+        type = "i64"
+    }
+    if (rhs.type.kind == TypeKind.Byte) { b = emit_value(g, "zext i8 " + b + " to i64") }
+
+    if (op.kind == Tok.Slash || op.kind == Tok.Percent) {
+        check(g, emit_value(g, "icmp ne i64 " + b + ", 0"), op.loc, "division by zero", [])
+    }
+    -> emit_value(g, instruction_for(op.kind) + " " + type + " " + a + ", " + b)
+}
+
+fn instruction_for(op: Tok) -> string {
+    match (op) {
+        Plus { -> "add" }
+        Minus { -> "sub" }
+        Star { -> "mul" }
+        Slash { -> "sdiv" }
+        Percent { -> "srem" }
+        Equal { -> "icmp eq" }
+        NotEqual { -> "icmp ne" }
+        Less { -> "icmp slt" }
+        Greater { -> "icmp sgt" }
+        LessEqual { -> "icmp sle" }
+        GreaterEqual { -> "icmp sge" }
+        else {
+            internal_error("unknown binary operator " + show_tok(op))
+            exit(1)
+        }
+    }
+}
+
+// `&&` and `||`, which only evaluate the right side if the left one doesn't decide the result
+fn gen_logical(g: *Generator, is_and: bool, lhs: *Expr, rhs: *Expr) -> string {
+    let a = gen_condition(g, lhs)
+    let a_block = g.block
+    let rhs_label = new_label(g, "logic.rhs")
+    let end_label = new_label(g, "logic.end")
+    if (is_and) { branch(g, a, rhs_label, end_label) } else { branch(g, a, end_label, rhs_label) }
+
+    start_block(g, rhs_label)
+    let b = gen_condition(g, rhs)
+    let b_block = g.block // the right side may have added blocks
+    jump(g, end_label)
+
+    start_block(g, end_label)
+    -> emit_value(g, "phi i1 [ " + string(!is_and) + ", %" + a_block + " ], [ " + b + ", %" + b_block + " ]")
+}
+
+// Generates an expression and converts it to an i1.
+fn gen_condition(g: *Generator, expr: *Expr) -> string {
+    let value = gen_expr(g, expr)
+    match (expr.type.kind) {
+        Bool { -> value }
+        Pointer { -> emit_value(g, "icmp ne ptr " + value + ", null") }
+        String { -> emit_value(g, "icmp ne i64 " + extract(g, string_type(), value, 1) + ", 0") }
+        else { -> emit_value(g, "icmp ne " + llvm_type(expr.type) + " " + value + ", 0") }
+    }
+}
+
+// --- Built-in functions ---
+
+fn gen_exit(g: *Generator, code: string) {
+    let c_code = emit_value(g, "trunc i64 " + code + " to i32")
+    emit(g, "call void (i32) @exit(i32 " + c_code + ")")
+    end_block(g, "unreachable")
+}
+
+fn gen_print(g: *Generator, expr: *Expr, newline: bool) {
+    let value = gen_expr(g, expr)
+    let end = ""
+    if (newline) { end = "\n" }
+
+    match (expr.type.kind) {
+        Int { gen_printf(g, "%lld" + end, ", i64 " + value) }
+        Byte { gen_printf(g, "%c" + end, ", i32 " + emit_value(g, "zext i8 " + value + " to i32")) }
+        Bool {
+            let choices = "ptr " + gen_constant(g, "true") + ", ptr " + gen_constant(g, "false")
+            gen_printf(g, "%s" + end, ", ptr " + emit_value(g, "select i1 " + value + ", " + choices))
+        }
+        else {
+            // printf would stop at a '\0'.
+            let stdout = "@stdout"
+            if (g.is_mac) { stdout = "@__stdoutp" }
+            if (string_set_add(g.declared, stdout)) { append(g.out, stdout + " = external global ptr\n") }
+            declare_c(g, "fwrite", "i64", "ptr, i64, i64, ptr")
+            let data = extract(g, string_type(), value, 0)
+            let length = extract(g, string_type(), value, 1)
+            let file = load(g, "ptr", stdout)
+            emit(g, "call i64 (ptr, i64, i64, ptr) @fwrite(ptr " + data + ", i64 1, i64 " + length + ", ptr " + file + ")")
+            if (newline) { gen_printf(g, "\n", "") }
+        }
+    }
+}
+
+// `args` is a comma before each argument, then its type and value.
+fn gen_printf(g: *Generator, format: string, args: string) {
+    declare_c(g, "printf", "i32", "ptr, ...")
+    emit(g, "call i32 (ptr, ...) @printf(ptr " + gen_constant(g, format) + args + ")")
+}
+
+// --- Runtime checks ---
+
+// Stops the program with an error if `ok` is false. `message` is a printf format for `args`, which are ints.
+fn check(g: *Generator, ok: string, loc: Loc, message: string, args: list<string>) {
+    let fail_label = new_label(g, "fail")
+    let ok_label = new_label(g, "ok")
+    branch(g, ok, ok_label, fail_label)
+
+    start_block(g, fail_label)
+    declare_c(g, "dprintf", "i32", "i32, ptr, ...")
+    let format = gen_constant(g, "%s: runtime error: " + message + "\n")
+    let call = "call i32 (i32, ptr, ...) @dprintf(i32 2, ptr " + format + ", ptr " + gen_constant(g, show_loc(loc))
+    let i = 0
+    while (i < args.len) {
+        call = call + ", i64 " + args[i]
+        i = i + 1
+    }
+    emit(g, call + ")")
+    gen_exit(g, "1")
+
+    start_block(g, ok_label)
+}
+
+fn check_not_null(g: *Generator, pointer: string, loc: Loc) {
+    check(g, emit_value(g, "icmp ne ptr " + pointer + ", null"), loc, "null pointer", [])
+}
+
+fn check_index(g: *Generator, index: string, length: string, loc: Loc) {
+    // As an unsigned number, a negative index is larger than any length.
+    let ok = emit_value(g, "icmp ult i64 " + index + ", " + length)
+    check(g, ok, loc, "index %lld is out of range (the length is %lld)", [index, length])
+}
+
+// --- Memory, strings and lists ---
+
+fn gen_alloc(g: *Generator, size: string) -> string = emit_value(g, "call ptr @helium.alloc(i64 " + size + ")")
+
+fn gen_copy(g: *Generator, to: string, from: string, size: string) {
+    emit(g, "call void @llvm.memcpy.p0.p0.i64(ptr " + to + ", ptr " + from + ", i64 " + size + ", i1 false)")
+}
+
+fn gen_push(g: *Generator, list_value: string, type: string, value: string) {
+    emit(g, "call void @helium.list_reserve(ptr " + list_value + ", i64 " + size_of(type) + ")")
+    let items = load(g, "ptr", list_value)
+    let length_address = field_address(g, "%helium.list", list_value, 1)
+    let length = load(g, "i64", length_address)
+    store(g, type, value, item_address(g, type, items, length))
+    store(g, "i64", emit_value(g, "add i64 " + length + ", 1"), length_address)
+}
+
+fn gen_pop(g: *Generator, list_value: string, type: string, loc: Loc) -> string {
+    let length_address = field_address(g, "%helium.list", list_value, 1)
+    let length = load(g, "i64", length_address)
+    check(g, emit_value(g, "icmp ne i64 " + length + ", 0"), loc, "pop from an empty list", [])
+    let last = emit_value(g, "sub i64 " + length + ", 1")
+    store(g, "i64", last, length_address)
+    -> load(g, type, item_address(g, type, load(g, "ptr", list_value), last))
+}
+
+fn make_string(g: *Generator, data: string, length: string) -> string {
+    let type = string_type()
+    let half = emit_value(g, "insertvalue " + type + " zeroinitializer, ptr " + data + ", 0")
+    -> emit_value(g, "insertvalue " + type + " " + half + ", i64 " + length + ", 1")
+}
+
+fn gen_concat(g: *Generator, a: string, b: string) -> string {
+    let a_length = extract(g, string_type(), a, 1)
+    let b_length = extract(g, string_type(), b, 1)
+    let length = emit_value(g, "add i64 " + a_length + ", " + b_length)
+    let data = gen_alloc(g, length)
+    gen_copy(g, data, extract(g, string_type(), a, 0), a_length)
+    gen_copy(g, item_address(g, "i8", data, a_length), extract(g, string_type(), b, 0), b_length)
+    -> make_string(g, data, length)
+}
+
+fn gen_strings_equal(g: *Generator, a: string, b: string) -> string {
+    let length = extract(g, string_type(), a, 1)
+    let same_length = emit_value(g, "icmp eq i64 " + length + ", " + extract(g, string_type(), b, 1))
+    let start = g.block
+    let compare_label = new_label(g, "str.compare")
+    let end_label = new_label(g, "str.end")
+    branch(g, same_length, compare_label, end_label)
+
+    start_block(g, compare_label)
+    declare_c(g, "memcmp", "i32", "ptr, ptr, i64")
+    let a_data = extract(g, string_type(), a, 0)
+    let b_data = extract(g, string_type(), b, 0)
+    let args = "ptr " + a_data + ", ptr " + b_data + ", i64 " + length
+    let difference = emit_value(g, "call i32 (ptr, ptr, i64) @memcmp(" + args + ")")
+    let same_bytes = emit_value(g, "icmp eq i32 " + difference + ", 0")
+    jump(g, end_label)
+
+    start_block(g, end_label)
+    -> emit_value(g, "phi i1 [ false, %" + start + " ], [ " + same_bytes + ", %" + compare_label + " ]")
+}
+
+// Copies a string to add the '\0' that C expects.
+fn gen_c_string(g: *Generator, value: string) -> string {
+    let length = extract(g, string_type(), value, 1)
+    let data = gen_alloc(g, emit_value(g, "add i64 " + length + ", 1"))
+    gen_copy(g, data, extract(g, string_type(), value, 0), length)
+    store(g, "i8", "0", item_address(g, "i8", data, length))
+    -> data
+}
+
+// Null becomes an empty string.
+fn gen_string_from_c(g: *Generator, pointer: string) -> string {
+    let is_null = emit_value(g, "icmp eq ptr " + pointer + ", null")
+    let data = emit_value(g, "select i1 " + is_null + ", ptr " + gen_constant(g, "") + ", ptr " + pointer)
+    declare_c(g, "strlen", "i64", "ptr")
+    -> make_string(g, data, emit_value(g, "call i64 (ptr) @strlen(ptr " + data + ")"))
+}
+
+fn gen_string(g: *Generator, value: string) -> string =
+    "{ ptr " + gen_constant(g, value) + ", i64 " + string(value.len) + " }"
+
+// A pointer to a constant that ends with a '\0'
+fn gen_constant(g: *Generator, value: string) -> string = "@str." + string(key_add(g.constants, value))
+
+fn gen_constants(g: *Generator) {
+    // The runtime calls these too. Declare them last, in case the program declares them itself.
+    declare_c(g, "malloc", "ptr", "i64")
+    declare_c(g, "exit", "void", "i32")
+    declare_c(g, "perror", "void", "ptr")
+
+    let i = 0
+    while (i < g.constants.keys.len) {
+        let value = g.constants.keys[i]
+        append(g.out, "@str." + string(i) + " = private unnamed_addr constant [" + string(value.len + 1) + " x i8] c\"")
+        append(g.out, escape_constant(value))
+        append(g.out, "\\00\"\n")
+        i = i + 1
+    }
+}
+
+fn escape_constant(text: string) -> string {
+    let hex = "0123456789ABCDEF"
+    let out: list<byte> = []
+    let i = 0
+    while (i < text.len) {
+        let c = text[i]
+        if (c < 32 || c > 126 || c == '"' || c == '\\') {
+            out.push('\\')
+            out.push(hex[c / 16])
+            out.push(hex[c % 16])
+        } else {
+            out.push(c)
+        }
+        i = i + 1
+    }
+    -> string(out)
+}

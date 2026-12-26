@@ -19,10 +19,10 @@ Each milestone ends with a program that must work. Don't start the next one unti
 
 Tested against LLVM 22.1.
 
-**Done:** milestones 0 to 4. Run the tests with `python3 tests/run.py build/hlc`. The
+**Done:** milestones 0 to 5. Run the tests with `python3 tests/run.py build/hlc`. The
 [README](README.MD) describes the language.
 
-**Missing:** everything in "Save for after bootstrap" below, and the compiler itself.
+**Missing:** everything in "Save for after bootstrap" below, and a script for milestone 6.
 
 **Known limits:**
 
@@ -106,7 +106,7 @@ compiler is a short-lived process. Leave garbage collection and ownership until 
 
 The compiler only needs the first four. A map is optional, since variable lookup is a linear search today.
 
-## Milestone 5: Rewrite the compiler in Helium
+## Milestone 5: Rewrite the compiler in Helium (done)
 
 **Write LLVM IR as plain text; don't bind to LLVM's C++ API.** `hlc` already writes a `.ll` file and
 passes it to `clang`, so a Helium version only needs strings and file output.
@@ -114,10 +114,12 @@ passes it to `clang`, so a Helium version only needs strings and file output.
 Port one stage at a time. Add a `--dump` flag to both compilers and compare them on the whole
 test suite:
 
-- [ ] Tokenizer: identical token dumps
-- [ ] Parser: identical tree dumps
-- [ ] Type checker: identical types and errors
-- [ ] Generator: compiled programs behave identically (the IR text may differ)
+The result is in `compiler/`. `tests/compare.py` compares the dumps, and `tests/run.py` the programs.
+
+- [x] Tokenizer: identical token dumps
+- [x] Parser: identical tree dumps
+- [x] Type checker: identical types and errors
+- [x] Generator: compiled programs behave identically (the IR text may differ)
 
 Freeze the C++ compiler's features when this starts, and write the Helium version using only what
 the frozen compiler supports.
@@ -152,5 +154,5 @@ closures, floats, garbage collection, a native backend, a package manager, edito
 
 ## Next steps
 
-Start milestone 5 with the tokenizer: add `--dump tokens` to the C++ compiler, then port
-`tokenization.hpp` to Helium and compare the two on every file in `tests/`.
+Milestone 6. Building by hand, the `.ll` files of stage 2 and stage 3 already come out identical. What is
+left is a script that does it from a clean checkout and runs the tests on stage 2, and a git tag.
