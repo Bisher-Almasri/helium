@@ -1,0 +1,28 @@
+//! out: before
+use <std.assert>
+use <std.os>
+print("before\n")
+let result = capture("echo hi; exit 3")
+assert_int(result.code, 3)
+assert_string(result.output, "hi\n")
+assert_int(capture("yes | head -c 100000").output.len, 100000)
+assert_string(capture("printf %s " + shell_quote("it's $HOME; \"x\"")).output, "it's $HOME; \"x\"")
+
+assert_string(env_or("HELIUM_TEST", "unset"), "unset")
+assert_bool(set_env("HELIUM_TEST", "one"), true)
+let old = env_or("HELIUM_TEST", "")
+set_env("HELIUM_TEST", "two")
+assert_string(old, "one")
+assert_string(capture("echo $HELIUM_TEST").output, "two\n")
+set_env("HELIUM_TEST", "")
+assert_string(env_or("HELIUM_TEST", "unset"), "")
+remove_env("HELIUM_TEST")
+assert_string(env_or("HELIUM_TEST", "unset"), "unset")
+
+assert_string(current_dir() + "\n", capture("pwd -P").output)
+assert_bool(change_dir("/"), true)
+assert_string(current_dir(), "/")
+assert_bool(change_dir("/no/such/directory"), false)
+assert_bool(process_id() > 0, true)
+assert_string(architecture(), replace(trim(capture("uname -m").output), "aarch64", "arm64"))
+assert_bool(platform() == "macos" || platform() == "linux", true)

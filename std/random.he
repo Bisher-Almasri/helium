@@ -1,0 +1,75 @@
+// Random numbers for games, tests and simulations. They can be predicted, so don't use them for passwords
+// or keys.
+
+use <std.assert>
+use <std.bits>
+
+extern fn getentropy(data: *int, size: int) -> c_int
+
+struct Random {
+    state: int
+}
+
+// The same seed always gives the same numbers.
+fn random_from_seed(seed: int) -> *Random {
+    let random = new Random { state: seed }
+    random_bits(random) // so that similar seeds don't start with similar numbers
+    random_bits(random)
+    -> random
+}
+
+// Different numbers every time.
+fn random_new() -> *Random {
+    let seed = new 0
+    if (getentropy(seed, 8) != 0) { panic("random_new: the system has no random data") }
+    -> random_from_seed(*seed)
+}
+
+// 32 random bits: from 0 to 4294967295.
+fn random_bits(random: *Random) -> int {
+    random.state = random.state * 6364136223846793005 + 1442695040888963407
+    // The high bits are the most random ones.
+    -> shift_right_unsigned(random.state, 32)
+}
+
+// From `low` up to, but not including, `high`.
+fn random_int(random: *Random, low: int, high: int) -> int {
+    let count = high - low
+    let limit = 4611686018427387904 // 2 to the power of 62
+    if (low >= high || count < 1 || count > limit) {
+        panic("random_int: can't choose from " + string(low) + " up to " + string(high))
+    }
+    // Try again if the number is in the incomplete range at the end, which would favor low results.
+    while (true) {
+        let x = random_bits(random) / 4 * 4294967296 + random_bits(random)
+        if (x < limit - limit % count) { -> low + x % count }
+    }
+}
+
+fn random_bool(random: *Random) -> bool = random_bits(random) >= 2147483648
+
+// True `percent` out of 100 times.
+fn random_chance(random: *Random, percent: int) -> bool = random_int(random, 0, 100) < percent
+
+// Puts the list itself in a random order.
+fn shuffle_ints(random: *Random, xs: list<int>) {
+    let i = xs.len - 1
+    while (i > 0) {
+        let other = random_int(random, 0, i + 1)
+        let x = xs[i]
+        xs[i] = xs[other]
+        xs[other] = x
+        i = i - 1
+    }
+}
+
+fn shuffle_strings(random: *Random, xs: list<string>) {
+    let i = xs.len - 1
+    while (i > 0) {
+        let other = random_int(random, 0, i + 1)
+        let x = xs[i]
+        xs[i] = xs[other]
+        xs[other] = x
+        i = i - 1
+    }
+}

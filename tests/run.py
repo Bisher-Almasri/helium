@@ -9,6 +9,7 @@ Each test says what it expects in comments:
     //! exit: 3             the exit code (0 if left out)
     //! err: oops           one line on stderr (repeat for more lines)
     //! args: a b           arguments to run the program with
+    //! in: hello           one line of input (repeat for more lines)
     //! error: 4:7: message the compiler must reject the file with this error at line 4, column 7
                             (or `file.he:4:7: message`, if the error is in another file)
 
@@ -39,7 +40,7 @@ class Test:
     def __init__(self, source, directory=None):
         self.source = source
         self.directory = directory
-        self.out, self.err, self.code, self.args, self.error = "", "", 0, [], None
+        self.out, self.err, self.code, self.args, self.input, self.error = "", "", 0, [], "", None
         for line in source.splitlines():
             if not line.startswith("//! "):
                 continue
@@ -53,14 +54,16 @@ class Test:
                 self.code = int(value)
             elif key == "args":
                 self.args = value.split()
+            elif key == "in":
+                self.input += value + "\n"
             elif key == "error":
                 self.error = value if re.match(r"\S+\.he:", value) else f"program.he:{value}"
             else:
                 raise ValueError(f"unknown expectation: {line}")
 
 
-def run(command, cwd):
-    return subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT)
+def run(command, cwd, stdin=""):
+    return subprocess.run(command, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT)
 
 
 def check(hlc, test):
@@ -81,7 +84,7 @@ def check(hlc, test):
             if compiled.returncode != 0 or compiled.stderr:
                 return f"compiler returned {compiled.returncode}:\n{compiled.stderr}"
 
-            ran = run([str(Path(directory, "program")), *test.args], directory)
+            ran = run([str(Path(directory, "program")), *test.args], directory, test.input)
         except subprocess.TimeoutExpired as timeout:
             return f"timed out: {timeout.cmd}"
 
@@ -119,6 +122,11 @@ def main():
     test.args = ["lib/words.txt", "lib/missing.txt"]
     test.out, test.err, test.code = "3 7 41 lib/words.txt\n", "wc: can't read lib/missing.txt\n", 1
     tests["examples/wc"] = test
+
+    test = Test((TESTS.parent / "examples/top_words.he").read_text())
+    test.args, test.input = ["--count", "3"], "b a c\nA d c B a\n"
+    test.out = "a  3\nb  2\nc  2\n"
+    tests["examples/top_words"] = test
 
     names = sorted(name for name in tests if name_filter in name)
     with ThreadPoolExecutor() as pool:

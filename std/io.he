@@ -1,10 +1,15 @@
-// Files and stderr. For stdout, use the built-in print and println.
+// Files, stdin and stderr. For stdout, use the built-in print and println.
+
+use <std.maybe>
+use <std.string>
 
 extern fn fopen(path: string, mode: string) -> *byte
 extern fn fclose(file: *byte) -> c_int
 extern fn fread(data: *byte, size: int, count: int, file: *byte) -> int
 extern fn fwrite(data: *byte, size: int, count: int, file: *byte) -> int
 extern fn ferror(file: *byte) -> c_int
+extern fn fflush(file: *byte) -> c_int
+extern fn getchar() -> c_int
 extern fn realloc(data: *byte, size: int) -> *byte
 extern fn write(fd: c_int, data: *byte, size: int) -> int
 
@@ -39,14 +44,75 @@ fn read_file(path: string) -> FileText {
     -> FileText.Ok(text)
 }
 
+enum FileLines {
+    Ok(lines: list<string>)
+    Failed
+}
+
+// Reads a whole file and splits it into lines.
+fn read_lines(path: string) -> FileLines {
+    match (read_file(path)) {
+        Ok(text) { -> FileLines.Ok(split_lines(text)) }
+        Failed { -> FileLines.Failed }
+    }
+}
+
 // Replaces the contents of a file, creating it if needed. Returns whether that worked.
-fn write_file(path: string, text: string) -> bool {
-    let file = fopen(path, "wb")
+fn write_file(path: string, text: string) -> bool = write_with_mode(path, text, "wb")
+
+// Adds to the end of a file, creating it if needed. Returns whether that worked.
+fn append_file(path: string, text: string) -> bool = write_with_mode(path, text, "ab")
+
+// Writes lines to a file, each followed by a newline. Returns whether that worked.
+fn write_lines(path: string, lines: list<string>) -> bool {
+    if (lines.len == 0) { -> write_file(path, "") }
+    -> write_file(path, join(lines, "\n") + "\n")
+}
+
+fn write_with_mode(path: string, text: string, mode: string) -> bool {
+    let file = fopen(path, mode)
     if (file == null) { -> false }
     let written = fwrite(text.ptr, 1, text.len, file)
     // Closing writes out whatever is still buffered, so it can fail too.
     let closed = fclose(file) == 0
     -> closed && written == text.len
+}
+
+// Reads a line from stdin, without its line ending. It is None at the end of the input.
+fn read_line() -> MaybeString {
+    let line: list<byte> = []
+    let c = getchar()
+    if (c == -1) { -> MaybeString.None }
+    while (c != -1 && c != '\n') {
+        line.push(byte(c))
+        c = getchar()
+    }
+    let text = string(line)
+    if (c == '\n') { text = remove_suffix(text, "\r") }
+    -> MaybeString.Some(text)
+}
+
+// Asks a question and reads the answer.
+fn prompt(question: string) -> MaybeString {
+    print(question)
+    flush()
+    -> read_line()
+}
+
+// Reads everything that is left on stdin.
+fn read_input() -> string {
+    let input: list<byte> = []
+    let c = getchar()
+    while (c != -1) {
+        input.push(byte(c))
+        c = getchar()
+    }
+    -> string(input)
+}
+
+// Makes output from print show up now, even if there is no newline yet.
+fn flush() {
+    fflush(null)
 }
 
 fn eprint(text: string) {

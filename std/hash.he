@@ -1,0 +1,154 @@
+// Turning text into numbers that identify it.
+
+use <std.bits>
+use <std.string>
+
+// A fast hash for tables, which is never negative. Don't store it: it may change between versions.
+fn hash_string(text: string) -> int {
+    let hash = text.len
+    let i = 0
+    while (i < text.len) {
+        hash = (hash + text[i] + 1) * -7046029254386353131
+        i = i + 1
+    }
+    // Every bit of the text affects the highest bits the most, so use those.
+    -> hash / 2147483648 + 4294967296
+}
+
+// The CRC-32 checksum that zip, gzip and png use. It finds damaged data, not tampering.
+fn crc32(text: string) -> int {
+    let table: list<int> = []
+    while (table.len < 256) {
+        let entry = table.len
+        let bit = 0
+        while (bit < 8) {
+            let is_odd = entry % 2 == 1
+            entry = entry / 2
+            if (is_odd) { entry = bit_xor(entry, 3988292384) }
+            bit = bit + 1
+        }
+        table.push(entry)
+    }
+
+    let crc = 4294967295
+    let i = 0
+    while (i < text.len) {
+        crc = bit_xor(crc / 256, table[bit_xor(crc % 256, int(text[i]))])
+        i = i + 1
+    }
+    -> 4294967295 - crc
+}
+
+// The SHA-256 hash, as 64 hexadecimal digits. Without bitwise operators in the language, this only gets
+// through a few hundred kilobytes per second.
+fn sha256(text: string) -> string {
+    let constants = [
+        1116352408, 1899447441, 3049323471, 3921009573, 961987163, 1508970993,
+        2453635748, 2870763221, 3624381080, 310598401, 607225278, 1426881987,
+        1925078388, 2162078206, 2614888103, 3248222580, 3835390401, 4022224774,
+        264347078, 604807628, 770255983, 1249150122, 1555081692, 1996064986,
+        2554220882, 2821834349, 2952996808, 3210313671, 3336571891, 3584528711,
+        113926993, 338241895, 666307205, 773529912, 1294757372, 1396182291,
+        1695183700, 1986661051, 2177026350, 2456956037, 2730485921, 2820302411,
+        3259730800, 3345764771, 3516065817, 3600352804, 4094571909, 275423344,
+        430227734, 506948616, 659060556, 883997877, 958139571, 1322822218,
+        1537002063, 1747873779, 1955562222, 2024104815, 2227730452, 2361852424,
+        2428436474, 2756734187, 3204031479, 3329325298
+    ]
+    let state = [
+        1779033703, 3144134277, 1013904242, 2773480762,
+        1359893119, 2600822924, 528734635, 1541459225
+    ]
+
+    // The message ends with a 1 bit, zeros, and its length in bits as 8 bytes, to fill whole blocks of
+    // 64 bytes.
+    let ending: list<byte> = [byte(128)]
+    while ((text.len + ending.len) % 64 != 56) { ending.push('\0') }
+    let shift = 56
+    while (shift >= 0) {
+        ending.push(byte(shift_right_unsigned(text.len * 8, shift)))
+        shift = shift - 8
+    }
+
+    // Only the last whole or partial block has to be copied to add the ending.
+    let whole = text.len / 64 * 64
+    let at = 0
+    while (at < whole) {
+        sha256_block(state, constants, text[at:at + 64])
+        at = at + 64
+    }
+    let rest = text[whole:] + string(ending)
+    at = 0
+    while (at < rest.len) {
+        sha256_block(state, constants, rest[at:at + 64])
+        at = at + 64
+    }
+
+    let out: list<byte> = []
+    let i = 0
+    while (i < 8) {
+        let place = 268435456
+        while (place > 0) {
+            out.push("0123456789abcdef"[state[i] / place % 16])
+            place = place / 16
+        }
+        i = i + 1
+    }
+    -> string(out)
+}
+
+fn sha256_block(state: list<int>, constants: list<int>, block: string) {
+    let word_size = 4294967296
+    let words: list<int> = []
+    let i = 0
+    while (i < 64) {
+        if (i < 16) {
+            let at = i * 4
+            words.push(block[at] * 16777216 + block[at + 1] * 65536 + block[at + 2] * 256 + block[at + 3])
+        } else {
+            let x = words[i - 15]
+            let y = words[i - 2]
+            let s0 = bit_xor(bit_xor(rotate_word(x, 128), rotate_word(x, 262144)), x / 8)
+            let s1 = bit_xor(bit_xor(rotate_word(y, 131072), rotate_word(y, 524288)), y / 1024)
+            words.push((words[i - 16] + s0 + words[i - 7] + s1) % word_size)
+        }
+        i = i + 1
+    }
+
+    let a = state[0]
+    let b = state[1]
+    let c = state[2]
+    let d = state[3]
+    let e = state[4]
+    let f = state[5]
+    let g = state[6]
+    let h = state[7]
+    i = 0
+    while (i < 64) {
+        let s1 = bit_xor(bit_xor(rotate_word(e, 64), rotate_word(e, 2048)), rotate_word(e, 33554432))
+        let choice = bit_and(e, f) + bit_and(word_size - 1 - e, g)
+        let t1 = h + s1 + choice + constants[i] + words[i]
+        let s0 = bit_xor(bit_xor(rotate_word(a, 4), rotate_word(a, 8192)), rotate_word(a, 4194304))
+        let a_and_b = bit_and(a, b)
+        let majority = a_and_b + bit_and(a + b - 2 * a_and_b, c)
+        h = g
+        g = f
+        f = e
+        e = (d + t1) % word_size
+        d = c
+        c = b
+        b = a
+        a = (t1 + s0 + majority) % word_size
+        i = i + 1
+    }
+
+    let results = [a, b, c, d, e, f, g, h]
+    i = 0
+    while (i < 8) {
+        state[i] = (state[i] + results[i]) % word_size
+        i = i + 1
+    }
+}
+
+// Rotates a 32-bit word to the right by n bits, where `power` is 2 to the power of n.
+fn rotate_word(word: int, power: int) -> int = word / power + word % power * (4294967296 / power)

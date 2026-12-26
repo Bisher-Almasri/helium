@@ -1,0 +1,11 @@
+//! out: fine
+//! err: panic: expected "b", got "a"
+//! exit: 1
+use <std.assert>
+assert(true, "not shown")
+assert_int(1 + 1, 2)
+assert_bool(1 > 2, false)
+assert_string("a" + "b", "ab")
+println("fine")
+assert_string("a", "b")
+println("not reached")

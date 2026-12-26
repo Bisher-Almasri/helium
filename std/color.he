@@ -1,0 +1,52 @@
+// Colors and styles for text in a terminal. Check use_color first, so that no codes end up in a file.
+
+use <std.os>
+
+extern fn isatty(fd: c_int) -> c_int
+
+enum Color {
+    Black
+    Red
+    Green
+    Yellow
+    Blue
+    Magenta
+    Cyan
+    White
+    Gray
+}
+
+// Whether stdout is a terminal, and the user hasn't turned colors off with NO_COLOR (no-color.org).
+fn use_color() -> bool = isatty(1) != 0 && env_or("NO_COLOR", "") == "" && env_or("TERM", "") != "dumb"
+
+fn color_code(color: Color) -> int {
+    match (color) {
+        Black { -> 30 }
+        Red { -> 31 }
+        Green { -> 32 }
+        Yellow { -> 33 }
+        Blue { -> 34 }
+        Magenta { -> 35 }
+        Cyan { -> 36 }
+        White { -> 37 }
+        Gray { -> 90 }
+    }
+}
+
+fn colored(text: string, color: Color) -> string = styled(text, color_code(color), 39)
+
+fn on_color(text: string, color: Color) -> string = styled(text, color_code(color) + 10, 49)
+
+fn bold(text: string) -> string = styled(text, 1, 22)
+
+fn dim(text: string) -> string = styled(text, 2, 22)
+
+fn italic(text: string) -> string = styled(text, 3, 23)
+
+fn underlined(text: string) -> string = styled(text, 4, 24)
+
+// Turns off only its own style at the end, so styles can be combined: bold(colored("hi", Color.Red)).
+fn styled(text: string, on: int, off: int) -> string {
+    let escape = string(byte(27)) + "["
+    -> escape + string(on) + "m" + text + escape + string(off) + "m"
+}

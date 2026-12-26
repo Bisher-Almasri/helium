@@ -102,8 +102,9 @@ compiler is a short-lived process. Leave garbage collection and ownership until 
 - [x] Read a file, write a file, print to stderr
 - [x] Command-line arguments, `exit`, and running a command
 - [x] A string builder and int/string conversion
+- [x] Everything else in `std/`, such as maps, JSON and dates, written in Helium without compiler changes
 
-That is all the compiler needs. A map is optional, since variable lookup is a linear search today.
+The compiler only needs the first four. A map is optional, since variable lookup is a linear search today.
 
 ## Milestone 5: Rewrite the compiler in Helium
 

@@ -42,7 +42,8 @@ cmake --build build
 ./example
 ```
 
-[`examples/wc.he`](examples/wc.he) is a larger program: it counts the words in files.
+There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, and
+`top_words.he` finds the most common ones.
 
 ## Language
 
@@ -159,9 +160,31 @@ one namespace.
 
 | Library | Contains |
 |---|---|
-| `<std.io>` | `read_file`, `write_file`, `eprint`, `eprintln` |
-| `<std.os>` | `args`, `run` |
-| `<std.string>` | `append`, `parse_int`, `is_digit`, `is_letter`, `is_space` |
+| `<std.assert>` | `panic`, `assert`, `assert_int`, `assert_string`, `assert_bool` |
+| `<std.bits>` | `bit_and`, `bit_or`, `bit_xor`, `bit_not`, `shift_left`, `shift_right`, single bits |
+| `<std.color>` | `colored`, `bold` and other terminal styles, `use_color` |
+| `<std.csv>` | `parse_csv`, `to_csv` |
+| `<std.encoding>` | hexadecimal, base64 and URL encoding: `hex_encode`, `hex_decode`, ... |
+| `<std.flags>` | `parse_flags` for command-line options, `has_flag`, `flag_or` |
+| `<std.format>` | `format("{} is {}", [...])`, `format_table`, `format_size`, `group_digits`, `to_hex`, `parse_base` |
+| `<std.fs>` | `exists`, `is_dir`, `list_dir`, `list_files`, `make_dirs`, `copy_file`, `move_file`, `delete_file` |
+| `<std.hash>` | `hash_string`, `crc32`, `sha256` |
+| `<std.io>` | `read_file`, `write_file`, `append_file`, `read_lines`, `read_line`, `prompt`, `eprintln` |
+| `<std.json>` | `parse_json`, `json_to_string`, `json_to_pretty_string`, `json_get` |
+| `<std.list>` | `sort_ints`, `map_ints`, `filter_ints`, `index_of_int`, ..., the same for strings, `range`, `sum` |
+| `<std.map>` | `StringMap`, `IntMap` and `StringSet`: hash tables with strings as keys |
+| `<std.math>` | `min`, `max`, `abs`, `pow`, `sqrt`, `gcd`, `modulo`, `is_prime`, `max_int` |
+| `<std.maybe>` | `MaybeInt`, `MaybeString`, `int_or`, `string_or` |
+| `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
+| `<std.path>` | `join_path`, `base_name`, `dir_name`, `extension`, `normalize_path` |
+| `<std.queue>` | `IntQueue`, `StringQueue` and `PriorityQueue` |
+| `<std.random>` | `random_new`, `random_from_seed`, `random_int`, `shuffle_ints` |
+| `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `to_upper`, `pad_left`, `parse_int`, ... |
+| `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
+| `<std.all>` | all of the above |
+
+Each file in [`std/`](std) describes everything in it. Loading a library also takes its names: if your
+program uses `<std.math>`, or another library that does, it can't declare its own `max`.
 
 `hlc` finds the library in the directory it was built from. Set `HELIUM_HOME` to use another one.
 
@@ -186,7 +209,7 @@ python3 tests/run.py build/hlc         # everything
 python3 tests/run.py build/hlc core    # only tests with "core" in their name
 ```
 
-Each file in `tests/` lists its expected output, exit code or error in `//!` comments.
+Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments.
 
 ## Project structure
 

@@ -13,3 +13,5 @@ test*
 !tests/
 
 .cache
+__pycache__/
+.claude/worktrees/

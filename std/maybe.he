@@ -1,0 +1,25 @@
+// A value that may be missing. `match` makes sure that both cases are handled.
+
+enum MaybeInt {
+    Some(value: int)
+    None
+}
+
+enum MaybeString {
+    Some(value: string)
+    None
+}
+
+fn int_or(maybe: MaybeInt, fallback: int) -> int {
+    match (maybe) {
+        Some(value) { -> value }
+        None { -> fallback }
+    }
+}
+
+fn string_or(maybe: MaybeString, fallback: string) -> string {
+    match (maybe) {
+        Some(value) { -> value }
+        None { -> fallback }
+    }
+}

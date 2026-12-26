@@ -1,0 +1,4 @@
+//! err: panic: sqrt: the number is negative
+//! exit: 1
+use <std.math>
+sqrt(-1)

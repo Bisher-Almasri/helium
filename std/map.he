@@ -1,0 +1,283 @@
+// Tables from strings to values, and sets of strings. To use ints as keys, convert them with string().
+//
+// Like lists, maps and sets are shared when they are copied or passed to a function. The keys stay in
+// the order they were added in, until one is removed: then the last one takes its place.
+
+use <std.hash>
+use <std.maybe>
+
+// The keys of a map or set, each with a position from 0 to keys.len - 1. To make a map to a type of your
+// own, use one of these next to a list of values, as the maps below do.
+struct KeyIndex {
+    keys: list<string>
+    hashes: list<int>
+    slots: list<int> // a hash table of positions, where -1 is an empty slot
+}
+
+fn key_index() -> KeyIndex = KeyIndex { keys: [], hashes: [], slots: [-1, -1, -1, -1, -1, -1, -1, -1] }
+
+// The position of a key, or -1.
+fn key_find(index: KeyIndex, key: string) -> int = index.slots[key_slot(index, key, hash_string(key))]
+
+// Adds a key, unless it is already there, and returns its position. A new key is always the last one.
+fn key_add(index: KeyIndex, key: string) -> int {
+    let hash = hash_string(key)
+    let slot = key_slot(index, key, hash)
+    if (index.slots[slot] != -1) { -> index.slots[slot] }
+
+    let position = index.keys.len
+    index.slots[slot] = position
+    index.keys.push(key)
+    index.hashes.push(hash)
+    // Keep at least a quarter of the slots empty, so that searches stay short.
+    if (index.keys.len * 4 > index.slots.len * 3) { key_grow(index) }
+    -> position
+}
+
+// Removes a key, and returns the position it had, or -1 if it wasn't there. The last key moves to that
+// position, so do the same with its value.
+fn key_remove(index: KeyIndex, key: string) -> int {
+    let slots = index.slots
+    let hole = key_slot(index, key, hash_string(key))
+    let position = slots[hole]
+    if (position == -1) { -> -1 }
+
+    // Point the last key's slot at its new position.
+    let last = index.keys.len - 1
+    slots[key_slot(index, index.keys[last], index.hashes[last])] = position
+    slots[hole] = -1
+    index.keys[position] = index.keys[last]
+    index.hashes[position] = index.hashes[last]
+    index.keys.pop()
+    index.hashes.pop()
+
+    // A search stops at an empty slot, so move keys back into the hole if it is in their way.
+    let slot = (hole + 1) % slots.len
+    while (slots[slot] != -1) {
+        let home = index.hashes[slots[slot]] % slots.len
+        let distance = (slot - home + slots.len) % slots.len
+        let distance_to_hole = (slot - hole + slots.len) % slots.len
+        if (distance >= distance_to_hole) {
+            slots[hole] = slots[slot]
+            slots[slot] = -1
+            hole = slot
+        }
+        slot = (slot + 1) % slots.len
+    }
+    -> position
+}
+
+fn key_clear(index: KeyIndex) {
+    while (index.keys.len > 0) {
+        index.keys.pop()
+        index.hashes.pop()
+    }
+    let i = 0
+    while (i < index.slots.len) {
+        index.slots[i] = -1
+        i = i + 1
+    }
+}
+
+// The slot that has a key, or the empty one where it belongs.
+fn key_slot(index: KeyIndex, key: string, hash: int) -> int {
+    let slot = hash % index.slots.len
+    while (index.slots[slot] != -1) {
+        let position = index.slots[slot]
+        if (index.hashes[position] == hash && index.keys[position] == key) { break }
+        slot = (slot + 1) % index.slots.len
+    }
+    -> slot
+}
+
+fn key_grow(index: KeyIndex) {
+    let slots = index.slots
+    let size = slots.len * 2
+    while (slots.len > 0) { slots.pop() }
+    while (slots.len < size) { slots.push(-1) }
+
+    let i = 0
+    while (i < index.keys.len) {
+        let slot = index.hashes[i] % size
+        while (slots[slot] != -1) { slot = (slot + 1) % size }
+        slots[slot] = i
+        i = i + 1
+    }
+}
+
+// --- Maps from strings to strings ---
+
+struct StringMap {
+    index: KeyIndex
+    values: list<string>
+}
+
+fn string_map() -> StringMap = StringMap { index: key_index(), values: [] }
+
+fn string_map_len(map: StringMap) -> int = map.values.len
+
+// All keys and all values, in the same order. These are the map's own lists, so don't change them.
+fn string_map_keys(map: StringMap) -> list<string> = map.index.keys
+fn string_map_values(map: StringMap) -> list<string> = map.values
+
+fn string_map_has(map: StringMap, key: string) -> bool = key_find(map.index, key) != -1
+
+fn string_map_get(map: StringMap, key: string) -> MaybeString {
+    let position = key_find(map.index, key)
+    if (position == -1) { -> MaybeString.None }
+    -> MaybeString.Some(map.values[position])
+}
+
+fn string_map_get_or(map: StringMap, key: string, fallback: string) -> string {
+    let position = key_find(map.index, key)
+    if (position == -1) { -> fallback }
+    -> map.values[position]
+}
+
+// Adds a key, or replaces its value.
+fn string_map_set(map: StringMap, key: string, value: string) {
+    let position = key_add(map.index, key)
+    if (position == map.values.len) {
+        map.values.push(value)
+    } else {
+        map.values[position] = value
+    }
+}
+
+// Returns whether the key was there.
+fn string_map_remove(map: StringMap, key: string) -> bool {
+    let position = key_remove(map.index, key)
+    if (position == -1) { -> false }
+    let last = map.values.pop()
+    if (position < map.values.len) { map.values[position] = last }
+    -> true
+}
+
+fn string_map_clear(map: StringMap) {
+    key_clear(map.index)
+    while (map.values.len > 0) { map.values.pop() }
+}
+
+// --- Maps from strings to ints ---
+
+struct IntMap {
+    index: KeyIndex
+    values: list<int>
+}
+
+fn int_map() -> IntMap = IntMap { index: key_index(), values: [] }
+
+fn int_map_len(map: IntMap) -> int = map.values.len
+
+// All keys and all values, in the same order. These are the map's own lists, so don't change them.
+fn int_map_keys(map: IntMap) -> list<string> = map.index.keys
+fn int_map_values(map: IntMap) -> list<int> = map.values
+
+fn int_map_has(map: IntMap, key: string) -> bool = key_find(map.index, key) != -1
+
+fn int_map_get(map: IntMap, key: string) -> MaybeInt {
+    let position = key_find(map.index, key)
+    if (position == -1) { -> MaybeInt.None }
+    -> MaybeInt.Some(map.values[position])
+}
+
+fn int_map_get_or(map: IntMap, key: string, fallback: int) -> int {
+    let position = key_find(map.index, key)
+    if (position == -1) { -> fallback }
+    -> map.values[position]
+}
+
+// Adds a key, or replaces its value.
+fn int_map_set(map: IntMap, key: string, value: int) {
+    let position = key_add(map.index, key)
+    if (position == map.values.len) {
+        map.values.push(value)
+    } else {
+        map.values[position] = value
+    }
+}
+
+// Returns whether the key was there.
+fn int_map_remove(map: IntMap, key: string) -> bool {
+    let position = key_remove(map.index, key)
+    if (position == -1) { -> false }
+    let last = map.values.pop()
+    if (position < map.values.len) { map.values[position] = last }
+    -> true
+}
+
+fn int_map_clear(map: IntMap) {
+    key_clear(map.index)
+    while (map.values.len > 0) { map.values.pop() }
+}
+
+// Adds to a number, which counts as 0 if the key isn't there yet. Returns the new number.
+fn int_map_add(map: IntMap, key: string, amount: int) -> int {
+    let value = int_map_get_or(map, key, 0) + amount
+    int_map_set(map, key, value)
+    -> value
+}
+
+// --- Sets of strings ---
+
+struct StringSet {
+    index: KeyIndex
+}
+
+fn string_set() -> StringSet = StringSet { index: key_index() }
+
+fn string_set_of(items: list<string>) -> StringSet {
+    let set = string_set()
+    let i = 0
+    while (i < items.len) {
+        string_set_add(set, items[i])
+        i = i + 1
+    }
+    -> set
+}
+
+fn string_set_len(set: StringSet) -> int = set.index.keys.len
+
+// This is the set's own list, so don't change it.
+fn string_set_items(set: StringSet) -> list<string> = set.index.keys
+
+fn string_set_has(set: StringSet, item: string) -> bool = key_find(set.index, item) != -1
+
+// Returns whether the item is new.
+fn string_set_add(set: StringSet, item: string) -> bool {
+    let count = set.index.keys.len
+    -> key_add(set.index, item) == count
+}
+
+// Returns whether the item was there.
+fn string_set_remove(set: StringSet, item: string) -> bool = key_remove(set.index, item) != -1
+
+fn string_set_clear(set: StringSet) = key_clear(set.index)
+
+// The items that are in `a`, in `b`, or in both.
+fn string_set_union(a: StringSet, b: StringSet) -> StringSet {
+    let result = string_set_of(a.index.keys)
+    let i = 0
+    while (i < b.index.keys.len) {
+        string_set_add(result, b.index.keys[i])
+        i = i + 1
+    }
+    -> result
+}
+
+// The items that are in both.
+fn string_set_intersection(a: StringSet, b: StringSet) -> StringSet = string_set_select(a, b, true)
+
+// The items that are in `a`, but not in `b`.
+fn string_set_difference(a: StringSet, b: StringSet) -> StringSet = string_set_select(a, b, false)
+
+fn string_set_select(a: StringSet, b: StringSet, in_b: bool) -> StringSet {
+    let result = string_set()
+    let i = 0
+    while (i < a.index.keys.len) {
+        let item = a.index.keys[i]
+        if (string_set_has(b, item) == in_b) { string_set_add(result, item) }
+        i = i + 1
+    }
+    -> result
+}
