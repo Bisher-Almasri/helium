@@ -1,0 +1,381 @@
+// Finds the moves that are possible, and writes them the way that people do.
+
+use <std.assert> { assert, assert_int, assert_string }
+use <std.maybe> { Maybe }
+use <std.string>
+use "board.he" {
+    BISHOP, BLACK, BLACK_LONG, BLACK_SHORT, Board, EMPTY, KING, KNIGHT, Move, NO_SQUARE, PAWN, QUEEN, ROOK, START, WHITE,
+    WHITE_LONG, WHITE_SHORT, file_of, kind_of, parse_board, piece_letter, rank_of, square_name
+}
+
+// Where each kind of piece can go from each square. The board's edges are already taken care of.
+pub struct Rules {
+    knight: list<list<int>>  // the squares that a knight can jump to
+    king: list<list<int>>
+    rays: list<list<list<int>>> // the squares in each of the 8 directions, the closest one first
+    pawn: list<list<int>>    // the squares that a white pawn attacks, and after those of all squares, a black one
+}
+
+// The first four are those of a rook, the others those of a bishop.
+fn directions() -> list<Step> = [
+    Step { file: 1, rank: 0 }, Step { file: -1, rank: 0 }, Step { file: 0, rank: 1 }, Step { file: 0, rank: -1 },
+    Step { file: 1, rank: 1 }, Step { file: -1, rank: 1 }, Step { file: 1, rank: -1 }, Step { file: -1, rank: -1 }
+]
+
+struct Step {
+    file: int
+    rank: int
+}
+
+// The square that is some steps away, or NO_SQUARE if that is not on the board
+fn step_from(square: int, step: Step) -> int {
+    let file = file_of(square) + step.file
+    let rank = rank_of(square) + step.rank
+    if (file < 0 || file > 7 || rank < 0 || rank > 7) { -> NO_SQUARE }
+    -> rank * 8 + file
+}
+
+fn squares_around(square: int, steps: list<Step>) -> list<int> {
+    let squares: list<int> = []
+    for (step in steps) {
+        let to = step_from(square, step)
+        if (to != NO_SQUARE) { squares.push(to) }
+    }
+    -> squares
+}
+
+pub fn new_rules() -> *Rules {
+    let rules = new Rules { knight: [], king: [], rays: [], pawn: [] }
+    let jumps: list<Step> = []
+    for (file in -2..3) {
+        for (rank in -2..3) {
+            if (file * file + rank * rank == 5) { jumps.push(Step { file: file, rank: rank }) }
+        }
+    }
+    for (square in 0..64) {
+        rules.knight.push(squares_around(square, jumps))
+        rules.king.push(squares_around(square, directions()))
+        let rays: list<list<int>> = []
+        for (step in directions()) {
+            let ray: list<int> = []
+            let to = step_from(square, step)
+            while (to != NO_SQUARE) {
+                ray.push(to)
+                to = step_from(to, step)
+            }
+            rays.push(ray)
+        }
+        rules.rays.push(rays)
+    }
+    for (side in [WHITE, BLACK]) {
+        for (square in 0..64) {
+            rules.pawn.push(squares_around(square, [Step { file: -1, rank: side }, Step { file: 1, rank: side }]))
+        }
+    }
+    -> rules
+}
+
+fn Rules.pawn_attacks(self: *Rules, side: int, square: int) -> list<int> {
+    if (side == BLACK) { -> self.pawn[64 + square] }
+    -> self.pawn[square]
+}
+
+// Whether a piece of `side` could capture something on a square
+pub fn Rules.is_attacked(self: *Rules, board: *Board, square: int, side: int) -> bool {
+    let squares = board.squares
+    for (from in self.knight[square]) {
+        if (squares[from] == KNIGHT * side) { -> true }
+    }
+    for (from in self.pawn_attacks(-side, square)) {
+        if (squares[from] == PAWN * side) { -> true }
+    }
+    for (from in self.king[square]) {
+        if (squares[from] == KING * side) { -> true }
+    }
+    for (i, ray in self.rays[square]) {
+        let slider = ROOK
+        if (i > 3) { slider = BISHOP }
+        for (from in ray) {
+            let piece = squares[from]
+            if (piece == EMPTY) { continue }
+            if (piece == slider * side || piece == QUEEN * side) { -> true }
+            break
+        }
+    }
+    -> false
+}
+
+pub fn Rules.is_check(self: *Rules, board: *Board) -> bool =
+    self.is_attacked(board, board.king(board.side), -board.side)
+
+// Adds a pawn's move, as four different ones if it reaches the end.
+fn add_pawn_move(moves: list<Move>, from: int, to: int) {
+    let rank = rank_of(to)
+    if (rank != 0 && rank != 7) {
+        moves.push(Move { from: from, to: to, promotion: EMPTY })
+        ->
+    }
+    for (kind in [QUEEN, KNIGHT, ROOK, BISHOP]) { moves.push(Move { from: from, to: to, promotion: kind }) }
+}
+
+fn Rules.add_pawn_moves(self: *Rules, board: *Board, from: int, moves: list<Move>, only_captures: bool) {
+    let side = board.side
+    for (to in self.pawn_attacks(side, from)) {
+        if (board.squares[to] * side < 0 || to == board.en_passant) { add_pawn_move(moves, from, to) }
+    }
+    let to = from + 8 * side
+    if (board.squares[to] != EMPTY) { -> }
+    let rank = rank_of(to)
+    if (only_captures && rank != 0 && rank != 7) { -> }
+    add_pawn_move(moves, from, to)
+    let start = 1
+    if (side == BLACK) { start = 6 }
+    if (!only_captures && rank_of(from) == start && board.squares[to + 8 * side] == EMPTY) {
+        moves.push(Move { from: from, to: to + 8 * side, promotion: EMPTY })
+    }
+}
+
+fn Rules.add_castling(self: *Rules, board: *Board, moves: list<Move>) {
+    let short = WHITE_SHORT
+    let long = WHITE_LONG
+    if (board.side == BLACK) {
+        short = BLACK_SHORT
+        long = BLACK_LONG
+    }
+    if ((board.castling & (short | long)) == 0 || self.is_check(board)) { -> }
+
+    // The king can't go through an attacked square. The rules for the one that it ends on are the same as for any move.
+    let from = board.king(board.side)
+    let squares = board.squares
+    if ((board.castling & short) != 0 && squares[from + 1] == EMPTY && squares[from + 2] == EMPTY) {
+        if (!self.is_attacked(board, from + 1, -board.side)) { moves.push(Move { from: from, to: from + 2, promotion: EMPTY }) }
+    }
+    let is_free = squares[from - 1] == EMPTY && squares[from - 2] == EMPTY && squares[from - 3] == EMPTY
+    if ((board.castling & long) != 0 && is_free) {
+        if (!self.is_attacked(board, from - 1, -board.side)) { moves.push(Move { from: from, to: from - 2, promotion: EMPTY }) }
+    }
+}
+
+// All moves of the side whose turn it is, also those that leave its king in check
+pub fn Rules.pseudo_moves(self: *Rules, board: *Board, only_captures: bool) -> list<Move> {
+    let moves: list<Move> = []
+    let side = board.side
+    let squares = board.squares
+    for (from, piece in squares) {
+        if (piece * side <= 0) { continue }
+        let kind = kind_of(piece)
+        if (kind == PAWN) {
+            self.add_pawn_moves(board, from, moves, only_captures)
+        } elif (kind == KNIGHT || kind == KING) {
+            let targets = self.knight[from]
+            if (kind == KING) { targets = self.king[from] }
+            for (to in targets) {
+                let other = squares[to] * side
+                if (other < 0 || (other == 0 && !only_captures)) { moves.push(Move { from: from, to: to, promotion: EMPTY }) }
+            }
+        } else {
+            for (i, ray in self.rays[from]) {
+                if ((kind == ROOK && i > 3) || (kind == BISHOP && i < 4)) { continue }
+                for (to in ray) {
+                    let other = squares[to] * side
+                    if (other < 0 || (other == 0 && !only_captures)) { moves.push(Move { from: from, to: to, promotion: EMPTY }) }
+                    if (other != 0) { break }
+                }
+            }
+        }
+    }
+    if (!only_captures) { self.add_castling(board, moves) }
+    -> moves
+}
+
+// Makes a move, unless that leaves the king in check. Returns whether it did.
+pub fn Rules.try_move(self: *Rules, board: *Board, move: Move) -> bool {
+    let side = board.side
+    board.make(move)
+    if (!self.is_attacked(board, board.king(side), -side)) { -> true }
+    board.undo()
+    -> false
+}
+
+pub fn Rules.moves(self: *Rules, board: *Board) -> list<Move> {
+    let result: list<Move> = []
+    for (move in self.pseudo_moves(board, false)) {
+        if (self.try_move(board, move)) {
+            board.undo()
+            result.push(move)
+        }
+    }
+    -> result
+}
+
+// The number of ways to play `depth` moves. These are known for many positions, so they show if something is wrong.
+pub fn Rules.count_games(self: *Rules, board: *Board, depth: int) -> int {
+    if (depth == 0) { -> 1 }
+    let count = 0
+    for (move in self.pseudo_moves(board, false)) {
+        if (self.try_move(board, move)) {
+            count += self.count_games(board, depth - 1)
+            board.undo()
+        }
+    }
+    -> count
+}
+
+// --- How moves are written ---
+
+// A move in Standard Algebraic Notation, such as Nbd7 or exd8=Q+. It has to be possible.
+pub fn Rules.show_move(self: *Rules, board: *Board, move: Move) -> string {
+    let kind = kind_of(board.squares[move.from])
+    let is_capture = board.squares[move.to] != EMPTY || (kind == PAWN && move.to == board.en_passant)
+    let text = ""
+    if (kind == KING && move.to - move.from == 2) {
+        text = "O-O"
+    } elif (kind == KING && move.from - move.to == 2) {
+        text = "O-O-O"
+    } elif (kind == PAWN) {
+        if (is_capture) { text = square_name(move.from)[:1] + "x" }
+        text += square_name(move.to)
+        if (move.promotion != EMPTY) { text += "=" + piece_letter(move.promotion) }
+    } else {
+        text = piece_letter(kind) + self.origin(board, move)
+        if (is_capture) { text += "x" }
+        text += square_name(move.to)
+    }
+
+    board.make(move)
+    if (self.is_check(board)) {
+        if (self.moves(board).len == 0) { text += "#" } else { text += "+" }
+    }
+    board.undo()
+    -> text
+}
+
+// What tells the piece that moves apart from others of its kind that could go to the same square: nothing, its file, its
+// rank or both
+fn Rules.origin(self: *Rules, board: *Board, move: Move) -> string {
+    let is_unique = true
+    let is_file_unique = true
+    let is_rank_unique = true
+    for (other in self.moves(board)) {
+        if (other.to != move.to || other.from == move.from) { continue }
+        if (board.squares[other.from] != board.squares[move.from]) { continue }
+        is_unique = false
+        if (file_of(other.from) == file_of(move.from)) { is_file_unique = false }
+        if (rank_of(other.from) == rank_of(move.from)) { is_rank_unique = false }
+    }
+    let name = square_name(move.from)
+    if (is_unique) { -> "" }
+    if (is_file_unique) { -> name[:1] }
+    if (is_rank_unique) { -> name[1:] }
+    -> name
+}
+
+// Finds the move that someone means by e2e4, e4, Nf3, exd5, O-O or e8=Q. `+`, `#`, `x` and `=` can be left out.
+pub fn Rules.find_move(self: *Rules, board: *Board, text: string) -> Maybe<Move> {
+    let wanted = simplified(text)
+    let queen: Maybe<Move> = Maybe.None
+    for (move in self.moves(board)) {
+        if (move.name() == wanted || simplified(self.show_move(board, move)) == wanted) { -> Maybe.Some(move) }
+        // A pawn that reaches the end most likely becomes a queen.
+        if (move.promotion == QUEEN && simplified(self.show_move(board, move)) == wanted + "Q") { queen = Maybe.Some(move) }
+    }
+    -> queen
+}
+
+fn simplified(text: string) -> string {
+    let out: list<byte> = []
+    for (c in string.replace(text, "0", "O")) {
+        if (string.index_of("+#x=!?", string(c)) == -1) { out.push(c) }
+    }
+    -> string(out)
+}
+
+pub enum Outcome { Open, Checkmate, Stalemate, Repetition, FiftyMoves, TooFewPieces }
+
+// Whether the game is over, and why
+pub fn Rules.outcome(self: *Rules, board: *Board) -> Outcome {
+    if (self.moves(board).len == 0) {
+        if (self.is_check(board)) { -> Outcome.Checkmate }
+        -> Outcome.Stalemate
+    }
+    if (board.repetitions() >= 2) { -> Outcome.Repetition }
+    if (board.quiet >= 100) { -> Outcome.FiftyMoves }
+    if (has_too_few_pieces(board)) { -> Outcome.TooFewPieces }
+    -> Outcome.Open
+}
+
+// Whether neither side can win: there is nothing but the kings, and a single bishop or knight
+fn has_too_few_pieces(board: *Board) -> bool {
+    let small = 0
+    for (piece in board.squares) {
+        match (kind_of(piece)) {
+            EMPTY {}
+            KING {}
+            KNIGHT { small += 1 }
+            BISHOP { small += 1 }
+            else { -> false }
+        }
+    }
+    -> small < 2
+}
+
+fn count_from(text: string, depth: int) -> int = new_rules().count_games(parse_board(text).or(empty_board()), depth)
+
+fn empty_board() -> *Board {
+    match (parse_board("k7/8/8/8/8/8/8/K7 w - -")) {
+        Ok(board) { -> board }
+        Failed(_) { exit(1) }
+    }
+}
+
+// See https://www.chessprogramming.org/Perft_Results
+test "counts the games from the start" { assert_int(count_from(START, 4), 197281) }
+
+test "counts the games with castling, en passant and pins" {
+    assert_int(count_from("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", 3), 97862)
+    assert_int(count_from("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", 4), 43238)
+}
+
+test "counts the games with promotions" {
+    assert_int(count_from("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1", 3), 9467)
+    assert_int(count_from("rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", 3), 62379)
+}
+
+fn shown(text: string, move: string) -> string {
+    let rules = new_rules()
+    let board = parse_board(text).or(empty_board())
+    match (rules.find_move(board, move)) {
+        Some(found) { -> rules.show_move(board, found) }
+        None { -> "none" }
+    }
+}
+
+test "shows moves" {
+    assert_string(shown(START, "g1f3"), "Nf3")
+    assert_string(shown("k7/8/8/8/8/8/8/K2R3R w - -", "d1f1"), "Rdf1")
+    assert_string(shown("k7/7R/8/8/8/8/8/K6R w - -", "h1h4"), "R1h4")
+    assert_string(shown("k7/8/8/8/8/2N3N1/8/K1N5 w - -", "c3e2"), "Nc3e2")
+    assert_string(shown("6k1/5ppp/8/8/8/8/8/K6R w - -", "Rh1"), "none")
+    assert_string(shown("6k1/5ppp/8/8/8/8/8/K3R3 w - -", "Re8"), "Re8#")
+    assert_string(shown("3r3k/4P3/8/8/8/8/8/K7 w - -", "exd8"), "exd8=Q+")
+    assert_string(shown("3r3k/4P3/8/8/8/8/8/K7 w - -", "e8N"), "e8=N")
+    assert_string(shown("r3k2r/8/8/8/8/8/8/K7 b kq -", "0-0-0"), "O-O-O")
+}
+
+test "finds the end of a game" {
+    let rules = new_rules()
+    assert(rules.outcome(parse_board("7k/5Q2/6K1/8/8/8/8/8 b - -")?) == Outcome.Stalemate, "stalemate")
+    assert(rules.outcome(parse_board("7k/6Q1/6K1/8/8/8/8/8 b - -")?) == Outcome.Checkmate, "checkmate")
+    assert(rules.outcome(parse_board("7k/8/6K1/8/8/8/8/5N2 b - -")?) == Outcome.TooFewPieces, "too few pieces")
+    let board = parse_board(START)?
+    for (_ in 0..2) {
+        for (name in ["g1f3", "g8f6", "f3g1", "f6g8"]) {
+            assert(rules.outcome(board) == Outcome.Open, "open")
+            match (rules.find_move(board, name)) {
+                Some(move) { board.make(move) }
+                None {}
+            }
+        }
+    }
+    assert(rules.outcome(board) == Outcome.Repetition, "repetition")
+}

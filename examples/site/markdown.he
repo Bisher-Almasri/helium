@@ -1,0 +1,763 @@
+// Turns Markdown into HTML: headings, paragraphs, lists, quotes, code, tables, links and emphasis.
+//
+// It reads a text in two steps, like the CommonMark specification describes: first the blocks, which are made of whole
+// lines and can contain other blocks, and then what is inside of the lines.
+
+use <std.assert> { assert_string }
+use <std.map> { Map, string_map }
+use <std.string>
+
+pub enum Block {
+    Heading(level: int, text: string, id: string)
+    Paragraph(text: string)
+    Code(language: string, text: string)
+    Quote(blocks: list<Block>)
+    List(is_ordered: bool, first: int, is_loose: bool, items: list<Item>)
+    Table(header: list<string>, alignments: list<string>, rows: list<list<string>>)
+    Html(text: string)
+    Line
+}
+
+pub struct Item {
+    blocks: list<Block>
+}
+
+pub struct Document {
+    blocks: list<Block>
+    links: Map<string, string> // the ones that are written as `[name]: address`, by their name in lower case
+    ids: Map<string, int>      // how many headings have each id
+}
+
+// What this can't know: how to show a block of code, and where a link should go
+pub struct Options {
+    highlight: func(string, string) -> string // from the language and the code to HTML
+    resolve: func(string) -> string
+}
+
+pub fn plain_options() -> Options = Options { highlight: fn (_, code) = escape(code), resolve: fn (address) = address }
+
+pub fn escape(text: string) -> string {
+    let out = string.new_builder()
+    for (c in text) {
+        match (c) {
+            '&' { out.add("&amp;") }
+            '<' { out.add("&lt;") }
+            '>' { out.add("&gt;") }
+            '"' { out.add("&quot;") }
+            else { out.add_byte(c) }
+        }
+    }
+    -> out.to_string()
+}
+
+// --- Blocks ---
+
+pub fn parse(text: string) -> Document {
+    let document = Document { blocks: [], links: string_map(), ids: string_map() }
+    let lines: list<string> = []
+    for (line in string.split_lines(text)) { lines.push(string.replace(line, "\t", "    ")) }
+    document.blocks = parse_blocks(document, lines, 0)
+    -> document
+}
+
+fn indent_of(line: string) -> int = line.len - string.trim_start(line).len
+
+fn is_blank(line: string) -> bool = string.trim(line) == ""
+
+// Removes up to `count` spaces.
+fn dedent(line: string, count: int) -> string {
+    let spaces = indent_of(line)
+    if (spaces > count) { spaces = count }
+    -> line[spaces:]
+}
+
+fn is_rule(line: string) -> bool {
+    let text = string.replace(line, " ", "")
+    if (text.len < 3 || indent_of(line) > 3) { -> false }
+    if (text[0] != '-' && text[0] != '*' && text[0] != '_') { -> false }
+    -> string.count(text, string(text[0])) == text.len
+}
+
+// The number of `#` before a heading, or 0
+fn heading_level(line: string) -> int {
+    let text = string.trim_start(line)
+    let level = 0
+    while (level < text.len && text[level] == '#') { level += 1 }
+    if (level > 6 || indent_of(line) > 3) { -> 0 }
+    if (level < text.len && text[level] != ' ') { -> 0 }
+    -> level
+}
+
+// What starts a block of code: at least three backticks or tildes. Empty for other lines.
+fn fence_of(line: string) -> string {
+    let text = string.trim_start(line)
+    if (indent_of(line) > 3 || text == "") { -> "" }
+    let mark = text[0]
+    let length = 0
+    while (length < text.len && text[length] == mark) { length += 1 }
+    if (length < 3 || (mark != '`' && mark != '~')) { -> "" }
+    if (mark == '`' && string.contains(text[length:], "`")) { -> "" }
+    -> text[:length]
+}
+
+// What a list item starts with
+struct Marker {
+    kind: string // `-`, `*`, `+`, `.` or `)`; empty if the line isn't an item
+    number: int
+    width: int   // where its text starts
+}
+
+fn marker_of(line: string) -> Marker {
+    let none = Marker { kind: "", number: 0, width: 0 }
+    let indent = indent_of(line)
+    let text = line[indent:]
+    if (text == "" || indent > 3 || is_rule(line)) { -> none }
+    let digits = 0
+    while (digits < text.len && digits < 9 && string.is_digit(text[digits])) { digits += 1 }
+    let kinds = "-*+"
+    if (digits > 0) { kinds = ".)" }
+    if (digits == text.len || !string.contains(kinds, string(text[digits]))) { -> none }
+
+    let rest = text[digits + 1:]
+    if (rest != "" && rest[0] != ' ') { -> none }
+    let spaces = indent_of(rest)
+    // An empty item, or one that starts with code
+    if (spaces == rest.len || spaces > 4) { spaces = 1 }
+    let number = 0
+    if (digits > 0) { number = string.parse_int(text[:digits]).or(0) }
+    -> Marker { kind: string(text[digits]), number: number, width: indent + digits + 1 + spaces }
+}
+
+fn starts_html(line: string) -> bool {
+    if (!string.starts_with(line, "<") || line.len < 2) { -> false }
+    -> string.is_letter(line[1]) && !string.contains(line, "://") || line[1] == '/' || line[1] == '!'
+}
+
+// Whether a line ends the paragraph before it
+fn ends_paragraph(line: string) -> bool {
+    if (is_blank(line) || heading_level(line) > 0 || fence_of(line) != "" || is_rule(line) || starts_html(line)) { -> true }
+    if (string.starts_with(string.trim_start(line), ">")) { -> true }
+    let marker = marker_of(line)
+    // Only 1 can start a list here, since a line may just start with a year.
+    -> marker.kind != "" && marker.number <= 1 && line.len > marker.width
+}
+
+const MAX_DEPTH = 50
+
+fn parse_blocks(document: Document, lines: list<string>, depth: int) -> list<Block> {
+    let blocks: list<Block> = []
+    let i = 0
+    while (i < lines.len) {
+        let line = lines[i]
+        let fence = fence_of(line)
+        let level = heading_level(line)
+        if (is_blank(line)) {
+            i += 1
+        } elif (indent_of(line) >= 4) {
+            let code: list<string> = []
+            while (i < lines.len && (is_blank(lines[i]) || indent_of(lines[i]) >= 4)) {
+                code.push(dedent(lines[i], 4))
+                i += 1
+            }
+            blocks.push(Block.Code("", string.trim_end(string.join(code, "\n")) + "\n"))
+        } elif (level > 0) {
+            blocks.push(new_heading(document, level, heading_text(line, level)))
+            i += 1
+        } elif (is_rule(line)) {
+            blocks.push(Block.Line)
+            i += 1
+        } elif (fence != "") {
+            let language = string.trim(string.trim_start(line)[fence.len:])
+            let indent = indent_of(line)
+            let code = string.new_builder()
+            i += 1
+            while (i < lines.len) {
+                let end = string.trim(lines[i])
+                if (indent_of(lines[i]) < 4 && string.starts_with(end, fence) && string.count(end, fence[:1]) == end.len) { break }
+                code.add_line(dedent(lines[i], indent))
+                i += 1
+            }
+            i += 1
+            blocks.push(Block.Code(language, code.to_string()))
+        } elif (string.starts_with(string.trim_start(line), ">") && depth < MAX_DEPTH) {
+            let inner: list<string> = []
+            while (i < lines.len) {
+                let text = string.trim_start(lines[i])
+                let is_quoted = string.starts_with(text, ">")
+                // The rest of a paragraph doesn't need a mark on each line.
+                if (!is_quoted && (inner.len == 0 || ends_paragraph(lines[i]))) { break }
+                if (is_quoted) { text = string.remove_prefix(text[1:], " ") }
+                inner.push(text)
+                i += 1
+            }
+            blocks.push(Block.Quote(parse_blocks(document, inner, depth + 1)))
+        } elif (marker_of(line).kind != "" && depth < MAX_DEPTH) {
+            i = parse_list(document, lines, i, blocks, depth)
+        } elif (starts_html(line)) {
+            let html = string.new_builder()
+            while (i < lines.len && !is_blank(lines[i])) {
+                html.add_line(lines[i])
+                i += 1
+            }
+            blocks.push(Block.Html(html.to_string()))
+        } elif (is_table(lines, i)) {
+            i = parse_table(lines, i, blocks)
+        } elif (is_link_definition(document, line)) {
+            i += 1
+        } else {
+            i = parse_paragraph(document, lines, i, blocks)
+        }
+    }
+    -> blocks
+}
+
+fn heading_text(line: string, level: int) -> string {
+    let text = string.trim(string.trim(line)[level:])
+    // There can be more `#` at the end, after a space.
+    let end = text.len
+    while (end > 0 && text[end - 1] == '#') { end -= 1 }
+    if (end == 0) { -> "" }
+    if (text[end - 1] == ' ') { -> string.trim(text[:end]) }
+    -> text
+}
+
+// Makes the id that links to a heading use: its words in lower case, with dashes between them.
+fn new_heading(document: Document, level: int, text: string) -> Block {
+    let id: list<byte> = []
+    for (c in string.to_lower(text)) {
+        if (string.is_alphanumeric(c) || c == '-' || c == '_' || c >= 128) { id.push(c) }
+        if (c == ' ') { id.push('-') }
+    }
+    let name = string(id)
+    let count = document.ids.add(name, 1)
+    if (count > 1) { name += "-{count - 1}" }
+    -> Block.Heading(level, text, name)
+}
+
+fn parse_paragraph(document: Document, lines: list<string>, i: int, blocks: list<Block>) -> int {
+    let text = string.trim_start(lines[i])
+    i += 1
+    while (i < lines.len) {
+        let line = string.trim(lines[i])
+        // A line of `=` or `-` makes a heading of what is above it.
+        if (line != "" && indent_of(lines[i]) < 4 && (string.count(line, "=") == line.len || string.count(line, "-") == line.len)) {
+            let level = 1
+            if (line[0] == '-') { level = 2 }
+            blocks.push(new_heading(document, level, string.trim(text)))
+            -> i + 1
+        }
+        if (ends_paragraph(lines[i])) { break }
+        text += "\n" + string.trim_start(lines[i])
+        i += 1
+    }
+    blocks.push(Block.Paragraph(string.trim_end(text)))
+    -> i
+}
+
+fn parse_list(document: Document, lines: list<string>, i: int, blocks: list<Block>, depth: int) -> int {
+    let first = marker_of(lines[i])
+    let items: list<Item> = []
+    let is_loose = false
+    while (i < lines.len) {
+        let marker = marker_of(lines[i])
+        if (marker.kind != first.kind) { break }
+        let inner = [dedent(lines[i][marker.width - 1:], 1)]
+        if (lines[i].len < marker.width) { inner[0] = "" }
+        i += 1
+        let blanks = 0
+        while (i < lines.len) {
+            let line = lines[i]
+            if (is_blank(line)) {
+                blanks += 1
+            } elif (indent_of(line) >= marker.width) {
+                // A blank line between the blocks of an item makes the list loose, but not one inside of a nested block.
+                if (blanks > 0 && indent_of(line) == marker.width) { is_loose = true }
+                blanks = 0
+            } elif (blanks > 0 || ends_paragraph(line) || marker_of(line).kind != "") {
+                break
+            }
+            inner.push(dedent(line, marker.width))
+            i += 1
+        }
+        if (blanks > 0 && i < lines.len) {
+            if (marker_of(lines[i]).kind == first.kind) { is_loose = true }
+        }
+        items.push(Item { blocks: parse_blocks(document, inner, depth + 1) })
+    }
+    blocks.push(Block.List(first.kind == "." || first.kind == ")", first.number, is_loose, items))
+    -> i
+}
+
+// `[name]: address`
+fn is_link_definition(document: Document, line: string) -> bool {
+    let end = string.index_of(line, "]:")
+    if (!string.starts_with(line, "[") || end < 2) { -> false }
+    let address = string.trim(line[end + 2:])
+    if (address == "" || string.contains(address, " ")) { -> false }
+    document.links.set(string.to_lower(line[1:end]), address)
+    -> true
+}
+
+// --- Tables ---
+
+fn cells_of(line: string) -> list<string> {
+    let text = string.trim(line)
+    text = string.remove_prefix(text, "|")
+    let cells: list<string> = []
+    let cell: list<byte> = []
+    let i = 0
+    while (i < text.len) {
+        if (text[i] == '\\' && i + 1 < text.len) {
+            // `\|` doesn't end a cell.
+            if (text[i + 1] != '|') { cell.push('\\') }
+            cell.push(text[i + 1])
+            i += 2
+            continue
+        }
+        if (text[i] == '|') {
+            cells.push(string.trim(string(cell)))
+            cell = []
+        } else {
+            cell.push(text[i])
+        }
+        i += 1
+    }
+    if (cell.len > 0) { cells.push(string.trim(string(cell))) }
+    -> cells
+}
+
+// Whether a line has a `|`, and the one after it looks like `|---|:--:|`
+fn is_table(lines: list<string>, i: int) -> bool {
+    if (i + 1 >= lines.len || !string.contains(lines[i], "|")) { -> false }
+    let line = string.trim(lines[i + 1])
+    for (c in line) {
+        if (c != '|' && c != '-' && c != ':' && c != ' ') { -> false }
+    }
+    -> string.contains(line, "-") && cells_of(line).len == cells_of(lines[i]).len
+}
+
+fn parse_table(lines: list<string>, i: int, blocks: list<Block>) -> int {
+    let header = cells_of(lines[i])
+    let alignments: list<string> = []
+    for (cell in cells_of(lines[i + 1])) {
+        let is_left = string.starts_with(cell, ":")
+        let is_right = string.ends_with(cell, ":")
+        if (is_left && is_right) { alignments.push("center") } elif (is_right) { alignments.push("right") } else { alignments.push("") }
+    }
+    i += 2
+    let rows: list<list<string>> = []
+    while (i < lines.len && string.contains(lines[i], "|")) {
+        let cells = cells_of(lines[i])
+        while (cells.len < header.len) { cells.push("") }
+        while (cells.len > header.len) { cells.pop() }
+        rows.push(cells)
+        i += 1
+    }
+    blocks.push(Block.Table(header, alignments, rows))
+    -> i
+}
+
+// --- Writing blocks ---
+
+pub fn Document.to_html(self: Document, options: Options) -> string {
+    let out = string.new_builder()
+    self.write_blocks(self.blocks, options, out)
+    -> out.to_string()
+}
+
+fn Document.write_blocks(self: Document, blocks: list<Block>, options: Options, out: string.Builder) {
+    for (block in blocks) { self.write_block(block, options, out) }
+}
+
+fn Document.write_block(self: Document, block: Block, options: Options, out: string.Builder) {
+    match (block) {
+        Heading(level, text, id) { out.add("<h{level} id=\"{escape(id)}\">{self.inline(text, options)}</h{level}>\n") }
+        Paragraph(text) { out.add("<p>{self.inline(text, options)}</p>\n") }
+        Code(language, text) {
+            let class = ""
+            if (language != "") { class = " class=\"language-{escape(string.split_words(language)[0])}\"" }
+            out.add("<pre><code{class}>{options.highlight(language, text)}</code></pre>\n")
+        }
+        Quote(inner) {
+            out.add("<blockquote>\n")
+            self.write_blocks(inner, options, out)
+            out.add("</blockquote>\n")
+        }
+        List(is_ordered, first, is_loose, items) {
+            let tag = "ul"
+            let start = ""
+            if (is_ordered) { tag = "ol" }
+            if (is_ordered && first != 1) { start = " start=\"{first}\"" }
+            out.add("<{tag}{start}>\n")
+            for (item in items) { self.write_item(item, is_loose, options, out) }
+            out.add("</{tag}>\n")
+        }
+        Table(header, alignments, rows) {
+            out.add("<table>\n<thead>\n")
+            self.write_row("th", header, alignments, options, out)
+            out.add("</thead>\n<tbody>\n")
+            for (row in rows) { self.write_row("td", row, alignments, options, out) }
+            out.add("</tbody>\n</table>\n")
+        }
+        Html(text) { out.add(text) }
+        Line { out.add("<hr>\n") }
+    }
+}
+
+// The paragraphs of a list without blank lines have no tags.
+fn Document.write_item(self: Document, item: Item, is_loose: bool, options: Options, out: string.Builder) {
+    out.add("<li>")
+    for (i, block in item.blocks) {
+        let is_plain = false
+        match (block) {
+            Paragraph(text) {
+                if (!is_loose) {
+                    is_plain = true
+                    out.add(self.inline(text, options))
+                    if (i + 1 < item.blocks.len) { out.add("\n") }
+                }
+            }
+            else {}
+        }
+        if (is_plain) { continue }
+        if (i == 0) { out.add("\n") }
+        self.write_block(block, options, out)
+    }
+    out.add("</li>\n")
+}
+
+fn Document.write_row(self: Document, tag: string, cells: list<string>, alignments: list<string>, options: Options, out: string.Builder) {
+    out.add("<tr>")
+    for (i, cell in cells) {
+        let style = ""
+        if (alignments[i] != "") { style = " style=\"text-align: {alignments[i]}\"" }
+        out.add("<{tag}{style}>{self.inline(cell, options)}</{tag}>")
+    }
+    out.add("</tr>\n")
+}
+
+// --- Inside of lines ---
+
+pub fn Document.inline(self: Document, text: string, options: Options) -> string = self.inline_at(text, options, 0)
+
+// Some `*`, `_` or `~` in a row. What they mean is only known at the end, so until then they are a piece of their own.
+struct Mark {
+    piece: int
+    text: string // what is left of them
+    length: int  // how many there were
+    can_open: bool
+    can_close: bool
+    before: string // the tags that end here
+    after: string  // the tags that start here
+}
+
+fn Document.inline_at(self: Document, text: string, options: Options, depth: int) -> string {
+    if (depth > MAX_DEPTH) { -> escape(text) }
+    let pieces: list<string> = []
+    let marks: list<*Mark> = []
+    let out = string.new_builder()
+    let i = 0
+    while (i < text.len) {
+        let c = text[i]
+        let next = i
+        match (c) {
+            '\\' { next = write_escape(text, i, out) }
+            '`' { next = write_code(text, i, out) }
+            '[' { next = self.write_link(text, i, false, options, out, depth) }
+            '!' { if (string.starts_with(text[i:], "![")) { next = self.write_link(text, i + 1, true, options, out, depth) } }
+            '<' { next = write_angle(text, i, out) }
+            '&' { next = write_entity(text, i, out) }
+            '\n' {
+                // Two spaces at the end of a line keep it apart from the next one.
+                if (i >= 2) { if (text[i - 2:i] == "  ") { out.add("<br>") } }
+                out.add("\n")
+                next = i + 1
+            }
+            else {
+                if (c == '*' || c == '_' || c == '~') {
+                    pieces.push(out.to_string())
+                    out = string.new_builder()
+                    marks.push(new_mark(text, i, pieces.len))
+                    pieces.push("")
+                    next = i + run_length(text, i)
+                }
+            }
+        }
+        // None of them applies, so it is just that character.
+        if (next == i) {
+            out.add(escape(string(c)))
+            next = i + 1
+        }
+        i = next
+    }
+    pieces.push(out.to_string())
+    pair_marks(marks)
+    for (mark in marks) { pieces[mark.piece] = mark.before + mark.text + mark.after }
+    -> string.join(pieces, "")
+}
+
+fn is_space_at(text: string, i: int) -> bool {
+    if (i < 0 || i >= text.len) { -> true }
+    -> string.is_space(text[i])
+}
+
+fn is_punctuation_at(text: string, i: int) -> bool {
+    if (i < 0 || i >= text.len) { -> false }
+    -> string.is_punctuation(text[i])
+}
+
+fn new_mark(text: string, i: int, piece: int) -> *Mark {
+    let length = run_length(text, i)
+    let end = i + length
+    // Whether they belong to the word after them, or to the one before them. In `a*b`, that is both.
+    let starts = !is_space_at(text, end) && (!is_punctuation_at(text, end) || is_space_at(text, i - 1) || is_punctuation_at(text, i - 1))
+    let ends = !is_space_at(text, i - 1) && (!is_punctuation_at(text, i - 1) || is_space_at(text, end) || is_punctuation_at(text, end))
+    let mark = new Mark { piece: piece, text: text[i:end], length: length, can_open: starts, can_close: ends, before: "", after: "" }
+    if (text[i] == '_') {
+        // Names like `a_b_c` aren't emphasized.
+        mark.can_open = starts && (!ends || is_punctuation_at(text, i - 1))
+        mark.can_close = ends && (!starts || is_punctuation_at(text, end))
+    }
+    -> mark
+}
+
+// Finds which marks belong together: each one that can end something goes with the closest one before it that fits.
+fn pair_marks(marks: list<*Mark>) {
+    let open: list<*Mark> = []
+    for (mark in marks) {
+        let k = open.len - 1
+        while (mark.can_close && k >= 0 && mark.text != "") {
+            let start = open[k]
+            // `*a**b*` is one emphasis with `**` in it, and not two next to each other.
+            let is_odd = (start.can_close || mark.can_open) && (start.length + mark.length) % 3 == 0 && mark.length % 3 != 0
+            if (start.text[0] != mark.text[0] || is_odd) {
+                k -= 1
+                continue
+            }
+            let size = 1
+            let tag = "em"
+            if (start.text.len >= 2 && mark.text.len >= 2) {
+                size = 2
+                tag = "strong"
+            }
+            if (mark.text[0] == '~') { tag = "del" }
+            if (mark.text[0] == '~' && (start.text.len != 2 || mark.text.len != 2)) {
+                k -= 1
+                continue
+            }
+            // Those between the two can't end outside of them.
+            while (open.len > k + 1) { open.pop() }
+            start.text = start.text[size:]
+            start.after = "<{tag}>" + start.after
+            mark.text = mark.text[size:]
+            mark.before += "</{tag}>"
+            if (start.text == "") {
+                open.pop()
+                k -= 1
+            }
+        }
+        if (mark.can_open && mark.text != "") { open.push(mark) }
+    }
+}
+
+// All of these write something and return where it ends. If they return `i`, they didn't.
+
+fn write_escape(text: string, i: int, out: string.Builder) -> int {
+    if (i + 1 == text.len) { -> i }
+    let c = text[i + 1]
+    if (c == '\n') {
+        out.add("<br>\n")
+        -> i + 2
+    }
+    if (!string.is_punctuation(c)) { -> i }
+    out.add(escape(string(c)))
+    -> i + 2
+}
+
+fn run_length(text: string, i: int) -> int {
+    let end = i
+    while (end < text.len && text[end] == text[i]) { end += 1 }
+    -> end - i
+}
+
+// Code ends at as many backticks as it starts with.
+fn write_code(text: string, i: int, out: string.Builder) -> int {
+    let length = run_length(text, i)
+    let end = i + length
+    while (end < text.len) {
+        if (text[end] != '`') {
+            end += 1
+            continue
+        }
+        let closing = run_length(text, end)
+        if (closing == length) {
+            let code = string.replace(text[i + length:end], "\n", " ")
+            if (string.starts_with(code, " ") && string.ends_with(code, " ") && !is_blank(code)) { code = code[1:code.len - 1] }
+            out.add("<code>{escape(code)}</code>")
+            -> end + length
+        }
+        end += closing
+    }
+    out.add(text[i:i + length])
+    -> i + length
+}
+
+// Where the `]` for the `[` at `i` is, or -1
+fn bracket_end(text: string, i: int) -> int {
+    let depth = 0
+    while (i < text.len) {
+        match (text[i]) {
+            '\\' { i += 1 }
+            '[' { depth += 1 }
+            ']' {
+                depth -= 1
+                if (depth == 0) { -> i }
+            }
+            else {}
+        }
+        i += 1
+    }
+    -> -1
+}
+
+// Where the `)` of `[text](address)` ends, or -1 if there is no such link at `i`
+fn link_end(text: string, i: int) -> int {
+    let close = bracket_end(text, i)
+    if (close == -1 || !string.starts_with(text[close:], "](")) { -> -1 }
+    let depth = 0
+    for (k in close + 1..text.len) {
+        if (text[k] == '(') { depth += 1 }
+        if (text[k] == ')') {
+            depth -= 1
+            if (depth == 0) { -> k + 1 }
+        }
+    }
+    -> -1
+}
+
+// [text](address "title"), [text][name] or [name]
+fn Document.write_link(self: Document, text: string, i: int, is_image: bool, options: Options, out: string.Builder, depth: int) -> int {
+    let start = i - int(is_image)
+    let close = bracket_end(text, i)
+    if (close == -1) { -> start }
+    let label = text[i + 1:close]
+    let address = ""
+    let title = ""
+    let end = link_end(text, i)
+    if (end != -1) {
+        address = string.trim(text[close + 2:end - 1])
+        let space = string.index_of(address, " \"")
+        if (space != -1 && string.ends_with(address, "\"")) {
+            title = address[space + 2:address.len - 1]
+            address = string.trim(address[:space])
+        }
+    } else {
+        let name = label
+        end = close + 1
+        if (string.starts_with(text[end:], "[")) {
+            let name_end = string.index_of_from(text, "]", end)
+            if (name_end > end + 1) { name = text[end + 1:name_end] }
+            if (name_end != -1) { end = name_end + 1 }
+        }
+        match (self.links.get(string.to_lower(name))) {
+            Some(found) { address = found }
+            None { -> start }
+        }
+    }
+
+    // Links that run code could do harm if the text comes from someone else.
+    if (string.starts_with(string.to_lower(address), "javascript:")) { address = "" }
+    address = escape(options.resolve(address))
+    if (title != "") { title = " title=\"{escape(title)}\"" }
+    if (is_image) {
+        out.add("<img src=\"{address}\" alt=\"{escape(label)}\"{title}>")
+    } else {
+        out.add("<a href=\"{address}\"{title}>")
+        out.add(self.inline_at(label, options, depth + 1))
+        out.add("</a>")
+    }
+    -> end
+}
+
+// <https://example.com> or a tag
+fn write_angle(text: string, i: int, out: string.Builder) -> int {
+    let end = string.index_of_from(text, ">", i)
+    if (end == -1 || end == i + 1) { -> i }
+    let inner = text[i + 1:end]
+    if (string.starts_with(inner, "https://") || string.starts_with(inner, "http://")) {
+        if (string.contains(inner, " ")) { -> i }
+        out.add("<a href=\"{escape(inner)}\">{escape(inner)}</a>")
+        -> end + 1
+    }
+    if (!string.is_letter(inner[0]) && inner[0] != '/' && inner[0] != '!') { -> i }
+    out.add(text[i:end + 1])
+    -> end + 1
+}
+
+// &amp; and others are already HTML.
+fn write_entity(text: string, i: int, out: string.Builder) -> int {
+    let end = i + 1
+    while (end < text.len && (string.is_alphanumeric(text[end]) || text[end] == '#')) { end += 1 }
+    if (end == text.len || end == i + 1) { -> i }
+    if (text[end] != ';') { -> i }
+    out.add(text[i:end + 1])
+    -> end + 1
+}
+
+// --- Without HTML ---
+
+// The text that a reader sees, for titles and the search
+pub fn strip_tags(html: string) -> string {
+    let out: list<byte> = []
+    let in_tag = false
+    for (c in html) {
+        if (c == '<') { in_tag = true } elif (c == '>') { in_tag = false } elif (!in_tag) { out.push(c) }
+    }
+    let text = string(out)
+    for (pair in [["&lt;", "<"], ["&gt;", ">"], ["&quot;", "\""], ["&amp;", "&"]]) { text = string.replace(text, pair[0], pair[1]) }
+    -> text
+}
+
+// --- Tests ---
+
+fn html(text: string) -> string = string.replace(parse(text).to_html(plain_options()), "\n", "~")
+
+test "headings" {
+    assert_string(html("# One *two* #\n## A & B\n## A & B"), "<h1 id=\"one-two\">One <em>two</em></h1>~<h2 id=\"a--b\">A &amp; B</h2>~<h2 id=\"a--b-1\">A &amp; B</h2>~")
+    assert_string(html("Title\n===\nOther\n---\n#no"), "<h1 id=\"title\">Title</h1>~<h2 id=\"other\">Other</h2>~<p>#no</p>~")
+}
+
+test "paragraphs and rules" { assert_string(html("a\nb\n\nc  \nd\n***\ne"), "<p>a~b</p>~<p>c  <br>~d</p>~<hr>~<p>e</p>~") }
+
+test "code" {
+    assert_string(html("```he x\na < b\n\n  c\n```\n\n    d\n\n    e\n\nf"), "<pre><code class=\"language-he\">a &lt; b~~  c~</code></pre>~<pre><code>d~~e~</code></pre>~<p>f</p>~")
+    assert_string(html("a `b<c` ``d`e`` `f"), "<p>a <code>b&lt;c</code> <code>d`e</code> `f</p>~")
+}
+
+test "lists" {
+    assert_string(html("- a\n- b\n  - c\n  - d\n- e"), "<ul>~<li>a</li>~<li>b~<ul>~<li>c</li>~<li>d</li>~</ul>~</li>~<li>e</li>~</ul>~")
+    assert_string(html("3. a\n\n4. b"), "<ol start=\"3\">~<li>~<p>a</p>~</li>~<li>~<p>b</p>~</li>~</ol>~")
+    assert_string(html("- a\nb\n-\n\nc"), "<ul>~<li>a~b</li>~<li></li>~</ul>~<p>c</p>~")
+    assert_string(html("- [ ] a\n\n  ```\n  b\n  ```"), "<ul>~<li>~<p>[ ] a</p>~<pre><code>b~</code></pre>~</li>~</ul>~")
+}
+
+test "quotes" { assert_string(html("> a\nb\n>\n> - c\n\nd"), "<blockquote>~<p>a~b</p>~<ul>~<li>c</li>~</ul>~</blockquote>~<p>d</p>~") }
+
+test "emphasis" {
+    assert_string(html("*a* **b** ***c*** ~~d~~ _e_ f_g_h 2 * 3 * 4"), "<p><em>a</em> <strong>b</strong> <em><strong>c</strong></em> <del>d</del> <em>e</em> f_g_h 2 * 3 * 4</p>~")
+    assert_string(html("**a *b* c** *d **e** f* **g `**` h** **i"), "<p><strong>a <em>b</em> c</strong> <em>d <strong>e</strong> f</em> <strong>g <code>**</code> h</strong> **i</p>~")
+}
+
+test "links" {
+    assert_string(html("[a *b*](c.md \"d\") ![e](f(1).png) <https://g.h> [i] [j][I] [k]\n\n[i]: /l"), "<p><a href=\"c.md\" title=\"d\">a <em>b</em></a> <img src=\"f(1).png\" alt=\"e\"> <a href=\"https://g.h\">https://g.h</a> <a href=\"/l\">i</a> <a href=\"/l\">j</a> [k]</p>~")
+    assert_string(html("[x](JavaScript:alert)"), "<p><a href=\"\">x</a></p>~")
+}
+
+test "tables" {
+    assert_string(html("| a | b |\n|---|--:|\n| 1 \\| 2 | `c` |\n| 3 |\nd"), "<table>~<thead>~<tr><th>a</th><th style=\"text-align: right\">b</th></tr>~</thead>~<tbody>~<tr><td>1 | 2</td><td style=\"text-align: right\"><code>c</code></td></tr>~<tr><td>3</td><td style=\"text-align: right\"></td></tr>~</tbody>~</table>~<p>d</p>~")
+}
+
+test "what isn't Markdown" {
+    assert_string(html("<div>\n*a*\n</div>\n\nb <br> &copy; & \\* \\a <3"), "<div>~*a*~</div>~<p>b <br> &copy; &amp; * \\a &lt;3</p>~")
+    assert_string(strip_tags("<b>a</b> &amp;lt; b"), "a &lt; b")
+}

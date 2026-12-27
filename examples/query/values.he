@@ -1,0 +1,271 @@
+// The values in a table, and what operators do with them.
+
+use <std.assert> { assert_int, assert_string }
+use <std.compare> { same_string }
+use <std.hash>
+use <std.json> { Json }
+use <std.math>
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+
+pub enum Value {
+    Null
+    Bool(value: bool)
+    Int(value: int)
+    Float(value: float)
+    Text(value: string)
+}
+
+pub fn wrong(message: string) -> Result<Value, Error> = failed(ErrorKind.Invalid, message)
+
+// Reads a cell of a CSV file: a number if it looks like one, nothing if it is empty, and else text.
+pub fn parse_value(text: string) -> Value {
+    if (text == "") { -> Value.Null }
+    // Something like 007 is a code or a phone number, which has to keep its zeros.
+    let digits = string.remove_prefix(text, "-")
+    let is_code = digits.len > 1 && string.starts_with(digits, "0") && !string.starts_with(digits, "0.")
+    if (is_code || digits == "") { -> Value.Text(text) }
+    match (string.parse_int(text)) {
+        Ok(value) { -> Value.Int(value) }
+        Failed(_) {}
+    }
+    match (string.parse_float(text)) {
+        Ok(value) { -> Value.Float(value) }
+        Failed(_) { -> Value.Text(text) }
+    }
+}
+
+pub fn Value.to_string(self: Value) -> string {
+    match (self) {
+        Null { -> "" }
+        Bool(value) { -> string(value) }
+        Int(value) { -> string(value) }
+        Float(value) { -> string(value) }
+        Text(value) { -> value }
+    }
+}
+
+pub fn Value.to_json(self: Value) -> Json {
+    match (self) {
+        Null { -> Json.Null }
+        Bool(value) { -> Json.Bool(value) }
+        Int(value) { -> Json.Int(value) }
+        Float(value) { -> Json.Float(value) }
+        Text(value) { -> Json.String(value) }
+    }
+}
+
+pub fn Value.type_name(self: Value) -> string {
+    match (self) {
+        Null { -> "NULL" }
+        Bool(_) { -> "a truth value" }
+        Int(_) { -> "a number" }
+        Float(_) { -> "a number" }
+        Text(_) { -> "text" }
+    }
+}
+
+pub fn Value.is_null(self: Value) -> bool = self == Value.Null
+
+pub fn Value.is_number(self: Value) -> bool {
+    match (self) {
+        Int(_) { -> true }
+        Float(_) { -> true }
+        else { -> false }
+    }
+}
+
+pub fn Value.to_float(self: Value) -> float {
+    match (self) {
+        Int(value) { -> float(value) }
+        Float(value) { -> value }
+        else { -> 0.0 }
+    }
+}
+
+// Whether a condition holds. NULL means that nobody knows, which isn't enough.
+pub fn Value.is_true(self: Value) -> bool {
+    match (self) {
+        Bool(value) { -> value }
+        Int(value) { -> value != 0 }
+        Float(value) { -> value != 0.0 }
+        else { -> false }
+    }
+}
+
+// Which values come first when values of different types are sorted
+fn rank(value: Value) -> int {
+    match (value) {
+        Null { -> 0 }
+        Bool(_) { -> 1 }
+        Int(_) { -> 2 }
+        Float(_) { -> 2 }
+        Text(_) { -> 3 }
+    }
+}
+
+// Negative if `a` comes before `b`, 0 if they are equal, and positive otherwise. This works for any two values.
+pub fn compare(a: Value, b: Value) -> int {
+    if (rank(a) != rank(b)) { -> rank(a) - rank(b) }
+    match (a) {
+        Null { -> 0 }
+        Bool(x) { -> int(x) - int(b.is_true()) }
+        Int(x) {
+            match (b) {
+                Int(y) { -> int(x > y) - int(x < y) }
+                else { -> compare_floats(float(x), b.to_float()) }
+            }
+        }
+        Float(x) { -> compare_floats(x, b.to_float()) }
+        Text(x) { -> string.compare(x, b.to_string()) }
+    }
+}
+
+fn compare_floats(a: float, b: float) -> int = int(a > b) - int(a < b)
+
+// The same for equal values
+pub fn hash_value(value: Value) -> int {
+    match (value) {
+        Text(text) { -> hash.hash_string(text) }
+        Int(number) { -> hash.hash_string(string(float(number))) }
+        else { -> hash.hash_string(value.to_string()) }
+    }
+}
+
+pub fn hash_values(values: list<Value>) -> int {
+    let result = 17
+    for (value in values) { result = hash.hash_int(result ^ hash_value(value)) }
+    -> result
+}
+
+pub fn same_values(a: list<Value>, b: list<Value>) -> bool {
+    if (a.len != b.len) { -> false }
+    for (i, value in a) {
+        if (compare(value, b[i]) != 0) { -> false }
+    }
+    -> true
+}
+
+// `+`, `-`, `*`, `/` or `%`. With NULL, the result is NULL.
+pub fn calculate(op: string, a: Value, b: Value) -> Result<Value, Error> {
+    if (a.is_null() || b.is_null()) { -> Result.Ok(Value.Null) }
+    if (!a.is_number() || !b.is_number()) {
+        let other = a
+        if (a.is_number()) { other = b }
+        -> wrong("`{op}` works on numbers, and `{other.to_string()}` is {other.type_name()}")
+    }
+    if ((op == "/" || op == "%") && b.to_float() == 0.0) { -> Result.Ok(Value.Null) }
+
+    match (a) {
+        Int(x) {
+            match (b) {
+                Int(y) {
+                    match (calculate_ints(op, x, y)) {
+                        Null {} // too large for an int
+                        else { -> Result.Ok(calculate_ints(op, x, y)) }
+                    }
+                }
+                else {}
+            }
+        }
+        else {}
+    }
+    let x = a.to_float()
+    let y = b.to_float()
+    match (op) {
+        "+" { -> Result.Ok(Value.Float(x + y)) }
+        "-" { -> Result.Ok(Value.Float(x - y)) }
+        "*" { -> Result.Ok(Value.Float(x * y)) }
+        "/" { -> Result.Ok(Value.Float(x / y)) }
+        "%" { -> Result.Ok(Value.Float(x % y)) }
+        else { -> wrong("there is no operator `{op}`") }
+    }
+}
+
+// Null if the result doesn't fit
+fn calculate_ints(op: string, x: int, y: int) -> Value {
+    match (op) {
+        "+" { if (math.add_fits(x, y)) { -> Value.Int(x + y) } }
+        "-" { if (math.subtract_fits(x, y)) { -> Value.Int(x - y) } }
+        "*" { if (math.multiply_fits(x, y)) { -> Value.Int(x * y) } }
+        "/" { if (y != -1) { -> Value.Int(x / y) } elif (math.subtract_fits(0, x)) { -> Value.Int(-x) } }
+        "%" { -> Value.Int(x % y) }
+        else {}
+    }
+    -> Value.Null
+}
+
+// Whether text matches a pattern in which `%` stands for any text, and `_` for one character. Like most databases, this
+// doesn't care about upper and lower case.
+pub fn matches(text: string, pattern: string) -> bool {
+    let characters = string.split_characters(string.to_lower(text))
+    let parts = string.split_characters(string.to_lower(pattern))
+    let i = 0
+    let k = 0
+    // Where to go back to if the rest doesn't match: the last `%`, which then stands for one more character
+    let last = -1
+    let last_i = 0
+    while (i < characters.len) {
+        if (k < parts.len && parts[k] == "%") {
+            last = k
+            last_i = i
+            k += 1
+        } elif (k < parts.len && (parts[k] == "_" || same_string(parts[k], characters[i]))) {
+            i += 1
+            k += 1
+        } elif (last != -1) {
+            last_i += 1
+            i = last_i
+            k = last + 1
+        } else {
+            -> false
+        }
+    }
+    while (k < parts.len && parts[k] == "%") { k += 1 }
+    -> k == parts.len
+}
+
+fn shown(op: string, a: Value, b: Value) -> string {
+    match (calculate(op, a, b)) {
+        Ok(value) { -> value.to_string() }
+        Failed(error) { -> error.message }
+    }
+}
+
+test "reads cells" {
+    let cells = ["", "12", "-3", "1.5", "007", "0", "0.5", "-", "1e3", "12 km", "99999999999999999999"]
+    let types = ""
+    for (cell in cells) {
+        match (parse_value(cell)) {
+            Null { types += "n" }
+            Bool(_) { types += "b" }
+            Int(_) { types += "i" }
+            Float(_) { types += "f" }
+            Text(_) { types += "t" }
+        }
+    }
+    assert_string(types, "niiftiftftf")
+}
+
+test "calculates" {
+    assert_string(shown("/", Value.Int(7), Value.Int(2)), "3")
+    assert_string(shown("/", Value.Int(7), Value.Float(2.0)), "3.5")
+    assert_string(shown("/", Value.Int(7), Value.Int(0)), "")
+    assert_string(shown("*", Value.Int(math.max_int()), Value.Int(2)), "1.8446744073709552e+19")
+    assert_string(shown("/", Value.Int(math.min_int()), Value.Int(-1)), "9.223372036854776e+18")
+    assert_string(shown("+", Value.Text("a"), Value.Int(2)), "`+` works on numbers, and `a` is text")
+}
+
+test "compares" {
+    assert_int(compare(Value.Int(2), Value.Float(2.0)), 0)
+    assert_int(hash_value(Value.Int(2)), hash_value(Value.Float(2.0)))
+    assert_int(compare(Value.Null, Value.Int(-5)), -2)
+    assert_int(compare(Value.Int(math.max_int()), Value.Int(math.max_int() - 1)), 1)
+}
+
+test "matches patterns" {
+    let yes = [["", ""], ["", "%"], ["Anna", "a%a"], ["Anna", "_nn_"], ["aXbXc", "%x%c"], ["größe", "gr__e"], ["100%", "%%"]]
+    for (pair in yes) { assert_string(string(matches(pair[0], pair[1])), "true") }
+    let no = [["a", ""], ["", "_"], ["Anna", "a%b"], ["Anna", "nn"], ["aab", "a_"]]
+    for (pair in no) { assert_string(string(matches(pair[0], pair[1])), "false") }
+}

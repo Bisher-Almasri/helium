@@ -1,0 +1,385 @@
+// Chooses a move: looks ahead as far as the time allows, and judges the positions that it ends at.
+
+use <std.assert> { assert, assert_int, assert_string }
+use <std.list>
+use <std.time>
+use "board.he" {
+    BLACK, Board, EMPTY, KING, Move, NO_SQUARE, PAWN, QUEEN, START, WHITE, file_of, kind_of, parse_board, rank_of
+}
+use "moves.he" { Rules, new_rules }
+
+// Scores are in hundredths of a pawn, for the side whose turn it is.
+const INFINITE = 1000000
+pub const MATE = 100000 // minus the number of half moves until then
+const DRAW = 0
+
+const MAX_DEPTH = 64
+const TABLE_SIZE = 262144 // a power of 2
+
+// How good it is for a white piece of each kind to be on a square. The first row is rank 8, as in a picture of the board.
+struct Values {
+    piece: list<int> // by kind
+    middle: list<list<int>>
+    end: list<list<int>>
+    weight: list<int> // how much each kind says about how far the game is
+}
+
+fn new_values() -> Values {
+    let pawn = [
+        0, 0, 0, 0, 0, 0, 0, 0, 50, 50, 50, 50, 50, 50, 50, 50, 10, 10, 20, 30, 30, 20, 10, 10, 5, 5, 10, 25, 25, 10, 5, 5,
+        0, 0, 0, 20, 20, 0, 0, 0, 5, -5, -10, 0, 0, -10, -5, 5, 5, 10, 10, -20, -20, 10, 10, 5, 0, 0, 0, 0, 0, 0, 0, 0
+    ]
+    let knight = [
+        -50, -40, -30, -30, -30, -30, -40, -50, -40, -20, 0, 0, 0, 0, -20, -40, -30, 0, 10, 15, 15, 10, 0, -30,
+        -30, 5, 15, 20, 20, 15, 5, -30, -30, 0, 15, 20, 20, 15, 0, -30, -30, 5, 10, 15, 15, 10, 5, -30,
+        -40, -20, 0, 5, 5, 0, -20, -40, -50, -40, -30, -30, -30, -30, -40, -50
+    ]
+    let bishop = [
+        -20, -10, -10, -10, -10, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 10, 10, 5, 0, -10,
+        -10, 5, 5, 10, 10, 5, 5, -10, -10, 0, 10, 10, 10, 10, 0, -10, -10, 10, 10, 10, 10, 10, 10, -10,
+        -10, 5, 0, 0, 0, 0, 5, -10, -20, -10, -10, -10, -10, -10, -10, -20
+    ]
+    let rook = [
+        0, 0, 0, 0, 0, 0, 0, 0, 5, 10, 10, 10, 10, 10, 10, 5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5,
+        -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, -5, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0, 5, 5, 0, 0, 0
+    ]
+    let queen = [
+        -20, -10, -10, -5, -5, -10, -10, -20, -10, 0, 0, 0, 0, 0, 0, -10, -10, 0, 5, 5, 5, 5, 0, -10,
+        -5, 0, 5, 5, 5, 5, 0, -5, 0, 0, 5, 5, 5, 5, 0, -5, -10, 5, 5, 5, 5, 5, 0, -10,
+        -10, 0, 5, 0, 0, 0, 0, -10, -20, -10, -10, -5, -5, -10, -10, -20
+    ]
+    let king = [
+        -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30, -30, -40, -40, -50, -50, -40, -40, -30,
+        -30, -40, -40, -50, -50, -40, -40, -30, -20, -30, -30, -40, -40, -30, -30, -20, -10, -20, -20, -20, -20, -20, -20, -10,
+        20, 20, 0, 0, 0, 0, 20, 20, 20, 30, 10, 0, 0, 10, 30, 20
+    ]
+    let last_pawn = [
+        0, 0, 0, 0, 0, 0, 0, 0, 90, 90, 90, 90, 90, 90, 90, 90, 60, 60, 60, 60, 60, 60, 60, 60, 35, 35, 35, 35, 35, 35, 35, 35,
+        20, 20, 20, 20, 20, 20, 20, 20, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ]
+    let last_king = [
+        -50, -40, -30, -20, -20, -30, -40, -50, -30, -20, -10, 0, 0, -10, -20, -30, -30, -10, 20, 30, 30, 20, -10, -30,
+        -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 30, 40, 40, 30, -10, -30, -30, -10, 20, 30, 30, 20, -10, -30,
+        -30, -30, 0, 0, 0, 0, -30, -30, -50, -30, -30, -30, -30, -30, -30, -50
+    ]
+    -> Values {
+        piece: [0, 100, 320, 330, 500, 900, 0]
+        middle: [[], pawn, knight, bishop, rook, queen, king]
+        end: [[], last_pawn, knight, bishop, rook, queen, last_king]
+        weight: [0, 0, 1, 1, 2, 4, 0]
+    }
+}
+
+// What an earlier search found out about a position
+struct Entry {
+    key: int
+    move: Move
+    depth: int
+    score: int
+    bound: Bound
+}
+
+// Whether a score is exact. A search stops as soon as it is clear that the other side won't let it come this far.
+enum Bound { Exact, AtLeast, AtMost }
+
+pub struct Search {
+    rules: *Rules
+    values: Values
+    table: list<?*Entry> // by the last bits of a position's key
+    quiet_moves: list<int> // how often a move that captures nothing turned out to be good, by move_index
+    positions: int     // how many it looked at
+    deadline: int      // in milliseconds of time.timer_ms
+    is_stopped: bool
+}
+
+pub struct Found {
+    move: Move
+    score: int
+    depth: int
+    positions: int
+}
+
+pub fn no_move() -> Move = Move { from: NO_SQUARE, to: NO_SQUARE, promotion: EMPTY }
+
+pub fn new_search(rules: *Rules) -> *Search {
+    let search = new Search {
+        rules: rules, values: new_values(), table: [], quiet_moves: [], positions: 0, deadline: 0, is_stopped: false
+    }
+    for (_ in 0..TABLE_SIZE) { search.table.push(null) }
+    for (_ in 0..2 * 64 * 64) { search.quiet_moves.push(0) }
+    -> search
+}
+
+// Whether a position is good for the side whose turn it is
+pub fn Search.evaluate(self: *Search, board: *Board) -> int {
+    let middle = 0
+    let end = 0
+    let phase = 0
+    let values = self.values
+    for (square, piece in board.squares) {
+        if (piece == EMPTY) { continue }
+        let kind = kind_of(piece)
+        phase += values.weight[kind]
+        // Turn the board for white, whose first rank is the last row of the tables.
+        if (piece > 0) {
+            middle += values.piece[kind] + values.middle[kind][square ^ 56]
+            end += values.piece[kind] + values.end[kind][square ^ 56]
+        } else {
+            middle -= values.piece[kind] + values.middle[kind][square]
+            end -= values.piece[kind] + values.end[kind][square]
+        }
+    }
+    let pawns = self.pawn_structure(board)
+    if (phase > 24) { phase = 24 }
+    let score = (middle * phase + end * (24 - phase)) / 24 + pawns
+    -> score * board.side + 10 // it is good to have the next move
+}
+
+// Pawns are better if none of the other side can stop them, and worse behind another one of their own.
+fn Search.pawn_structure(self: *Search, board: *Board) -> int {
+    let score = 0
+    for (square, piece in board.squares) {
+        if (kind_of(piece) != PAWN) { continue }
+        let side = piece // which is 1 or -1 for a pawn
+        let is_passed = true
+        let is_doubled = false
+        let at = square + 8 * side
+        while (at >= 0 && at < 64) {
+            if (board.squares[at] == piece) { is_doubled = true }
+            if (board.squares[at] == -piece) { is_passed = false }
+            if (file_of(at) > 0) { if (board.squares[at - 1] == -piece) { is_passed = false } }
+            if (file_of(at) < 7) { if (board.squares[at + 1] == -piece) { is_passed = false } }
+            at += 8 * side
+        }
+        let steps = rank_of(square)
+        if (side == BLACK) { steps = 7 - steps }
+        if (is_passed) { score += side * steps * steps * 2 }
+        if (is_doubled) { score -= side * 12 }
+    }
+    -> score
+}
+
+// Looks one move further each time until the time is over, and calls `report` after each. That isn't wasted: what the last
+// search found out tells the next one which moves to try first.
+pub fn Search.run(self: *Search, board: *Board, milliseconds: int, max_depth: int, report: func(Found) -> void) -> Found {
+    self.positions = 0
+    self.is_stopped = false
+    self.deadline = time.timer_ms() + milliseconds
+    for (i, count in self.quiet_moves) { self.quiet_moves[i] = count / 8 }
+    let best = Found { move: no_move(), score: 0, depth: 0, positions: 0 }
+    for (depth in 1..max_depth + 1) {
+        let score = self.look_ahead(board, depth, 0, -INFINITE, INFINITE, true)
+        let entry = self.table[board.key & TABLE_SIZE - 1]
+        if (self.is_stopped || !entry) { break }
+        best = Found { move: entry.move, score: score, depth: depth, positions: self.positions }
+        report(best)
+        // There is no need to look further than a forced mate.
+        if (score > MATE - depth || score < depth - MATE) { break }
+    }
+    if (best.depth == 0) {
+        // There was no time at all, so anything will do.
+        let moves = self.rules.moves(board)
+        if (moves.len > 0) { best.move = moves[0] }
+    }
+    -> best
+}
+
+fn Search.check_time(self: *Search) {
+    self.positions += 1
+    if (self.positions % 1024 == 0 && time.timer_ms() >= self.deadline) { self.is_stopped = true }
+}
+
+fn move_index(board: *Board, move: Move) -> int = int(board.side == BLACK) * 4096 + move.from * 64 + move.to
+
+// The moves to try, with the ones that are most likely good first
+fn Search.ordered(self: *Search, board: *Board, first: Move, only_captures: bool) -> list<Move> {
+    let moves = self.rules.pseudo_moves(board, only_captures)
+    let scores: list<int> = []
+    for (move in moves) {
+        let captured = kind_of(board.squares[move.to])
+        let score = 0
+        if (move == first) {
+            score = INFINITE
+        } elif (captured != EMPTY || move.promotion != EMPTY) {
+            // The best captures take something valuable with something cheap.
+            score = 100000 + self.values.piece[captured] * 10 - kind_of(board.squares[move.from]) + self.values.piece[move.promotion]
+        } else {
+            score = self.quiet_moves[move_index(board, move)]
+        }
+        scores.push(score)
+    }
+    // Sort by inserting, since these lists are short.
+    for (i in 1..moves.len) {
+        let move = moves[i]
+        let score = scores[i]
+        let to = i
+        while (to > 0 && scores[to - 1] < score) {
+            moves[to] = moves[to - 1]
+            scores[to] = scores[to - 1]
+            to -= 1
+        }
+        moves[to] = move
+        scores[to] = score
+    }
+    -> moves
+}
+
+// The score of a position after `depth` more half moves. Anything up to `low` or from `high` on is only a bound: with a
+// score like that, one side would have chosen something else before.
+fn Search.look_ahead(self: *Search, board: *Board, depth: int, ply: int, low: int, high: int, can_pass: bool) -> int {
+    if (ply > 0 && (board.quiet >= 100 || board.repetitions() > 0)) { -> DRAW }
+    let is_check = self.rules.is_check(board)
+    if (is_check) { depth += 1 }
+    if (depth <= 0 || ply >= MAX_DEPTH) { -> self.calm_down(board, low, high) }
+    self.check_time()
+    if (self.is_stopped) { -> 0 }
+
+    let slot = board.key & TABLE_SIZE - 1
+    let known = self.table[slot]
+    let first = no_move()
+    if (known) {
+        if (known.key == board.key) {
+            first = known.move
+            if (ply > 0 && known.depth >= depth) {
+                let score = from_table(known.score, ply)
+                match (known.bound) {
+                    Exact { -> score }
+                    AtLeast { if (score >= high) { -> score } }
+                    AtMost { if (score <= low) { -> score } }
+                }
+            }
+        }
+    }
+
+    // If a position is so good that the other side could move twice, it doesn't have to be looked at in full. That goes
+    // wrong when every move makes things worse, which happens with few pieces.
+    if (can_pass && !is_check && ply > 0 && depth >= 3 && has_pieces(board) && self.evaluate(board) >= high) {
+        let en_passant = board.pass()
+        let score = -self.look_ahead(board, depth - 3, ply + 1, -high, 1 - high, false)
+        board.undo_pass(en_passant)
+        if (self.is_stopped) { -> 0 }
+        if (score >= high) { -> high }
+    }
+
+    let best = -INFINITE
+    let best_move = no_move()
+    let bound = Bound.AtMost
+    let count = 0
+    for (move in self.ordered(board, first, false)) {
+        let is_quiet = board.squares[move.to] == EMPTY && move.promotion == EMPTY
+        let index = move_index(board, move)
+        if (!self.rules.try_move(board, move)) { continue }
+        count += 1
+
+        // The first move is most likely the best one, so only check that the others aren't better.
+        let score = 0
+        if (count == 1) {
+            score = -self.look_ahead(board, depth - 1, ply + 1, -high, -low, true)
+        } else {
+            let less = 1
+            if (is_quiet && !is_check && depth >= 3 && count > 4) { less = 2 }
+            score = -self.look_ahead(board, depth - less, ply + 1, -low - 1, -low, true)
+            if (score > low && (less > 1 || score < high)) { score = -self.look_ahead(board, depth - 1, ply + 1, -high, -low, true) }
+        }
+        board.undo()
+        if (self.is_stopped) { -> 0 }
+
+        if (score > best) {
+            best = score
+            best_move = move
+        }
+        if (score > low) {
+            low = score
+            bound = Bound.Exact
+        }
+        if (low >= high) {
+            bound = Bound.AtLeast
+            if (is_quiet) { self.quiet_moves[index] += depth * depth }
+            break
+        }
+    }
+
+    if (count == 0) {
+        if (is_check) { -> ply - MATE }
+        -> DRAW
+    }
+    self.table[slot] = new Entry { key: board.key, move: best_move, depth: depth, score: to_table(best, ply), bound: bound }
+    -> best
+}
+
+// Only looks at captures, until there are none that are worth it. Otherwise a search could end in the middle of a trade.
+fn Search.calm_down(self: *Search, board: *Board, low: int, high: int) -> int {
+    self.check_time()
+    if (self.is_stopped) { -> 0 }
+    let best = self.evaluate(board)
+    if (best >= high) { -> best }
+    if (best > low) { low = best }
+    for (move in self.ordered(board, no_move(), true)) {
+        // Skip what can't change the result.
+        let gain = self.values.piece[kind_of(board.squares[move.to])] + self.values.piece[move.promotion]
+        if (best + gain + 200 < low) { continue }
+        if (!self.rules.try_move(board, move)) { continue }
+        let score = -self.calm_down(board, -high, -low)
+        board.undo()
+        if (score > best) { best = score }
+        if (score > low) { low = score }
+        if (low >= high) { break }
+    }
+    -> best
+}
+
+// Whether the side whose turn it is has at least two pieces besides pawns
+fn has_pieces(board: *Board) -> bool {
+    let count = 0
+    for (piece in board.squares) {
+        let own = piece * board.side
+        count += int(own > PAWN && own < KING)
+    }
+    -> count > 1
+}
+
+// A mate is counted from the start of the search, but from the position itself in the table: it may be reached again later.
+fn to_table(score: int, ply: int) -> int {
+    if (score > MATE - 1000) { -> score + ply }
+    if (score < 1000 - MATE) { -> score - ply }
+    -> score
+}
+
+fn from_table(score: int, ply: int) -> int {
+    if (score > MATE - 1000) { -> score - ply }
+    if (score < 1000 - MATE) { -> score + ply }
+    -> score
+}
+
+fn ignore(_found: Found) {}
+
+fn best_for(text: string, depth: int) -> string {
+    let rules = new_rules()
+    match (parse_board(text)) {
+        Ok(board) {
+            let before = board.to_string()
+            let found = new_search(rules).run(board, 60000, depth, ignore)
+            assert_string(board.to_string(), before)
+            -> rules.show_move(board, found.move)
+        }
+        Failed(error) { -> error.message }
+    }
+}
+
+test "a position is worth the same for both sides" {
+    let search = new_search(new_rules())
+    let white = parse_board("r3k2r/pppq1ppp/2n5/3p4/8/2N1P3/PPP2PPP/R2QK2R w KQkq - 0 1")?
+    let black = parse_board("r2qk2r/ppp2ppp/2n1p3/8/3P4/2N5/PPPQ1PPP/R3K2R b KQkq - 0 1")?
+    assert_int(search.evaluate(white), search.evaluate(black))
+    assert_int(search.evaluate(parse_board(START)?), 10)
+}
+
+test "finds a mate in one" { assert_string(best_for("6k1/5ppp/8/8/8/8/8/K3R3 w - -", 3), "Re8#") }
+
+test "finds a mate in two" { assert_string(best_for("kbK5/pp6/1P6/8/8/8/8/R7 w - -", 5), "Ra6") }
+
+test "takes what is free" { assert_string(best_for("k7/8/8/3q4/4P3/8/8/K7 w - -", 3), "exd5") }
+
+test "doesn't take what is protected" { assert(best_for("k7/2p5/3p4/8/8/8/3Q4/K7 w - -", 4) != "Qxd6", "the pawn is protected") }
+
+test "promotes" { assert_string(best_for("8/P6k/8/8/8/8/8/K7 w - -", 3), "a8=Q") }

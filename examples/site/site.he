@@ -1,0 +1,82 @@
+// Makes a website from a directory of Markdown files:
+//     helium run --release examples/site/site.he docs build/site
+//
+// Files that aren't Markdown are copied. It ends with exit code 1 if a link leads nowhere.
+
+use <std.flags>
+use <std.format>
+use <std.fs>
+use <std.io>
+use <std.list>
+use <std.map> { string_set }
+use <std.os>
+use <std.path>
+use <std.result> { Error, ErrorKind, Nothing, Result, failed }
+use <std.string>
+use <std.time>
+use "pages.he" { Site, comes_before, new_page, render, search_index, stylesheet }
+
+const USAGE = "usage: site [--title <title>] [--drafts] <directory> <output directory>"
+
+fn save(directory: string, file: string, text: string) -> Result<Nothing, Error> {
+    let target = path.join(directory, file)
+    fs.make_dirs(path.dir_name(target))?
+    -> io.write_file(target, text)
+}
+
+fn load(source: string, title: string, has_drafts: bool) -> Result<*Site, Error> {
+    let site = new Site { title: title, pages: [], files: string_set(), problems: [] }
+    for (file in fs.list_files(source)?) {
+        let name = string.remove_prefix(string.remove_prefix(file, source), "/")
+        site.files.add(name)
+        if (path.extension(name) != ".md") { continue }
+        let page = new_page(name, io.read_file(file)?)
+        for (other in site.pages) {
+            if (other.output == page.output) {
+                -> failed(ErrorKind.Invalid, "`{other.source}` and `{name}` would both become `{page.output}`")
+            }
+        }
+        if (!page.is_draft || has_drafts) { site.pages.push(page) }
+    }
+    list.sort(site.pages, comes_before)
+    if (site.pages.len > 0 && title == "") { site.title = site.pages[0].title }
+    -> Result.Ok(site)
+}
+
+fn build(site: *Site, source: string, target: string) -> Result<Nothing, Error> {
+    for (i, page in site.pages) { save(target, page.output, render(site, i))? }
+    for (file in site.files.items()) {
+        if (path.extension(file) != ".md") { save(target, file, io.read_file(path.join(source, file))?)? }
+    }
+    save(target, "style.css", stylesheet())?
+    -> save(target, "search.json", search_index(*site).to_string())
+}
+
+fn run(source: string, target: string, options: flags.Flags) -> Result<*Site, Error> {
+    if (!fs.is_dir(source)) { -> failed(ErrorKind.NotFound, "there is no directory `{source}`") }
+    // It would find its own pages the next time.
+    if (string.starts_with(path.normalize(target) + "/", path.normalize(source) + "/")) {
+        -> failed(ErrorKind.Invalid, "the output can't be inside of `{source}`")
+    }
+    let site = load(source, options.get_or("title", ""), options.has("drafts"))?
+    build(site, source, target)?
+    -> Result.Ok(site)
+}
+
+let options = flags.parse(os.args(), ["title"])
+if (options.rest.len != 2 || options.missing.len > 0 || options.unknown(["title", "drafts"]).len > 0) {
+    io.eprintln(USAGE)
+    exit(2)
+}
+let start = time.timer_ms()
+match (run(string.remove_suffix(options.rest[0], "/"), options.rest[1], options)) {
+    Ok(site) {
+        for (problem in site.problems) { io.eprintln("site: " + problem) }
+        println("{format.count(site.pages.len, "page", "pages")} in {time.format_duration(time.timer_ms() - start)}")
+        exit(int(site.problems.len > 0))
+    }
+    Failed(error) {
+        io.eprintln("site: {error.message}")
+        exit(1)
+    }
+}

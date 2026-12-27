@@ -1,0 +1,440 @@
+// A chess board: where the pieces are, how moves change that, and how it is written down.
+
+use <std.assert> { assert, assert_int, assert_string }
+use <std.format>
+use <std.list>
+use <std.random> { Random, from_seed }
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+
+// The kinds of pieces. On the board, white pieces are these numbers and black ones are their negatives.
+pub const EMPTY = 0
+pub const PAWN = 1
+pub const KNIGHT = 2
+pub const BISHOP = 3
+pub const ROOK = 4
+pub const QUEEN = 5
+pub const KING = 6
+
+pub const WHITE = 1
+pub const BLACK = -1
+
+// The bits of `Board.castling`: which kings can still castle, and to which side
+pub const WHITE_SHORT = 1
+pub const WHITE_LONG = 2
+pub const BLACK_SHORT = 4
+pub const BLACK_LONG = 8
+
+pub const NO_SQUARE = -1
+
+pub const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+
+// Squares are numbered from a1, which is 0, along the ranks to h8, which is 63.
+pub struct Board {
+    squares: list<int>
+    side: int       // whose turn it is
+    castling: int
+    en_passant: int // the square that a pawn just jumped over, or NO_SQUARE
+    quiet: int      // the number of half moves since a capture or a pawn move
+    number: int     // of the current move, which goes up after black's
+    kings: list<int> // where the white and the black one are
+    key: int        // a number that is most likely different for every position
+    keys: *Keys
+    past: list<Undo>
+}
+
+pub struct Move {
+    from: int
+    to: int
+    promotion: int // the kind of the new piece, or EMPTY
+}
+
+// What undoing a move needs to know besides the move
+struct Undo {
+    move: Move
+    captured: int
+    captured_at: int
+    castling: int
+    en_passant: int
+    quiet: int
+    key: int
+}
+
+// Random numbers for `Board.key`, which is the exclusive or of the ones that belong to a position
+struct Keys {
+    pieces: list<int> // by piece_index
+    castling: list<int>
+    en_passant: list<int>
+    side: int
+}
+
+fn new_keys() -> *Keys {
+    let random = from_seed(20240229)
+    let keys = new Keys { pieces: [], castling: [], en_passant: [], side: random_key(random) }
+    for (_ in 0..13 * 64) { keys.pieces.push(random_key(random)) }
+    for (_ in 0..16) { keys.castling.push(random_key(random)) }
+    for (_ in 0..64) { keys.en_passant.push(random_key(random)) }
+    -> keys
+}
+
+fn random_key(random: *Random) -> int = random.bits() << 32 ^ random.bits()
+
+fn piece_index(piece: int, square: int) -> int = (piece + KING) * 64 + square
+
+pub fn file_of(square: int) -> int = square & 7
+pub fn rank_of(square: int) -> int = square >> 3
+
+pub fn square_name(square: int) -> string {
+    if (square == NO_SQUARE) { -> "-" }
+    -> string(byte('a' + file_of(square))) + string(rank_of(square) + 1)
+}
+
+// Or NO_SQUARE
+pub fn square_named(name: string) -> int {
+    if (name.len != 2) { -> NO_SQUARE }
+    let file = name[0] - 'a'
+    let rank = name[1] - '1'
+    if (file < 0 || file > 7 || rank < 0 || rank > 7) { -> NO_SQUARE }
+    -> rank * 8 + file
+}
+
+pub fn kind_of(piece: int) -> int {
+    if (piece < 0) { -> -piece }
+    -> piece
+}
+
+pub fn piece_letter(piece: int) -> string {
+    let letter = "PNBRQK"[kind_of(piece) - 1]
+    if (piece < 0) { letter = string.lower_byte(letter) }
+    -> string(letter)
+}
+
+// Or EMPTY
+pub fn piece_for(letter: byte) -> int {
+    let kind = string.index_of("PNBRQK", string(string.upper_byte(letter))) + 1
+    if (string.is_lower(letter)) { -> -kind }
+    -> kind
+}
+
+pub fn Move.name(self: Move) -> string {
+    let end = ""
+    if (self.promotion != EMPTY) { end = piece_letter(-self.promotion) }
+    -> square_name(self.from) + square_name(self.to) + end
+}
+
+// --- Positions as text ---
+
+fn wrong(what: string) -> Result<*Board, Error> = failed(ErrorKind.Invalid, "this isn't a position: " + what)
+
+// Reads a position in Forsyth-Edwards Notation, such as START. The last two numbers may be left out.
+pub fn parse_board(text: string) -> Result<*Board, Error> {
+    let parts = string.split_words(text)
+    if (parts.len < 4) { -> wrong("it needs the pieces, whose turn it is, castling and en passant") }
+
+    let board = new Board {
+        squares: [], side: WHITE, castling: 0, en_passant: NO_SQUARE, quiet: 0, number: 1, kings: [NO_SQUARE, NO_SQUARE], key: 0
+        keys: new_keys(), past: []
+    }
+    for (_ in 0..64) { board.squares.push(EMPTY) }
+
+    let ranks = string.split(parts[0], "/")
+    if (ranks.len != 8) { -> wrong("it has {format.count(ranks.len, "rank", "ranks")} instead of 8") }
+    for (i, rank in ranks) {
+        let file = 0
+        for (c in rank) {
+            if (c >= '1' && c <= '8') {
+                file += c - '0'
+                continue
+            }
+            let piece = piece_for(c)
+            if (piece == EMPTY || file > 7) { -> wrong("rank {8 - i} is `{rank}`") }
+            let square = (7 - i) * 8 + file
+            if (kind_of(piece) == KING) {
+                if (board.king(side_of(piece)) != NO_SQUARE) { -> wrong("it has two kings of one color") }
+            }
+            board.put(square, piece)
+            file += 1
+        }
+        if (file != 8) { -> wrong("rank {8 - i} is `{rank}`") }
+    }
+    if (board.king(WHITE) == NO_SQUARE || board.king(BLACK) == NO_SQUARE) { -> wrong("it needs a king of each color") }
+    for (file in 0..8) {
+        if (kind_of(board.squares[file]) == PAWN || kind_of(board.squares[56 + file]) == PAWN) {
+            -> wrong("there is a pawn on the first or last rank")
+        }
+    }
+
+    match (parts[1]) {
+        "w" {}
+        "b" { board.change_side() }
+        else { -> wrong("whose turn it is has to be `w` or `b`") }
+    }
+    board.set_castling(read_castling(board, parts[2])?)
+    if (parts[3] != "-") {
+        let square = square_named(parts[3])
+        if (square == NO_SQUARE) { -> wrong("`{parts[3]}` is not a square") }
+        if (is_behind_pawn(board, square)) { board.set_en_passant(square) }
+    }
+    if (parts.len > 4) { board.quiet = string.parse_int(parts[4])? }
+    if (parts.len > 5) { board.number = string.parse_int(parts[5])? }
+    if (board.quiet < 0 || board.number < 1) { -> wrong("the number of moves can't be negative") }
+    -> Result.Ok(board)
+}
+
+// Leaves out what the kings and rooks don't allow.
+fn read_castling(board: *Board, text: string) -> Result<int, Error> {
+    let rights = 0
+    if (text == "-") { -> Result.Ok(rights) }
+    for (c in text) {
+        let at = string.index_of("KQkq", string(c))
+        if (at == -1) { -> failed(ErrorKind.Invalid, "castling can't be `{text}`; it is made of `KQkq`") }
+        rights |= 1 << at
+    }
+    for (square in 0..64) {
+        if (board.squares[square] != castling_piece(square)) { rights &= ~castling_lost_at(square) }
+    }
+    -> Result.Ok(rights)
+}
+
+// Whether a pawn of the other side could just have jumped over a square
+fn is_behind_pawn(board: *Board, square: int) -> bool {
+    let rank = 5
+    if (board.side == BLACK) { rank = 2 }
+    if (rank_of(square) != rank) { -> false }
+    -> board.squares[square - 8 * board.side] == -PAWN * board.side && board.squares[square] == EMPTY
+}
+
+pub fn Board.to_string(self: *Board) -> string {
+    let out = string.new_builder()
+    for (i in 0..8) {
+        if (i > 0) { out.add("/") }
+        let empty = 0
+        for (file in 0..8) {
+            let piece = self.squares[(7 - i) * 8 + file]
+            if (piece == EMPTY) {
+                empty += 1
+                continue
+            }
+            if (empty > 0) { out.add(string(empty)) }
+            empty = 0
+            out.add(piece_letter(piece))
+        }
+        if (empty > 0) { out.add(string(empty)) }
+    }
+
+    let side = "w"
+    if (self.side == BLACK) { side = "b" }
+    let castling = ""
+    for (i, c in "KQkq") {
+        if ((self.castling >> i & 1) != 0) { castling += string(c) }
+    }
+    if (castling == "") { castling = "-" }
+    out.add(" {side} {castling} {square_name(self.en_passant)} {self.quiet} {self.number}")
+    -> out.to_string()
+}
+
+// The board as a picture, from the side of `view`
+pub fn Board.draw(self: *Board, view: int) -> string {
+    let out = string.new_builder()
+    for (row in 0..8) {
+        let rank = row
+        if (view == WHITE) { rank = 7 - row }
+        out.add("  {rank + 1} ")
+        for (column in 0..8) {
+            let file = column
+            if (view == BLACK) { file = 7 - column }
+            let piece = self.squares[rank * 8 + file]
+            if (piece == EMPTY) { out.add(" .") } else { out.add(" " + piece_letter(piece)) }
+        }
+        out.add("\n")
+    }
+    let files = "     a b c d e f g h\n"
+    if (view == BLACK) { files = "     h g f e d c b a\n" }
+    out.add(files)
+    -> out.to_string()
+}
+
+// --- Changing the board ---
+
+pub fn side_of(piece: int) -> int {
+    if (piece < 0) { -> BLACK }
+    -> WHITE
+}
+
+pub fn Board.king(self: *Board, side: int) -> int = self.kings[int(side == BLACK)]
+
+// Puts a piece on an empty square.
+fn Board.put(self: *Board, square: int, piece: int) {
+    self.squares[square] = piece
+    self.key ^= self.keys.pieces[piece_index(piece, square)]
+    if (kind_of(piece) == KING) { self.kings[int(piece < 0)] = square }
+}
+
+fn Board.take(self: *Board, square: int) -> int {
+    let piece = self.squares[square]
+    if (piece == EMPTY) { -> piece }
+    self.key ^= self.keys.pieces[piece_index(piece, square)]
+    self.squares[square] = EMPTY
+    -> piece
+}
+
+fn Board.change_side(self: *Board) {
+    self.side = -self.side
+    self.key ^= self.keys.side
+}
+
+fn Board.set_castling(self: *Board, castling: int) {
+    self.key ^= self.keys.castling[self.castling] ^ self.keys.castling[castling]
+    self.castling = castling
+}
+
+fn Board.set_en_passant(self: *Board, square: int) {
+    if (self.en_passant != NO_SQUARE) { self.key ^= self.keys.en_passant[self.en_passant] }
+    if (square != NO_SQUARE) { self.key ^= self.keys.en_passant[square] }
+    self.en_passant = square
+}
+
+// What castling needs on a square, or EMPTY
+fn castling_piece(square: int) -> int {
+    match (square) {
+        0 { -> ROOK }
+        4 { -> KING }
+        7 { -> ROOK }
+        56 { -> -ROOK }
+        60 { -> -KING }
+        63 { -> -ROOK }
+        else { -> EMPTY }
+    }
+}
+
+// The ways to castle that aren't possible anymore after something moves from or to a square
+fn castling_lost_at(square: int) -> int {
+    match (square) {
+        0 { -> WHITE_LONG }
+        4 { -> WHITE_SHORT | WHITE_LONG }
+        7 { -> WHITE_SHORT }
+        56 { -> BLACK_LONG }
+        60 { -> BLACK_SHORT | BLACK_LONG }
+        63 { -> BLACK_SHORT }
+        else { -> 0 }
+    }
+}
+
+// Makes a move, which has to be possible. `undo` takes it back.
+pub fn Board.make(self: *Board, move: Move) {
+    let piece = self.squares[move.from]
+    let kind = kind_of(piece)
+    let captured_at = move.to
+    if (kind == PAWN && move.to == self.en_passant) { captured_at = move.to - 8 * self.side }
+    let undo = Undo {
+        move: move, captured: EMPTY, captured_at: captured_at, castling: self.castling, en_passant: self.en_passant
+        quiet: self.quiet, key: self.key
+    }
+
+    self.take(move.from)
+    undo.captured = self.take(captured_at)
+    if (move.promotion != EMPTY) { piece = move.promotion * self.side }
+    self.put(move.to, piece)
+    if (kind == KING && move.to - move.from == 2) { self.put(move.to - 1, self.take(move.to + 1)) }
+    if (kind == KING && move.from - move.to == 2) { self.put(move.to + 1, self.take(move.to - 2)) }
+
+    self.quiet += 1
+    if (kind == PAWN || undo.captured != EMPTY) { self.quiet = 0 }
+    if (self.castling != 0) {
+        self.set_castling(self.castling & ~(castling_lost_at(move.from) | castling_lost_at(move.to)))
+    }
+    let jumped = NO_SQUARE
+    if (kind == PAWN && (move.to - move.from == 16 || move.from - move.to == 16)) { jumped = (move.from + move.to) / 2 }
+    self.set_en_passant(jumped)
+    if (self.side == BLACK) { self.number += 1 }
+    self.change_side()
+    self.past.push(undo)
+}
+
+// Takes back the last move.
+pub fn Board.undo(self: *Board) {
+    let undo = self.past.pop()
+    let move = undo.move
+    self.side = -self.side
+    if (self.side == BLACK) { self.number -= 1 }
+
+    let piece = self.squares[move.to]
+    if (move.promotion != EMPTY) { piece = PAWN * self.side }
+    self.squares[move.to] = EMPTY
+    self.squares[undo.captured_at] = undo.captured
+    self.squares[move.from] = piece
+    if (kind_of(piece) == KING) {
+        self.kings[int(piece < 0)] = move.from
+        if (move.to - move.from == 2) { self.move_rook(move.to - 1, move.to + 1) }
+        if (move.from - move.to == 2) { self.move_rook(move.to + 1, move.to - 2) }
+    }
+    self.castling = undo.castling
+    self.en_passant = undo.en_passant
+    self.quiet = undo.quiet
+    self.key = undo.key
+}
+
+fn Board.move_rook(self: *Board, from: int, to: int) {
+    self.squares[to] = self.squares[from]
+    self.squares[from] = EMPTY
+}
+
+// Lets the other side move, for the search. `undo_pass` takes it back.
+pub fn Board.pass(self: *Board) -> int {
+    let en_passant = self.en_passant
+    self.set_en_passant(NO_SQUARE)
+    self.change_side()
+    -> en_passant
+}
+
+pub fn Board.undo_pass(self: *Board, en_passant: int) {
+    self.change_side()
+    self.set_en_passant(en_passant)
+}
+
+// How often the current position was on the board before, with the same side to move
+pub fn Board.repetitions(self: *Board) -> int {
+    let count = 0
+    let i = self.past.len - 2
+    // No position comes back after a capture or a pawn move.
+    let first = self.past.len - self.quiet
+    while (i >= 0 && i >= first) {
+        if (self.past[i].key == self.key) { count += 1 }
+        i -= 2
+    }
+    -> count
+}
+
+test "positions keep their text" {
+    let texts = [
+        START, "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", "8/8/8/8/k2Pp2K/8/8/8 b - d3 0 1"
+    ]
+    for (text in texts) { assert_string(parse_board(text)?.to_string(), text) }
+}
+
+test "wrong positions" {
+    let texts = [
+        "", "8/8/8/8/8/8/8/8 w - -", "rnbqkbnr/pppppppp/9/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -", "kK6/8/8/8/8/8/8 w - -",
+        "kK5P/8/8/8/8/8/8/8 w - -", "kK6/8/8/8/8/8/8/8 x - -", "kKK5/8/8/8/8/8/8/8 w - -", "kK6/8/8/8/8/8/8/8 w X -"
+    ]
+    for (text in texts) { assert(!parse_board(text).is_ok(), text) }
+}
+
+test "undo restores everything" {
+    let board = parse_board("r3k2r/8/8/3pP3/8/8/6p1/R3K2R w KQkq d6 3 9")?
+    let before = board.to_string()
+    let key = board.key
+    let moves = [
+        Move { from: 4, to: 6, promotion: EMPTY }, Move { from: 4, to: 2, promotion: EMPTY },
+        Move { from: 36, to: 43, promotion: EMPTY }, Move { from: 0, to: 56, promotion: EMPTY }
+    ]
+    for (move in moves) {
+        board.make(move)
+        assert_int(parse_board(board.to_string())?.key, board.key)
+        board.make(Move { from: 14, to: 6, promotion: QUEEN })
+        board.undo()
+        board.undo()
+        assert_string(board.to_string(), before)
+        assert_int(board.key, key)
+    }
+}
