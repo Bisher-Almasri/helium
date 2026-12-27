@@ -57,7 +57,7 @@ fn page_text(page: Page) -> string {
 
     let has_functions = false
     for (function in module.functions) {
-        if (function.receiver.value == "" && (function.is_pub || all) && !function.is_extern) {
+        if (function.receiver.value == "" && (function.is_pub || all && !function.is_extern)) {
             has_functions = start_section(out, "Functions", has_functions)
             add_function(out, module, function)
         }
@@ -94,7 +94,8 @@ fn add_type(out: string.Builder, module: *Module, name: string, span: Span, all:
 fn add_function(out: string.Builder, module: *Module, function: *Function) {
     let name = function.name.value
     if (function.receiver.value == "") { out.add("\n### `{name}`\n") } else { out.add("\n#### `{function.receiver.value}.{name}`\n") }
-    add_code(out, show_function(function))
+    // It makes no difference to a caller that a function is written in C.
+    add_code(out, string.remove_prefix(show_function(function), "extern "))
     add_doc(out, module.source.doc_above(function.span.start))
 }
 

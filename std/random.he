@@ -14,8 +14,8 @@ pub struct Random {
 // The same seed always gives the same numbers.
 pub fn from_seed(seed: int) -> *Random {
     let random = new Random { state: seed }
-    bits(random) // so that similar seeds don't start with similar numbers
-    bits(random)
+    random.bits() // so that similar seeds don't start with similar numbers
+    random.bits()
     -> random
 }
 
@@ -27,14 +27,14 @@ pub fn new_random() -> *Random {
 }
 
 // 32 random bits: from 0 to 4294967295.
-pub fn bits(random: *Random) -> int {
-    random.state = wrapping_add(wrapping_multiply(random.state, 6364136223846793005), 1442695040888963407)
+pub fn Random.bits(self: *Random) -> int {
+    self.state = wrapping_add(wrapping_multiply(self.state, 6364136223846793005), 1442695040888963407)
     // The high bits are the most random ones.
-    -> shift_right_unsigned(random.state, 32)
+    -> shift_right_unsigned(self.state, 32)
 }
 
 // From `low` up to, but not including, `high`.
-pub fn between(random: *Random, low: int, high: int) -> int {
+pub fn Random.between(self: *Random, low: int, high: int) -> int {
     let limit = 4611686018427387904 // 2 to the power of 62
     if (low >= high || (low < 0 && high > low + limit) || (low >= 0 && high - low > limit)) {
         panic("random.between: can't choose from " + string(low) + " up to " + string(high))
@@ -42,24 +42,24 @@ pub fn between(random: *Random, low: int, high: int) -> int {
     let count = high - low
     // Try again if the number is in the incomplete range at the end, which would favor low results.
     while (true) {
-        let x = bits(random) / 4 * 4294967296 + bits(random)
+        let x = self.bits() / 4 * 4294967296 + self.bits()
         if (x < limit - limit % count) { -> low + x % count }
     }
 }
 
 // From 0.0 up to, but not including, 1.0.
-pub fn fraction(random: *Random) -> float {
+pub fn Random.fraction(self: *Random) -> float {
     // A float has 53 bits of precision.
-    let x = bits(random) << 21 | bits(random) >> 11
+    let x = self.bits() << 21 | self.bits() >> 11
     -> float(x) / 9007199254740992.0
 }
 
-pub fn flip(random: *Random) -> bool = bits(random) >= 2147483648
+pub fn Random.flip(self: *Random) -> bool = self.bits() >= 2147483648
 
 // True `percent` out of 100 times.
-pub fn chance(random: *Random, percent: int) -> bool = between(random, 0, 100) < percent
+pub fn Random.chance(self: *Random, percent: int) -> bool = self.between(0, 100) < percent
 
 // Puts the list itself in a random order.
-pub fn shuffle<T>(random: *Random, xs: list<T>) {
-    for (i in 1..xs.len) { list.swap(xs, i, between(random, 0, i + 1)) }
+pub fn Random.shuffle<T>(self: *Random, xs: list<T>) {
+    for (i in 1..xs.len) { list.swap(xs, i, self.between(0, i + 1)) }
 }

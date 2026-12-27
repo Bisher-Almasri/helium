@@ -1,0 +1,107 @@
+=== tokens
+copies.he:4:1 `struct` newline
+copies.he:4:8 identifier "Box"
+copies.he:4:11 `<`
+copies.he:4:12 identifier "T"
+copies.he:4:13 `>`
+copies.he:4:15 `{`
+copies.he:5:5 identifier "value" newline
+copies.he:5:10 `:`
+copies.he:5:12 identifier "T"
+copies.he:6:1 `}` newline
+copies.he:7:1 `fn` newline
+copies.he:7:4 identifier "grow"
+copies.he:7:8 `<`
+copies.he:7:9 identifier "T"
+copies.he:7:10 `>`
+copies.he:7:11 `(`
+copies.he:7:12 identifier "x"
+copies.he:7:13 `:`
+copies.he:7:15 identifier "T"
+copies.he:7:16 `,`
+copies.he:7:18 identifier "count"
+copies.he:7:23 `:`
+copies.he:7:25 `int`
+copies.he:7:28 `)`
+copies.he:7:30 `{`
+copies.he:8:5 `if` newline
+copies.he:8:8 `(`
+copies.he:8:9 identifier "count"
+copies.he:8:15 `>`
+copies.he:8:17 int literal "0"
+copies.he:8:18 `)`
+copies.he:8:20 `{`
+copies.he:8:22 identifier "grow"
+copies.he:8:26 `(`
+copies.he:8:27 identifier "Box"
+copies.he:8:31 `{`
+copies.he:8:33 identifier "value"
+copies.he:8:38 `:`
+copies.he:8:40 identifier "x"
+copies.he:8:42 `}`
+copies.he:8:43 `,`
+copies.he:8:45 identifier "count"
+copies.he:8:51 `-`
+copies.he:8:53 int literal "1"
+copies.he:8:54 `)`
+copies.he:8:56 `}`
+copies.he:9:1 `}` newline
+copies.he:10:1 identifier "grow" newline
+copies.he:10:5 `(`
+copies.he:10:6 int literal "1"
+copies.he:10:7 `,`
+copies.he:10:9 int literal "3"
+copies.he:10:10 `)`
+copies.he:11:1 end of file newline
+=== tree
+copies.he:4:8 struct Box<T>
+  copies.he:5:5 field value: T
+copies.he:7:4 fn grow<T>
+  copies.he:7:12 param x: T
+  copies.he:7:18 param count: int
+  copies.he:7:4 returns void
+  copies.he:8:5 if
+    copies.he:8:9 binary `>` at copies.he:8:15
+      copies.he:8:9 name count
+      copies.he:8:17 int 0
+  copies.he:8:5 then
+    copies.he:8:22 expression
+      copies.he:8:22 call
+        copies.he:8:22 name grow
+        copies.he:8:27 struct Box
+          copies.he:8:33 set value
+            copies.he:8:40 name x
+        copies.he:8:45 binary `-` at copies.he:8:51
+          copies.he:8:45 name count
+          copies.he:8:53 int 1
+copies.he:10:1 expression
+  copies.he:10:1 call
+    copies.he:10:1 name grow
+    copies.he:10:6 int 1
+    copies.he:10:9 int 3
+=== types
+copies.he:4:8 struct Box<T>
+  copies.he:5:5 field value: T
+copies.he:7:4 fn grow<T>
+  copies.he:7:12 param x: T
+  copies.he:7:18 param count: int
+  copies.he:7:4 returns void
+  copies.he:8:5 if
+    copies.he:8:9 binary `>` at copies.he:8:15 : bool
+      copies.he:8:9 name count (variable) : int
+      copies.he:8:17 int 0 : int
+  copies.he:8:5 then
+    copies.he:8:22 expression
+      copies.he:8:22 call (function) : void
+        copies.he:8:22 name grow (function<Box<T>>) : func(Box<T>, int) -> void
+        copies.he:8:27 struct Box : Box<T>
+          copies.he:8:33 set value (0)
+            copies.he:8:40 name x (variable) : T
+        copies.he:8:45 binary `-` at copies.he:8:51 : int
+          copies.he:8:45 name count (variable) : int
+          copies.he:8:53 int 1 : int
+copies.he:10:1 expression
+  copies.he:10:1 call (function) : void
+    copies.he:10:1 name grow (function<int>) : func(int, int) -> void
+    copies.he:10:6 int 1 : int
+    copies.he:10:9 int 3 : int

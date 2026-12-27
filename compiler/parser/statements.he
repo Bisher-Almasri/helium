@@ -4,8 +4,8 @@ use "../errors.he" { report }
 use "declarations.he" { at_test, parse_const, parse_enum, parse_function, parse_struct, parse_test, parse_use }
 use "expressions.he" { advance_operator, parse_expr, parse_parenthesized, parse_unary, peek_operator }
 use "parser.he" {
-    Parser, accept, accept_spaced, advance, at, expect, fail_expected, last_end, next_gap, next_start, peek, recover,
-    start_part, starts_top_level
+    Parser, accept, accept_spaced, advance, at, enter, expect, fail_expected, last_end, leave, next_gap, next_start, peek,
+    recover, start_part, starts_top_level
 }
 use "types.he" { parse_type }
 use "../tokens/token.he" { Spacing, Tok, Token }
@@ -35,7 +35,9 @@ pub fn parse_scope(p: *Parser) -> *Scope {
 
 pub fn parse_stmt(p: *Parser) -> *Stmt {
     start_part(p)
+    let outer = enter(p)
     let stmt = parse_stmt_kind(p)
+    leave(p, outer)
     stmt.end = last_end(p)
     -> stmt
 }
@@ -186,7 +188,9 @@ fn parse_if(p: *Parser) -> *Stmt {
 
     let else_stmt: ?*Stmt = null
     if (at(p, Tok.Elif)) {
+        let outer = enter(p)
         else_stmt = parse_if(p)
+        leave(p, outer)
     } elif (at(p, Tok.Else)) {
         let else_loc = advance(p).loc
         else_stmt = new_stmt(else_loc, StmtKind.Block(parse_scope(p)))

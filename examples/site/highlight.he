@@ -1,0 +1,84 @@
+// Colors code, by putting a tag around each keyword, text, number and comment.
+
+use <std.assert> { assert_string }
+use <std.string>
+use "markdown.he" { escape }
+
+struct Language {
+    keywords: list<string>
+    comment: string // what a comment starts with
+    quotes: string
+}
+
+fn language_of(name: string) -> Language {
+    match (name) {
+        "he" {
+            -> Language {
+                keywords: [
+                    "as", "auto", "bool", "break", "byte", "const", "continue", "elif", "else", "enum", "exit", "extern", "false", "float",
+                    "fn", "for", "func", "if", "in", "int", "let", "list", "match", "new", "null", "print", "println", "pub", "string",
+                    "struct", "test", "true", "use", "void", "while"
+                ]
+                comment: "//"
+                quotes: "\"'"
+            }
+        }
+        "c" {
+            -> Language {
+                keywords: [
+                    "break", "case", "char", "const", "double", "else", "extern", "for", "if", "int", "long", "return", "static",
+                    "struct", "switch", "typedef", "void", "while"
+                ]
+                comment: "//"
+                quotes: "\"'"
+            }
+        }
+        "sh" { -> Language { keywords: ["cd", "do", "done", "else", "export", "fi", "for", "if", "then"], comment: "#", quotes: "\"'" } }
+        else { -> Language { keywords: [], comment: "", quotes: "" } }
+    }
+}
+
+fn is_word_byte(c: byte) -> bool = string.is_alphanumeric(c) || c == '_'
+
+// Returns HTML. Code in a language that this doesn't know has no colors.
+pub fn highlight(name: string, code: string) -> string {
+    let language = language_of(name)
+    if (language.quotes == "") { -> escape(code) }
+    let out = string.new_builder()
+    let i = 0
+    while (i < code.len) {
+        let c = code[i]
+        let end = i + 1
+        let class = ""
+        if (string.starts_with(code[i:], language.comment)) {
+            class = "comment"
+            while (end < code.len && code[end] != '\n') { end += 1 }
+        } elif (string.contains(language.quotes, string(c))) {
+            class = "text"
+            while (end < code.len && code[end] != c) {
+                if (code[end] == '\\') { end += 1 }
+                end += 1
+            }
+            end += 1
+            if (end > code.len) { end = code.len }
+        } elif (is_word_byte(c)) {
+            while (end < code.len && is_word_byte(code[end])) { end += 1 }
+            let word = code[i:end]
+            if (string.is_digit(c)) { class = "number" }
+            for (keyword in language.keywords) {
+                if (word == keyword) { class = "keyword" }
+            }
+        }
+        let text = escape(code[i:end])
+        if (class != "") { text = "<span class=\"{class}\">{text}</span>" }
+        out.add(text)
+        i = end
+    }
+    -> out.to_string()
+}
+
+test "colors code" {
+    assert_string(highlight("he", "let x1 = 25 // a < b"), "<span class=\"keyword\">let</span> x1 = <span class=\"number\">25</span> <span class=\"comment\">// a &lt; b</span>")
+    assert_string(highlight("he", "\"a\\\"b\" + 'c"), "<span class=\"text\">&quot;a\\&quot;b&quot;</span> + <span class=\"text\">'c</span>")
+    assert_string(highlight("text", "let <"), "let &lt;")
+}

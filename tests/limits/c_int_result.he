@@ -1,0 +1,11 @@
+//! err: program.he:11:30: runtime error: 4294967296 doesn't fit in a c_int
+//! err:   called from program.he:11:1
+//! exit: 1
+
+// The same for what C gets from Helium
+
+extern fn qsort(items: *byte, count: int, size: int, compare: c_func(*byte, *byte) -> c_int)
+
+fn compare(a: *byte, b: *byte) -> int = 4294967296
+let text = "ba"
+qsort(text.ptr, text.len, 1, compare)

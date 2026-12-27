@@ -1,0 +1,313 @@
+// The pages of a site, how they link to each other, and the HTML around their text.
+
+use <std.assert> { assert_int, assert_string }
+use <std.json> { Entry, Json }
+use <std.map> { Map, Set, string_map, string_set }
+use <std.path>
+use <std.string>
+use "highlight.he" { highlight }
+use "markdown.he" { Block, Document, Options, escape, parse, plain_options, strip_tags }
+
+pub struct Page {
+    source: string // the path of the Markdown file inside of the site
+    output: string
+    title: string
+    order: int     // from the start of the file, to sort the pages by
+    is_draft: bool
+    document: Document
+}
+
+pub struct Site {
+    title: string
+    pages: list<Page>
+    files: Set<string>    // all files, including those that aren't pages
+    problems: list<string>
+}
+
+struct Settings {
+    values: Map<string, string>
+    rest: string
+}
+
+// A file can start with settings: lines like `title: Lists` between two lines of `---`.
+fn read_settings(text: string) -> Settings {
+    let settings = Settings { values: string_map(), rest: text }
+    let lines = string.split_lines(text)
+    if (lines.len == 0) { -> settings }
+    if (string.trim(lines[0]) != "---") { -> settings }
+    let length = lines[0].len + 1
+    for (i in 1..lines.len) {
+        length += lines[i].len + 1
+        if (string.trim(lines[i]) == "---") {
+            if (length < text.len) { settings.rest = text[length:] } else { settings.rest = "" }
+            -> settings
+        }
+        let colon = string.index_of(lines[i], ":")
+        // It is a line across the page after all.
+        if (colon == -1) { -> Settings { values: string_map(), rest: text } }
+        settings.values.set(string.trim(lines[i][:colon]), string.trim(lines[i][colon + 1:]))
+    }
+    -> Settings { values: string_map(), rest: text }
+}
+
+// README.md is the page that a directory opens with.
+pub fn output_path(source: string) -> string {
+    if (string.to_lower(path.base_name(source)) == "readme.md") {
+        let directory = path.dir_name(source)
+        if (directory == ".") { -> "index.html" }
+        -> path.join(directory, "index.html")
+    }
+    -> path.with_extension(source, ".html")
+}
+
+pub fn new_page(source: string, text: string) -> Page {
+    let settings = read_settings(string.replace(text, "\r\n", "\n"))
+    let page = Page {
+        source: source
+        output: output_path(source)
+        title: settings.values.get_or("title", "")
+        order: string.parse_int(settings.values.get_or("order", "1000")).or(1000)
+        is_draft: settings.values.get_or("draft", "") == "true"
+        document: parse(settings.rest)
+    }
+    if (page.title == "") { page.title = first_heading(page.document) }
+    if (page.title == "") { page.title = path.stem(source) }
+    -> page
+}
+
+fn first_heading(document: Document) -> string {
+    for (block in document.blocks) {
+        match (block) {
+            Heading(_, text, _) { -> strip_tags(document.inline(text, plain_options())) }
+            else {}
+        }
+    }
+    -> ""
+}
+
+pub fn comes_before(a: Page, b: Page) -> bool {
+    if (a.order != b.order) { -> a.order < b.order }
+    -> string.compare(a.output, b.output) < 0
+}
+
+// The way from one page to another file, both inside of the site: from `a/b.html` to `c.html`, it is `../c.html`.
+pub fn relative(from: string, to: string) -> string {
+    let start = string.split(from, "/")
+    let end = string.split(to, "/")
+    let same = 0
+    while (same < start.len - 1 && same < end.len - 1 && start[same] == end[same]) { same += 1 }
+    let parts: list<string> = []
+    for (_ in same..start.len - 1) { parts.push("..") }
+    for (i in same..end.len) { parts.push(end[i]) }
+    -> string.join(parts, "/")
+}
+
+fn is_external(address: string) -> bool =
+    string.contains(address, "://") || string.starts_with(address, "mailto:") || string.starts_with(address, "//")
+
+fn Site.find(self: Site, source: string) -> int {
+    for (i, page in self.pages) {
+        if (page.source == source) { -> i }
+    }
+    -> -1
+}
+
+// Changes a link to a Markdown file into one to its page. Notes links that lead nowhere.
+fn Site.resolve(self: *Site, page: Page, address: string) -> string {
+    if (is_external(address) || address == "") { -> address }
+    let hash = string.index_of(address, "#")
+    let file = address
+    let id = ""
+    if (hash != -1) {
+        file = address[:hash]
+        id = address[hash + 1:]
+    }
+
+    let target = page
+    if (file != "") {
+        let source = path.normalize(path.join(path.dir_name(page.source), file))
+        let index = self.find(source)
+        // A link to a directory opens its README.
+        if (index == -1) { index = self.find(path.normalize(path.join(source, "README.md"))) }
+        if (index == -1) {
+            if (!self.files.has(source)) { self.problems.push("{page.source}: `{address}` leads nowhere") }
+            -> address
+        }
+        target = self.pages[index]
+        file = relative(page.output, target.output)
+    }
+    if (id == "") { -> file }
+    if (!target.document.ids.has(id) && !has_id(target.document, id)) {
+        self.problems.push("{page.source}: there is no heading `#{id}` in {target.source}")
+    }
+    -> "{file}#{id}"
+}
+
+// Two headings with the same text have ids like `more` and `more-1`.
+fn has_id(document: Document, wanted: string) -> bool {
+    for (block in document.blocks) {
+        match (block) {
+            Heading(_, _, id) { if (id == wanted) { -> true } }
+            else {}
+        }
+    }
+    -> false
+}
+
+// --- HTML ---
+
+fn navigation(site: Site, page: Page) -> string {
+    let out = string.new_builder()
+    let directory = "."
+    for (other in site.pages) {
+        let own = path.dir_name(other.output)
+        if (own != directory && own != ".") { out.add("<h4>{escape(own)}</h4>\n") }
+        directory = own
+        let class = ""
+        if (other.output == page.output) { class = " class=\"current\"" }
+        out.add("<a href=\"{escape(relative(page.output, other.output))}\"{class}>{escape(other.title)}</a>\n")
+    }
+    -> out.to_string()
+}
+
+// Links to the headings of the second and third level, if there are enough of them
+fn contents(page: Page, options: Options) -> string {
+    let out = string.new_builder()
+    let count = 0
+    for (block in page.document.blocks) {
+        match (block) {
+            Heading(level, text, id) {
+                if (level == 2 || level == 3) {
+                    count += 1
+                    let shown = escape(strip_tags(page.document.inline(text, options)))
+                    out.add("<a class=\"level{level}\" href=\"#{escape(id)}\">{shown}</a>\n")
+                }
+            }
+            else {}
+        }
+    }
+    if (count < 3) { -> "" }
+    -> "<aside>\n{out.to_string()}</aside>\n"
+}
+
+fn neighbor(page: Page, other: Page, before: string, after: string) -> string =
+    "<a href=\"{escape(relative(page.output, other.output))}\">{before}{escape(other.title)}{after}</a>\n"
+
+pub fn render(site: *Site, index: int) -> string {
+    let page = site.pages[index]
+    let options = Options { highlight: highlight, resolve: fn (address) = site.resolve(page, address) }
+    let body = page.document.to_html(options)
+    let around = ""
+    if (index > 0) { around += neighbor(page, site.pages[index - 1], "← ", "") }
+    if (index + 1 < site.pages.len) { around += neighbor(page, site.pages[index + 1], "", " →") }
+    let title = page.title
+    if (title != site.title) { title += " · " + site.title }
+    -> "<!DOCTYPE html>
+<html lang=\"en\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
+<title>{escape(title)}</title>
+<link rel=\"stylesheet\" href=\"{relative(page.output, "style.css")}\">
+</head>
+<body>
+<nav>
+<strong>{escape(site.title)}</strong>
+{navigation(*site, page)}</nav>
+<main>
+{body}<footer>
+{around}</footer>
+</main>
+{contents(page, plain_options())}</body>
+</html>
+"
+}
+
+// What a search on the site can look through: the title, address and text of each page
+pub fn search_index(site: Site) -> Json {
+    let pages: list<Json> = []
+    for (page in site.pages) {
+        let words = string.split_words(strip_tags(page.document.to_html(plain_options())))
+        pages.push(Json.Object([
+            Entry { key: "title", value: Json.String(page.title) },
+            Entry { key: "address", value: Json.String(page.output) },
+            Entry { key: "text", value: Json.String(string.join(words, " ")) }
+        ]))
+    }
+    -> Json.Array(pages)
+}
+
+pub fn stylesheet() -> string = "body \{ margin: 0 auto; max-width: 80rem; display: flex; gap: 2rem; font: 16px/1.6 system-ui, sans-serif; color: #1f2328; \}
+nav, aside \{ flex: 0 0 13rem; padding: 2rem 1rem; font-size: 0.9rem; \}
+nav a, aside a \{ display: block; padding: 0.15rem 0; \}
+nav h4 \{ margin: 1rem 0 0.25rem; \}
+nav .current \{ font-weight: 600; \}
+aside .level3 \{ padding-left: 1rem; \}
+main \{ flex: 1; min-width: 0; padding: 1rem; \}
+footer \{ display: flex; justify-content: space-between; margin-top: 3rem; border-top: 1px solid #d1d9e0; padding: 1rem 0; \}
+a \{ color: #0b62c4; text-decoration: none; \}
+a:hover \{ text-decoration: underline; \}
+pre \{ overflow-x: auto; padding: 1rem; border-radius: 6px; background: #f6f8fa; \}
+code \{ font: 0.875em ui-monospace, monospace; \}
+table \{ border-collapse: collapse; display: block; overflow-x: auto; \}
+th, td \{ border: 1px solid #d1d9e0; padding: 0.35rem 0.75rem; \}
+blockquote \{ margin: 0; padding-left: 1rem; border-left: 4px solid #d1d9e0; color: #59636e; \}
+.keyword \{ color: #a0268c; \}
+.text \{ color: #0a6e31; \}
+.number \{ color: #0550ae; \}
+.comment \{ color: #59636e; \}
+@media (max-width: 60rem) \{ body \{ display: block; \} aside \{ display: none; \} \}
+@media (prefers-color-scheme: dark) \{
+    body \{ background: #0d1117; color: #e6edf3; \}
+    a \{ color: #6cb0ff; \}
+    pre \{ background: #161b22; \}
+    .keyword \{ color: #ff8fd8; \}
+    .text \{ color: #7ee29a; \}
+    .number \{ color: #79c0ff; \}
+    .comment, blockquote \{ color: #9198a1; \}
+\}
+"
+
+// --- Tests ---
+
+fn example() -> *Site {
+    let pages = [
+        new_page("README.md", "---\ntitle: Home & more\norder: 1\n---\n[a](docs/a.md#two) [b](docs) [c](nowhere.md) [d](pic.png)"),
+        new_page("docs/README.md", "# Docs"),
+        new_page("docs/a.md", "# A\n## Two\n[up](../README.md) [x](#three) [y](#two)")
+    ]
+    let site = new Site { title: "S", pages: pages, files: string_set(), problems: [] }
+    site.files.add("pic.png")
+    -> site
+}
+
+test "settings" {
+    let page = example().pages[0]
+    assert_string(page.title, "Home & more")
+    assert_int(page.order, 1)
+    assert_int(page.document.blocks.len, 1)
+    assert_int(new_page("a.md", "---\nno settings").document.blocks.len, 2)
+    assert_string(new_page("b/c.md", "").title, "c")
+}
+
+test "ways between pages" {
+    assert_string(relative("a.html", "b.html"), "b.html")
+    assert_string(relative("a/b/c.html", "a/d.html"), "../d.html")
+    assert_string(relative("a.html", "b/c.html"), "b/c.html")
+    assert_string(relative("a/b.html", "a/b.html"), "b.html")
+}
+
+test "links" {
+    let site = example()
+    let home = render(site, 0)
+    assert_int(string.count(home, "href=\"docs/a.html#two\""), 1)
+    assert_int(string.count(home, "<a href=\"docs/index.html\">b</a>"), 1)
+    let page = render(site, 2)
+    assert_int(string.count(page, "<a href=\"../index.html\">up</a>"), 1)
+    assert_string(string.join(site.problems, "; "), "README.md: `nowhere.md` leads nowhere; docs/a.md: there is no heading `#three` in docs/a.md")
+}
+
+test "search" {
+    let text = search_index(*example()).to_string()
+    assert_int(string.count(text, "\"text\":\"A Two up x y\""), 1)
+}

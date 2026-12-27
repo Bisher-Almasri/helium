@@ -1,0 +1,10 @@
+//! error: 7:4: `grow` needs too many copies: it is used with ever larger types
+
+// Each copy needs another one.
+struct Box<T> {
+    value: T
+}
+fn grow<T>(x: T, count: int) {
+    if (count > 0) { grow(Box { value: x }, count - 1) }
+}
+grow(1, 3)

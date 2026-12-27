@@ -153,7 +153,7 @@ pub fn use_c_callback(g: *Generator, loc: Loc, function: string, type: *Type) ->
     if (ret_of(type).kind == TypeKind.Void) {
         body += "  " + call + "  ret void\n"
     } elif (ret_of(type).kind == TypeKind.CInt) {
-        body += "  %result = " + call + "  %int = trunc i64 %result to i32\n  ret i32 %int\n"
+        body += "  %result = " + call + "  %int = call i32 @helium.to_c_int(i64 %result, ptr {gen_constant(g, show_loc(loc))})\n  ret i32 %int\n"
     } else {
         body += "  %result = " + call + "  ret " + ret + " %result\n"
     }
@@ -255,7 +255,7 @@ pub fn gen_extern_function(g: *Generator, function: *Function) {
     for (i, param in function.params) {
         let type = param.type
         let arg = "%arg." + string(i)
-        if (type.kind == TypeKind.CInt) { arg = emit_value(g, "trunc i64 " + arg + " to i32") }
+        if (type.kind == TypeKind.CInt) { arg = emit_value(g, "call i32 @helium.to_c_int(i64 {arg}, ptr {gen_constant(g, show_loc(function.name.loc))})") }
         if (type.kind == TypeKind.String) { arg = gen_c_string(g, arg) }
         args.push(c_type(g, type) + c_extension(type) + " " + arg)
         types.push(c_type(g, type))

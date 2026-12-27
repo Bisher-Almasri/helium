@@ -1,0 +1,12 @@
+//! out: 5
+//! out: 2147483647
+//! err: program.he:9:11: runtime error: 5000000000 doesn't fit in a c_int
+//! err:   called from program.he:12:9
+//! exit: 1
+
+// A C `int` is smaller than one in Helium.
+
+extern fn abs(x: c_int) -> c_int
+println(abs(-5))
+println(abs(-2147483647))
+println(abs(5000000000))

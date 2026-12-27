@@ -1,0 +1,45 @@
+# Attaches ready-made compilers to a release, after it was published.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Ubuntu there is, since programs need at least the C library that they were built with.
+          - { os: ubuntu-22.04, name: linux-x86_64 }
+          - { os: ubuntu-22.04-arm, name: linux-arm64 }
+          - { os: macos-latest, name: macos-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      PACKAGE: helium-${{ matrix.name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag has to be the version
+        run: grep -qx "const VERSION = \"${TAG#v}\"" compiler/helium.he
+      - name: Build
+        run: ./package.sh "build/$PACKAGE"
+      # Somewhere else, so that it can't find the library of this directory
+      - name: Try it
+        run: |
+          tar -czf "$PACKAGE.tar.gz" -C build "$PACKAGE"
+          mkdir "$RUNNER_TEMP/try"
+          tar -xzf "$PACKAGE.tar.gz" -C "$RUNNER_TEMP/try"
+          cd "$RUNNER_TEMP/try"
+          printf 'use <std.string>\nprintln(string.to_upper("hello"))\n' > hello.he
+          test "$("$PACKAGE/bin/helium" run hello.he)" = HELLO
+      - name: Upload
+        run: |
+          shasum -a 256 "$PACKAGE.tar.gz" > "$PACKAGE.tar.gz.sha256"
+          gh release upload "$TAG" "$PACKAGE.tar.gz" "$PACKAGE.tar.gz.sha256"

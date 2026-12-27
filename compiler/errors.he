@@ -5,6 +5,12 @@ use <std.list>
 use <std.map> { Map, string_map }
 use <std.string>
 
+// Nobody reads more errors than this, and every new one is compared with all before it.
+const MAX_ERRORS = 1000
+
+// How much of a line to show, in bytes
+const MAX_SHOWN = 200
+
 // A position in a source file. Line and column start at 1.
 pub struct Loc {
     file: string
@@ -44,6 +50,8 @@ pub fn report(errors: Errors, loc: Loc, message: string) = add_error(errors, loc
 pub fn warn(errors: Errors, loc: Loc, message: string) = add_error(errors, loc, message, true)
 
 fn add_error(errors: Errors, loc: Loc, message: string, is_warning: bool) {
+    // Keep room for an error after many warnings, so that the program isn't taken for a correct one.
+    if (errors.items.len >= MAX_ERRORS && (is_warning || has_errors(errors))) { -> }
     for (error in errors.items) {
         if (compare_locs(errors, error.loc, loc) == 0) { -> }
     }
@@ -59,12 +67,18 @@ fn compare_locs(errors: Errors, a: Loc, b: Loc) -> int {
 
 // Shows all errors and warnings and stops, if there are any errors.
 pub fn stop_if_errors(errors: Errors) {
-    for (error in errors.items) {
-        if (!error.is_warning) {
-            show_errors(errors)
-            exit(1)
-        }
+    if (has_errors(errors)) {
+        show_errors(errors)
+        exit(1)
     }
+}
+
+// Whether there are any that aren't warnings
+pub fn has_errors(errors: Errors) -> bool {
+    for (error in errors.items) {
+        if (!error.is_warning) { -> true }
+    }
+    -> false
 }
 
 // Shows all errors and warnings in the order of the source code, and forgets them.
@@ -103,10 +117,20 @@ fn show_source(errors: Errors, loc: Loc) -> string {
     let end = start
     while (end < text.len && text[end] != '\n' && text[end] != '\r') { end += 1 }
 
+    // Of a very long line, only show what is around the error.
+    let place = start + loc.col - 1
+    if (end - start > MAX_SHOWN) {
+        if (place - start > MAX_SHOWN / 2) { start = place - MAX_SHOWN / 2 }
+        if (end - start > MAX_SHOWN) { end = start + MAX_SHOWN }
+        // Don't cut a character that takes several bytes.
+        while (start < place && text[start] >= 128 && text[start] < 192) { start += 1 }
+        while (end < text.len && end > place && text[end] >= 128 && text[end] < 192) { end -= 1 }
+    }
+
     // Line the marker up: keep tabs, and use one space for each character, which may take several bytes.
     let marker = ""
     for (i, c in text[start:end]) {
-        if (i == loc.col - 1) { break }
+        if (start + i == place) { break }
         if (c == '\t') {
             marker += "\t"
         } elif (c < 128 || c >= 192) {

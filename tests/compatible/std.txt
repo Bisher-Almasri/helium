@@ -1,0 +1,321 @@
+assert: fn assert(ok: bool, message: string)
+assert: fn assert_bool(actual: bool, expected: bool)
+assert: fn assert_float(actual: float, expected: float)
+assert: fn assert_int(actual: int, expected: int)
+assert: fn assert_string(actual: string, expected: string)
+assert: fn not_null<T>(pointer: ?*T) -> *T
+assert: fn panic(message: string)
+bits: fn clear(a: int, index: int) -> int
+bits: fn count(a: int) -> int
+bits: fn has(a: int, index: int) -> bool
+bits: fn power_of_two(count: int) -> int
+bits: fn rotate_right_32(a: int, count: int) -> int
+bits: fn set(a: int, index: int) -> int
+bits: fn shift_right_unsigned(a: int, count: int) -> int
+bits: fn wrapping_add(a: int, b: int) -> int
+bits: fn wrapping_multiply(a: int, b: int) -> int
+bits: fn wrapping_subtract(a: int, b: int) -> int
+color: enum Color { Black Red Green Yellow Blue Magenta Cyan White Gray }
+color: fn bold(text: string) -> string
+color: fn colored(text: string, color: Color) -> string
+color: fn dim(text: string) -> string
+color: fn italic(text: string) -> string
+color: fn on_color(text: string, color: Color) -> string
+color: fn underlined(text: string) -> string
+color: fn use_color() -> bool
+compare: fn float_is_less(a: float, b: float) -> bool
+compare: fn int_is_less(a: int, b: int) -> bool
+compare: fn same_int(a: int, b: int) -> bool
+compare: fn same_string(a: string, b: string) -> bool
+compare: fn string_is_less(a: string, b: string) -> bool
+csv: fn parse(text: string) -> list<list<string>>
+csv: fn to_string(rows: list<list<string>>) -> string
+encoding: fn base64_decode(text: string) -> Maybe<string>
+encoding: fn base64_encode(data: string) -> string
+encoding: fn hex_decode(text: string) -> Maybe<string>
+encoding: fn hex_encode(data: string) -> string
+encoding: fn url_decode(text: string) -> Maybe<string>
+encoding: fn url_encode(text: string) -> string
+flags: fn Flags.get(self: Flags, name: string) -> Maybe<string>
+flags: fn Flags.get_or(self: Flags, name: string, fallback: string) -> string
+flags: fn Flags.has(self: Flags, name: string) -> bool
+flags: fn Flags.unknown(self: Flags, known: list<string>) -> list<string>
+flags: fn parse(arguments: list<string>, with_value: list<string>) -> Flags
+flags: struct Flags { values: Map<string, string> rest: list<string> missing: list<string> }
+format: fn count(count: int, one: string, many: string) -> string
+format: fn decimal(value: float, decimals: int) -> string
+format: fn digit_value(c: byte) -> int
+format: fn fill(template: string, values: list<string>) -> string
+format: fn fixed(value: int, decimals: int) -> string
+format: fn group_digits(value: int) -> string
+format: fn parse_base(text: string, base: int) -> Result<int, Error>
+format: fn size(bytes: int) -> string
+format: fn table(rows: list<list<string>>) -> string
+format: fn to_base(value: int, base: int) -> string
+format: fn to_binary(value: int) -> string
+format: fn to_hex(value: int) -> string
+fs: fn copy(from: string, to: string) -> Result<Nothing, Error>
+fs: fn delete(path: string) -> Result<Nothing, Error>
+fs: fn delete_dir(path: string) -> Result<Nothing, Error>
+fs: fn exists(path: string) -> bool
+fs: fn is_dir(path: string) -> bool
+fs: fn is_file(path: string) -> bool
+fs: fn is_link(path: string) -> bool
+fs: fn list_dir(path: string) -> Result<list<string>, Error>
+fs: fn list_files(path: string) -> Result<list<string>, Error>
+fs: fn make_dir(path: string) -> Result<Nothing, Error>
+fs: fn make_dirs(path: string) -> Result<Nothing, Error>
+fs: fn move(from: string, to: string) -> Result<Nothing, Error>
+fs: fn size(path: string) -> Result<int, Error>
+hash: fn crc32(text: string) -> int
+hash: fn hash_int(x: int) -> int
+hash: fn hash_string(text: string) -> int
+hash: fn sha256(text: string) -> string
+io: fn append_file(path: string, text: string) -> Result<Nothing, Error>
+io: fn eprint(text: string)
+io: fn eprintln(text: string)
+io: fn flush()
+io: fn prompt(question: string) -> Maybe<string>
+io: fn read_file(path: string) -> Result<string, Error>
+io: fn read_input() -> string
+io: fn read_line() -> Maybe<string>
+io: fn read_lines(path: string) -> Result<list<string>, Error>
+io: fn write_file(path: string, text: string) -> Result<Nothing, Error>
+io: fn write_lines(path: string, lines: list<string>) -> Result<Nothing, Error>
+json: enum Json { Null Bool(value: bool) Int(value: int) Float(value: float) String(text: string) Array(items: list<Json>) Object(entries: list<Entry>) }
+json: fn Json.bool_or(self: Json, fallback: bool) -> bool
+json: fn Json.float_or(self: Json, fallback: float) -> float
+json: fn Json.get(self: Json, key: string) -> Json
+json: fn Json.has(self: Json, key: string) -> bool
+json: fn Json.int_or(self: Json, fallback: int) -> int
+json: fn Json.is_null(self: Json) -> bool
+json: fn Json.items(self: Json) -> list<Json>
+json: fn Json.string_or(self: Json, fallback: string) -> string
+json: fn Json.to_pretty_string(self: Json) -> string
+json: fn Json.to_string(self: Json) -> string
+json: fn parse(text: string) -> Result<Json, Error>
+json: fn quote(text: string) -> string
+json: struct Entry { key: string value: Json }
+list: fn binary_search<T>(xs: list<T>, x: T, is_less: func(T, T) -> bool) -> int
+list: fn clear<T>(xs: list<T>)
+list: fn copy<T>(xs: list<T>) -> list<T>
+list: fn extend<T>(xs: list<T>, more: list<T>)
+list: fn filter<T>(xs: list<T>, keep: func(T) -> bool) -> list<T>
+list: fn find<T>(xs: list<T>, x: T, is_same: func(T, T) -> bool) -> int
+list: fn has<T>(xs: list<T>, x: T, is_same: func(T, T) -> bool) -> bool
+list: fn insert<T>(xs: list<T>, index: int, x: T)
+list: fn ints_to_strings(xs: list<int>) -> list<string>
+list: fn join_ints(xs: list<int>, separator: string) -> string
+list: fn largest(xs: list<int>) -> int
+list: fn map<T, U>(xs: list<T>, f: func(T) -> U) -> list<U>
+list: fn range(from: int, to: int) -> list<int>
+list: fn reduce<T, U>(xs: list<T>, start: U, f: func(U, T) -> U) -> U
+list: fn remove<T>(xs: list<T>, index: int) -> T
+list: fn reverse<T>(xs: list<T>)
+list: fn same<T>(a: list<T>, b: list<T>, is_same: func(T, T) -> bool) -> bool
+list: fn slice<T>(xs: list<T>, from: int, to: int) -> list<T>
+list: fn smallest(xs: list<int>) -> int
+list: fn sort<T>(xs: list<T>, is_less: func(T, T) -> bool)
+list: fn sum(xs: list<int>) -> int
+list: fn swap<T>(xs: list<T>, a: int, b: int)
+map: fn Map.add<K>(self: Map<K, int>, key: K, amount: int) -> int
+map: fn Map.clear<K, V>(self: Map<K, V>)
+map: fn Map.get<K, V>(self: Map<K, V>, key: K) -> Maybe<V>
+map: fn Map.get_or<K, V>(self: Map<K, V>, key: K, fallback: V) -> V
+map: fn Map.has<K, V>(self: Map<K, V>, key: K) -> bool
+map: fn Map.len<K, V>(self: Map<K, V>) -> int
+map: fn Map.position<K, V>(self: Map<K, V>, key: K) -> int
+map: fn Map.remove<K, V>(self: Map<K, V>, key: K) -> bool
+map: fn Map.set<K, V>(self: Map<K, V>, key: K, value: V) -> bool
+map: fn Set.add<T>(self: Set<T>, item: T) -> bool
+map: fn Set.add_all<T>(self: Set<T>, items: list<T>)
+map: fn Set.clear<T>(self: Set<T>)
+map: fn Set.difference<T>(self: Set<T>, other: Set<T>) -> Set<T>
+map: fn Set.has<T>(self: Set<T>, item: T) -> bool
+map: fn Set.intersection<T>(self: Set<T>, other: Set<T>) -> Set<T>
+map: fn Set.items<T>(self: Set<T>) -> list<T>
+map: fn Set.len<T>(self: Set<T>) -> int
+map: fn Set.remove<T>(self: Set<T>, item: T) -> bool
+map: fn Set.union<T>(self: Set<T>, other: Set<T>) -> Set<T>
+map: fn int_map<V>() -> Map<int, V>
+map: fn int_set() -> Set<int>
+map: fn new_map<K, V>(hash: func(K) -> int, is_same: func(K, K) -> bool) -> Map<K, V>
+map: fn new_set<T>(hash: func(T) -> int, is_same: func(T, T) -> bool) -> Set<T>
+map: fn string_map<V>() -> Map<string, V>
+map: fn string_set() -> Set<string>
+map: struct Map<K, V> { keys: list<K> values: list<V> hashes: list<int> slots: list<int> hash: func(K) -> int is_same: func(K, K) -> bool }
+map: struct Set<T> { map: Map<T, bool> }
+math: const E = 2.718281828459045
+math: const PI = 3.141592653589793
+math: fn abs(x: int) -> int
+math: fn acos(x: float) -> float
+math: fn add_fits(a: int, b: int) -> bool
+math: fn asin(x: float) -> float
+math: fn atan(x: float) -> float
+math: fn atan2(y: float, x: float) -> float
+math: fn ceil(x: float) -> float
+math: fn ceil_div(a: int, b: int) -> int
+math: fn clamp(x: int, low: int, high: int) -> int
+math: fn cos(x: float) -> float
+math: fn exp(x: float) -> float
+math: fn factorial(n: int) -> int
+math: fn float_abs(x: float) -> float
+math: fn float_max(a: float, b: float) -> float
+math: fn float_min(a: float, b: float) -> float
+math: fn floor(x: float) -> float
+math: fn floor_div(a: int, b: int) -> int
+math: fn gcd(a: int, b: int) -> int
+math: fn int_log(x: int, base: int) -> int
+math: fn int_pow(base: int, exponent: int) -> int
+math: fn int_sqrt(x: int) -> int
+math: fn is_close(a: float, b: float, distance: float) -> bool
+math: fn is_even(x: int) -> bool
+math: fn is_infinite(x: float) -> bool
+math: fn is_nan(x: float) -> bool
+math: fn is_odd(x: int) -> bool
+math: fn is_prime(n: int) -> bool
+math: fn lcm(a: int, b: int) -> int
+math: fn log(x: float) -> float
+math: fn log10(x: float) -> float
+math: fn log2(x: float) -> float
+math: fn max(a: int, b: int) -> int
+math: fn max_int() -> int
+math: fn min(a: int, b: int) -> int
+math: fn min_int() -> int
+math: fn modulo(a: int, b: int) -> int
+math: fn multiply_fits(a: int, b: int) -> bool
+math: fn pow(base: float, exponent: float) -> float
+math: fn pow_mod(base: int, exponent: int, modulus: int) -> int
+math: fn round(x: float) -> float
+math: fn sign(x: int) -> int
+math: fn sin(x: float) -> float
+math: fn sqrt(x: float) -> float
+math: fn subtract_fits(a: int, b: int) -> bool
+math: fn tan(x: float) -> float
+maybe: enum Maybe<T> { Some(value: T) None }
+maybe: fn Maybe.is_some<T>(self: Maybe<T>) -> bool
+maybe: fn Maybe.or<T>(self: Maybe<T>, fallback: T) -> T
+maybe: fn Maybe.or_null<T>(self: Maybe<*T>) -> ?*T
+memory: fn collect()
+memory: fn used() -> int
+os: fn architecture() -> string
+os: fn args() -> list<string>
+os: fn capture(command: string) -> Result<CommandResult, Error>
+os: fn change_dir(path: string) -> Result<Nothing, Error>
+os: fn checked(worked: bool, problem: string) -> Result<Nothing, Error>
+os: fn current_dir() -> Result<string, Error>
+os: fn env(name: string) -> Maybe<string>
+os: fn env_or(name: string, fallback: string) -> string
+os: fn failure<T>(problem: string) -> Result<T, Error>
+os: fn last_error() -> string
+os: fn platform() -> string
+os: fn process_id() -> int
+os: fn remove_env(name: string) -> Result<Nothing, Error>
+os: fn run(command: string) -> Result<int, Error>
+os: fn set_env(name: string, value: string) -> Result<Nothing, Error>
+os: fn shell_quote(text: string) -> string
+os: struct CommandResult { code: int output: string }
+path: fn base_name(path: string) -> string
+path: fn dir_name(path: string) -> string
+path: fn extension(path: string) -> string
+path: fn is_absolute(path: string) -> bool
+path: fn join(a: string, b: string) -> string
+path: fn normalize(path: string) -> string
+path: fn stem(path: string) -> string
+path: fn with_extension(path: string, new_extension: string) -> string
+queue: fn PriorityQueue.len<T>(self: PriorityQueue<T>) -> int
+queue: fn PriorityQueue.next<T>(self: PriorityQueue<T>) -> int
+queue: fn PriorityQueue.pop<T>(self: PriorityQueue<T>) -> T
+queue: fn PriorityQueue.push<T>(self: PriorityQueue<T>, priority: int, item: T)
+queue: fn Queue.len<T>(self: Queue<T>) -> int
+queue: fn Queue.pop<T>(self: Queue<T>) -> T
+queue: fn Queue.push<T>(self: Queue<T>, item: T)
+queue: fn new_priority_queue<T>() -> PriorityQueue<T>
+queue: fn new_queue<T>() -> Queue<T>
+queue: struct PriorityQueue<T> { priorities: list<int> items: list<T> }
+queue: struct Queue<T> { incoming: list<T> outgoing: list<T> }
+random: fn Random.between(self: *Random, low: int, high: int) -> int
+random: fn Random.bits(self: *Random) -> int
+random: fn Random.chance(self: *Random, percent: int) -> bool
+random: fn Random.flip(self: *Random) -> bool
+random: fn Random.fraction(self: *Random) -> float
+random: fn Random.shuffle<T>(self: *Random, xs: list<T>)
+random: fn from_seed(seed: int) -> *Random
+random: fn new_random() -> *Random
+random: struct Random { state: int }
+result: enum ErrorKind { NotFound NotAllowed AlreadyExists Invalid Other }
+result: enum Result<T, E> { Ok(value: T) Failed(error: E) }
+result: fn Result.error<T, E>(self: Result<T, E>) -> Maybe<E>
+result: fn Result.is_ok<T, E>(self: Result<T, E>) -> bool
+result: fn Result.or<T, E>(self: Result<T, E>, fallback: T) -> T
+result: fn done<E>() -> Result<Nothing, E>
+result: fn failed<T>(kind: ErrorKind, message: string) -> Result<T, Error>
+result: struct Error { kind: ErrorKind message: string }
+result: struct Nothing {}
+string: fn Builder.add(self: Builder, text: string)
+string: fn Builder.add_byte(self: Builder, c: byte)
+string: fn Builder.add_line(self: Builder, text: string)
+string: fn Builder.len(self: Builder) -> int
+string: fn Builder.to_string(self: Builder) -> string
+string: fn append(out: list<byte>, text: string)
+string: fn capitalize(text: string) -> string
+string: fn compare(a: string, b: string) -> int
+string: fn contains(text: string, part: string) -> bool
+string: fn count(text: string, part: string) -> int
+string: fn ends_with(text: string, end: string) -> bool
+string: fn equals_ignore_case(a: string, b: string) -> bool
+string: fn index_of(text: string, part: string) -> int
+string: fn index_of_from(text: string, part: string, from: int) -> int
+string: fn is_alphanumeric(c: byte) -> bool
+string: fn is_digit(c: byte) -> bool
+string: fn is_letter(c: byte) -> bool
+string: fn is_lower(c: byte) -> bool
+string: fn is_punctuation(c: byte) -> bool
+string: fn is_space(c: byte) -> bool
+string: fn is_upper(c: byte) -> bool
+string: fn join(parts: list<string>, separator: string) -> string
+string: fn last_index_of(text: string, part: string) -> int
+string: fn lower_byte(c: byte) -> byte
+string: fn new_builder() -> Builder
+string: fn pad_both(text: string, width: int, fill: byte) -> string
+string: fn pad_left(text: string, width: int, fill: byte) -> string
+string: fn pad_right(text: string, width: int, fill: byte) -> string
+string: fn parse_float(text: string) -> Result<float, Error>
+string: fn parse_int(text: string) -> Result<int, Error>
+string: fn remove_prefix(text: string, start: string) -> string
+string: fn remove_suffix(text: string, end: string) -> string
+string: fn repeat(text: string, count: int) -> string
+string: fn replace(text: string, old: string, new_text: string) -> string
+string: fn reverse(text: string) -> string
+string: fn split(text: string, separator: string) -> list<string>
+string: fn split_characters(text: string) -> list<string>
+string: fn split_lines(text: string) -> list<string>
+string: fn split_words(text: string) -> list<string>
+string: fn starts_with(text: string, start: string) -> bool
+string: fn to_lower(text: string) -> string
+string: fn to_upper(text: string) -> string
+string: fn trim(text: string) -> string
+string: fn trim_end(text: string) -> string
+string: fn trim_start(text: string) -> string
+string: fn upper_byte(c: byte) -> byte
+string: fn utf8_encode(code: int) -> string
+string: struct Builder { bytes: list<byte> }
+time: fn date_from_timestamp(timestamp: int) -> DateTime
+time: fn days_in_month(year: int, month: int) -> int
+time: fn days_since_1970(year: int, month: int, day: int) -> int
+time: fn format_date(date: DateTime) -> string
+time: fn format_duration(milliseconds: int) -> string
+time: fn format_time(date: DateTime) -> string
+time: fn format_timestamp(timestamp: int) -> string
+time: fn is_leap_year(year: int) -> bool
+time: fn month_name(date: DateTime) -> string
+time: fn now() -> int
+time: fn now_ms() -> int
+time: fn parse_timestamp(text: string) -> Maybe<int>
+time: fn sleep_ms(milliseconds: int)
+time: fn timer_ms() -> int
+time: fn timer_ns() -> int
+time: fn timestamp_from_date(date: DateTime) -> int
+time: fn weekday(date: DateTime) -> int
+time: fn weekday_name(date: DateTime) -> string
+time: struct DateTime { year: int month: int day: int hour: int minute: int second: int }

@@ -1,0 +1,279 @@
+// Plays chess in the terminal:
+//     helium run --release examples/chess/chess.he
+//
+// It has no arguments for a game, or one of these commands:
+//     best <seconds> [<position>]     looks for the best move
+//     count <depth> [<position>]      counts the ways to play that many half moves
+//     self <moves> <seconds>          plays against itself, and shows the game
+
+use <std.format>
+use <std.io>
+use <std.list>
+use <std.math>
+use <std.os>
+use <std.random>
+use <std.result> { Error, ErrorKind, Nothing, Result, done, failed }
+use <std.string>
+use <std.time>
+use "board.he" { BLACK, Board, Move, START, WHITE, parse_board }
+use "moves.he" { Outcome, Rules, new_rules }
+use "search.he" { Found, MATE, Search, new_search }
+
+const HELP = "Type a move, such as e4, Nf3, O-O or e7e8q, or one of these:
+  moves          show all moves
+  undo           take back your last move, and mine
+  switch         change sides
+  hint           show what I would do
+  time <seconds> how long I may think
+  fen            show the position as text
+  load <text>    start from such a text
+  new            start again
+  quit"
+
+struct Game {
+    board: *Board
+    rules: *Rules
+    search: *Search
+    human: int // the side that isn't the computer's
+    think_ms: int
+    shown: list<string> // the moves so far
+}
+
+fn describe(outcome: Outcome, side: int) -> string {
+    match (outcome) {
+        Open { -> "" }
+        Checkmate {
+            if (side == WHITE) { -> "Checkmate: black wins." }
+            -> "Checkmate: white wins."
+        }
+        Stalemate { -> "Stalemate: it's a draw." }
+        Repetition { -> "The same position three times: it's a draw." }
+        FiftyMoves { -> "Fifty moves without a capture or a pawn move: it's a draw." }
+        TooFewPieces { -> "Neither side can win: it's a draw." }
+    }
+}
+
+fn show_score(score: int) -> string {
+    let half_moves = MATE - math.abs(score)
+    if (half_moves < 1000) {
+        let moves = (half_moves + 1) / 2
+        if (score > 0) { -> "mate in {moves}" }
+        -> "mated in {moves}"
+    }
+    let sign = "+"
+    if (score < 0) { sign = "-" }
+    -> sign + format.fixed(math.abs(score), 2)
+}
+
+fn Game.play(self: *Game, move: Move) {
+    self.shown.push(self.rules.show_move(self.board, move))
+    self.board.make(move)
+}
+
+fn Game.undo(self: *Game) {
+    self.board.undo()
+    self.shown.pop()
+}
+
+fn Game.think(self: *Game) -> Found = self.search.run(self.board, self.think_ms, 64, fn (_) {})
+
+// The game so far, as in `1. e4 e5 2. Nf3`
+fn Game.record(self: *Game) -> string {
+    let text = string.new_builder()
+    let first = 0
+    if (self.shown.len % 2 != int(self.board.side == BLACK)) { first = 1 }
+    let number = self.board.number - (self.shown.len + first) / 2
+    for (i, move in self.shown) {
+        if ((i + first) % 2 == 0) {
+            text.add("{number + (i + first) / 2}. ")
+        } elif (i == 0) {
+            text.add("{number}... ")
+        }
+        text.add(move + " ")
+    }
+    -> string.trim_end(text.to_string())
+}
+
+// Shows how the game ended, if it did. Returns whether it is still going on.
+fn Game.goes_on(self: *Game) -> bool {
+    let outcome = self.rules.outcome(self.board)
+    if (outcome == Outcome.Open) { -> true }
+    println(describe(outcome, self.board.side))
+    println(self.record())
+    -> false
+}
+
+// --- Playing ---
+
+fn Game.answer(self: *Game) {
+    println("Thinking...")
+    let found = self.think()
+    let name = self.rules.show_move(self.board, found.move)
+    self.play(found.move)
+    println("I play {name}  ({show_score(found.score)}, {found.depth} half moves deep)")
+}
+
+fn Game.show(self: *Game) {
+    println("")
+    print(self.board.draw(self.human))
+    if (self.rules.is_check(self.board)) { println("  Check!") }
+}
+
+fn Game.start(self: *Game, text: string) -> Result<Nothing, Error> {
+    self.board = parse_board(text)?
+    self.shown = []
+    self.human = self.board.side
+    -> done()
+}
+
+fn Game.set_time(self: *Game, text: string) -> Result<Nothing, Error> {
+    let seconds = string.parse_float(text)?
+    if (!(seconds > 0.0 && seconds <= 3600.0)) { -> failed(ErrorKind.Invalid, "the time has to be from 0 to 3600 seconds") }
+    self.think_ms = int(seconds * 1000.0)
+    -> done()
+}
+
+// Does what someone typed. Returns whether to go on.
+fn Game.obey(self: *Game, line: string) -> bool {
+    let words = string.split_words(line)
+    if (words.len == 0) { -> true }
+    let rest = string.trim(string.remove_prefix(line, words[0]))
+    let result: Result<Nothing, Error> = done()
+    match (words[0]) {
+        "quit" { -> false }
+        "help" { println(HELP) }
+        "moves" {
+            let names: list<string> = []
+            for (move in self.rules.moves(self.board)) { names.push(self.rules.show_move(self.board, move)) }
+            println(string.join(names, " "))
+        }
+        "fen" { println(self.board.to_string()) }
+        "hint" {
+            let found = self.think()
+            println("I would play {self.rules.show_move(self.board, found.move)}  ({show_score(found.score)})")
+        }
+        "undo" {
+            if (self.shown.len < 2) { println("There is nothing to undo.") } else {
+                self.undo()
+                self.undo()
+                self.show()
+            }
+        }
+        "switch" { self.human = -self.human }
+        "new" {
+            result = self.start(START)
+            self.show()
+        }
+        "load" {
+            result = self.start(rest)
+            if (result.is_ok()) { self.show() }
+        }
+        "time" { result = self.set_time(rest) }
+        else {
+            match (self.rules.find_move(self.board, line)) {
+                Some(move) {
+                    self.play(move)
+                    self.show()
+                }
+                None { println("`{line}` isn't a move or a command here. Type `help` for a list.") }
+            }
+        }
+    }
+    match (result) {
+        Ok(_) {}
+        Failed(error) { println("Sorry, {error.message}.") }
+    }
+    -> true
+}
+
+fn play_game(game: *Game) {
+    println("You are white. Type `help` to see what you can do.")
+    game.show()
+    while (true) {
+        let goes_on = game.goes_on()
+        if (goes_on && game.board.side != game.human) {
+            game.answer()
+            game.show()
+            continue
+        }
+        match (io.prompt("> ")) {
+            Some(line) { if (!game.obey(string.trim(line))) { break } }
+            None { break }
+        }
+    }
+}
+
+// --- Commands ---
+
+fn find_best(game: *Game, seconds: float) {
+    let board = game.board
+    let show = fn (found: Found) {
+        let line = game.rules.show_move(board, found.move)
+        println("{string.pad_left(string(found.depth), 3, ' ')}  {string.pad_right(line, 8, ' ')} {string.pad_left(show_score(found.score), 10, ' ')}  {format.group_digits(found.positions)}")
+    }
+    println("depth move          score  positions")
+    let found = game.search.run(board, int(seconds * 1000.0), 64, show)
+    println("best: {game.rules.show_move(board, found.move)}")
+}
+
+fn count_games(game: *Game, depth: int) {
+    let start = time.timer_ms()
+    let total = 0
+    for (move in game.rules.moves(game.board)) {
+        game.board.make(move)
+        let count = game.rules.count_games(game.board, depth - 1)
+        game.board.undo()
+        println("{move.name()}: {count}")
+        total += count
+    }
+    println("total: {total}")
+    io.eprintln("in {time.format_duration(time.timer_ms() - start)}")
+}
+
+fn play_alone(game: *Game, moves: int) {
+    // Start with a few random moves, so that not every game is the same.
+    let random = random.new_random()
+    for (_ in 0..4) {
+        let choices = game.rules.moves(game.board)
+        if (choices.len > 0) { game.play(choices[random.between(0, choices.len)]) }
+    }
+    for (_ in 0..moves * 2) {
+        if (game.rules.outcome(game.board) != Outcome.Open) { break }
+        game.play(game.think().move)
+    }
+    print(game.board.draw(WHITE))
+    if (game.goes_on()) { println(game.record()) }
+}
+
+fn run(args: list<string>) -> Result<Nothing, Error> {
+    let rules = new_rules()
+    let game = new Game {
+        board: parse_board(START)?, rules: rules, search: new_search(rules), human: WHITE, think_ms: 2000, shown: []
+    }
+    if (args.len == 1) {
+        play_game(game)
+        -> done()
+    }
+
+    let command = args[1]
+    if ((command == "best" || command == "count") && args.len > 3) {
+        game.start(string.join(list.slice(args, 3, args.len), " "))?
+    }
+    if (command == "best" && args.len > 2) {
+        game.set_time(args[2])?
+        if (game.goes_on()) { find_best(game, float(game.think_ms) / 1000.0) }
+    } elif (command == "count" && args.len > 2) {
+        let depth = string.parse_int(args[2])?
+        if (depth < 1) { -> failed(ErrorKind.Invalid, "the depth has to be at least 1") }
+        count_games(game, depth)
+    } elif (command == "self" && args.len == 4) {
+        game.set_time(args[3])?
+        play_alone(game, string.parse_int(args[2])?)
+    } else {
+        io.eprintln("usage: chess [best <seconds> [<position>] | count <depth> [<position>] | self <moves> <seconds>]")
+        exit(2)
+    }
+    -> done()
+}
+
+run(os.args())?

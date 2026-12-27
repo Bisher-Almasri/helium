@@ -5,6 +5,9 @@ use "../errors.he" { Errors, Loc, report }
 use "source.he" { Comment, Source, line_starts }
 use "token.he" { Spacing, Tok, Token, keywords, symbols, tok_text }
 
+// How many strings can be inside of each other, as in `"\{"\{x}"}"`
+const MAX_NESTING = 50
+
 struct Tokenizer {
     text: string
     index: int
@@ -21,6 +24,7 @@ struct Tokenizer {
     // Where a string or comment starts that goes on until the end of the file, or null. The end is then
     // reported to be there, so that nothing else that is unfinished causes another error.
     unterminated: ?*Loc
+    is_too_deep: bool // whether the last `closing_brace` found more than MAX_NESTING strings
 }
 
 // Skips anything it can't read. The result always ends with an EndOfFile token.
@@ -41,6 +45,7 @@ pub fn tokenize(text: string, file: string, errors: Errors) -> *Source {
         comments: []
         errors: errors
         unterminated: null
+        is_too_deep: false
     }
 
     while (start_token(t)) { read_token(t) }
@@ -186,6 +191,7 @@ fn read_string(t: *Tokenizer) {
     let kind = Tok.StringLit // the one to use if the string ends here
     let value: list<byte> = []
     let start = t.loc
+    let has_unclosed = false
     take(t)
     while (look(t, 0) != '"') {
         if (at_end(t)) {
@@ -194,13 +200,22 @@ fn read_string(t: *Tokenizer) {
             break
         }
         // `{}` has nothing in it to show, so it means just that.
-        if (look(t, 0) != '{' || look(t, 1) == '}') {
+        if (look(t, 0) != '{' || look(t, 1) == '}' || has_unclosed) {
             value.push(read_character(t))
-        } elif (closing_brace(t, t.index + 1) == -1) {
-            report(t.errors, t.loc, "this `\{` isn't closed on the same line; write `\\\{` if it is part of the text")
+            continue
+        }
+        t.is_too_deep = false
+        let end = closing_brace(t, t.index + 1, 0)
+        if (end == -1) {
+            if (t.is_too_deep) {
+                report(t.errors, t.loc, "there are more than {MAX_NESTING} strings inside of each other here")
+            } else {
+                report(t.errors, t.loc, "this `\{` isn't closed on the same line; write `\\\{` if it is part of the text")
+            }
+            has_unclosed = true
             value.push(take(t))
         } else {
-            let end = closing_brace(t, t.index + 1)
+            let open = t.loc
             take(t)
             if (kind == Tok.StringLit) {
                 add_token(t, Tok.TextStart, string(value))
@@ -212,15 +227,22 @@ fn read_string(t: *Tokenizer) {
 
             // The tokens of the expression
             while (start_token(t) && t.index < end) { read_token(t) }
-            take(t)
+            // A comment can go past the brace.
+            if (t.index != end) { report(t.errors, open, "this `\{` isn't closed on the same line") }
+            if (!at_end(t)) { take(t) }
         }
     }
     if (!at_end(t)) { take(t) }
     add_token(t, kind, string(value))
 }
 
-// Where the expression that starts at `index` in a string ends, or -1 if that isn't on the same line.
-fn closing_brace(t: *Tokenizer, index: int) -> int {
+// Where the expression that starts at `index` in a string ends, or -1 if that isn't on the same line. `nesting` is how
+// many strings it is in, besides that one.
+fn closing_brace(t: *Tokenizer, index: int, nesting: int) -> int {
+    if (nesting >= MAX_NESTING) {
+        t.is_too_deep = true
+        -> -1
+    }
     let depth = 0
     while (index < t.text.len) {
         let c = t.text[index]
@@ -229,7 +251,7 @@ fn closing_brace(t: *Tokenizer, index: int) -> int {
         if (c == '{') { depth += 1 }
         if (c == '}') { depth -= 1 }
         if (c == '"') {
-            index = closing_quote(t, index + 1)
+            index = closing_quote(t, index + 1, nesting)
             if (index == -1) { -> -1 }
         }
         // '{', '}', '"' or an escape
@@ -243,14 +265,14 @@ fn closing_brace(t: *Tokenizer, index: int) -> int {
 }
 
 // The same for a string
-fn closing_quote(t: *Tokenizer, index: int) -> int {
+fn closing_quote(t: *Tokenizer, index: int, nesting: int) -> int {
     while (index < t.text.len) {
         let c = t.text[index]
         if (c == '\n') { -> -1 }
         if (c == '"') { -> index }
         if (c == '\\') { index += 1 }
         if (c == '{') {
-            index = closing_brace(t, index + 1)
+            index = closing_brace(t, index + 1, nesting + 1)
             if (index == -1) { -> -1 }
         }
         index += 1

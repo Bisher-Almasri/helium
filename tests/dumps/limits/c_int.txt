@@ -1,0 +1,73 @@
+=== tokens
+c_int.he:9:1 `extern` newline
+c_int.he:9:8 `fn`
+c_int.he:9:11 identifier "abs"
+c_int.he:9:14 `(`
+c_int.he:9:15 identifier "x"
+c_int.he:9:16 `:`
+c_int.he:9:18 `c_int`
+c_int.he:9:23 `)`
+c_int.he:9:25 `->`
+c_int.he:9:28 `c_int`
+c_int.he:10:1 `println` newline
+c_int.he:10:8 `(`
+c_int.he:10:9 identifier "abs"
+c_int.he:10:12 `(`
+c_int.he:10:13 `-`
+c_int.he:10:14 int literal "5"
+c_int.he:10:15 `)`
+c_int.he:10:16 `)`
+c_int.he:11:1 `println` newline
+c_int.he:11:8 `(`
+c_int.he:11:9 identifier "abs"
+c_int.he:11:12 `(`
+c_int.he:11:13 `-`
+c_int.he:11:14 int literal "2147483647"
+c_int.he:11:24 `)`
+c_int.he:11:25 `)`
+c_int.he:12:1 `println` newline
+c_int.he:12:8 `(`
+c_int.he:12:9 identifier "abs"
+c_int.he:12:12 `(`
+c_int.he:12:13 int literal "5000000000"
+c_int.he:12:23 `)`
+c_int.he:12:24 `)`
+c_int.he:13:1 end of file newline
+=== tree
+c_int.he:9:11 extern fn abs
+  c_int.he:9:15 param x: c_int
+  c_int.he:9:11 returns c_int
+c_int.he:10:1 expression
+  c_int.he:10:1 builtin `println`
+    c_int.he:10:9 call
+      c_int.he:10:9 name abs
+      c_int.he:10:13 int -5
+c_int.he:11:1 expression
+  c_int.he:11:1 builtin `println`
+    c_int.he:11:9 call
+      c_int.he:11:9 name abs
+      c_int.he:11:13 int -2147483647
+c_int.he:12:1 expression
+  c_int.he:12:1 builtin `println`
+    c_int.he:12:9 call
+      c_int.he:12:9 name abs
+      c_int.he:12:13 int 5000000000
+=== types
+c_int.he:9:11 extern fn abs
+  c_int.he:9:15 param x: c_int
+  c_int.he:9:11 returns c_int
+c_int.he:10:1 expression
+  c_int.he:10:1 builtin `println` : void
+    c_int.he:10:9 call (function) : int
+      c_int.he:10:9 name abs (function) : func(int) -> int
+      c_int.he:10:13 int -5 : int
+c_int.he:11:1 expression
+  c_int.he:11:1 builtin `println` : void
+    c_int.he:11:9 call (function) : int
+      c_int.he:11:9 name abs (function) : func(int) -> int
+      c_int.he:11:13 int -2147483647 : int
+c_int.he:12:1 expression
+  c_int.he:12:1 builtin `println` : void
+    c_int.he:12:9 call (function) : int
+      c_int.he:12:9 name abs (function) : func(int) -> int
+      c_int.he:12:13 int 5000000000 : int

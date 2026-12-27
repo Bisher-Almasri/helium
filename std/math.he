@@ -1,4 +1,6 @@
 // Math with ints, and with floats. As with `+` and `*`, a result that doesn't fit in an int stops the program.
+//
+// Angles are in radians: a full turn is 2.0 * PI.
 
 use <std.assert> { panic }
 
@@ -174,23 +176,27 @@ pub const E = 2.718281828459045
 
 pub extern fn sqrt(x: c_double) -> c_double
 pub extern fn pow(base: c_double, exponent: c_double) -> c_double
-pub extern fn exp(x: c_double) -> c_double // E to the power of x
-pub extern fn log(x: c_double) -> c_double // the natural logarithm, with base E
+// E to the power of x.
+pub extern fn exp(x: c_double) -> c_double
+// The natural logarithm, with base E.
+pub extern fn log(x: c_double) -> c_double
 pub extern fn log2(x: c_double) -> c_double
 pub extern fn log10(x: c_double) -> c_double
 
-// Angles are in radians: a full turn is 2.0 * PI.
 pub extern fn sin(x: c_double) -> c_double
 pub extern fn cos(x: c_double) -> c_double
 pub extern fn tan(x: c_double) -> c_double
 pub extern fn asin(x: c_double) -> c_double
 pub extern fn acos(x: c_double) -> c_double
 pub extern fn atan(x: c_double) -> c_double
-pub extern fn atan2(y: c_double, x: c_double) -> c_double // the angle of the point (x, y)
+// The angle of the point (x, y).
+pub extern fn atan2(y: c_double, x: c_double) -> c_double
 
-// The results are floats; int(...) makes them ints. `round` rounds halves away from zero.
+// The next whole number down. It is a float; int(...) makes it an int.
 pub extern fn floor(x: c_double) -> c_double
+// The next whole number up.
 pub extern fn ceil(x: c_double) -> c_double
+// The closest whole number. Halves go away from zero.
 pub extern fn round(x: c_double) -> c_double
 
 pub fn float_abs(x: float) -> float {

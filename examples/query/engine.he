@@ -1,0 +1,623 @@
+// Runs queries.
+//
+// Every expression first becomes a function from a row to a value. So names are only looked up once, and errors in them
+// don't depend on what is in the tables.
+
+use <std.assert> { assert_string }
+use <std.csv>
+use <std.format>
+use <std.list>
+use <std.map> { Map, Set, new_map, new_set }
+use <std.math>
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+use "language.he" { Expr, Order, Query, Table, When, parse_query, show }
+use "values.he" { Value, calculate, compare, hash_values, matches, parse_value, same_values, wrong }
+
+// What a query results in
+pub struct Rows {
+    names: list<string>
+    rows: list<list<Value>>
+}
+
+// Works out a value from a row: the columns of all tables, one after the other. In a group, the results of the totals
+// follow.
+struct Formula {
+    run: func(list<Value>) -> Result<Value, Error>
+}
+
+struct Source {
+    table: string
+    column: string
+}
+
+// What an expression can refer to
+struct Scope {
+    sources: list<Source>
+    totals: list<Total>
+    allows_totals: bool
+}
+
+// A function that looks at all rows of a group, such as `sum`
+struct Total {
+    text: string // to work out the same one only once
+    function: string
+    arg: Formula
+    is_distinct: bool
+}
+
+fn is_total(function: string) -> bool =
+    function == "count" || function == "sum" || function == "avg" || function == "min" || function == "max"
+
+fn constant(value: Value) -> Formula = Formula { run: fn (_) = Result.Ok(value) }
+
+// --- Expressions ---
+
+fn Scope.find(self: Scope, table: string, column: string) -> Result<int, Error> {
+    let found = -1
+    let name = column
+    if (table != "") { name = "{table}.{column}" }
+    for (i, source in self.sources) {
+        if (!string.equals_ignore_case(source.column, column)) { continue }
+        if (table != "" && !string.equals_ignore_case(source.table, table)) { continue }
+        if (found != -1) {
+            let first = self.sources[found].table
+            -> failed(ErrorKind.Invalid, "`{name}` could be `{first}.{column}` or `{source.table}.{column}`")
+        }
+        found = i
+    }
+    if (found != -1) { -> Result.Ok(found) }
+    let names: list<string> = []
+    for (source in self.sources) { names.push(source.column) }
+    -> failed(ErrorKind.NotFound, "there is no column `{name}`; there are {string.join(names, ", ")}")
+}
+
+fn Scope.compile_all(self: Scope, exprs: list<*Expr>) -> Result<list<Formula>, Error> {
+    let formulas: list<Formula> = []
+    for (expr in exprs) { formulas.push(self.compile(expr)?) }
+    -> Result.Ok(formulas)
+}
+
+fn Scope.compile(self: Scope, expr: *Expr) -> Result<Formula, Error> {
+    match (expr.kind) {
+        Literal(value) { -> Result.Ok(constant(value)) }
+        Name(table, column) {
+            let index = self.find(table, column)?
+            -> Result.Ok(Formula { run: fn (row) = Result.Ok(row[index]) })
+        }
+        All(_) { -> failed(ErrorKind.Invalid, "`*` can only be a column of its own, or in `count(*)`") }
+        Unary(op, operand) {
+            let formula = self.compile(operand)?
+            if (op == "-") { -> Result.Ok(Formula { run: fn (row) = calculate("-", Value.Int(0), formula.run(row)?) }) }
+            -> Result.Ok(Formula { run: fn (row) {
+                let value = formula.run(row)?
+                if (value.is_null()) { -> Result.Ok(value) }
+                -> Result.Ok(Value.Bool(!value.is_true()))
+            } })
+        }
+        Binary(op, lhs, rhs) { -> Result.Ok(compile_binary(op, self.compile(lhs)?, self.compile(rhs)?)) }
+        IsNull(value) {
+            let formula = self.compile(value)?
+            -> Result.Ok(Formula { run: fn (row) = Result.Ok(Value.Bool(formula.run(row)?.is_null())) })
+        }
+        In(value, options) { -> Result.Ok(compile_in(self.compile(value)?, self.compile_all(options)?)) }
+        Call(function, args, is_distinct) {
+            if (is_total(function)) { -> self.compile_total(expr, function, args, is_distinct) }
+            if (is_distinct) { -> failed(ErrorKind.Invalid, "`DISTINCT` doesn't work in `{function}`") }
+            -> compile_function(function, self.compile_all(args)?)
+        }
+        Case(cases, otherwise) {
+            let fallback = constant(Value.Null)
+            if (otherwise) { fallback = self.compile(otherwise)? }
+            -> self.compile_cases(cases, fallback)
+        }
+    }
+}
+
+// Turns `a op b` into a function that doesn't look at `op` again.
+fn compile_binary(op: string, lhs: Formula, rhs: Formula) -> Formula {
+    if (op == "AND" || op == "OR") { -> compile_logic(op == "OR", lhs, rhs) }
+    let compute: func(Value, Value) -> Result<Value, Error> = fn (a, b) = calculate(op, a, b)
+    let decide: func(int) -> bool = fn (_) = false
+    let is_comparison = true
+    match (op) {
+        "=" { decide = fn (order) = order == 0 }
+        "<>" { decide = fn (order) = order != 0 }
+        "<" { decide = fn (order) = order < 0 }
+        "<=" { decide = fn (order) = order <= 0 }
+        ">" { decide = fn (order) = order > 0 }
+        ">=" { decide = fn (order) = order >= 0 }
+        "LIKE" {
+            is_comparison = false
+            compute = fn (a, b) = Result.Ok(Value.Bool(matches(a.to_string(), b.to_string())))
+        }
+        "||" {
+            is_comparison = false
+            compute = fn (a, b) = Result.Ok(Value.Text(a.to_string() + b.to_string()))
+        }
+        else { is_comparison = false }
+    }
+    if (is_comparison) { compute = fn (a, b) = Result.Ok(Value.Bool(decide(compare(a, b)))) }
+    -> Formula { run: fn (row) {
+        let a = lhs.run(row)?
+        let b = rhs.run(row)?
+        if (a.is_null() || b.is_null()) { -> Result.Ok(Value.Null) }
+        -> compute(a, b)
+    } }
+}
+
+// AND and OR. NULL stands for something unknown, so `NULL OR TRUE` is true, but `NULL AND TRUE` is NULL.
+fn compile_logic(decisive: bool, lhs: Formula, rhs: Formula) -> Formula = Formula { run: fn (row) {
+    let a = lhs.run(row)?
+    if (!a.is_null() && a.is_true() == decisive) { -> Result.Ok(Value.Bool(decisive)) }
+    let b = rhs.run(row)?
+    if (!b.is_null() && b.is_true() == decisive) { -> Result.Ok(Value.Bool(decisive)) }
+    if (a.is_null() || b.is_null()) { -> Result.Ok(Value.Null) }
+    -> Result.Ok(Value.Bool(!decisive))
+} }
+
+fn compile_in(value: Formula, options: list<Formula>) -> Formula = Formula { run: fn (row) {
+    let wanted = value.run(row)?
+    let has_null = wanted.is_null()
+    for (option in options) {
+        let found = option.run(row)?
+        if (found.is_null()) { has_null = true } elif (compare(wanted, found) == 0) { -> Result.Ok(Value.Bool(true)) }
+    }
+    if (has_null) { -> Result.Ok(Value.Null) }
+    -> Result.Ok(Value.Bool(false))
+} }
+
+fn Scope.compile_cases(self: Scope, cases: list<When>, fallback: Formula) -> Result<Formula, Error> {
+    let conditions: list<Formula> = []
+    let results: list<Formula> = []
+    for (one in cases) {
+        conditions.push(self.compile(one.condition)?)
+        results.push(self.compile(one.result)?)
+    }
+    -> Result.Ok(Formula { run: fn (row) {
+        for (i, condition in conditions) {
+            if (condition.run(row)?.is_true()) { -> results[i].run(row) }
+        }
+        -> fallback.run(row)
+    } })
+}
+
+// Its result will be in the row, after those of the totals before it.
+fn Scope.compile_total(self: Scope, expr: *Expr, function: string, args: list<*Expr>, is_distinct: bool) -> Result<Formula, Error> {
+    if (!self.allows_totals) { -> failed(ErrorKind.Invalid, "`{function}` can't be used here") }
+    if (args.len != 1) { -> failed(ErrorKind.Invalid, "`{function}` takes one value") }
+    let text = show(expr)
+    let index = self.sources.len + self.totals.len
+    for (i, total in self.totals) {
+        if (total.text == text) { index = self.sources.len + i }
+    }
+    if (index == self.sources.len + self.totals.len) {
+        let arg = constant(Value.Int(1))
+        let is_all = false
+        match (args[0].kind) {
+            All(table) { is_all = function == "count" && table == "" && !is_distinct }
+            else {}
+        }
+        if (!is_all) {
+            // A total of totals makes no sense.
+            arg = Scope { sources: self.sources, totals: [], allows_totals: false }.compile(args[0])?
+        }
+        self.totals.push(Total { text: text, function: function, arg: arg, is_distinct: is_distinct })
+    }
+    -> Result.Ok(Formula { run: fn (row) = Result.Ok(row[index]) })
+}
+
+// --- Functions ---
+
+fn compile_function(name: string, args: list<Formula>) -> Result<Formula, Error> {
+    let least = 1
+    let most = 1
+    match (name) {
+        "coalesce" { most = 1000 }
+        "substr" {
+            least = 2
+            most = 3
+        }
+        "replace" {
+            least = 3
+            most = 3
+        }
+        "round" { most = 2 }
+        "abs" {}
+        "length" {}
+        "lower" {}
+        "upper" {}
+        "trim" {}
+        else { -> failed(ErrorKind.NotFound, "there is no function `{name}`") }
+    }
+    if (args.len < least || args.len > most) {
+        -> failed(ErrorKind.Invalid, "`{name}` can't take {format.count(args.len, "value", "values")}")
+    }
+    -> Result.Ok(Formula { run: fn (row) {
+        let values: list<Value> = []
+        for (arg in args) {
+            let value = arg.run(row)?
+            if (name == "coalesce" && !value.is_null()) { -> Result.Ok(value) }
+            if (name != "coalesce" && value.is_null()) { -> Result.Ok(Value.Null) }
+            values.push(value)
+        }
+        if (name == "coalesce") { -> Result.Ok(Value.Null) }
+        -> call(name, values)
+    } })
+}
+
+fn int_of(value: Value) -> Result<int, Error> {
+    match (value) {
+        Int(number) { -> Result.Ok(number) }
+        else { -> failed(ErrorKind.Invalid, "expected a whole number, found `{value.to_string()}`") }
+    }
+}
+
+// None of the values is NULL.
+fn call(name: string, values: list<Value>) -> Result<Value, Error> {
+    let value = values[0]
+    let text = value.to_string()
+    match (name) {
+        "lower" { -> Result.Ok(Value.Text(string.to_lower(text))) }
+        "upper" { -> Result.Ok(Value.Text(string.to_upper(text))) }
+        "trim" { -> Result.Ok(Value.Text(string.trim(text))) }
+        "length" { -> Result.Ok(Value.Int(string.split_characters(text).len)) }
+        "replace" { -> Result.Ok(Value.Text(string.replace(text, values[1].to_string(), values[2].to_string()))) }
+        "substr" {
+            let characters = string.split_characters(text)
+            let from = int_of(values[1])? - 1 // SQL counts from 1
+            if (from < 0) { from = math.max(characters.len + from + 1, 0) }
+            let to = characters.len
+            if (values.len == 3) { to = from + math.clamp(int_of(values[2])?, 0, characters.len) }
+            from = math.min(from, characters.len)
+            to = math.min(to, characters.len)
+            -> Result.Ok(Value.Text(string.join(list.slice(characters, from, to), "")))
+        }
+        "abs" {
+            if (value.is_number() && compare(value, Value.Int(0)) >= 0) { -> Result.Ok(value) }
+            -> calculate("-", Value.Int(0), value)
+        }
+        "round" {
+            if (!value.is_number()) { -> wrong("`round` works on numbers, and `{text}` is {value.type_name()}") }
+            let decimals = 0
+            if (values.len == 2) { decimals = math.clamp(int_of(values[1])?, 0, 15) }
+            -> Result.Ok(Value.Float(string.parse_float(format.decimal(value.to_float(), decimals))?))
+        }
+        else { -> failed(ErrorKind.NotFound, "there is no function `{name}`") }
+    }
+}
+
+fn Total.run(self: Total, rows: list<list<Value>>) -> Result<Value, Error> {
+    let seen: Set<list<Value>> = new_set(hash_values, same_values)
+    let count = 0
+    let result = Value.Null
+    for (row in rows) {
+        let value = self.arg.run(row)?
+        if (value.is_null()) { continue }
+        if (self.is_distinct && !seen.add([value])) { continue }
+        count += 1
+        if (count == 1) {
+            // Make sure that it is a number, even if it is the only one.
+            if (self.function == "sum" || self.function == "avg") { value = calculate("+", Value.Int(0), value)? }
+            result = value
+            continue
+        }
+        match (self.function) {
+            "sum" { result = calculate("+", result, value)? }
+            "avg" { result = calculate("+", result, value)? }
+            "min" { if (compare(value, result) < 0) { result = value } }
+            "max" { if (compare(value, result) > 0) { result = value } }
+            else {}
+        }
+    }
+    if (self.function == "count") { -> Result.Ok(Value.Int(count)) }
+    if (self.function == "avg" && count > 0) { -> Result.Ok(Value.Float(result.to_float() / float(count))) }
+    -> Result.Ok(result)
+}
+
+// --- Tables ---
+
+// Reads the text of a table. Makes rows that are too short longer, so that every row has a value for each column.
+fn load(text: string, table: Table) -> Result<Rows, Error> {
+    let rows = Rows { names: [], rows: [] }
+    for (i, cells in csv.parse(text)) {
+        if (i == 0) {
+            for (cell in cells) { rows.names.push(string.trim(cell)) }
+            continue
+        }
+        if (cells.len == 1 && cells[0] == "") { continue } // an empty line
+        if (cells.len > rows.names.len) {
+            -> failed(ErrorKind.Invalid, "row {i} of `{table.file}` has {format.count(cells.len, "cell", "cells")}, but there are only {rows.names.len} columns")
+        }
+        let values: list<Value> = []
+        for (cell in cells) { values.push(parse_value(cell)) }
+        while (values.len < rows.names.len) { values.push(Value.Null) }
+        rows.rows.push(values)
+    }
+    if (rows.names.len == 0) { -> failed(ErrorKind.Invalid, "`{table.file}` is empty") }
+    -> Result.Ok(rows)
+}
+
+fn sources_of(table: Table, rows: Rows) -> list<Source> {
+    let sources: list<Source> = []
+    for (name in rows.names) { sources.push(Source { table: table.name, column: name }) }
+    -> sources
+}
+
+fn joined<T>(a: list<T>, b: list<T>) -> list<T> {
+    let result = list.copy(a)
+    list.extend(result, b)
+    -> result
+}
+
+struct Sides {
+    left: list<Formula>
+    right: list<Formula>
+}
+
+// Finds what has to be equal for two rows to match: the parts `a = b` of a condition, where one side only needs the left
+// table, and the other one the right table.
+fn find_keys(condition: *Expr, left: Scope, right: Scope, sides: Sides) {
+    match (condition.kind) {
+        Binary(op, lhs, rhs) {
+            if (op == "AND") {
+                find_keys(lhs, left, right, sides)
+                find_keys(rhs, left, right, sides)
+            }
+            if (op != "=") { -> }
+            for (swapped in [false, true]) {
+                let a = lhs
+                let b = rhs
+                if (swapped) {
+                    a = rhs
+                    b = lhs
+                }
+                match (left.compile(a)) {
+                    Ok(from_left) {
+                        match (right.compile(b)) {
+                            Ok(from_right) {
+                                sides.left.push(from_left)
+                                sides.right.push(from_right)
+                                ->
+                            }
+                            Failed(_) {}
+                        }
+                    }
+                    Failed(_) {}
+                }
+            }
+        }
+        else {}
+    }
+}
+
+fn run_all(formulas: list<Formula>, row: list<Value>) -> Result<list<Value>, Error> {
+    let values: list<Value> = []
+    for (formula in formulas) { values.push(formula.run(row)?) }
+    -> Result.Ok(values)
+}
+
+// Combines every row on the left with the ones on the right that it matches.
+fn join(left: Scope, rows: list<list<Value>>, table: Table, right: Rows, condition: *Expr) -> Result<list<list<Value>>, Error> {
+    let right_scope = Scope { sources: sources_of(table, right), totals: [], allows_totals: false }
+    let both = Scope { sources: joined(left.sources, right_scope.sources), totals: [], allows_totals: false }
+    let matches_both = both.compile(condition)?
+
+    // Without keys, all rows are in the same place, which compares each with each.
+    let sides = Sides { left: [], right: [] }
+    find_keys(condition, left, right_scope, sides)
+    let by_key: Map<list<Value>, list<list<Value>>> = new_map(hash_values, same_values)
+    for (row in right.rows) {
+        let key = run_all(sides.right, row)?
+        match (by_key.get(key)) {
+            Some(others) { others.push(row) }
+            None { by_key.set(key, [row]) }
+        }
+    }
+
+    let nothing: list<Value> = []
+    for (_ in right.names) { nothing.push(Value.Null) }
+    let result: list<list<Value>> = []
+    for (row in rows) {
+        let has_match = false
+        for (other in by_key.get_or(run_all(sides.left, row)?, [])) {
+            let combined = joined(row, other)
+            if (matches_both.run(combined)?.is_true()) {
+                result.push(combined)
+                has_match = true
+            }
+        }
+        if (table.is_left && !has_match) { result.push(joined(row, nothing)) }
+    }
+    -> Result.Ok(result)
+}
+
+// --- Queries ---
+
+fn filter(rows: list<list<Value>>, condition: Formula) -> Result<list<list<Value>>, Error> {
+    let result: list<list<Value>> = []
+    for (row in rows) {
+        if (condition.run(row)?.is_true()) { result.push(row) }
+    }
+    -> Result.Ok(result)
+}
+
+// One row for each group: its first row, and the totals
+fn group(scope: Scope, rows: list<list<Value>>, keys: list<Formula>) -> Result<list<list<Value>>, Error> {
+    let groups: Map<list<Value>, list<list<Value>>> = new_map(hash_values, same_values)
+    for (row in rows) {
+        let key = run_all(keys, row)?
+        match (groups.get(key)) {
+            Some(others) { others.push(row) }
+            None { groups.set(key, [row]) }
+        }
+    }
+    // Without GROUP BY, there always is one group, even if there are no rows.
+    if (keys.len == 0 && groups.len() == 0) { groups.set([], []) }
+
+    let result: list<list<Value>> = []
+    for (members in groups.values) {
+        let row: list<Value> = []
+        if (members.len > 0) { row = list.copy(members[0]) }
+        while (row.len < scope.sources.len) { row.push(Value.Null) }
+        for (total in scope.totals) { row.push(total.run(members)?) }
+        result.push(row)
+    }
+    -> Result.Ok(result)
+}
+
+// A row of the result, and the values to sort it by
+struct Sorted {
+    values: list<Value>
+    keys: list<Value>
+}
+
+// ORDER BY can also use the name or the number of a column in the result. This returns its index, or -1.
+fn result_column(order: Order, names: list<string>) -> Result<int, Error> {
+    match (order.expr.kind) {
+        Name(table, column) {
+            for (i, name in names) {
+                if (table == "" && string.equals_ignore_case(name, column)) { -> Result.Ok(i) }
+            }
+        }
+        Literal(value) {
+            let number = int_of(value)?
+            if (number < 1 || number > names.len) { -> failed(ErrorKind.Invalid, "there is no column number {number} to order by") }
+            -> Result.Ok(number - 1)
+        }
+        else {}
+    }
+    -> Result.Ok(-1)
+}
+
+// Runs a query. `read` returns the text of the CSV file for a table.
+pub fn run_query(query: Query, read: func(string) -> Result<string, Error>) -> Result<Rows, Error> {
+    let scope = Scope { sources: [], totals: [], allows_totals: false }
+    let rows: list<list<Value>> = []
+    for (table in query.tables) {
+        let loaded = load(read(table.file)?, table)?
+        if (table.condition) { rows = join(scope, rows, table, loaded, table.condition)? } else { rows = loaded.rows }
+        list.extend(scope.sources, sources_of(table, loaded))
+    }
+    if (query.condition) { rows = filter(rows, scope.compile(query.condition)?)? }
+
+    let keys = scope.compile_all(query.groups)?
+    scope.allows_totals = true
+    let names: list<string> = []
+    let formulas: list<Formula> = []
+    for (column in query.columns) {
+        match (column.expr.kind) {
+            All(table) {
+                let first = formulas.len
+                for (i, source in scope.sources) {
+                    if (table != "" && !string.equals_ignore_case(table, source.table)) { continue }
+                    names.push(source.column)
+                    formulas.push(Formula { run: fn (row) = Result.Ok(row[i]) })
+                }
+                if (formulas.len == first) { -> failed(ErrorKind.NotFound, "there is no table `{table}`") }
+            }
+            else {
+                names.push(column.name)
+                formulas.push(scope.compile(column.expr)?)
+            }
+        }
+    }
+    let having = constant(Value.Bool(true))
+    if (query.group_condition) { having = scope.compile(query.group_condition)? }
+    let order_columns: list<int> = []
+    let order_formulas: list<Formula> = []
+    for (order in query.orders) {
+        let column = result_column(order, names)?
+        order_columns.push(column)
+        if (column == -1) { order_formulas.push(scope.compile(order.expr)?) } else { order_formulas.push(formulas[column]) }
+    }
+
+    if (keys.len > 0 || scope.totals.len > 0) {
+        rows = filter(group(scope, rows, keys)?, having)?
+    } elif (query.group_condition) {
+        -> failed(ErrorKind.Invalid, "`HAVING` needs `GROUP BY` or something like `count(*)`")
+    }
+
+    let seen: Set<list<Value>> = new_set(hash_values, same_values)
+    let results: list<Sorted> = []
+    for (row in rows) {
+        let values = run_all(formulas, row)?
+        if (query.is_distinct && !seen.add(values)) { continue }
+        results.push(Sorted { values: values, keys: run_all(order_formulas, row)? })
+    }
+    if (query.orders.len > 0) { list.sort(results, fn (a, b) = comes_before(query.orders, a, b)) }
+
+    let result = Rows { names: names, rows: [] }
+    for (i, row in results) {
+        if (i >= query.offset && (query.limit == -1 || result.rows.len < query.limit)) { result.rows.push(row.values) }
+    }
+    -> Result.Ok(result)
+}
+
+fn comes_before(orders: list<Order>, a: Sorted, b: Sorted) -> bool {
+    for (i, order in orders) {
+        let difference = compare(a.keys[i], b.keys[i])
+        if (order.is_descending) { difference = -difference }
+        if (difference != 0) { -> difference < 0 }
+    }
+    -> false
+}
+
+// --- Tests ---
+
+fn read_example(name: string) -> Result<string, Error> {
+    match (name) {
+        "people" { -> Result.Ok("id,name,age,city\n1,Ann,40,Oslo\n2,Bob,7,Rome\n3,Cy,23,Oslo\n4,Di,,\n") }
+        "pets" { -> Result.Ok("owner,pet\n1,cat\n1,dog\n3,cat\n9,owl\n") }
+        else { -> failed(ErrorKind.NotFound, "there is no `{name}`") }
+    }
+}
+
+fn result_of(text: string) -> string {
+    match (parse_query(text)) {
+        Ok(query) {
+            match (run_query(query, read_example)) {
+                Ok(result) {
+                    let lines: list<string> = []
+                    for (row in result.rows) {
+                        let cells: list<string> = []
+                        for (value in row) { cells.push(value.to_string()) }
+                        lines.push(string.join(cells, ","))
+                    }
+                    -> string.join(lines, "; ")
+                }
+                Failed(error) { -> error.message }
+            }
+        }
+        Failed(error) { -> error.message }
+    }
+}
+
+test "selects" {
+    assert_string(result_of("select name, age + 1 from people where age > 10 order by age"), "Cy,24; Ann,41")
+    assert_string(result_of("select * from people limit 1 offset 1"), "2,Bob,7,Rome")
+    assert_string(result_of("select distinct city from people order by city desc"), "Rome; Oslo; ")
+    assert_string(result_of("select name from people where age is null or name like '_o%'"), "Bob; Di")
+    assert_string(result_of("select name from people where not age < 30"), "Ann")
+}
+
+test "groups" {
+    assert_string(result_of("select city, count(*), avg(age) from people group by city having count(age) > 0 order by 2"), "Rome,1,7.0; Oslo,2,31.5")
+    assert_string(result_of("select count(*), count(age), sum(age), min(name) from people"), "4,3,70,Ann")
+    assert_string(result_of("select count(*), sum(age) from people where id > 9"), "0,")
+    assert_string(result_of("select count(distinct pet) from pets"), "3")
+}
+
+test "joins" {
+    assert_string(result_of("select name, pet from people p join pets on p.id = owner order by pet, name"), "Ann,cat; Cy,cat; Ann,dog")
+    assert_string(result_of("select name, count(pet) from people left join pets on id = owner group by id"), "Ann,2; Bob,0; Cy,1; Di,0")
+    assert_string(result_of("select a.name, b.name from people a join people b on a.age < b.age"), "Bob,Ann; Bob,Cy; Cy,Ann")
+}
+
+test "explains mistakes" {
+    assert_string(result_of("select nam from people"), "there is no column `nam`; there are id, name, age, city")
+    assert_string(result_of("select id from people a join people b on a.id = b.id"), "`id` could be `a.id` or `b.id`")
+    assert_string(result_of("select name + 1 from people"), "`+` works on numbers, and `Ann` is text")
+    assert_string(result_of("select sum(count(*)) from people"), "`count` can't be used here")
+    assert_string(result_of("select x from nothing"), "there is no `nothing`")
+}

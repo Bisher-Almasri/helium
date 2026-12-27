@@ -1,0 +1,101 @@
+// Asks CSV files questions in SQL:
+//     helium run --release examples/query/query.he "SELECT city, count(*) FROM people GROUP BY city ORDER BY 2 DESC"
+//
+// The table `people` is the file people.csv in the current directory. A file somewhere else goes in quotes, as in
+// FROM 'data/people.csv', and `-` is the program's input.
+
+use <std.color>
+use <std.csv>
+use <std.flags>
+use <std.format>
+use <std.fs>
+use <std.io>
+use <std.json> { Entry, Json }
+use <std.os>
+use <std.path>
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+use <std.time>
+use "engine.he" { Rows, run_query }
+use "language.he" { parse_query }
+
+const USAGE = "usage: query [--format table|csv|json] [--time] [<query>]
+
+Without a query, this reads them from its input, one on each line."
+
+fn read_table(name: string) -> Result<string, Error> {
+    if (name == "-") { -> Result.Ok(io.read_input()) }
+    let file = name
+    if (path.extension(name) == "") { file = name + ".csv" }
+    if (!fs.exists(file)) { -> failed(ErrorKind.NotFound, "there is no table `{name}`, since there is no file `{file}`") }
+    -> io.read_file(file)
+}
+
+fn to_texts(result: Rows) -> list<list<string>> {
+    let rows = [result.names]
+    for (row in result.rows) {
+        let cells: list<string> = []
+        for (value in row) { cells.push(value.to_string()) }
+        rows.push(cells)
+    }
+    -> rows
+}
+
+fn to_json(result: Rows) -> Json {
+    let rows: list<Json> = []
+    for (row in result.rows) {
+        let entries: list<Entry> = []
+        for (i, value in row) { entries.push(Entry { key: result.names[i], value: value.to_json() }) }
+        rows.push(Json.Object(entries))
+    }
+    -> Json.Array(rows)
+}
+
+fn show_table(result: Rows) {
+    let text = format.table(to_texts(result))
+    let end = string.index_of(text, "\n")
+    let head = text[:end]
+    if (color.use_color()) { head = color.bold(head) }
+    print(head + text[end:])
+    io.eprintln("({format.count(result.rows.len, "row", "rows")})")
+}
+
+// Returns whether that worked.
+fn run(text: string, options: flags.Flags) -> bool {
+    let start = time.timer_ms()
+    match (answer(text)) {
+        Ok(result) {
+            match (options.get_or("format", "table")) {
+                "csv" { print(csv.to_string(to_texts(result))) }
+                "json" { println(to_json(result).to_pretty_string()) }
+                else { show_table(result) }
+            }
+        }
+        Failed(error) {
+            io.eprintln("query: {error.message}")
+            -> false
+        }
+    }
+    if (options.has("time")) { io.eprintln("in {time.format_duration(time.timer_ms() - start)}") }
+    -> true
+}
+
+fn answer(text: string) -> Result<Rows, Error> = run_query(parse_query(text)?, read_table)
+
+let options = flags.parse(os.args(), ["format"])
+let shape = options.get_or("format", "table")
+let is_known = shape == "table" || shape == "csv" || shape == "json"
+if (options.unknown(["format", "time"]).len > 0 || options.missing.len > 0 || options.rest.len > 1 || !is_known) {
+    io.eprintln(USAGE)
+    exit(2)
+}
+if (options.rest.len == 1) { exit(int(!run(options.rest[0], options))) }
+
+let is_fine = true
+while (true) {
+    match (io.read_line()) {
+        Some(line) { if (string.trim(line) != "" && !run(line, options)) { is_fine = false } }
+        None { break }
+    }
+}
+exit(int(!is_fine))

@@ -5,7 +5,7 @@
 
 use <std.map> { Map, Set, string_map, string_set }
 use <std.string>
-use "../errors.he" { Errors, Loc }
+use "../errors.he" { Errors, Loc, has_errors }
 use "collector.he" { collector }
 use "debug.he" { Debug, describe_function, gen_debug_nodes, new_debug }
 use "functions.he" { gen_extern_function, gen_frame, gen_function, gen_test_call }
@@ -146,6 +146,7 @@ pub fn generate(program: *Program, errors: Errors, settings: Settings) -> string
 
     // A copy may add more of them.
     for (copy in g.copies) {
+        if (has_errors(errors)) { break }
         g.bindings = Bindings { params: copy.function.type_params, types: copy.type_args }
         gen_function(g, copy.function)
     }

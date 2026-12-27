@@ -5,7 +5,7 @@ use "expressions.he" { check_condition, check_expr }
 use "generics.he" { needs_type }
 use "nulls.he" { assume, fits, is_null, widen }
 use "../tokens/token.he" { Tok, Token, show_tok }
-use "../tree/declarations.he" { field_types }
+use "../tree/declarations.he" { field_types, is_too_large }
 use "../tree/expressions.he" { Expr }
 use "../tree/types.he" {
     Type, TypeKind, bindings_of, enum_of, is_nullable, is_unknown, new_type, show_type, struct_of
@@ -67,7 +67,7 @@ pub fn operator_type(c: *Checker, op: Token, shown: string, a: *Type, b: *Type) 
         if (is_comparison) { -> new_type(TypeKind.Bool) }
         -> new_type(TypeKind.Unknown)
     }
-    if (is_comparison && !is_ordering(op.kind) && (fits(a, b) || fits(b, a)) && has_equality(a)) { -> new_type(TypeKind.Bool) }
+    if (is_comparison && !is_ordering(op.kind) && (fits(a, b) || fits(b, a)) && (is_too_large(a) || has_equality(a))) { -> new_type(TypeKind.Bool) }
     if (op.kind == Tok.Plus && a.kind == TypeKind.String && b.kind == TypeKind.String) { -> a }
     let hint = ""
     if ((a.kind == TypeKind.Float && is_number(b)) || (is_number(a) && b.kind == TypeKind.Float)) {

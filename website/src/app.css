@@ -1,0 +1,34 @@
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* What the front page and the documentation share. The colors come from the logo. */
+:root {
+    color-scheme: light dark;
+    --coral: #f04a6e;
+    --on-coral: #22060e;
+    --bg: light-dark(#ffffff, #180b10);
+    --ink: light-dark(#22060e, #fbeef1);
+    --soft: light-dark(#6d4c56, #c9a5af);
+    --line: light-dark(#ecd9de, #41252e);
+    --tint: light-dark(#fdf1f4, #251118);
+    --link: light-dark(#b81c42, #ff8ba4);
+    --keyword: light-dark(#b81c42, #ff8ba4);
+    --text: light-dark(#8a4b00, #ffc78a);
+    --number: light-dark(#1b5fa8, #8cc6ff);
+    --comment: light-dark(#7a5a64, #b08f98);
+    --mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Instrument Sans Variable", system-ui, sans-serif; }
+h1, h2, h3, h4 { line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+a { color: var(--link); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 3px; }
+pre { margin: 0; overflow-x: auto; font: 14px/1.65 var(--mono); tab-size: 4; }
+code { font-family: var(--mono); }
+/* `->` is two characters, so show both. */
+pre, code, dt { font-variant-ligatures: none; }
+.keyword { color: var(--keyword); font-weight: 600; }
+.text { color: var(--text); }
+.number { color: var(--number); }
+.comment { color: var(--comment); }

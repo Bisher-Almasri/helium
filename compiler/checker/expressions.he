@@ -16,7 +16,7 @@ use "../tokens/token.he" { Tok }
 use "../tree/declarations.he" { Function, Module, StructDecl, visible_type }
 use "../tree/expressions.he" { Closure, Expr, StructExpr }
 use "../tree/types.he" {
-    Type, TypeKind, bindings_of, elem_of, enum_of, is_nullable, is_unknown, new_func_type, new_type,
+    Type, TypeKind, bindings_of, elem_of, enum_of, is_huge, is_nullable, is_unknown, new_func_type, new_type,
     new_type_of, ret_of, same_type, show_type, struct_of, substitute, type_key
 }
 
@@ -69,6 +69,8 @@ pub fn check_expr(c: *Checker, expr: *Expr, expected: ?*Type) -> *Type {
     let type = type_of_expr(c, expr, expected)
     expr.type = type
     if (is_nullable(type)) { narrow(c, expr) }
+    // Without a limit, a few lines like `let b = Pair \{ first: a, second: a }` would be enough to use all memory.
+    if (type.kind != TypeKind.Func && is_huge(type)) { expr.type = fail(c, expr.loc, "the type of this is too long, with more than 100 names in it") }
     -> expr.type
 }
 
@@ -357,11 +359,15 @@ fn check_try(c: *Checker, loc: Loc, value: *Expr) -> *Type {
     let types = result_types(type)
     if (types.len == 0) { -> fail(c, loc, "`?` only works on a Result, and this is {show_type(type)}") }
 
-    if (!c.function) {
-        // At the top level, it shows the error and stops the program.
+    let is_top_level = !c.function
+    if (c.function) { is_top_level = c.function.is_test }
+    if (is_top_level || !c.function) {
+        // At the top level, it shows the error and stops the program. In a test, that makes it fail.
         if (!has_message(types[1])) {
             let expected = "a string, or a struct with a `message`"
-            fail(c, loc, "at the top level, `?` can only show an error that is {expected}, and this one is {show_type(types[1])}")
+            let place = "at the top level"
+            if (c.function) { place = "in a test" }
+            fail(c, loc, "{place}, `?` can only show an error that is {expected}, and this one is {show_type(types[1])}")
         }
         -> types[0]
     }

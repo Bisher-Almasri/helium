@@ -1,0 +1,494 @@
+// Reads queries: a part of SQL that is enough to look at data.
+
+use <std.assert> { assert_string }
+use <std.maybe> { Maybe }
+use <std.result> { Error, ErrorKind, Result, failed }
+use <std.string>
+use "values.he" { Value }
+
+pub struct Query {
+    is_distinct: bool
+    columns: list<Column>
+    tables: list<Table>
+    condition: ?*Expr // after WHERE
+    groups: list<*Expr>
+    group_condition: ?*Expr // after HAVING
+    orders: list<Order>
+    limit: int // or -1
+    offset: int
+}
+
+pub struct Column {
+    expr: *Expr
+    name: string // after AS, or else the text of the expression
+}
+
+// The first one has no condition. The others are joined to the ones before them.
+pub struct Table {
+    file: string
+    name: string
+    condition: ?*Expr
+    is_left: bool // LEFT JOIN, which keeps rows without a match
+}
+
+pub struct Order {
+    expr: *Expr
+    is_descending: bool
+}
+
+pub struct Expr {
+    kind: ExprKind
+    at: int // where it is in the text
+}
+
+pub enum ExprKind {
+    Literal(value: Value)
+    Name(table: string, column: string)     // `table` may be empty
+    All(table: string)                      // `*` or `table.*`, only as a column or in `count(*)`
+    Unary(op: string, operand: *Expr)       // NOT or -
+    Binary(op: string, lhs: *Expr, rhs: *Expr)
+    IsNull(value: *Expr)
+    In(value: *Expr, options: list<*Expr>)
+    Call(function: string, args: list<*Expr>, is_distinct: bool)
+    Case(cases: list<When>, otherwise: ?*Expr)
+}
+
+pub struct When {
+    condition: *Expr
+    result: *Expr
+}
+
+enum Tok { Word, Quoted, Text, Number, Symbol, End }
+
+struct Token {
+    kind: Tok
+    text: string // in upper case for a Word that isn't in quotes, since SQL doesn't care
+    written: string
+    start: int
+    end: int
+}
+
+struct Parser {
+    text: string
+    tokens: list<Token>
+    index: int
+    depth: int
+}
+
+fn is_word_byte(c: byte) -> bool = string.is_alphanumeric(c) || c == '_' || c >= 128
+
+fn fail_at<T>(text: string, at: int, message: string) -> Result<T, Error> {
+    let before = text[:at]
+    let line = 1 + string.count(before, "\n")
+    let column = at - string.last_index_of(before, "\n")
+    -> failed(ErrorKind.Invalid, "{message} at line {line}, column {column}")
+}
+
+fn tokenize(text: string) -> Result<list<Token>, Error> {
+    let tokens: list<Token> = []
+    let i = 0
+    while (i < text.len) {
+        let c = text[i]
+        let start = i
+        if (string.is_space(c)) {
+            i += 1
+            continue
+        }
+        if (string.starts_with(text[i:], "--")) {
+            while (i < text.len && text[i] != '\n') { i += 1 }
+            continue
+        }
+        let kind = Tok.Symbol
+        let value = ""
+        if (string.is_digit(c)) {
+            kind = Tok.Number
+            while (i < text.len && (is_word_byte(text[i]) || text[i] == '.')) { i += 1 }
+        } elif (is_word_byte(c)) {
+            kind = Tok.Word
+            while (i < text.len && is_word_byte(text[i])) { i += 1 }
+        } elif (c == '\'' || c == '"') {
+            // A quote is written twice inside of quotes.
+            kind = Tok.Text
+            if (c == '"') { kind = Tok.Quoted }
+            let content = string.new_builder()
+            i += 1
+            while (true) {
+                if (i >= text.len) { -> fail_at(text, start, "this quote is never closed") }
+                if (text[i] == c) {
+                    if (i + 1 == text.len) { break }
+                    if (text[i + 1] != c) { break }
+                    i += 1
+                }
+                content.add_byte(text[i])
+                i += 1
+            }
+            i += 1
+            value = content.to_string()
+        } else {
+            for (symbol in ["<=", ">=", "<>", "!=", "||", string(c)]) {
+                if (i == start && string.starts_with(text[i:], symbol)) { i += symbol.len }
+            }
+            if (string.index_of("+-*/%(),.=<>|!;", string(c)) == -1) { -> fail_at(text, start, "unexpected `{string(c)}`") }
+        }
+        let written = text[start:i]
+        if (kind == Tok.Word) { value = string.to_upper(written) }
+        if (kind == Tok.Symbol || kind == Tok.Number) { value = written }
+        tokens.push(Token { kind: kind, text: value, written: written, start: start, end: i })
+    }
+    tokens.push(Token { kind: Tok.End, text: "", written: "the end", start: text.len, end: text.len })
+    -> Result.Ok(tokens)
+}
+
+fn Parser.peek(self: *Parser) -> Token = self.tokens[self.index]
+
+// Not at the end: there always is an End
+fn Parser.advance(self: *Parser) -> Token {
+    let token = self.peek()
+    if (token.kind != Tok.End) { self.index += 1 }
+    -> token
+}
+
+fn Parser.at(self: *Parser, text: string) -> bool {
+    let token = self.peek()
+    -> (token.kind == Tok.Word || token.kind == Tok.Symbol) && token.text == text
+}
+
+// Skips a keyword or symbol if it is next, and returns whether it was.
+fn Parser.accept(self: *Parser, text: string) -> bool {
+    if (!self.at(text)) { -> false }
+    self.index += 1
+    -> true
+}
+
+fn Parser.fail<T>(self: *Parser, expected: string) -> Result<T, Error> {
+    let token = self.peek()
+    -> fail_at(self.text, token.start, "expected {expected}, found `{token.written}`")
+}
+
+fn Parser.expect(self: *Parser, text: string) -> Result<Token, Error> {
+    if (!self.at(text)) { -> self.fail("`{text}`") }
+    -> Result.Ok(self.advance())
+}
+
+fn keywords() -> list<string> = [
+    "SELECT", "DISTINCT", "FROM", "JOIN", "LEFT", "INNER", "ON", "WHERE", "GROUP", "BY", "HAVING", "ORDER", "ASC", "DESC", "LIMIT",
+    "OFFSET", "AS", "AND", "OR", "NOT", "IN", "IS", "NULL", "LIKE", "BETWEEN", "CASE", "WHEN", "THEN", "ELSE", "END", "TRUE", "FALSE"
+]
+
+fn is_keyword(token: Token) -> bool {
+    if (token.kind != Tok.Word) { -> false }
+    for (keyword in keywords()) {
+        if (keyword == token.text) { -> true }
+    }
+    -> false
+}
+
+fn Parser.at_name(self: *Parser) -> bool {
+    let token = self.peek()
+    -> token.kind == Tok.Quoted || (token.kind == Tok.Word && !is_keyword(token))
+}
+
+fn Parser.name(self: *Parser, what: string) -> Result<string, Error> {
+    if (!self.at_name()) { -> self.fail(what) }
+    let token = self.advance()
+    if (token.kind == Tok.Quoted) { -> Result.Ok(token.text) }
+    -> Result.Ok(token.written)
+}
+
+pub fn parse_query(text: string) -> Result<Query, Error> {
+    let p = new Parser { text: text, tokens: tokenize(text)?, index: 0, depth: 0 }
+    let query = Query {
+        is_distinct: false, columns: [], tables: [], condition: null, groups: [], group_condition: null, orders: [], limit: -1, offset: 0
+    }
+    p.expect("SELECT")?
+    query.is_distinct = p.accept("DISTINCT")
+    while (true) {
+        query.columns.push(p.column()?)
+        if (!p.accept(",")) { break }
+    }
+
+    p.expect("FROM")?
+    query.tables.push(p.table()?)
+    while (true) {
+        let is_left = p.accept("LEFT")
+        if (!is_left && !p.accept("INNER") && !p.at("JOIN")) { break }
+        p.expect("JOIN")?
+        let table = p.table()?
+        table.is_left = is_left
+        p.expect("ON")?
+        table.condition = p.expr()?
+        query.tables.push(table)
+    }
+
+    if (p.accept("WHERE")) { query.condition = p.expr()? }
+    if (p.accept("GROUP")) {
+        p.expect("BY")?
+        while (true) {
+            query.groups.push(p.expr()?)
+            if (!p.accept(",")) { break }
+        }
+    }
+    if (p.accept("HAVING")) { query.group_condition = p.expr()? }
+    if (p.accept("ORDER")) {
+        p.expect("BY")?
+        while (true) {
+            let expr = p.expr()?
+            let is_descending = p.accept("DESC")
+            if (!is_descending) { p.accept("ASC") }
+            query.orders.push(Order { expr: expr, is_descending: is_descending })
+            if (!p.accept(",")) { break }
+        }
+    }
+    if (p.accept("LIMIT")) { query.limit = p.count()? }
+    if (p.accept("OFFSET")) { query.offset = p.count()? }
+    p.accept(";")
+    if (p.peek().kind != Tok.End) { -> p.fail("the end") }
+    -> Result.Ok(query)
+}
+
+fn Parser.count(self: *Parser) -> Result<int, Error> {
+    if (self.peek().kind != Tok.Number) { -> self.fail("a number") }
+    -> string.parse_int(self.advance().text)
+}
+
+fn Parser.column(self: *Parser) -> Result<Column, Error> {
+    let start = self.peek().start
+    let expr = self.expr()?
+    let name = self.text[start:self.tokens[self.index - 1].end]
+    match (expr.kind) {
+        Name(_, column) { name = column }
+        else {}
+    }
+    if (self.accept("AS") || self.at_name()) { name = self.name("a name for the column")? }
+    -> Result.Ok(Column { expr: expr, name: name })
+}
+
+// FROM people, FROM "data/people.csv" p
+fn Parser.table(self: *Parser) -> Result<Table, Error> {
+    let is_file = self.peek().kind == Tok.Text
+    let file = ""
+    if (is_file) { file = self.advance().text } else { file = self.name("a table")? }
+    let name = file
+    if (self.accept("AS") || self.at_name()) { name = self.name("a name for the table")? }
+    -> Result.Ok(Table { file: file, name: name, condition: null, is_left: false })
+}
+
+fn new_expr(at: int, kind: ExprKind) -> *Expr = new Expr { kind: kind, at: at }
+
+fn binary(op: string, lhs: *Expr, rhs: *Expr) -> *Expr = new_expr(lhs.at, ExprKind.Binary(op, lhs, rhs))
+
+fn negated(expr: *Expr) -> *Expr = new_expr(expr.at, ExprKind.Unary("NOT", expr))
+
+fn Parser.expr(self: *Parser) -> Result<*Expr, Error> {
+    if (self.depth == 200) { -> self.fail("fewer parentheses") }
+    self.depth += 1
+    let result = self.chain(["OR"], fn () = self.chain(["AND"], fn () = self.negation()))
+    self.depth -= 1
+    -> result
+}
+
+// Operands with operators between them, which are evaluated from left to right
+fn Parser.chain(self: *Parser, ops: list<string>, operand: func() -> Result<*Expr, Error>) -> Result<*Expr, Error> {
+    let lhs = operand()?
+    while (true) {
+        let found = ""
+        for (op in ops) {
+            if (found == "" && self.accept(op)) { found = op }
+        }
+        if (found == "") { -> Result.Ok(lhs) }
+        lhs = binary(found, lhs, operand()?)
+    }
+}
+
+fn Parser.negation(self: *Parser) -> Result<*Expr, Error> {
+    let count = 0
+    while (self.accept("NOT")) { count += 1 }
+    let expr = self.comparison()?
+    if (count > 0 && count % 2 == 0) { expr = negated(expr) }
+    if (count > 0) { expr = negated(expr) }
+    -> Result.Ok(expr)
+}
+
+fn Parser.comparison(self: *Parser) -> Result<*Expr, Error> {
+    let lhs = self.sum()?
+    while (true) {
+        let is_negated = false
+        let expr = lhs
+        if (self.accept("IS")) {
+            is_negated = self.accept("NOT")
+            self.expect("NULL")?
+            expr = new_expr(lhs.at, ExprKind.IsNull(lhs))
+        } else {
+            is_negated = self.accept("NOT")
+            if (self.accept("IN")) {
+                self.expect("(")?
+                let options: list<*Expr> = []
+                while (true) {
+                    options.push(self.expr()?)
+                    if (!self.accept(",")) { break }
+                }
+                self.expect(")")?
+                expr = new_expr(lhs.at, ExprKind.In(lhs, options))
+            } elif (self.accept("BETWEEN")) {
+                let low = self.sum()?
+                self.expect("AND")?
+                expr = binary("AND", binary(">=", lhs, low), binary("<=", lhs, self.sum()?))
+            } elif (self.accept("LIKE")) {
+                expr = binary("LIKE", lhs, self.sum()?)
+            } elif (is_negated) {
+                -> self.fail("`IN`, `BETWEEN` or `LIKE`")
+            } else {
+                for (op in ["=", "<>", "!=", "<=", ">=", "<", ">"]) {
+                    if (expr == lhs && self.accept(op)) {
+                        if (op == "!=") { op = "<>" }
+                        expr = binary(op, lhs, self.sum()?)
+                    }
+                }
+            }
+        }
+        if (expr == lhs) { -> Result.Ok(lhs) }
+        lhs = expr
+        if (is_negated) { lhs = negated(expr) }
+    }
+}
+
+fn Parser.sum(self: *Parser) -> Result<*Expr, Error> =
+    self.chain(["+", "-", "||"], fn () = self.chain(["*", "/", "%"], fn () = self.term()))
+
+fn Parser.term(self: *Parser) -> Result<*Expr, Error> {
+    let token = self.peek()
+    let at = token.start
+    if (self.accept("-")) {
+        if (self.depth == 200) { -> self.fail("fewer signs") }
+        self.depth += 1
+        let operand = self.term()?
+        self.depth -= 1
+        -> Result.Ok(new_expr(at, ExprKind.Unary("-", operand)))
+    }
+    if (self.accept("(")) {
+        let expr = self.expr()?
+        self.expect(")")?
+        -> Result.Ok(expr)
+    }
+    if (self.accept("*")) { -> Result.Ok(new_expr(at, ExprKind.All(""))) }
+    if (self.accept("NULL")) { -> Result.Ok(new_expr(at, ExprKind.Literal(Value.Null))) }
+    if (self.accept("TRUE")) { -> Result.Ok(new_expr(at, ExprKind.Literal(Value.Bool(true)))) }
+    if (self.accept("FALSE")) { -> Result.Ok(new_expr(at, ExprKind.Literal(Value.Bool(false)))) }
+    if (self.accept("CASE")) { -> self.cases(at) }
+    if (token.kind == Tok.Text) {
+        self.advance()
+        -> Result.Ok(new_expr(at, ExprKind.Literal(Value.Text(token.text))))
+    }
+    if (token.kind == Tok.Number) {
+        self.advance()
+        -> Result.Ok(new_expr(at, ExprKind.Literal(number(self.text, token)?)))
+    }
+
+    let name = self.name("a value")?
+    if (token.kind == Tok.Word && self.accept("(")) {
+        let args: list<*Expr> = []
+        let is_distinct = self.accept("DISTINCT")
+        while (!self.at(")")) {
+            args.push(self.expr()?)
+            if (!self.accept(",")) { break }
+        }
+        self.expect(")")?
+        -> Result.Ok(new_expr(at, ExprKind.Call(string.to_lower(name), args, is_distinct)))
+    }
+    if (!self.accept(".")) { -> Result.Ok(new_expr(at, ExprKind.Name("", name))) }
+    if (self.accept("*")) { -> Result.Ok(new_expr(at, ExprKind.All(name))) }
+    -> Result.Ok(new_expr(at, ExprKind.Name(name, self.name("a column")?)))
+}
+
+fn number(text: string, token: Token) -> Result<Value, Error> {
+    match (string.parse_int(token.text)) {
+        Ok(value) { -> Result.Ok(Value.Int(value)) }
+        Failed(_) {}
+    }
+    match (string.parse_float(token.text)) {
+        Ok(value) { -> Result.Ok(Value.Float(value)) }
+        Failed(_) { -> fail_at(text, token.start, "`{token.text}` isn't a number") }
+    }
+}
+
+// CASE WHEN a THEN b ... ELSE c END. The first word was already read.
+fn Parser.cases(self: *Parser, at: int) -> Result<*Expr, Error> {
+    let cases: list<When> = []
+    if (!self.at("WHEN")) { -> self.fail("`WHEN`") }
+    while (self.accept("WHEN")) {
+        let condition = self.expr()?
+        self.expect("THEN")?
+        cases.push(When { condition: condition, result: self.expr()? })
+    }
+    let otherwise: ?*Expr = null
+    if (self.accept("ELSE")) { otherwise = self.expr()? }
+    self.expect("END")?
+    -> Result.Ok(new_expr(at, ExprKind.Case(cases, otherwise)))
+}
+
+// How an expression is understood, with all of its parentheses
+pub fn show(expr: *Expr) -> string {
+    match (expr.kind) {
+        Literal(value) {
+            match (value) {
+                Text(text) { -> "'" + string.replace(text, "'", "''") + "'" }
+                Null { -> "NULL" }
+                else { -> value.to_string() }
+            }
+        }
+        Name(table, column) {
+            if (table == "") { -> column }
+            -> "{table}.{column}"
+        }
+        All(table) {
+            if (table == "") { -> "*" }
+            -> table + ".*"
+        }
+        Unary(op, operand) { -> "({op} {show(operand)})" }
+        Binary(op, lhs, rhs) { -> "({show(lhs)} {op} {show(rhs)})" }
+        IsNull(value) { -> "({show(value)} IS NULL)" }
+        In(value, options) { -> "({show(value)} IN ({show_all(options)}))" }
+        Call(function, args, is_distinct) {
+            let start = ""
+            if (is_distinct) { start = "DISTINCT " }
+            -> "{function}({start}{show_all(args)})"
+        }
+        Case(cases, otherwise) {
+            let text = "CASE"
+            for (one in cases) { text += " WHEN {show(one.condition)} THEN {show(one.result)}" }
+            if (otherwise) { text += " ELSE {show(otherwise)}" }
+            -> text + " END"
+        }
+    }
+}
+
+fn show_all(exprs: list<*Expr>) -> string {
+    let shown: list<string> = []
+    for (expr in exprs) { shown.push(show(expr)) }
+    -> string.join(shown, ", ")
+}
+
+fn understood(text: string) -> string {
+    match (parse_query("SELECT " + text + " FROM t")) {
+        Ok(query) { -> show(query.columns[0].expr) }
+        Failed(error) { -> error.message }
+    }
+}
+
+test "operators bind like in SQL" {
+    assert_string(understood("a + b * -c = 1 OR NOT x AND y"), "(((a + (b * (- c))) = 1) OR ((NOT x) AND y))")
+    assert_string(understood("a BETWEEN 1 AND 2 AND b"), "(((a >= 1) AND (a <= 2)) AND b)")
+    assert_string(understood("t.a NOT IN (1, 'it''s') "), "(NOT (t.a IN (1, 'it''s')))")
+    assert_string(understood("a IS NOT NULL"), "(NOT (a IS NULL))")
+    assert_string(understood("case when a then 1.50 else null end"), "CASE WHEN a THEN 1.5 ELSE NULL END")
+    assert_string(understood("Count(DISTINCT \"two words\")"), "count(DISTINCT two words)")
+}
+
+test "errors say where" {
+    assert_string(understood("a + "), "expected a value, found `FROM` at line 1, column 13")
+    assert_string(understood("\n 'a"), "this quote is never closed at line 2, column 2")
+    assert_string(understood("a NOT 1"), "expected `IN`, `BETWEEN` or `LIKE`, found `1` at line 1, column 14")
+    assert_string(understood("1.2.3"), "`1.2.3` isn't a number at line 1, column 8")
+    assert_string(understood("a #"), "unexpected `#` at line 1, column 10")
+    assert_string(understood(string.repeat("(", 5000) + "1"), "expected fewer parentheses, found `(` at line 1, column 208")
+}

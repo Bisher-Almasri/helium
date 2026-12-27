@@ -1,6 +1,6 @@
 //! err: panic: random.between: can't choose from 5 up to 5
-//! err:   called from std/random.he:40:9, in `between`
-//! err:   called from program.he:6:1
+//! err:   called from std/random.he:40:9, in `Random.between`
+//! err:   called from program.he:6:21
 //! exit: 1
 use <std.random>
-random.between(random.from_seed(1), 5, 5)
+random.from_seed(1).between(5, 5)
