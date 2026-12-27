@@ -12,6 +12,7 @@
 		"prebuild": "npm run compiler",
 		"build": "vite build",
 		"preview": "vite preview",
+		"pretest": "npm run compiler",
 		"test": "node spec/playground.js"
 	},
 	"devDependencies": {

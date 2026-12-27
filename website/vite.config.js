@@ -6,7 +6,7 @@ export default defineConfig({
 	plugins: [
 		sveltekit({
 			adapter: adapter(),
-			// GitHub Pages serves the site from a directory, such as /helium.
+			// For a host that serves the site from a directory, such as /helium
 			paths: { base: process.env.BASE_PATH ?? '' },
 			// Only the playground needs it, and registers it itself.
 			serviceWorker: { register: false }

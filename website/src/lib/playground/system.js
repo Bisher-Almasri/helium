@@ -532,7 +532,7 @@ export function run({ module, args, files, env = {}, write, flush = () => {}, re
 		},
 		nanosleep(time, left) {
 			const wait = Number(view.getBigInt64(time, true)) * 1000 + Number(view.getBigInt64(time + 8, true)) / 1e6;
-			// A worker can't wait without shared memory, which needs headers that GitHub Pages doesn't send.
+			// A worker can't wait without shared memory, which needs headers that not every host sends.
 			flush();
 			const until = performance.now() + wait;
 			while (performance.now() < until);
