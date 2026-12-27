@@ -28,8 +28,6 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: website/package-lock.json
-      # The playground has the compiler in it.
-      - run: ./bootstrap.sh
       - run: npm ci && npm run build
         working-directory: website
         env:
