@@ -36,6 +36,8 @@ jobs:
         run: python3 tests/fuzz.py --seconds 60 --seed "$GITHUB_RUN_ID"
       - name: VS Code extension
         run: node editors/vscode/spec/run.js . build/helium
+      - name: Website
+        run: website/build.sh
       - name: Package
         run: ./package.sh build/package && build/package/bin/helium --version
       # The seed of the next release. It has to be the same on both systems.

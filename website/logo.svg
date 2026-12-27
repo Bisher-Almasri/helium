@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Helium">
+    <!-- An H whose right side is the head of Helium's return arrow, ->.
+         Corners sit on a 16-unit grid so it stays sharp at 16px. -->
+    <path fill="#F04A6E" d="M16 32H80V96H128V32H160L240 128L160 224H128V160H80V224H16Z"/>
+</svg>

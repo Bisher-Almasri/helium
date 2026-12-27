@@ -1,0 +1,32 @@
+# Publishes the website. The repository's settings need Pages with "GitHub Actions" as the source.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./bootstrap.sh
+      - run: website/build.sh build/website
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/website
+      - id: deploy
+        uses: actions/deploy-pages@v4
