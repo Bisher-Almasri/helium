@@ -16,7 +16,7 @@ use <std.string>
 use <std.time>
 use "pages.he" { Site, comes_before, new_page, render, search_index, stylesheet }
 
-const USAGE = "usage: site [--title <title>] [--header <file>] [--drafts] <directory> <output directory>"
+const USAGE = "usage: site [--title <title>] [--drafts] <directory> <output directory>"
 
 fn save(directory: string, file: string, text: string) -> Result<Nothing, Error> {
     let target = path.join(directory, file)
@@ -25,7 +25,7 @@ fn save(directory: string, file: string, text: string) -> Result<Nothing, Error>
 }
 
 fn load(source: string, title: string, has_drafts: bool) -> Result<*Site, Error> {
-    let site = new Site { title: title, header: "", pages: [], files: string_set(), problems: [] }
+    let site = new Site { title: title, pages: [], files: string_set(), problems: [] }
     for (file in fs.list_files(source)?) {
         let name = string.remove_prefix(string.remove_prefix(file, source), "/")
         site.files.add(name)
@@ -59,13 +59,12 @@ fn run(source: string, target: string, options: flags.Flags) -> Result<*Site, Er
         -> failed(ErrorKind.Invalid, "the output can't be inside of `{source}`")
     }
     let site = load(source, options.get_or("title", ""), options.has("drafts"))?
-    if (options.has("header")) { site.header = io.read_file(options.get_or("header", ""))? }
     build(site, source, target)?
     -> Result.Ok(site)
 }
 
-let options = flags.parse(os.args(), ["title", "header"])
-if (options.rest.len != 2 || options.missing.len > 0 || options.unknown(["title", "header", "drafts"]).len > 0) {
+let options = flags.parse(os.args(), ["title"])
+if (options.rest.len != 2 || options.missing.len > 0 || options.unknown(["title", "drafts"]).len > 0) {
     io.eprintln(USAGE)
     exit(2)
 }

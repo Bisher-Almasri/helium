@@ -19,7 +19,6 @@ pub struct Page {
 
 pub struct Site {
     title: string
-    header: string // HTML for the top of each page, in which `$root` is the way to the first directory
     pages: list<Page>
     files: Set<string>    // all files, including those that aren't pages
     problems: list<string>
@@ -201,7 +200,6 @@ pub fn render(site: *Site, index: int) -> string {
     let around = ""
     if (index > 0) { around += neighbor(page, site.pages[index - 1], "← ", "") }
     if (index + 1 < site.pages.len) { around += neighbor(page, site.pages[index + 1], "", " →") }
-    let root = string.remove_suffix(relative(page.output, "x"), "x")
     let title = page.title
     if (title != site.title) { title += " · " + site.title }
     -> "<!DOCTYPE html>
@@ -213,7 +211,6 @@ pub fn render(site: *Site, index: int) -> string {
 <link rel=\"stylesheet\" href=\"{relative(page.output, "style.css")}\">
 </head>
 <body>
-{string.replace(site.header, "$root", root)}<div class=\"page\">
 <nav>
 <strong>{escape(site.title)}</strong>
 {navigation(*site, page)}</nav>
@@ -221,8 +218,7 @@ pub fn render(site: *Site, index: int) -> string {
 {body}<footer>
 {around}</footer>
 </main>
-{contents(page, plain_options())}</div>
-</body>
+{contents(page, plain_options())}</body>
 </html>
 "
 }
@@ -241,8 +237,7 @@ pub fn search_index(site: Site) -> Json {
     -> Json.Array(pages)
 }
 
-pub fn stylesheet() -> string = "body \{ margin: 0; font: 16px/1.6 system-ui, sans-serif; color: #1f2328; \}
-.page \{ margin: 0 auto; max-width: 80rem; display: flex; gap: 2rem; \}
+pub fn stylesheet() -> string = "body \{ margin: 0 auto; max-width: 80rem; display: flex; gap: 2rem; font: 16px/1.6 system-ui, sans-serif; color: #1f2328; \}
 nav, aside \{ flex: 0 0 13rem; padding: 2rem 1rem; font-size: 0.9rem; \}
 nav a, aside a \{ display: block; padding: 0.15rem 0; \}
 nav h4 \{ margin: 1rem 0 0.25rem; \}
@@ -261,7 +256,7 @@ blockquote \{ margin: 0; padding-left: 1rem; border-left: 4px solid #d1d9e0; col
 .text \{ color: #0a6e31; \}
 .number \{ color: #0550ae; \}
 .comment \{ color: #59636e; \}
-@media (max-width: 60rem) \{ .page \{ display: block; \} aside \{ display: none; \} \}
+@media (max-width: 60rem) \{ body \{ display: block; \} aside \{ display: none; \} \}
 @media (prefers-color-scheme: dark) \{
     body \{ background: #0d1117; color: #e6edf3; \}
     a \{ color: #6cb0ff; \}
@@ -281,7 +276,7 @@ fn example() -> *Site {
         new_page("docs/README.md", "# Docs"),
         new_page("docs/a.md", "# A\n## Two\n[up](../README.md) [x](#three) [y](#two)")
     ]
-    let site = new Site { title: "S", header: "<a href=\"$rooth\">", pages: pages, files: string_set(), problems: [] }
+    let site = new Site { title: "S", pages: pages, files: string_set(), problems: [] }
     site.files.add("pic.png")
     -> site
 }
@@ -309,8 +304,6 @@ test "links" {
     assert_int(string.count(home, "<a href=\"docs/index.html\">b</a>"), 1)
     let page = render(site, 2)
     assert_int(string.count(page, "<a href=\"../index.html\">up</a>"), 1)
-    assert_int(string.count(page, "<a href=\"../h\">"), 1)
-    assert_int(string.count(home, "<a href=\"h\">"), 1)
     assert_string(string.join(site.problems, "; "), "README.md: `nowhere.md` leads nowhere; docs/a.md: there is no heading `#three` in docs/a.md")
 }
 

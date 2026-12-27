@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the examples in docs/reference.md, docs/tutorial.md and website/index.html, and compares what they show.
+"""Runs the examples in docs/reference.md, docs/tutorial.md and on the website, and compares what they show.
 
     python3 tests/docs.py [compiler]     the compiler is build/helium if left out
 
@@ -13,10 +13,9 @@ What a block of code is follows from the first line of its fence:
     ```output      what the block before it writes, with the errors after the output
 
 If a program starts with a comment like `// shapes.he`, that is its name, and the ones after it in the same document
-can use it. The others are called example.he. In HTML, a program is a <pre class="he" data-kind="he">.
+can use it. The others are called example.he.
 """
 
-import html
 import re
 import subprocess
 import sys
@@ -26,7 +25,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FENCE = re.compile(r"^```(.*?)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
-PRE = re.compile(r'<pre class="(?:he" data-kind=")?([^"]+)">(.*?)</pre>', re.DOTALL)
 KINDS = {"he": ("run", 0), "he fails": ("run", 1), "he error": ("run", 1), "he test": ("test", 0)}
 
 
@@ -55,14 +53,10 @@ def check(compiler, kind, code, files, expected):
 def main():
     compiler = str(Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/helium").resolve())
     jobs = []
-    for path in (ROOT / "docs/reference.md", ROOT / "docs/tutorial.md", ROOT / "website/index.html"):
+    for path in (ROOT / "docs/reference.md", ROOT / "docs/tutorial.md", ROOT / "website/src/lib/examples.md"):
         text = path.read_text()
         files = {}
-        is_html = path.suffix == ".html"
-        blocks = []
-        for match in (PRE if is_html else FENCE).finditer(text):
-            code = html.unescape(match[2]) + "\n" if is_html else match[2]
-            blocks.append((match[1], code, text.count("\n", 0, match.start()) + 1))
+        blocks = [(match[1], match[2], text.count("\n", 0, match.start()) + 1) for match in FENCE.finditer(text)]
         for i, (kind, code, line) in enumerate(blocks):
             place = f"{path.relative_to(ROOT)}:{line}"
             if kind.startswith("he") and kind not in KINDS and kind != "he part":

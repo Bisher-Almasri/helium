@@ -1,3 +1,6 @@
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
 /* What the front page and the documentation share. The colors come from the logo. */
 :root {
     color-scheme: light dark;
@@ -13,11 +16,11 @@
     --text: light-dark(#8a4b00, #ffc78a);
     --number: light-dark(#1b5fa8, #8cc6ff);
     --comment: light-dark(#7a5a64, #b08f98);
-    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --mono: "JetBrains Mono Variable", ui-monospace, Menlo, monospace;
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Instrument Sans", system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 "Instrument Sans Variable", system-ui, sans-serif; }
 h1, h2, h3, h4 { line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
 a { color: var(--link); text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 3px; }
@@ -29,8 +32,3 @@ pre, code, dt { font-variant-ligatures: none; }
 .text { color: var(--text); }
 .number { color: var(--number); }
 .comment { color: var(--comment); }
-header { display: flex; align-items: center; flex-wrap: wrap; gap: 0 22px; padding: 8px max(4vw, 16px); }
-header a { color: inherit; text-decoration: none; font-weight: 500; font-size: 16px; line-height: 44px; }
-header a:hover { text-decoration: underline; }
-header .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; margin-right: auto; }
-@media (max-width: 480px) { header { gap: 0 18px; } header .brand { flex-basis: 100%; } }

@@ -563,7 +563,8 @@ The rest:
 
 - `std/` is the standard library, written in Helium, and `docs/std/` its reference
 - `docs/` has the tutorial, the reference and the promise
-- `website/` is the front page of the website, and `website/build.sh` makes all of it, with the documentation
+- `website/` is the website, made with [SvelteKit](https://svelte.dev/docs/kit). It has the pages in `docs/` too. To work on it, run
+  `npm install` and `npm run dev` in there
 - `Formula/` is for Homebrew, and `package.sh` makes what can be downloaded
 - `editors/vscode/` is the extension for VS Code
 - `editors/lldb/` shows Helium's values in `lldb`
