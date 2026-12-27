@@ -2,13 +2,21 @@
 
 use "../errors.he" { report }
 use "parser.he" {
-    Parser, accept, accept_spaced, advance, at, expect, expect_spaced, fail_expected, last_end, next_gap, peek, set_spacing
+    Parser, accept, accept_spaced, advance, at, enter, expect, expect_spaced, fail_expected, last_end, leave, next_gap, peek,
+    set_spacing
 }
 use "../tokens/token.he" { Spacing, Tok, Token, named }
 use "../tree/declarations.he" { ParamUse, Qualifier }
 use "../tree/types.he" { Type, TypeKind, TypeParam, new_type, new_type_of, type_of_param }
 
 pub fn parse_type(p: *Parser, in_extern: bool) -> *Type {
+    let outer = enter(p)
+    let type = parse_type_kind(p, in_extern)
+    leave(p, outer)
+    -> type
+}
+
+fn parse_type_kind(p: *Parser, in_extern: bool) -> *Type {
     let token = peek(p, 0)
     if (!p.is_lost) { p.module.places.types.push(next_gap(p)) }
     if (accept(p, Tok.IntType)) { -> new_type(TypeKind.Int) }

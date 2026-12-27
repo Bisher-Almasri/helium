@@ -63,8 +63,8 @@ class Editor {
         return this.ask(method, { position: positionAt(this.files['/v/main.he'], offset), ...params });
     }
 
-    async diagnostics(file = '/v/main.he') {
-        for (let i = 0; i < 500 && !this.errors.has(file); i++) await wait(20);
+    async diagnostics(file = '/v/main.he', seconds = 10) {
+        for (let i = 0; i < seconds * 50 && !this.errors.has(file); i++) await wait(20);
         assert(this.errors.has(file), this.failure || `no diagnostics for ${file}`);
         return this.errors.get(file);
     }
@@ -452,7 +452,7 @@ const files = examples(root);
 test(`agrees with the command line on ${files.length} files`, async () => {
     const texts = Object.fromEntries(files.map((file) => [file, fs.readFileSync(file, 'utf8')]));
     const editor = await Editor.open(texts);
-    await editor.diagnostics(files[files.length - 1]);
+    await editor.diagnostics(files[files.length - 1], 60); // for all of them
     for (const file of files) {
         const text = texts[file];
         const found = await editor.diagnostics(file);

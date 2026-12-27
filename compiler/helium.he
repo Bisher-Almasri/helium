@@ -18,6 +18,9 @@ use "loader.he" { full_path_of, library_dir, load_program }
 use "server/server.he" { serve }
 use "tokens/tokenizer.he" { tokenize }
 
+// The next release, or the one that this is
+const VERSION = "1.0"
+
 fn usage() -> string = "Usage:
   helium run [--release] <file.he> [arguments]          run a program
   helium build [--release | --debug] [-o <name>] <file.he>
@@ -29,6 +32,7 @@ fn usage() -> string = "Usage:
   helium doc [-o <directory>] <files or directories>    make pages from the comments in them, in `docs` if left out
   helium lsp                                            tell an editor about code, through stdin and stdout
   helium --dump tokens|tree|types <file.he>             show what a stage of the compiler makes of it
+  helium --version                                      show which version this is
 
 `helium <file.he>` is the same as `helium build <file.he>`. With `--release`, the program is faster, but takes
 longer to build, and errors don't show how it got there. With `--debug`, debuggers such as `lldb` can show its lines
@@ -62,6 +66,10 @@ fn parse_options(words: list<string>) -> Options {
         let first = words[1]
         if (first == "help" || first == "--help" || first == "-h") {
             println(usage())
+            exit(0)
+        }
+        if (first == "version" || first == "--version") {
+            println("helium " + VERSION)
             exit(0)
         }
         if (first == "run" || first == "build" || first == "check" || first == "fmt" || first == "test" || first == "doc") {

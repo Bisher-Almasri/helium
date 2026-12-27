@@ -13,6 +13,52 @@ struct Random {
 }
 ```
 
+#### `Random.bits`
+
+```he
+fn Random.bits(self: *Random) -> int
+```
+
+32 random bits: from 0 to 4294967295.
+
+#### `Random.between`
+
+```he
+fn Random.between(self: *Random, low: int, high: int) -> int
+```
+
+From `low` up to, but not including, `high`.
+
+#### `Random.fraction`
+
+```he
+fn Random.fraction(self: *Random) -> float
+```
+
+From 0.0 up to, but not including, 1.0.
+
+#### `Random.flip`
+
+```he
+fn Random.flip(self: *Random) -> bool
+```
+
+#### `Random.chance`
+
+```he
+fn Random.chance(self: *Random, percent: int) -> bool
+```
+
+True `percent` out of 100 times.
+
+#### `Random.shuffle`
+
+```he
+fn Random.shuffle<T>(self: *Random, xs: list<T>)
+```
+
+Puts the list itself in a random order.
+
 ## Functions
 
 ### `from_seed`
@@ -30,49 +76,3 @@ fn new_random() -> *Random
 ```
 
 Different numbers every time.
-
-### `bits`
-
-```he
-fn bits(random: *Random) -> int
-```
-
-32 random bits: from 0 to 4294967295.
-
-### `between`
-
-```he
-fn between(random: *Random, low: int, high: int) -> int
-```
-
-From `low` up to, but not including, `high`.
-
-### `fraction`
-
-```he
-fn fraction(random: *Random) -> float
-```
-
-From 0.0 up to, but not including, 1.0.
-
-### `flip`
-
-```he
-fn flip(random: *Random) -> bool
-```
-
-### `chance`
-
-```he
-fn chance(random: *Random, percent: int) -> bool
-```
-
-True `percent` out of 100 times.
-
-### `shuffle`
-
-```he
-fn shuffle<T>(random: *Random, xs: list<T>)
-```
-
-Puts the list itself in a random order.

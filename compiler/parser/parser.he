@@ -22,6 +22,39 @@ pub struct Parser {
     // sees the end of the file, so that everything it is in the middle of ends.
     is_lost: bool
     type_params: list<*TypeParam> // of the declaration that we are in
+    depth: int   // how many types, expressions and scopes we are inside of
+    deepest: int // the depth of the innermost one in what was read since the last `enter`
+}
+
+// The rest of the compiler goes through the tree with functions that call themselves, so a tree without a limit could
+// need more memory than the stack has.
+const MAX_DEPTH = 500
+
+// Call this before reading something that can contain itself, and `leave` with the result after it.
+pub fn enter(p: *Parser) -> int {
+    let outer = p.deepest
+    p.depth += 1
+    p.deepest = p.depth
+    check_depth(p)
+    -> outer
+}
+
+pub fn leave(p: *Parser, outer: int) {
+    p.depth -= 1
+    if (outer > p.deepest) { p.deepest = outer }
+}
+
+// Call this when what was read since the last `enter` becomes a part of something else: in `a + b + c`, the `a` is
+// deeper in the tree than the `c`.
+pub fn deepen(p: *Parser) {
+    p.deepest += 1
+    check_depth(p)
+}
+
+fn check_depth(p: *Parser) {
+    if (p.deepest <= MAX_DEPTH || p.is_lost) { -> }
+    report(p.errors, peek(p, 0).loc, "this is nested more than {MAX_DEPTH} levels deep; split it up")
+    p.is_lost = true
 }
 
 // Adds everything in a file to `module`.
@@ -30,7 +63,7 @@ pub fn parse_file(source: *Source, module: *Module, errors: Errors, is_main: boo
     let first = errors.items.len
     let p = new Parser {
         tokens: source.tokens, index: 0, bracket_depth: 0, module: module, start: 0, is_pub: false, errors: errors, is_lost: false
-        type_params: []
+        type_params: [], depth: 0, deepest: 0
     }
     let has_stmts = false
     while (!at(p, Tok.EndOfFile)) {

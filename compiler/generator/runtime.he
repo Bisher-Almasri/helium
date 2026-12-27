@@ -92,6 +92,17 @@ define internal void @helium.overflow(ptr %loc, ptr %operator) cold noinline nor
   unreachable
 \}
 
+; The same for an error between Helium and C. Those functions have no frame, so the last one is of the caller.
+define internal void @helium.trace_from_c() \{
+  %top = load ptr, ptr @helium.top_frame
+  %frame = alloca %helium.frame
+  store %helium.frame zeroinitializer, ptr %frame
+  store ptr %top, ptr %frame
+  store ptr %frame, ptr @helium.top_frame
+  call void @helium_trace()
+  ret void
+\}
+
 @helium.from_c_format = private constant [23 x i8] c\"%s: runtime error: %s\\0A\\00\"
 
 ; Checks a pointer that C said is never null.
@@ -100,11 +111,27 @@ define internal void @helium.check_from_c(ptr %pointer, ptr %loc, ptr %message) 
   br i1 %is_null, label %fail, label %end
 fail:
   call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.from_c_format, ptr %loc, ptr %message)
-  call void @helium_trace()
+  call void @helium.trace_from_c()
   call void @exit(i32 1)
   unreachable
 end:
   ret void
+\}
+
+@helium.c_int_format = private constant [48 x i8] c\"%s: runtime error: %lld doesn't fit in a c_int\\0A\\00\"
+
+define internal i32 @helium.to_c_int(i64 %value, ptr %loc) \{
+  %int = trunc i64 %value to i32
+  %back = sext i32 %int to i64
+  %fits = icmp eq i64 %back, %value
+  br i1 %fits, label %end, label %fail
+fail:
+  call i32 (i32, ptr, ...) @dprintf(i32 2, ptr @helium.c_int_format, ptr %loc, i64 %value)
+  call void @helium.trace_from_c()
+  call void @exit(i32 1)
+  unreachable
+end:
+  ret i32 %int
 \}
 
 ; Arithmetic that doesn't stop, which <std.bits> declares

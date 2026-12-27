@@ -33,9 +33,30 @@ from pathlib import Path
 TESTS = Path(__file__).resolve().parent
 TIMEOUT = 60
 
+
+
+def doubled(first, step, count):
+    """Lines in which each one uses the line before it twice"""
+    return first + "".join(step.format(i=i, last=i - 1) + "\n" for i in range(1, count))
+
+
+TOO_DEEP = "this is nested more than 500 levels deep; split it up"
+
 # Too big to keep as files
 GENERATED = {
     "generated/20000_assignments": "//! exit: 7\nlet x: int = 0\n" + "x = 1 + 2\n" * 20000 + "exit(x + 4)\n",
+
+    # The compiler has to reject what it can't handle, instead of running out of memory.
+    "generated/deep": "//! exit: 3\nlet x = " + "(" * 400 + "3" + ")" * 400 + "\n" + "if (true) {" * 400 + "exit(x)" + "}" * 400 + "\n",
+    "generated/long_sum": "//! exit: 144\n" + "exit(" + " + ".join(["1"] * 400) + ")\n",
+    "generated/deep_parentheses": f"//! error: 2:508: {TOO_DEEP}\nlet x = " + "(" * 100000 + "\n",
+    "generated/deep_blocks": f"//! error: 501:5: {TOO_DEEP}\n" + "if (true) {\n" * 1000 + "}\n" * 1000,
+    "generated/deep_type": f"//! error: 2:2503: {TOO_DEEP}\nlet x: " + "list<" * 100000 + "\n",
+    "generated/deep_sum": f"//! error: 2:2007: {TOO_DEEP}\nlet x = " + "1 + " * 100000 + "1\n",
+    "generated/deep_strings": "//! out: 1\nprintln(" + '"{' * 50 + "1" + '}"' * 50 + ")\n",
+    "generated/deeper_strings": "//! error: 2:10: there are more than 50 strings inside of each other here\nlet x = " + '"{' * 51 + "1" + '}"' * 51 + "\n",
+    "generated/long_constant": "//! error: 19:17: the text of this constant is too long, with more than 1000000 bytes\n" + doubled('const S0 = "abcdefgh"\n', "const S{i} = S{last} + S{last}", 40),
+    "generated/long_type": "//! error: 8:10: the type of this is too long, with more than 100 names in it\n" + doubled("struct P<A, B> { a: A, b: B }\nlet x0 = P { a: 1, b: 2 }\n", "let x{i} = P {{ a: x{last}, b: x{last} }}", 7),
 }
 
 
@@ -113,6 +134,15 @@ def check(compiler, test):
     return None
 
 
+def check_example(compiler, action, path):
+    """Runs the `test` blocks of an example, or only compiles it if it has none."""
+    try:
+        result = run([compiler, action, str(path)], path.parent)
+    except subprocess.TimeoutExpired:
+        return "timed out"
+    return None if result.returncode == 0 and not result.stderr else f"exit code {result.returncode}:\n{result.stdout}{result.stderr}"
+
+
 def main():
     if len(sys.argv) > 3:
         sys.exit(__doc__)
@@ -142,9 +172,16 @@ def main():
     test.out = "-0.169075164\n-0.169087605\n"
     tests["examples/n_body"] = test
 
-    names = sorted(name for name in tests if name_filter in name)
+    # The larger examples have tests of their own.
+    checks = {name: (lambda test=test: check(compiler, test)) for name, test in tests.items()}
+    for path in (TESTS.parent / "examples").glob("*/*.he"):
+        name = str(path.relative_to(TESTS.parent).with_suffix(""))
+        action = "test" if '\ntest "' in path.read_text() else "check"
+        checks[name] = lambda action=action, path=path: check_example(compiler, action, path)
+
+    names = sorted(name for name in checks if name_filter in name)
     with ThreadPoolExecutor() as pool:
-        problems = list(pool.map(lambda name: check(compiler, tests[name]), names))
+        problems = list(pool.map(lambda name: checks[name](), names))
 
     failed = 0
     for name, problem in zip(names, problems):

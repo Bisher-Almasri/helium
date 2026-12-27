@@ -1,5 +1,5 @@
 //! err: panic: math.int_sqrt: the number is negative
-//! err:   called from std/math.he:103:18, in `int_sqrt`
+//! err:   called from std/math.he:105:18, in `int_sqrt`
 //! err:   called from program.he:6:1
 //! exit: 1
 use <std.math>

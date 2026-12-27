@@ -1,0 +1,7 @@
+//! error: 6:8: `E` is too large: it has more than 10000 values, with those in its fields
+struct A { a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, i: int, j: int }
+struct B { a: A, b: A, c: A, d: A, e: A, f: A, g: A, h: A, i: A, j: A }
+struct C { a: B, b: B, c: B, d: B, e: B, f: B, g: B, h: B, i: B, j: B }
+struct D { a: C, b: C, c: C, d: C, e: C, f: C, g: C, h: C, i: C, j: C }
+struct E { a: D, b: int }
+fn f(e: E) {}

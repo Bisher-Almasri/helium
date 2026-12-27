@@ -6,7 +6,7 @@ use "../tokens/source.he" { Source, empty_source }
 use "../tokens/token.he" { Token }
 use "expressions.he" { Expr, FieldExpr, Variable }
 use "statements.he" { MatchStmt, Scope, Stmt }
-use "types.he" { Bindings, Type, TypeKind, TypeParam, new_func_type, new_type, substitute }
+use "types.he" { Bindings, Type, TypeKind, TypeParam, bindings_of, new_func_type, new_type, substitute }
 
 pub struct Param {
     name: Token
@@ -129,6 +129,32 @@ pub fn field_types(fields: list<FieldDecl>, bindings: Bindings) -> list<*Type> {
     let types: list<*Type> = []
     for (field in fields) { types.push(substitute(field.type, bindings)) }
     -> types
+}
+
+// How many values a struct or enum can have in it
+pub const MAX_VALUES = 10000
+
+// Whether a type has more than that, including those in the structs and enums that are in it. Each can have several of
+// another one, so their number can double with each declaration.
+pub fn is_too_large(type: *Type) -> bool = count_values(type, 0) > MAX_VALUES
+
+// Adds the number of values in a type to `count`, but soon gives up above MAX_VALUES.
+fn count_values(type: *Type, count: int) -> int {
+    count += 1
+    let bindings = bindings_of(type)
+    if (type.struct_decl) { count = count_fields(type.struct_decl.fields, bindings, count) }
+    if (type.enum_decl) {
+        for (variant in type.enum_decl.variants) { count = count_fields(variant.fields, bindings, count) }
+    }
+    -> count
+}
+
+fn count_fields(fields: list<FieldDecl>, bindings: Bindings, count: int) -> int {
+    for (field in fields) {
+        if (count > MAX_VALUES) { break }
+        count = count_values(substitute(field.type, bindings), count)
+    }
+    -> count
 }
 
 pub struct Variant {

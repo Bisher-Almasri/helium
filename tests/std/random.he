@@ -6,15 +6,15 @@ use <std.string>
 let a = random.from_seed(42)
 let b = random.from_seed(42)
 let c = random.from_seed(43)
-assert_int(random.bits(a), random.bits(b))
-assert_bool(random.bits(a) == random.bits(c), false)
-assert_bool(random.between(random.new_random(), 0, 4611686018427387904) == random.between(random.new_random(), 0, 4611686018427387904), false)
+assert_int(a.bits(), b.bits())
+assert_bool(a.bits() == c.bits(), false)
+assert_bool(random.new_random().between(0, 4611686018427387904) == random.new_random().between(0, 4611686018427387904), false)
 
 // Each result should come up about 1000 times.
 let counts = [0, 0, 0, 0, 0, 0]
 let i = 0
 while (i < 6000) {
-    let x = random.between(a, -3, 3) + 3
+    let x = a.between(-3, 3) + 3
     counts[x] = counts[x] + 1
     i = i + 1
 }
@@ -24,19 +24,19 @@ let heads = 0
 let chances = 0
 i = 0
 while (i < 10000) {
-    heads = heads + int(random.flip(a))
-    chances = chances + int(random.chance(a, 10))
+    heads = heads + int(a.flip())
+    chances = chances + int(a.chance(10))
     i = i + 1
 }
 assert(heads > 4700 && heads < 5300, string(heads))
 assert(chances > 850 && chances < 1150, string(chances))
 
 let xs = list.range(0, 100)
-random.shuffle(a, xs)
+a.shuffle(xs)
 assert_bool(list.same(xs, list.range(0, 100), same_int), false)
 list.sort(xs, int_is_less)
 assert_bool(list.same(xs, list.range(0, 100), same_int), true)
 let words = ["a", "b", "c"]
-random.shuffle(a, words)
+a.shuffle(words)
 list.sort(words, string_is_less)
 assert_string(string.join(words, ""), "abc")

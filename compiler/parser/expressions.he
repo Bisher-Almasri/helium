@@ -2,8 +2,8 @@
 
 use "../errors.he" { report }
 use "parser.he" {
-    Parser, accept, accept_spaced, advance, at, expect, expect_spaced, fail_expected, last_end, next_start, peek,
-    set_spacing, start_part
+    Parser, accept, accept_spaced, advance, at, deepen, enter, expect, expect_spaced, fail_expected, last_end, leave,
+    next_start, peek, set_spacing, start_part
 }
 use "statements.he" { parse_scope }
 use "types.he" { new_named_type, parse_return_type, parse_type }
@@ -71,6 +71,8 @@ fn at_expr_end(p: *Parser) -> bool = peek(p, 0).newline_before && p.bracket_dept
 pub fn parse_expr(p: *Parser) -> *Expr = parse_binary(p, 1)
 
 fn parse_binary(p: *Parser, min_precedence: int) -> *Expr {
+    let outer = p.deepest
+    p.deepest = p.depth
     let lhs = parse_unary(p)
     while (!at_expr_end(p)) {
         let level = precedence(peek_operator(p).kind)
@@ -78,11 +80,20 @@ fn parse_binary(p: *Parser, min_precedence: int) -> *Expr {
         let op = advance_operator(p)
         let rhs = parse_binary(p, level + 1)
         lhs = new_expr(lhs.loc, ExprKind.Binary(op, lhs, rhs))
+        deepen(p)
     }
+    if (outer > p.deepest) { p.deepest = outer }
     -> lhs
 }
 
 pub fn parse_unary(p: *Parser) -> *Expr {
+    let outer = enter(p)
+    let expr = parse_unary_expr(p)
+    leave(p, outer)
+    -> expr
+}
+
+fn parse_unary_expr(p: *Parser) -> *Expr {
     let token = peek(p, 0)
     if (accept(p, Tok.New)) { -> new_expr(token.loc, ExprKind.New(parse_unary(p))) }
     if (accept_prefix(p, Tok.Not) || accept_prefix(p, Tok.Star) || accept_prefix(p, Tok.BitNot)) {
@@ -116,6 +127,7 @@ pub fn parse_unary(p: *Parser) -> *Expr {
         } else {
             break
         }
+        deepen(p)
     }
     -> expr
 }

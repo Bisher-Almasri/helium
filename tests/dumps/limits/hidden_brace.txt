@@ -1,0 +1,21 @@
+=== tokens
+hidden_brace.he:6:9: error: unterminated string
+  6 | println("a {x // b }")
+    |         ^
+hidden_brace.he:6:12: error: this `{` isn't closed on the same line
+  6 | println("a {x // b }")
+    |            ^
+=== tree
+hidden_brace.he:6:9: error: unterminated string
+  6 | println("a {x // b }")
+    |         ^
+hidden_brace.he:6:12: error: this `{` isn't closed on the same line
+  6 | println("a {x // b }")
+    |            ^
+=== types
+hidden_brace.he:6:9: error: unterminated string
+  6 | println("a {x // b }")
+    |         ^
+hidden_brace.he:6:12: error: this `{` isn't closed on the same line
+  6 | println("a {x // b }")
+    |            ^

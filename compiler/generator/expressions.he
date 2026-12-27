@@ -296,7 +296,9 @@ fn gen_try(g: *Generator, expr: *Expr) -> string {
 
     start_block(g, failed_label)
     let error = load_variant_value(g, type, failed, memory)
-    if (g.function) {
+    let returns = false
+    if (g.function) { returns = !g.function.is_test }
+    if (returns && g.function) {
         let ret = concrete(g, ret_of(g.function.type))
         gen_leave(g, "ret " + llvm_type(g, ret) + " " + gen_variant(g, ret, enum_of(ret).variants[1], [error]))
     } else {

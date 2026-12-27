@@ -1,10 +1,10 @@
 // How types are stored.
 
 use <std.string>
-use "../errors.he" { internal_error }
+use "../errors.he" { internal_error, no_loc, report }
 use "generator.he" { Generator }
 use "strings.he" { escape_constant }
-use "../tree/declarations.he" { Module, field_types }
+use "../tree/declarations.he" { MAX_VALUES, Module, field_types, is_too_large }
 use "../tree/types.he" {
     Type, TypeKind, bindings_of, describe_types, enum_of, show_type, struct_of, substitute
 }
@@ -47,6 +47,12 @@ fn declared_type(g: *Generator, type: *Type, prefix: string) -> string {
     if (type.kind == TypeKind.Struct) { module = struct_of(type).module } else { module = enum_of(type).module }
     let name = "%" + global_name(prefix + module.name + "." + type.name, type.args)
     if (!g.types.add(name)) { -> name }
+    if (is_too_large(type)) {
+        let loc = no_loc()
+        if (type.kind == TypeKind.Struct) { loc = struct_of(type).name.loc } else { loc = enum_of(type).name.loc }
+        report(g.errors, loc, "`{show_type(type)}` is too large: it has more than {MAX_VALUES} values, with those in its fields")
+        -> name // nothing will use this output
+    }
 
     let contents = ""
     if (type.kind == TypeKind.Struct) {
@@ -106,6 +112,10 @@ fn field_words(fields: list<*Type>) -> int {
 // Whether there are no pointers in a value of this type
 pub fn is_plain(g: *Generator, type: *Type) -> bool {
     let whole = concrete(g, type)
+    -> is_too_large(whole) || has_no_pointers(g, whole)
+}
+
+fn has_no_pointers(g: *Generator, whole: *Type) -> bool {
     match (whole.kind) {
         Struct { -> are_plain(g, field_types(struct_of(whole).fields, bindings_of(whole))) }
         Enum {
@@ -124,7 +134,7 @@ pub fn is_plain(g: *Generator, type: *Type) -> bool {
 
 fn are_plain(g: *Generator, types: list<*Type>) -> bool {
     for (type in types) {
-        if (!is_plain(g, type)) { -> false }
+        if (!has_no_pointers(g, type)) { -> false }
     }
     -> true
 }

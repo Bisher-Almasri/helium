@@ -1,0 +1,113 @@
+=== tokens
+c_int_result.he:7:1 `extern` newline
+c_int_result.he:7:8 `fn`
+c_int_result.he:7:11 identifier "qsort"
+c_int_result.he:7:16 `(`
+c_int_result.he:7:17 identifier "items"
+c_int_result.he:7:22 `:`
+c_int_result.he:7:24 `*`
+c_int_result.he:7:25 `byte`
+c_int_result.he:7:29 `,`
+c_int_result.he:7:31 identifier "count"
+c_int_result.he:7:36 `:`
+c_int_result.he:7:38 `int`
+c_int_result.he:7:41 `,`
+c_int_result.he:7:43 identifier "size"
+c_int_result.he:7:47 `:`
+c_int_result.he:7:49 `int`
+c_int_result.he:7:52 `,`
+c_int_result.he:7:54 identifier "compare"
+c_int_result.he:7:61 `:`
+c_int_result.he:7:63 `c_func`
+c_int_result.he:7:69 `(`
+c_int_result.he:7:70 `*`
+c_int_result.he:7:71 `byte`
+c_int_result.he:7:75 `,`
+c_int_result.he:7:77 `*`
+c_int_result.he:7:78 `byte`
+c_int_result.he:7:82 `)`
+c_int_result.he:7:84 `->`
+c_int_result.he:7:87 `c_int`
+c_int_result.he:7:92 `)`
+c_int_result.he:9:1 `fn` newline
+c_int_result.he:9:4 identifier "compare"
+c_int_result.he:9:11 `(`
+c_int_result.he:9:12 identifier "a"
+c_int_result.he:9:13 `:`
+c_int_result.he:9:15 `*`
+c_int_result.he:9:16 `byte`
+c_int_result.he:9:20 `,`
+c_int_result.he:9:22 identifier "b"
+c_int_result.he:9:23 `:`
+c_int_result.he:9:25 `*`
+c_int_result.he:9:26 `byte`
+c_int_result.he:9:30 `)`
+c_int_result.he:9:32 `->`
+c_int_result.he:9:35 `int`
+c_int_result.he:9:39 `=`
+c_int_result.he:9:41 int literal "4294967296"
+c_int_result.he:10:1 `let` newline
+c_int_result.he:10:5 identifier "text"
+c_int_result.he:10:10 `=`
+c_int_result.he:10:12 string literal "ba"
+c_int_result.he:11:1 identifier "qsort" newline
+c_int_result.he:11:6 `(`
+c_int_result.he:11:7 identifier "text"
+c_int_result.he:11:11 `.`
+c_int_result.he:11:12 identifier "ptr"
+c_int_result.he:11:15 `,`
+c_int_result.he:11:17 identifier "text"
+c_int_result.he:11:21 `.`
+c_int_result.he:11:22 identifier "len"
+c_int_result.he:11:25 `,`
+c_int_result.he:11:27 int literal "1"
+c_int_result.he:11:28 `,`
+c_int_result.he:11:30 identifier "compare"
+c_int_result.he:11:37 `)`
+c_int_result.he:12:1 end of file newline
+=== tree
+c_int_result.he:7:11 extern fn qsort
+  c_int_result.he:7:17 param items: *byte
+  c_int_result.he:7:31 param count: int
+  c_int_result.he:7:43 param size: int
+  c_int_result.he:7:54 param compare: c_func(*byte, *byte) -> c_int
+  c_int_result.he:7:11 returns void
+c_int_result.he:9:4 fn compare
+  c_int_result.he:9:12 param a: *byte
+  c_int_result.he:9:22 param b: *byte
+  c_int_result.he:9:4 returns int
+  c_int_result.he:9:41 int 4294967296
+c_int_result.he:10:5 let text: auto
+  c_int_result.he:10:12 string "ba"
+c_int_result.he:11:1 expression
+  c_int_result.he:11:1 call
+    c_int_result.he:11:1 name qsort
+    c_int_result.he:11:7 field ptr
+      c_int_result.he:11:7 name text
+    c_int_result.he:11:17 field len
+      c_int_result.he:11:17 name text
+    c_int_result.he:11:27 int 1
+    c_int_result.he:11:30 name compare
+=== types
+c_int_result.he:7:11 extern fn qsort
+  c_int_result.he:7:17 param items: *byte
+  c_int_result.he:7:31 param count: int
+  c_int_result.he:7:43 param size: int
+  c_int_result.he:7:54 param compare: c_func(*byte, *byte) -> c_int
+  c_int_result.he:7:11 returns void
+c_int_result.he:9:4 fn compare
+  c_int_result.he:9:12 param a: *byte
+  c_int_result.he:9:22 param b: *byte
+  c_int_result.he:9:4 returns int
+  c_int_result.he:9:41 int 4294967296 : int
+c_int_result.he:10:5 let text: auto
+  c_int_result.he:10:12 string "ba" : string
+c_int_result.he:11:1 expression
+  c_int_result.he:11:1 call (function) : void
+    c_int_result.he:11:1 name qsort (function) : func(*byte, int, int, c_func(*byte, *byte) -> c_int) -> void
+    c_int_result.he:11:7 field ptr (data) : *byte
+      c_int_result.he:11:7 name text (variable) : string
+    c_int_result.he:11:17 field len (length) : int
+      c_int_result.he:11:17 name text (variable) : string
+    c_int_result.he:11:27 int 1 : int
+    c_int_result.he:11:30 name compare (function) : c_func(*byte, *byte) -> c_int

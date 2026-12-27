@@ -56,14 +56,14 @@ for (text in ["", "-", ".5", "5.", "1.5.2", "1e", "1e+", " 1", "1 ", "0x10", "na
 // Every float reads back the same.
 let numbers = random.from_seed(5)
 for (_ in 0..2000) {
-    let x = (random.fraction(numbers) - 0.5) * math.pow(10.0, float(random.between(numbers, -300, 300)))
+    let x = (numbers.fraction() - 0.5) * math.pow(10.0, float(numbers.between(-300, 300)))
     assert_string(read(string(x)), string(x))
     assert_float(string.parse_float(string(x))?, x)
 }
 let lowest = 1.0
 let highest = 0.0
 for (_ in 0..10000) {
-    let x = random.fraction(numbers)
+    let x = numbers.fraction()
     lowest = math.float_min(lowest, x)
     highest = math.float_max(highest, x)
 }

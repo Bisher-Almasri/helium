@@ -14,6 +14,9 @@ use "../tree/declarations.he" { ConstDecl, Progress }
 use "../tree/expressions.he" { Expr, ExprKind, new_expr }
 use "../tree/types.he" { Type, TypeKind, is_unknown }
 
+// How long the text of a constant can be, in bytes. A constant can be twice as long as another one that it uses.
+const MAX_LENGTH = 1000000
+
 // Returns its type. Constants can use ones that are declared later, so this may be called from the check of
 // another one.
 pub fn check_const(c: *Checker, decl: *ConstDecl) -> *Type {
@@ -64,6 +67,7 @@ pub fn evaluate(c: *Checker, expr: *Expr) -> ?*Expr {
                 let part = evaluate(c, piece)
                 if (!part) { -> null }
                 text += string_value(part)
+                if (text.len > MAX_LENGTH) { -> too_long(c, expr.loc) }
             }
             -> literal(expr, ExprKind.String(text))
         }
@@ -132,7 +136,11 @@ fn evaluate_binary(c: *Checker, expr: *Expr, op: Token, a: *Expr, b: *Expr) -> ?
 
     if (a.type.kind == TypeKind.Float) { -> evaluate_floats(expr, op.kind, float_constant(a), float_constant(b)) }
     if (!is_number(a.type)) {
-        if (op.kind == Tok.Plus) { -> literal(expr, ExprKind.String(string_value(a) + string_value(b))) }
+        if (op.kind == Tok.Plus) {
+            let text = string_value(a) + string_value(b)
+            if (text.len > MAX_LENGTH) { -> too_long(c, op.loc) }
+            -> literal(expr, ExprKind.String(text))
+        }
         let same = show_constant(a) == show_constant(b)
         -> literal(expr, ExprKind.Bool(same == (op.kind == Tok.Equal)))
     }
@@ -190,6 +198,11 @@ fn evaluate_floats(expr: *Expr, op: Tok, x: float, y: float) -> *Expr {
         else { internal_error("unknown float operator in a constant") }
     }
     -> expr
+}
+
+fn too_long(c: *Checker, loc: Loc) -> ?*Expr {
+    fail(c, loc, "the text of this constant is too long, with more than {MAX_LENGTH} bytes")
+    -> null
 }
 
 fn too_large(c: *Checker, loc: Loc, op: string) -> ?*Expr {

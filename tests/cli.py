@@ -5,6 +5,7 @@
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -123,6 +124,7 @@ for (n in 0..50) { println(backwards(string.repeat("ab", 20) + string(n))) }
               "fn f(a: int) -> int {\n    -> a * 2\n}\n\nprint(f(1))  // one\n", Path(directory, "code/messy.he").read_text())
         check("fmt leaves files with errors alone", Path(directory, "code/broken.he").read_text() == "print( (1)\n")
         clean("code/broken.he")
+        Path(directory, "code/windows.he").write_bytes(b"//! out: 1\r\nprint(1)\r\n")
         result = run(compiler, "fmt", "code")
         check("fmt has nothing to do the second time", (result.returncode, result.stdout, result.stderr) == (0, "", ""), result)
         for name in ("compiler", "std", "examples"):
@@ -180,6 +182,9 @@ for (n in 0..50) { println(backwards(string.repeat("ab", 20) + string(n))) }
             check(f"{command} is refused", result.returncode == 1 and result.stderr and not result.stdout, result)
         result = run(compiler, "--help")
         check("--help", result.returncode == 0 and "helium run" in result.stdout, result)
+
+        result = run(compiler, "--version")
+        check("--version", result.returncode == 0 and re.fullmatch(r"helium \d+\.\d+(\.\d+)?\n", result.stdout), result)
 
         Path(directory, "exit.he").write_text("extern fn no_such_function()\nno_such_function()\n")
         result = run(compiler, "run", "exit.he")

@@ -161,7 +161,7 @@ fn add_comment(f: *Formatter, item: Item, is_first: bool) {
             }
         }
         // In tests, `//!` comes before the exact output.
-        if (string.starts_with(text, "//!")) { f.out.add(line) } else { f.out.add(string.trim_end(line)) }
+        if (string.starts_with(text, "//!")) { f.out.add(string.remove_suffix(line, "\r")) } else { f.out.add(string.trim_end(line)) }
     }
 }
 

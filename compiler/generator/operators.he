@@ -11,7 +11,7 @@ use "instructions.he" {
 use "strings.he" { gen_concat, gen_strings_equal }
 use "types.he" { concrete, enum_words, fields_type, llvm_type, string_type }
 use "../tokens/token.he" { Tok, Token, show_tok }
-use "../tree/declarations.he" { field_types }
+use "../tree/declarations.he" { field_types, is_too_large }
 use "../tree/expressions.he" { Expr }
 use "../tree/types.he" { Type, TypeKind, bindings_of, enum_of, struct_of }
 
@@ -59,6 +59,7 @@ pub fn gen_operator(g: *Generator, op: Token, a: string, a_type: *Type, b: strin
         -> emit_value(g, instruction_for(op.kind) + " i64 " + a + ", " + b)
     }
 
+    if (is_too_large(concrete(g, a_type))) { -> "true" } // see declared_type
     let equal = gen_equal(g, a_type, a, b)
     if (op.kind == Tok.Equal) { -> equal }
     -> emit_value(g, "xor i1 " + equal + ", true")

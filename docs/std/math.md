@@ -2,6 +2,8 @@
 
 Math with ints, and with floats. As with `+` and `*`, a result that doesn't fit in an int stops the program.
 
+Angles are in radians: a full turn is 2.0 \* PI.
+
 ## Functions
 
 ### `max_int`
@@ -163,6 +165,114 @@ fn factorial(n: int) -> int
 ```he
 fn is_prime(n: int) -> bool
 ```
+
+### `sqrt`
+
+```he
+fn sqrt(x: float) -> float
+```
+
+### `pow`
+
+```he
+fn pow(base: float, exponent: float) -> float
+```
+
+### `exp`
+
+```he
+fn exp(x: float) -> float
+```
+
+E to the power of x.
+
+### `log`
+
+```he
+fn log(x: float) -> float
+```
+
+The natural logarithm, with base E.
+
+### `log2`
+
+```he
+fn log2(x: float) -> float
+```
+
+### `log10`
+
+```he
+fn log10(x: float) -> float
+```
+
+### `sin`
+
+```he
+fn sin(x: float) -> float
+```
+
+### `cos`
+
+```he
+fn cos(x: float) -> float
+```
+
+### `tan`
+
+```he
+fn tan(x: float) -> float
+```
+
+### `asin`
+
+```he
+fn asin(x: float) -> float
+```
+
+### `acos`
+
+```he
+fn acos(x: float) -> float
+```
+
+### `atan`
+
+```he
+fn atan(x: float) -> float
+```
+
+### `atan2`
+
+```he
+fn atan2(y: float, x: float) -> float
+```
+
+The angle of the point (x, y).
+
+### `floor`
+
+```he
+fn floor(x: float) -> float
+```
+
+The next whole number down. It is a float; int(...) makes it an int.
+
+### `ceil`
+
+```he
+fn ceil(x: float) -> float
+```
+
+The next whole number up.
+
+### `round`
+
+```he
+fn round(x: float) -> float
+```
+
+The closest whole number. Halves go away from zero.
 
 ### `float_abs`
 

@@ -1,0 +1,6 @@
+//! error: 6:9: unterminated string
+//! error: 6:12: this `{` isn't closed on the same line
+
+// The comment hides the rest of the line, so nothing closes the brace.
+let x = 1
+println("a {x // b }")
