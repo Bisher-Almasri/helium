@@ -43,6 +43,10 @@ jobs:
       - name: Website
         working-directory: website
         run: npm ci && npm run build
+      # The playground compiles to WebAssembly by itself, without clang.
+      - name: Tests in the playground
+        working-directory: website
+        run: npm test
       - name: Package
         run: ./package.sh build/package && build/package/bin/helium --version
       # The seed of the next release. It has to be the same on both systems.

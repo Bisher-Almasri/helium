@@ -6,24 +6,26 @@
 
 	const examples = [...text.matchAll(/^```he.*\n([^]*?)\n```\n```output\n([^]*?)\n```$/gm)].map(([, code, output]) => ({ code, output }));
 	const link = (slug) => resolve('/docs/[...slug]', { slug });
-	const install = `git clone https://github.com/Bisher-Almasri/helium
-cd helium
-./bootstrap.sh
-echo 'println("Hello!")' > hello.he
-./build/helium run hello.he`;
+	const play = (id) => `${resolve('/playground')}?try=${id}`;
+	const steps = [
+		{ title: 'Get the code', lines: ['git clone https://github.com/Bisher-Almasri/helium', 'cd helium'] },
+		{ title: 'Build the compiler', lines: ['./bootstrap.sh'], note: 'A few seconds, with nothing to install but clang.' },
+		{ title: 'Run a program', lines: [`echo 'println("Hello!")' > hello.he`, './build/helium run hello.he'], result: 'Hello!' }
+	];
 
-	let commands;
-	let copied = $state('Copy');
+	let blocks = $state([]);
+	let copied = $state({ step: -1, text: '' });
 
-	async function copy() {
+	async function copy(step) {
+		let text = 'Copied';
 		try {
-			await navigator.clipboard.writeText(install + '\n');
-			copied = 'Copied';
+			await navigator.clipboard.writeText(steps[step].lines.join('\n') + '\n');
 		} catch {
-			getSelection().selectAllChildren(commands);
-			copied = 'Selected';
+			getSelection().selectAllChildren(blocks[step]);
+			text = 'Selected';
 		}
-		setTimeout(() => (copied = 'Copy'), 2000);
+		copied = { step, text };
+		setTimeout(() => { if (copied.step === step) copied = { step: -1, text: '' }; }, 2000);
 	}
 </script>
 
@@ -39,7 +41,7 @@ echo 'println("Hello!")' > hello.he
 <div>
 <h1>A small language for fast programs</h1>
 <p class="lead">Helium compiles to native code, frees memory for you, and finds your mistakes before the program runs. You can learn it in an afternoon.</p>
-<div class="buttons"><a href={link('tutorial')}>Read the tutorial</a><a href="#start">Get Helium</a></div>
+<div class="buttons"><a href={play('hello')}>Try it in your browser</a><a href="#start">Get Helium</a></div>
 </div>
 <div class="program">
 <Example {...examples[0]} />
@@ -93,9 +95,9 @@ echo 'println("Hello!")' > hello.he
 <h2>Written in Helium</h2>
 <p class="lead">Three programs in the repository show what larger code looks like.</p>
 <ul>
-<li><b>4,865,609</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/chess">A chess engine</a></h3><p>That is how many ways a game can go in its first five half-moves. It counts them in about a second, and plays too.</p></li>
-<li><b>1,500</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/query">SQL for CSV files</a></h3><p>With joins, groups and sorting. On this many random queries, it gave the same answers as SQLite.</p></li>
-<li><b>486 of 652</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/site">A website generator</a></h3><p>It turns Markdown into pages, with a menu, colored code and a check for broken links. That many examples of the CommonMark specification come out the same.</p></li>
+<li><b>4,865,609</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/chess">A chess engine</a></h3><p>That is how many ways a game can go in its first five half-moves. It counts them in about a second, and plays too.</p><a class="play" href={play('chess')}>Play against it</a></li>
+<li><b>1,500</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/query">SQL for CSV files</a></h3><p>With joins, groups and sorting. On this many random queries, it gave the same answers as SQLite.</p><a class="play" href={play('query')}>Ask it something</a></li>
+<li><b>486 of 652</b><h3><a href="https://github.com/Bisher-Almasri/helium/tree/main/examples/site">A website generator</a></h3><p>It turns Markdown into pages, with a menu, colored code and a check for broken links. That many examples of the CommonMark specification come out the same.</p><a class="play" href={play('site')}>Make a site</a></li>
 </ul>
 </section>
 <section class="start" id="start">
@@ -105,7 +107,16 @@ echo 'println("Hello!")' > hello.he
 <p class="lead">Helium runs on macOS and Linux. You need <code>clang</code>: on macOS it comes with <code>xcode-select --install</code>, and on Linux with a package of that name.</p>
 <p>Then go on with the <a href={link('tutorial')}>tutorial</a>. Programs that compile with 1.0 will <a href={link('compatibility')}>compile with every 1.x</a>.</p>
 </div>
-<div class="program"><button type="button" onclick={copy}>{copied}</button><pre bind:this={commands}>{install}</pre></div>
+<ol class="steps">
+{#each steps as { title, lines, note, result }, i (title)}
+<li>
+<div class="head"><h3>{title}</h3><button type="button" onclick={() => copy(i)} aria-label="Copy the commands of step {i + 1}">{copied.step === i ? copied.text : 'Copy'}</button></div>
+<pre bind:this={blocks[i]}>{#each lines as line, k (k)}{@const [, program, rest] = line.match(/^(\S+)(.*)$/)}<span class="line"><b>{program}</b>{#each rest.split(/('[^']*')/) as part, n (n)}{#if n % 2}<i>{part}</i>{:else}{part}{/if}{/each}</span>{'\n'}{/each}</pre>
+{#if result}<p class="result">{result}</p>{/if}
+{#if note}<p>{note}</p>{/if}
+</li>
+{/each}
+</ol>
 </div>
 </section>
 </main>
@@ -117,13 +128,15 @@ echo 'println("Hello!")' > hello.he
 </footer>
 
 <style>
-	section, footer { padding: clamp(56px, 8vw, 112px) max(4vw, 16px); }
-	section > * { max-width: 1240px; margin-inline: auto; }
+	/* Everything starts at the same line on the left, however wide the window is. */
+	section, footer, .top :global(header) { padding-inline: max(4vw, 16px, (100% - 1240px) / 2); }
+	section, footer { padding-block: clamp(56px, 8vw, 112px); }
 	h1 { margin: 0 0 20px; font-size: clamp(38px, 5.4vw, 68px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
 	h2 { margin-block: 0 16px; font-size: clamp(30px, 4vw, 46px); }
 	h3 { margin: 0 0 10px; font-size: 24px; }
 	p { margin: 0 0 16px; max-width: 62ch; }
 	.lead { font-size: 19px; }
+	.lead code, dd code { white-space: nowrap; }
 
 	.top { position: relative; overflow: clip; background: var(--coral); color: var(--on-coral); }
 	.top :focus-visible { outline-color: var(--on-coral); }
@@ -160,14 +173,28 @@ echo 'println("Hello!")' > hello.he
 	.made ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-block: 40px 0; padding: 0; list-style: none; }
 	.made b { display: block; font-size: clamp(38px, 5vw, 60px); line-height: 1.1; letter-spacing: -0.03em; color: var(--link); }
 	.made h3 { margin-top: 6px; }
+	.made li { display: flex; flex-direction: column; align-items: start; }
+	.play { margin-top: auto; padding: 0 20px; border: 2px solid var(--link); border-radius: 22px; font-weight: 600; line-height: 40px; text-decoration: none; }
+	.play:hover { background: var(--link); color: var(--bg); }
 
 	.start { background: var(--coral); color: var(--on-coral); }
 	.start :focus-visible { outline-color: var(--on-coral); }
-	.start a { color: inherit; font-weight: 600; }
+	.start .grid > div a { color: inherit; font-weight: 600; }
 	.start .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-	.start .program { position: relative; }
-	.start button { position: absolute; right: 10px; top: 10px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--ink); color: var(--bg); font: 600 15px "Instrument Sans Variable", system-ui, sans-serif; cursor: pointer; }
-	.start pre { padding: 66px 22px 24px; }
+	.steps { counter-reset: step; margin: 0; padding: 0; border-radius: 16px; overflow: hidden; list-style: none; background: #12070b; color: #fbeef1; box-shadow: 0 24px 48px -24px #22060e99; }
+	.steps li { position: relative; counter-increment: step; padding: 20px 24px 22px 72px; }
+	.steps li + li { border-top: 1px solid #341a22; }
+	.steps li::before { content: counter(step); position: absolute; left: 24px; top: 24px; width: 30px; border-radius: 50%; background: var(--coral); color: var(--on-coral); font-size: 15px; font-weight: 700; line-height: 30px; text-align: center; }
+	.steps .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+	.steps h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+	.steps button { min-height: 38px; padding: 0 14px; border: 1px solid #5a2c39; border-radius: 19px; background: none; color: #ff9db2; font: 600 14px "Instrument Sans Variable", system-ui, sans-serif; cursor: pointer; }
+	.steps :focus-visible { outline-color: #ff8ba4; }
+	.steps button:hover { background: #2a121a; }
+	.steps pre { padding: 6px 0 0; line-height: 1.8; color: #e3c3cb; }
+	.steps pre b { color: #ff8ba4; font-weight: 600; }
+	.steps pre i { color: #ffc78a; font-style: normal; }
+	.steps p { margin: 6px 0 0; color: #b9959f; font-size: 15px; }
+	.steps .result { font: 14px/1.8 var(--mono); }
 	footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 32px; font-size: 15px; }
 	footer span { margin-right: auto; color: var(--soft); }
 	@media (max-width: 860px) {
@@ -176,5 +203,5 @@ echo 'println("Hello!")' > hello.he
 	    .stages li, .stages li:last-child { clip-path: none; margin: 0; padding: 18px 20px; border-radius: 8px; }
 	    .hero { padding-top: 24px; }
 	}
-	@media (max-width: 480px) { :global(pre) { font-size: 13px; } .tools dl div { grid-template-columns: 1fr; gap: 0; } }
+	@media (max-width: 480px) { :global(pre) { font-size: 13px; } .steps li { padding: 18px 16px 20px 58px; } .steps li::before { left: 14px; top: 21px; } .steps pre { white-space: pre-wrap; overflow-wrap: anywhere; } .tools dl div { grid-template-columns: 1fr; gap: 0; } }
 </style>
