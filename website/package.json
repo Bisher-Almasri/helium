@@ -6,9 +6,13 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"compiler": "node scripts/compiler.js",
+		"predev": "npm run compiler",
 		"dev": "vite dev",
+		"prebuild": "npm run compiler",
 		"build": "vite build",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"test": "node spec/playground.js"
 	},
 	"devDependencies": {
 		"@fontsource-variable/instrument-sans": "^6.0.0",

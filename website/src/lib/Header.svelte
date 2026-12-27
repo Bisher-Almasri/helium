@@ -11,6 +11,7 @@
 		<a href={link('tutorial')}>Tutorial</a>
 		<a href={link('reference')}>Reference</a>
 		<a href={link('std')}>Library</a>
+		<a href={resolve('/playground')}>Playground</a>
 		<a href="https://github.com/Bisher-Almasri/helium">GitHub</a>
 	</nav>
 	<Search />
@@ -24,5 +25,6 @@
 	a:hover { text-decoration: underline; }
 	.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 20px; font-weight: 700; }
 	.brand img { filter: brightness(0); }
-	@media (max-width: 760px) { nav { order: 3; flex-basis: 100%; justify-content: space-between; } }
+	@media (max-width: 760px) { nav { order: 3; flex-basis: 100%; justify-content: space-between; gap: 6px; } }
+	@media (max-width: 420px) { nav a { font-size: 15px; } }
 </style>

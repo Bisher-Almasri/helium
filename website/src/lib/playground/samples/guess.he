@@ -1,0 +1,28 @@
+// A game that asks for input. Type in the line below the output.
+
+use <std.io>
+use <std.random> { new_random }
+use <std.string>
+
+let secret = new_random().between(1, 101)
+let tries = 0
+println("I'm thinking of a number from 1 to 100.")
+
+while (true) {
+    match (io.prompt("Your guess: ")) {
+        Some(line) {
+            match (string.parse_int(string.trim(line))) {
+                Ok(guess) {
+                    tries += 1
+                    if (guess == secret) {
+                        println("Right! That took you {tries} tries.")
+                        break
+                    }
+                    if (guess < secret) { println("Higher.") } else { println("Lower.") }
+                }
+                Failed(error) { println("Sorry, {error.message}.") }
+            }
+        }
+        None { break }
+    }
+}

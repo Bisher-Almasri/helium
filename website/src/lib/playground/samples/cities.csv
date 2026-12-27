@@ -1,0 +1,16 @@
+name,country,rainy_days,coastal
+Tokyo,JP,115,yes
+Osaka,JP,102,yes
+Kyoto,JP,110,no
+Mumbai,IN,78,yes
+Delhi,IN,42,no
+Cairo,EG,4,no
+Alexandria,EG,30,yes
+Lagos,NG,120,yes
+Rio de Janeiro,BR,96,yes
+Brasilia,BR,118,no
+Lima,PE,7,yes
+Paris,FR,111,no
+Marseille,FR,53,yes
+Vancouver,CA,168,yes
+Calgary,CA,112,no
