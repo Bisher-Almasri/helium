@@ -17,21 +17,24 @@ Each milestone ends with something that must work. Don't start the next one unti
 | 13 | Pointers that are never null | **done**: the compiler has no null pointer left that it doesn't expect |
 | 14 | Floats and closures | **done**: the n-body benchmark and a sort by captured key both work |
 | 15 | Tools | **done**: the editor, formatter and compiler share one parser |
-| 16 | 1.0 | the language is written down, and stays compatible |
+| 16 | 1.0 | **done**: the language is written down, and stays compatible |
 
 Milestones 7 to 10 are in the order they depend on each other. 11 needs 9. 13 to 15 can trade places.
 
 ## Where it is today
 
-Helium is self-hosting. The [README](README.MD) describes the language and its 24 libraries. All 235 tests
-pass on macOS and Linux, and both build exactly the same compiler (26 December 2026).
+Helium is self-hosting, and its language is [written down](docs/reference.md). All 263 tests pass on macOS and Linux, and
+both build exactly the same compiler (26 December 2026).
 
 What gets in the way most, with where it shows:
 
-| Problem | Evidence | Fixed in |
-|---|---|---|
-| Nothing but the compiler says what is right | the README leaves out most corner cases | 16 |
-| Installing takes a clone and a build | there is no download of a compiler that is ready to run | 16 |
+| Problem | Evidence |
+|---|---|
+| Endless recursion ends without a message | only the system notices that the stack is full |
+| Lists of the same kind can't be compared, and generic code can't compare a `T` | `examples/query` has a `same_values` of its own |
+| A function that calls `panic` at its end still has to return something | the compiler only knows that `exit` never returns |
+
+All of these can be solved in a 1.x, since they are errors now.
 
 ## Milestone 7: One compiler
 
@@ -177,12 +180,29 @@ release that knows them.
 
 ## Milestone 16: 1.0
 
-- [ ] A language reference: the grammar, the types, and what happens in each corner case
-- [ ] A tutorial for people who can already program
-- [ ] Three programs of over 1,000 lines that aren't the compiler. They will find what is missing
-- [ ] Fuzz the compiler: no input may crash it
-- [ ] `brew install` and a download for Linux
-- [ ] A promise: programs that compile with 1.0 compile with every 1.x
+- [x] A language reference: the grammar, the types, and what happens in each corner case
+- [x] A tutorial for people who can already program
+- [x] Three programs of over 1,000 lines that aren't the compiler. They will find what is missing
+- [x] Fuzz the compiler: no input may crash it
+- [x] `brew install` and a download for Linux
+- [x] A promise: programs that compile with 1.0 compile with every 1.x
+
+*Result:* the three programs are a [chess engine](examples/chess), [SQL for CSV files](examples/query) and a
+[website generator](examples/site). They were checked against others: the known numbers of moves in chess, SQLite on 1,500 random
+queries, and the examples of the CommonMark specification, of which 486 of 652 give the same page. That is most of what people write.
+
+They, the fuzzer and writing the reference found what tests had not:
+
+- Expressions, types and strings that were nested a few thousand levels deep crashed the compiler. There are limits now
+- Types and constants that double in size with each line could use up all memory
+- A `?` in a `test` was refused
+- The functions of `<std.random>` were the only ones that weren't methods, and are now
+- A number that didn't fit in a `c_int` lost its upper bits. Now it stops the program
+- Errors in C functions didn't say which call they came from
+- `helium doc` left out functions that are written in C, so `sqrt` was in no reference
+
+`tests/fuzz.py` tries about 40 programs a second on each run of CI. `tests/docs.py` runs the examples in the tutorial and the
+reference, and `tests/compatible.py` guards the [promise](docs/compatibility.md).
 
 ## Decisions to make early
 

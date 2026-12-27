@@ -5,7 +5,8 @@
 </div>
 
 A small programming language that compiles to native programs through [LLVM](https://llvm.org).
-See the [roadmap](ROADMAP.md) for where it is going.
+Start with the [tutorial](docs/tutorial.md), look things up in the [reference](docs/reference.md), and read
+[what stays the same](docs/compatibility.md) in later versions. The [roadmap](ROADMAP.md) says how it got here.
 
 ## Example
 
@@ -22,9 +23,31 @@ for (i in 0..10) {
 }
 ```
 
-## Building
+## Installing
 
-You need `clang`. On macOS, it comes with Xcode's command line tools: `xcode-select --install`.
+You need `clang`. On macOS, it comes with Xcode's command line tools: `xcode-select --install`. On Linux, your
+distribution has a package for it, such as `sudo apt install clang`.
+
+With [Homebrew](https://brew.sh):
+
+```bash
+brew tap bisher-almasri/helium https://github.com/Bisher-Almasri/helium
+brew install helium
+```
+
+Or download it for Linux from the [latest release](https://github.com/Bisher-Almasri/helium/releases/latest). Use
+`helium-linux-arm64` if `uname -m` says `aarch64`:
+
+```bash
+curl -LO https://github.com/Bisher-Almasri/helium/releases/latest/download/helium-linux-x86_64.tar.gz
+tar -xzf helium-linux-x86_64.tar.gz
+sudo mv helium-linux-x86_64 /opt/helium
+sudo ln -s /opt/helium/bin/helium /usr/local/bin/helium
+```
+
+It needs the C library of Ubuntu 22.04 or later. The same release has `helium-macos-arm64`, for Macs without Homebrew.
+
+## Building
 
 ```bash
 ./bootstrap.sh
@@ -33,16 +56,18 @@ You need `clang`. On macOS, it comes with Xcode's command line tools: `xcode-sel
 This makes `build/helium`. The compiler is [written in Helium](compiler), so the script downloads a released
 one to compile it with. Then the result compiles itself twice more, to check that it comes out the same.
 
+`./package.sh <new directory>` makes a faster one, together with the library, that can be moved anywhere.
+
 ## Usage
 
 ```bash
-./build/helium run example.he           # runs a program
-./build/helium build example.he         # writes the program, example, and example.ll with its LLVM IR
-./build/helium build -o hi example.he   # the same, but calls it hi
-./build/helium check example.he         # only looks for errors
-./build/helium test example.he          # runs the tests in it
-./build/helium fmt example.he           # fixes its indentation and spaces
-./build/helium doc -o docs example.he   # makes Markdown pages from the comments above what is `pub`
+helium run example.he           # runs a program
+helium build example.he         # writes the program, example, and example.ll with its LLVM IR
+helium build -o hi example.he   # the same, but calls it hi
+helium check example.he         # only looks for errors
+helium test example.he          # runs the tests in it
+helium fmt example.he           # fixes its indentation and spaces
+helium doc -o docs example.he   # makes Markdown pages from the comments above what is `pub`
 ```
 
 `test`, `fmt` and `doc` take any number of files and directories. `fmt` has no options, and keeps your line breaks.
@@ -65,7 +90,7 @@ example.he:3:13: error: `nope` is not declared
 **Debuggers** can show the lines and variables of a program that was built with `--debug`:
 
 ```bash
-./build/helium build --debug example.he
+helium build --debug example.he
 lldb -o "command script import editors/lldb/helium.py" example
 (lldb) breakpoint set --file example.he --line 5
 (lldb) run
@@ -76,9 +101,15 @@ The script is only needed to show strings, lists and enums the way that Helium w
 `helium --dump tokens`, `--dump tree` and `--dump types` show what a stage of the compiler makes of a program.
 
 There are larger programs in [`examples/`](examples): `wc.he` counts the words in files, `top_words.he` finds the most
-common ones, and `n_body.he` moves planets.
+common ones, and `n_body.he` moves planets. Three have over 1,000 lines each:
+
+- [`chess/`](examples/chess) plays chess, and shows how many moves a position has
+- [`query/`](examples/query) answers questions about CSV files that are asked in SQL
+- [`site/`](examples/site) makes a website from Markdown files
 
 ## Language
+
+This is an overview. The [reference](docs/reference.md) has all of the rules.
 
 **Variables** get their type from their value, or from an annotation. An inner scope can reuse a name
 from an outer one.
@@ -383,7 +414,7 @@ The library's errors have a `kind` for the program and a `message` for people. Y
 `failed(ErrorKind.Invalid, "...")`, or use any other type of error.
 
 `?` takes the value out of an `Ok`, and returns a `Failed` to the caller. At the top level, it shows the error and
-ends the program with exit code 1, if the error is a string or has a `message`. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
+ends the program with exit code 1, if the error is a string or has a `message`. In a test, it makes the test fail. Helium warns if you ignore a `Result`; write `let _ = ...` if that is what you want.
 
 **Tests** can be next to the code that they check. `helium test` runs each one as a program of its own, and the other
 commands leave them out. A test fails if it stops with an error, as `assert_int` does, or with an exit code that isn't 0.
@@ -423,7 +454,7 @@ test "doubles negative numbers" {
 | `<std.os>` | `args`, `run`, `capture`, `shell_quote`, `env`, `current_dir`, `platform` |
 | `<std.path>` | `join`, `base_name`, `dir_name`, `extension`, `normalize` |
 | `<std.queue>` | `Queue<T>` and `PriorityQueue<T>` |
-| `<std.random>` | `new_random`, `from_seed`, `between`, `fraction`, `chance`, `shuffle` |
+| `<std.random>` | `new_random()` or `from_seed(1)`, whose result has `between`, `fraction`, `chance`, `shuffle` |
 | `<std.result>` | `Error`, `ErrorKind`, `failed`, and `Result<T, E>` with `or(fallback)`, `is_ok()` and `error()`; `done()` if there is no value |
 | `<std.string>` | `split`, `join`, `trim`, `replace`, `contains`, `index_of`, `pad_left`, `parse_int`, `parse_float`, `Builder`, ... |
 | `<std.time>` | `now`, `timer_ms`, `sleep_ms`, dates in UTC, `format_timestamp`, `parse_timestamp` |
@@ -447,7 +478,8 @@ The [reference](docs/std/README.md) describes everything in it. It is made from 
 use another one.
 
 **C functions** can be declared with `extern fn`. Write C's `int` as `c_int` and its
-`double` as `c_double`; they convert to and from `int` and `float` automatically. A `string` is passed as a NUL-terminated
+`double` as `c_double`; they convert to and from `int` and `float` automatically, and a number that doesn't fit in a
+`c_int` stops the program. A `string` is passed as a NUL-terminated
 copy. Write `?*T` for pointers that may be null. If a function returns null where its type is a `*T`, the program stops.
 
 ```he
@@ -481,8 +513,13 @@ python3 tests/run.py                       # compiles and runs every program in 
 python3 tests/run.py build/helium core     # only tests with "core" in their name
 python3 tests/cli.py                       # checks the command line
 python3 tests/dumps.py                     # compares the tokens, tree and types with the expected ones
+python3 tests/docs.py                      # runs the examples in the tutorial and the reference
+python3 tests/compatible.py                # checks that nothing is gone from the library
+python3 tests/fuzz.py --seconds 60         # looks for input that crashes the compiler
 node editors/vscode/spec/run.js            # the language server
 ```
+
+`tests/compatible/` has programs that were written for a release. Never change those: they have to keep working.
 
 Each file in `tests/` lists its input and expected output, exit code or error in `//!` comments. If you change
 what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check the difference. After changing a comment or a function in `std/`, run
@@ -494,8 +531,14 @@ what `--dump` shows on purpose, run `python3 tests/dumps.py --update` and check 
 can only use what that release supports. To use a new feature in the compiler itself, add it, release it, and then
 use it.
 
-To make a release, attach `build/helium.ll` to it, and put its tag and checksum in `seed.txt`. The file is the
-same on macOS and Linux. To try a seed before releasing it, set `HELIUM_SEED` to its path.
+To make a release:
+
+1. Set `VERSION` in `compiler/helium.he` and the tag in `Formula/helium.rb`, and run `python3 tests/compatible.py --add`.
+2. Publish a release with that version as its tag, such as `v1.0`, and attach `build/helium.ll`. It is the same on macOS and
+   Linux. GitHub then adds the downloads for Linux and macOS.
+3. Put its tag and the checksum of `helium.ll` in `seed.txt`.
+
+To try a seed before releasing it, set `HELIUM_SEED` to its path.
 
 The git tag `bootstrap` marks the last version that had a compiler written in C++, which can start from nothing.
 
@@ -519,6 +562,8 @@ The compiler is in `compiler/`:
 The rest:
 
 - `std/` is the standard library, written in Helium, and `docs/std/` its reference
+- `docs/` has the tutorial, the reference and the promise
+- `Formula/` is for Homebrew, and `package.sh` makes what can be downloaded
 - `editors/vscode/` is the extension for VS Code
 - `editors/lldb/` shows Helium's values in `lldb`
 

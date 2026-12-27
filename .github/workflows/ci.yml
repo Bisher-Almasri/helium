@@ -27,8 +27,17 @@ jobs:
         run: python3 tests/cli.py
       - name: Dumps
         run: python3 tests/dumps.py
+      - name: Examples in the documentation
+        run: python3 tests/docs.py
+      - name: What the library promises
+        run: python3 tests/compatible.py
+      # Other inputs each time. It shows the seed, to look for the same problem again.
+      - name: Random programs
+        run: python3 tests/fuzz.py --seconds 60 --seed "$GITHUB_RUN_ID"
       - name: VS Code extension
         run: node editors/vscode/spec/run.js . build/helium
+      - name: Package
+        run: ./package.sh build/package && build/package/bin/helium --version
       # The seed of the next release. It has to be the same on both systems.
       - name: Checksum of the compiler's IR
         run: shasum -a 256 build/helium.ll
