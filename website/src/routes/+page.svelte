@@ -181,18 +181,19 @@
 	.start :focus-visible { outline-color: var(--on-coral); }
 	.start .grid > div a { color: inherit; font-weight: 600; }
 	.start .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-	.steps { counter-reset: step; margin: 0; padding: 0; border-radius: 16px; overflow: hidden; list-style: none; background: #fff8f9; color: #22060e; box-shadow: 0 24px 48px -24px #22060e99; }
+	.steps { counter-reset: step; margin: 0; padding: 0; border-radius: 16px; overflow: hidden; list-style: none; background: #12070b; color: #fbeef1; box-shadow: 0 24px 48px -24px #22060e99; }
 	.steps li { position: relative; counter-increment: step; padding: 20px 24px 22px 72px; }
-	.steps li + li { border-top: 1px solid #f3d5dc; }
+	.steps li + li { border-top: 1px solid #341a22; }
 	.steps li::before { content: counter(step); position: absolute; left: 24px; top: 24px; width: 30px; border-radius: 50%; background: var(--coral); color: var(--on-coral); font-size: 15px; font-weight: 700; line-height: 30px; text-align: center; }
 	.steps .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 	.steps h3 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
-	.steps button { min-height: 38px; padding: 0 14px; border: 1px solid #eab9c5; border-radius: 19px; background: none; color: #a3163a; font: 600 14px "Instrument Sans Variable", system-ui, sans-serif; cursor: pointer; }
-	.steps button:hover { background: #fde4ea; }
-	.steps pre { padding: 6px 0 0; line-height: 1.8; color: #4b2a34; }
-	.steps pre b { color: #b81c42; font-weight: 600; }
-	.steps pre i { color: #8a4b00; font-style: normal; }
-	.steps p { margin: 6px 0 0; color: #6d4c56; font-size: 15px; }
+	.steps button { min-height: 38px; padding: 0 14px; border: 1px solid #5a2c39; border-radius: 19px; background: none; color: #ff9db2; font: 600 14px "Instrument Sans Variable", system-ui, sans-serif; cursor: pointer; }
+	.steps :focus-visible { outline-color: #ff8ba4; }
+	.steps button:hover { background: #2a121a; }
+	.steps pre { padding: 6px 0 0; line-height: 1.8; color: #e3c3cb; }
+	.steps pre b { color: #ff8ba4; font-weight: 600; }
+	.steps pre i { color: #ffc78a; font-style: normal; }
+	.steps p { margin: 6px 0 0; color: #b9959f; font-size: 15px; }
 	.steps .result { font: 14px/1.8 var(--mono); }
 	footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 32px; font-size: 15px; }
 	footer span { margin-right: auto; color: var(--soft); }
